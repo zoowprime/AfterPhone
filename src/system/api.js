@@ -71,36 +71,40 @@ export async function checkSession() {
   return 'in'
 }
 
-/* ---------- Téléphone réinitialisé par le staff ----------
-   Le téléphone retient à qui il appartient (Discord + compte Buckme).
-   Si le compte a changé (réinitialisation par le staff, ou autre joueur
-   sur ce navigateur), toutes les données locales sont effacées : le
-   joueur refait la configuration comme un nouveau. */
+/* ---------- Nouveau joueur / téléphone réinitialisé par le staff ----------
+   Le serveur dit si ce joueur a déjà ouvert son téléphone (phoneClaimed).
+   - false : nouveau joueur ou /reset-telephone → tout ce que ce navigateur
+     a gardé est effacé, et la configuration de bienvenue recommence ;
+   - autre compte Discord/Buckme que celui retenu ici → effacé aussi. */
 const OWNER_KEY = 'afterphone.owner'
 const LOCAL_PREFIX = 'afterphone.'
 const LOCAL_DATABASES = ['afterphone-snapmatic']
 
 async function wipeIfNewOwner(player) {
   const owner = `${player.discordId}:${player.accountNumber}`
+  let keys
   let stored
   try {
+    keys = Object.keys(localStorage).filter((key) => key.startsWith(LOCAL_PREFIX))
     stored = localStorage.getItem(OWNER_KEY)
   } catch {
     return false
   }
-  if (stored === owner) return false
-  if (!stored) {
-    // Premier passage avec cette version : on retient le propriétaire, sans rien effacer
-    localStorage.setItem(OWNER_KEY, owner)
+
+  const fresh = player.phoneClaimed === false
+  const otherOwner = Boolean(stored) && stored !== owner
+  if (!fresh && !otherOwner) {
+    if (!stored) localStorage.setItem(OWNER_KEY, owner)
     return false
   }
 
-  Object.keys(localStorage)
-    .filter((key) => key.startsWith(LOCAL_PREFIX))
-    .forEach((key) => localStorage.removeItem(key))
+  keys.forEach((key) => localStorage.removeItem(key))
   await Promise.all(LOCAL_DATABASES.map(deleteDatabase))
   localStorage.setItem(OWNER_KEY, owner)
-  return true
+  // Le serveur note que ce téléphone est remis à neuf (sinon il s'effacerait à chaque ouverture)
+  if (fresh) await apiFetch('/me/claim', { method: 'POST' }).catch(() => {})
+  // Redémarrage seulement s'il y avait quelque chose à effacer
+  return keys.length > 0
 }
 
 function deleteDatabase(name) {
