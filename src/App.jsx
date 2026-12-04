@@ -92,6 +92,26 @@ function App() {
     check()
     return onAuthChange((profile) => setAuth(profile ? 'in' : 'out'))
   }, [check])
+  // Sur mobile, la connexion Discord passe souvent par l'app Discord puis
+  // revient sur une page déjà ouverte (restaurée sans rechargement) : tant
+  // qu'on n'est pas connecté, on revérifie au retour sur la page et toutes
+  // les 3 secondes, pour entrer dès que le cookie de session est là.
+  useEffect(() => {
+    if (auth !== 'out' && auth !== 'offline') return undefined
+    const recheck = () => {
+      if (document.visibilityState === 'visible') check()
+    }
+    const timer = setInterval(recheck, 3000)
+    window.addEventListener('pageshow', recheck)
+    window.addEventListener('focus', recheck)
+    document.addEventListener('visibilitychange', recheck)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('pageshow', recheck)
+      window.removeEventListener('focus', recheck)
+      document.removeEventListener('visibilitychange', recheck)
+    }
+  }, [auth, check])
   // Une fois connecté : Buckme se met à jour tout seul (virements reçus)
   useEffect(() => {
     if (auth !== 'in') return undefined

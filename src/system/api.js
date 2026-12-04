@@ -63,6 +63,10 @@ export async function checkSession() {
     window.location.reload()
     return new Promise(() => {})
   }
+  // Retour de connexion réussie : on nettoie l'adresse (?login=ok)
+  if (window.location.search.includes('login=')) {
+    window.history.replaceState(null, '', window.location.pathname)
+  }
   setProfile(data.player)
   return 'in'
 }
@@ -125,6 +129,10 @@ export function readLoginError() {
   const params = new URLSearchParams(window.location.search)
   const reason = params.get('login')
   if (reason) window.history.replaceState(null, '', window.location.pathname)
+  if (reason === 'ok') return ''
+  if (reason === 'link_expired') {
+    return 'Ce lien a expiré ou a déjà servi. Retapez /telephone sur Discord pour en recevoir un nouveau.'
+  }
   if (reason === 'no_phone') {
     return 'Ce compte Discord n’a pas encore de téléphone. Tapez /telephone sur le Discord After Story.'
   }
