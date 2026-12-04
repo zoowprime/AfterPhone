@@ -10,6 +10,7 @@ import {
   flows,
   formatAccount,
   getAccount,
+  getCards,
   getClientInfo,
   getTransactions,
   monthStart,
@@ -30,6 +31,7 @@ export function HomePage({ hidden, onToggleHidden, onLock, onBack, go, onOpenTx 
   const recent = getTransactions().slice(0, 5)
   const month = flows(monthStart())
   const points = balanceSeries(30)
+  const activeCards = getCards().filter((c) => c.status !== 'lost' && c.status !== 'disabled').length
 
   return (
     <div className="bi-home">
@@ -105,10 +107,12 @@ export function HomePage({ hidden, onToggleHidden, onLock, onBack, go, onOpenTx 
           <span>Épargne</span>
           <strong className="bi-muted">Aucun contrat</strong>
         </div>
-        <div className="bi-panel-row">
-          <span>Cartes</span>
-          <strong className="bi-muted">Aucune carte</strong>
-        </div>
+        <button type="button" className="bi-panel-row bi-panel-link" onClick={() => go('cards')}>
+          <span>Cartes IMPERIAL NOIR</span>
+          <strong className={activeCards ? '' : 'bi-muted'}>
+            {activeCards ? `${activeCards} carte${activeCards > 1 ? 's' : ''} ›` : 'Aucune carte ›'}
+          </strong>
+        </button>
         <div className="bi-panel-row">
           <span>Crédits en cours</span>
           <strong className="bi-muted">Aucun</strong>

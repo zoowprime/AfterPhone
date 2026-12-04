@@ -21,6 +21,7 @@ const PATHS = {
   in: 'M17 7L7 17M7 9v8h8',
   out: 'M7 17L17 7M9 7h8v8',
   bank: 'M3 9l9-5 9 5M5 10v8M19 10v8M3 20h18M12 10v8',
+  card: 'M3 6h18v12H3zM3 10h18M7 15h4',
 }
 
 export function Icon({ name, size = 20 }) {
@@ -64,7 +65,7 @@ export function TxRow({ tx, hidden, onOpen }) {
   return (
     <button type="button" className="bi-tx" onClick={() => onOpen?.(tx)}>
       <span className={`bi-tx-icon ${incoming ? 'is-in' : 'is-out'}`}>
-        <Icon name={tx.type.startsWith('staff') ? 'bank' : incoming ? 'in' : 'out'} size={16} />
+        <Icon name={tx.type.startsWith('staff') ? 'bank' : tx.type.startsWith('card') ? 'card' : incoming ? 'in' : 'out'} size={16} />
       </span>
       <span className="bi-tx-text">
         <strong>{info.title}</strong>

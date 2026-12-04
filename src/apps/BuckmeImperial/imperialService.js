@@ -65,12 +65,14 @@ export const CATEGORIES = [
   { id: 'all', label: 'Tout' },
   { id: 'in', label: 'Reçus' },
   { id: 'out', label: 'Émis' },
+  { id: 'card', label: 'Cartes' },
   { id: 'bank', label: 'Dépôts et retraits' },
 ]
 
 export function categoryOf(tx) {
   if (tx.type === 'transfer_in') return 'in'
   if (tx.type === 'transfer_out') return 'out'
+  if (tx.type === 'card_payment' || tx.type === 'card_withdrawal') return 'card'
   return 'bank'
 }
 
@@ -80,6 +82,10 @@ export function describe(tx) {
       return { title: tx.counterpart?.name || 'Virement reçu', kind: 'Virement reçu' }
     case 'transfer_out':
       return { title: tx.counterpart?.name || 'Virement émis', kind: 'Virement émis' }
+    case 'card_payment':
+      return { title: tx.counterpart?.name || 'Paiement par carte', kind: `Carte •••• ${cardLast4(tx.cardId)}${tx.by?.name ? ` · ${tx.by.name}` : ''}` }
+    case 'card_withdrawal':
+      return { title: 'Retrait d’espèces', kind: `Carte •••• ${cardLast4(tx.cardId)}${tx.by?.name ? ` · ${tx.by.name}` : ''}` }
     case 'staff_credit':
       return { title: tx.label || 'Dépôt', kind: 'Dépôt Banque Winchester' }
     case 'staff_debit':
@@ -190,4 +196,44 @@ export function statements() {
     cursor = new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1)
   }
   return list
+}
+
+/* ---------- Cartes IMPERIAL NOIR ---------- */
+
+export const getCards = () => state?.cards || []
+export const getRequests = () => state?.requests || []
+const cardLast4 = (id) => getCards().find((c) => c.id === id)?.last4 || '····'
+
+// Statuts où la carte ne servira plus jamais
+export const isFinal = (card) => card.status === 'lost' || card.status === 'disabled'
+
+export const cardTransactions = (cardId) => getTransactions().filter((tx) => tx.cardId === cardId)
+
+// Blocage temporaire (le client peut débloquer lui-même)
+export async function blockCard(cardId, blocked) {
+  state = await apiFetch(`/imperial/cards/${cardId}/block`, { method: 'POST', body: { blocked } })
+  return state
+}
+
+// Carte perdue ou compromise : définitif, la banque reçoit une demande de remplacement
+export async function reportLost(cardId) {
+  state = await apiFetch(`/imperial/cards/${cardId}/lost`, { method: 'POST' })
+  return state
+}
+
+// kind : new_card | secondary_card | limits | disable_card
+export async function sendRequest(kind, data = {}) {
+  state = await apiFetch('/imperial/requests', { method: 'POST', body: { kind, ...data } })
+  return state
+}
+
+export const REQUEST_STATUS = { pending: 'En attente', done: 'Acceptée', refused: 'Refusée' }
+
+// Montant tapé (« 1,500 » / « 1500.50 ») => centimes, ou null si vide
+export function dollarsToCents(text) {
+  let clean = String(text ?? '').replace(/s/g, '')
+  if (!clean) return null
+  clean = clean.includes('.') ? clean.replace(/,/g, '') : clean.replace(',', '.')
+  const value = Number(clean)
+  return Number.isFinite(value) && value >= 0 ? Math.round(value * 100) : NaN
 }

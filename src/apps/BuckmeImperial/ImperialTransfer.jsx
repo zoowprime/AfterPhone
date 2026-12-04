@@ -15,6 +15,7 @@ import {
   sendTransfer,
 } from './imperialService'
 import { Icon, PageHeader } from './ImperialParts'
+import { getProfile } from '../../system/api'
 
 const KIND_LABEL = { player: 'Compte Buckme', company: 'Compte entreprise', imperial: 'Compte Imperial' }
 
@@ -28,7 +29,12 @@ function toCents(text) {
 
 export function TransferPage({ onDone }) {
   const account = getAccount()
-  const recents = recentRecipients()
+  // Mon compte Buckme classique en premier, puis les derniers destinataires
+  const myBuckme = getProfile()?.accountNumber
+  const recents = [
+    ...(myBuckme ? [{ name: 'Mon compte Buckme', accountNumber: myBuckme }] : []),
+    ...recentRecipients().filter((r) => r.accountNumber !== myBuckme),
+  ]
   const [number, setNumber] = useState('')
   const [owner, setOwner] = useState(null) // { name, kind } | { error }
   const [amount, setAmount] = useState('')

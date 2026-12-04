@@ -274,7 +274,7 @@
   flex-direction: column;
   align-items: center;
   gap: 4px;
-  min-width: 80px;
+  min-width: 70px;
   border: none;
   background: none;
   color: rgba(236, 224, 194, 0.4);
@@ -727,3 +727,128 @@
 }
 
 .bi-done p { margin: 0 0 20px; font-size: 14px; color: var(--bi-muted); }
+
+/* ---------- Cartes IMPERIAL NOIR ---------- */
+
+.bi-card {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1.586;
+  margin-top: 18px;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 90% at 85% 10%, rgba(217, 191, 133, 0.16), transparent 55%),
+    linear-gradient(135deg, #1d1f24 0%, #0b0c0f 48%, #17191d 100%);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  color: #d9bf85;
+  text-align: left;
+}
+
+.bi-card.is-secondary {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.014) 0 1px, transparent 1px 3px),
+    radial-gradient(120% 90% at 85% 10%, rgba(154, 163, 181, 0.16), transparent 55%),
+    linear-gradient(135deg, #1a1d24 0%, #0a0c10 48%, #161a20 100%);
+}
+
+.bi-card.is-off { filter: grayscale(0.7) brightness(0.7); }
+
+.bi-card > span { position: absolute; }
+.bi-card-name { left: 20px; top: 18px; font-family: var(--bi-serif); font-size: 14px; letter-spacing: 0.3em; }
+.bi-card-mono { position: absolute; right: 16px; top: 12px; width: 40px; }
+.bi-card-chip {
+  left: 20px;
+  top: 38%;
+  width: 40px;
+  height: 30px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #e9d39a, #a8823f 60%, #d9bd7a);
+}
+.bi-card-number { left: 20px; bottom: 40%; transform: translateY(150%); font-size: 15px; letter-spacing: 0.16em; color: #e3dccb; font-variant-numeric: tabular-nums; }
+.bi-card-holder { left: 20px; bottom: 16px; max-width: 55%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 10.5px; letter-spacing: 0.18em; color: #a9a294; }
+.bi-card-exp { right: 18px; bottom: 30px; font-size: 11px; letter-spacing: 0.1em; color: #cfc6b1; }
+.bi-card-exp small { font-size: 7.5px; color: #8f8a7e; }
+.bi-card-bank { right: 18px; bottom: 14px; font-size: 8px; letter-spacing: 0.22em; color: #8f8a7e; }
+.bi-card-status {
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.72);
+  color: var(--bi-champagne);
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.bi-card-stack { display: flex; flex-direction: column; gap: 4px; }
+
+.bi-card-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  text-align: left;
+}
+
+.bi-card-caption {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 4px 6px;
+  font-size: 12.5px;
+  color: var(--bi-muted);
+}
+
+.bi-limit { padding: 12px 0; }
+.bi-limit + .bi-limit { border-top: 1px solid var(--bi-line); }
+.bi-limit-top { display: flex; justify-content: space-between; font-size: 13px; color: var(--bi-muted); }
+.bi-limit-top span:first-child { color: var(--bi-text); }
+.bi-limit-bar { height: 4px; margin: 8px 0 6px; border-radius: 4px; background: rgba(255, 255, 255, 0.06); overflow: hidden; }
+.bi-limit-bar div { height: 100%; border-radius: 4px; background: linear-gradient(90deg, #b48a45, #e9d39a); }
+.bi-limit small { font-size: 11.5px; color: var(--bi-muted); }
+
+.bi-card-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+
+.bi-card-actions button {
+  padding: 13px;
+  border: 1px solid var(--bi-line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--bi-champagne);
+  font-size: 14px !important;
+}
+
+.bi-card-actions button.is-danger,
+.bi-button.is-danger { border-color: rgba(224, 138, 122, 0.4); color: #e08a7a; background: rgba(224, 138, 122, 0.06); }
+
+.bi-text { margin: 16px 0 0; font-size: 14px; line-height: 1.5; color: var(--bi-muted); }
+.bi-text strong { color: var(--bi-champagne); font-weight: 500; }
+
+.bi-notice {
+  margin: 14px 0 0;
+  padding: 12px 14px;
+  border: 1px solid rgba(201, 164, 92, 0.25);
+  border-radius: 14px;
+  background: rgba(201, 164, 92, 0.08);
+  font-size: 13.5px;
+  color: var(--bi-champagne);
+}
+
+.bi-tx.is-static { cursor: default; }
+
+.bi-request { flex: none; font-size: 12px; color: var(--bi-muted); }
+.bi-request.is-pending { color: var(--bi-gold); }
+.bi-request.is-done { color: #b9d6a4; }
+.bi-request.is-refused { color: #e08a7a; }
+
+.bi-panel-link {
+  width: 100%;
+  border: none;
+  border-top: 1px solid var(--bi-line);
+  background: none;
+  font: inherit;
+}

@@ -1,11 +1,12 @@
 /* =========================================
    BUCK ME IMPERIAL — ESPACE CLIENT
-   Barre d'onglets (Accueil, Mes comptes, Virement) + pile de pages
-   par-dessus (détail d'une opération, relevé, virement terminé).
+   Barre d'onglets (Accueil, Mes comptes, Cartes, Virement) + pile de pages
+   par-dessus (opération, relevé, carte, demande, virement terminé).
    ========================================= */
 
 import { useEffect, useRef, useState } from 'react'
 import { AccountsPage, StatementPage, TxDetailPage } from './ImperialAccount'
+import { CardDetailPage, CardRequestPage, CardsPage } from './ImperialCards'
 import { HomePage } from './ImperialHome'
 import { Icon } from './ImperialParts'
 import { TransferDonePage, TransferPage } from './ImperialTransfer'
@@ -15,6 +16,7 @@ const HIDDEN_KEY = 'afterphone.imperial.hidden'
 const TABS = [
   { id: 'home', label: 'Accueil', icon: 'home' },
   { id: 'accounts', label: 'Mes comptes', icon: 'accounts' },
+  { id: 'cards', label: 'Cartes', icon: 'card' },
   { id: 'transfer', label: 'Virement', icon: 'transfer' },
 ]
 
@@ -23,6 +25,7 @@ export function ClientSpace({ onBack, onLock }) {
   const [section, setSection] = useState('ops')
   const [transferKey, setTransferKey] = useState(0)
   const [stack, setStack] = useState([]) // pages ouvertes par-dessus l'onglet
+  const [notice, setNotice] = useState('')
   const [hidden, setHidden] = useState(() => localStorage.getItem(HIDDEN_KEY) === '1')
   const scrollRef = useRef(null)
 
@@ -45,6 +48,7 @@ export function ClientSpace({ onBack, onLock }) {
 
   const go = (id, params = {}) => {
     setStack([])
+    setNotice('')
     if (id === 'accounts') setSection(params.section || 'ops')
     if (id === 'transfer') setTransferKey((k) => k + 1)
     setTab(id)
@@ -55,6 +59,45 @@ export function ClientSpace({ onBack, onLock }) {
   else if (top?.page === 'statement')
     page = <StatementPage statement={top.statement} hidden={hidden} onBack={pop} onOpenTx={openTx} />
   else if (top?.page === 'done') page = <TransferDonePage tx={top.tx} onFinish={() => go('home')} />
+  else if (top?.page === 'card')
+    page = (
+      <CardDetailPage
+        cardId={top.cardId}
+        hidden={hidden}
+        onBack={pop}
+        onOpenTx={openTx}
+        onDone={(message) => {
+          setStack([])
+          setNotice(message)
+        }}
+      />
+    )
+  else if (top?.page === 'cardRequest')
+    page = (
+      <CardRequestPage
+        kind={top.kind}
+        onBack={pop}
+        onDone={(message) => {
+          setStack([])
+          setNotice(message)
+        }}
+      />
+    )
+  else if (tab === 'cards')
+    page = (
+      <CardsPage
+        hidden={hidden}
+        notice={notice}
+        onOpenCard={(cardId) => {
+          setNotice('')
+          push({ page: 'card', cardId })
+        }}
+        onRequest={(kind) => {
+          setNotice('')
+          push({ page: 'cardRequest', kind })
+        }}
+      />
+    )
   else if (tab === 'accounts')
     page = (
       <AccountsPage
