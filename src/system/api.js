@@ -58,8 +58,56 @@ export async function checkSession() {
   }
   if (!response.ok) throw new Error('Serveur indisponible.')
   const data = await response.json()
+  if (await wipeIfNewOwner(data.player)) {
+    // Téléphone vidé : on redémarre pour refaire la configuration
+    window.location.reload()
+    return new Promise(() => {})
+  }
   setProfile(data.player)
   return 'in'
+}
+
+/* ---------- Téléphone réinitialisé par le staff ----------
+   Le téléphone retient à qui il appartient (Discord + compte Buckme).
+   Si le compte a changé (réinitialisation par le staff, ou autre joueur
+   sur ce navigateur), toutes les données locales sont effacées : le
+   joueur refait la configuration comme un nouveau. */
+const OWNER_KEY = 'afterphone.owner'
+const LOCAL_PREFIX = 'afterphone.'
+const LOCAL_DATABASES = ['afterphone-snapmatic']
+
+async function wipeIfNewOwner(player) {
+  const owner = `${player.discordId}:${player.accountNumber}`
+  let stored
+  try {
+    stored = localStorage.getItem(OWNER_KEY)
+  } catch {
+    return false
+  }
+  if (stored === owner) return false
+  if (!stored) {
+    // Premier passage avec cette version : on retient le propriétaire, sans rien effacer
+    localStorage.setItem(OWNER_KEY, owner)
+    return false
+  }
+
+  Object.keys(localStorage)
+    .filter((key) => key.startsWith(LOCAL_PREFIX))
+    .forEach((key) => localStorage.removeItem(key))
+  await Promise.all(LOCAL_DATABASES.map(deleteDatabase))
+  localStorage.setItem(OWNER_KEY, owner)
+  return true
+}
+
+function deleteDatabase(name) {
+  return new Promise((resolve) => {
+    try {
+      const request = indexedDB.deleteDatabase(name)
+      request.onsuccess = request.onerror = request.onblocked = () => resolve()
+    } catch {
+      resolve()
+    }
+  })
 }
 
 // Redirige vers la page « Se connecter avec Discord »
