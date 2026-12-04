@@ -1,0 +1,77 @@
+/* =========================================
+   AFTER STORE — CATALOGUE DES APPS
+   -----------------------------------------
+   Pour ajouter une app au Store : ajoute une ligne ici.
+   - id          : identifiant unique (sert aussi à l'enregistrement)
+   - preinstalled: true = déjà sur l'écran d'accueil, non supprimable
+   - needsCode   : true = l'app demande un code d'accès à l'ouverture
+                   (plus tard généré par une commande AfterBot)
+   ========================================= */
+
+import buckmeProIcon from '../buckmepro.png'
+import darkChatIcon from '../darkchat.png'
+import trickyTowerIcon from '../trickytower.png'
+import flappyBirdIcon from '../flappybird.png'
+import santeIcon from '../santé.png'
+
+export const CATALOG = [
+  {
+    id: 'buckmepro',
+    name: 'Buckme Pro',
+    icon: buckmeProIcon,
+    category: 'apps',
+    genre: 'Finance',
+    subtitle: 'Le compte des entreprises',
+    description:
+      'Le compte de votre entreprise, jusqu’à 1 500 000 $ : recevez les virements de vos clients, payez vos fournisseurs et ajoutez votre équipe depuis vos contacts. Accès réservé : un code d’accès est donné par votre banquier.',
+    needsCode: true,
+    accent: '#e0142d',
+  },
+  {
+    id: 'darkchat',
+    name: 'Dark Chat',
+    icon: darkChatIcon,
+    category: 'apps',
+    genre: 'Réseaux sociaux',
+    subtitle: 'Discutez sans laisser de traces',
+    description:
+      'Une messagerie discrète pour ceux qui préfèrent rester dans l’ombre. Accès sur invitation uniquement : un code est nécessaire.',
+    needsCode: true,
+    accent: '#1c1c1e',
+  },
+  {
+    id: 'trickytower',
+    name: 'Tour Bancale',
+    icon: trickyTowerIcon,
+    category: 'games',
+    genre: 'Réflexion',
+    subtitle: 'Empilez les blocs sans tout faire tomber',
+    description:
+      'Les blocs tombent du ciel : tournez-les, placez-les et construisez la tour la plus haute possible sans qu’elle s’écroule.',
+    accent: '#ff9f0a',
+  },
+  {
+    id: 'flappybird',
+    name: 'Piou Piou',
+    icon: flappyBirdIcon,
+    category: 'games',
+    genre: 'Arcade',
+    subtitle: 'Un doigt, des tuyaux, aucun répit',
+    description:
+      'Touchez l’écran pour garder votre oiseau en l’air et passez entre les obstacles. Simple à comprendre, difficile à lâcher.',
+    accent: '#30b0c7',
+  },
+  {
+    id: 'sante',
+    name: 'Santé',
+    icon: santeIcon,
+    category: 'apps',
+    genre: 'Santé et forme',
+    subtitle: 'Votre santé, au même endroit',
+    description: 'Suivez votre état de santé. Application intégrée à After Phone.',
+    preinstalled: true,
+    accent: '#ff375f',
+  },
+]
+
+export const appById = (id) => CATALOG.find((app) => app.id === id)

@@ -1,0 +1,1737 @@
+
+/* =========================================
+   BUCKME — STYLES DE L'APPLICATION
+   ========================================= */
+
+.buckme-app-screen {
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 78px 20px 34px;
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background: #f8eee3;
+  color: #211b25;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  box-sizing: border-box;
+  scrollbar-width: none;
+}
+
+.buckme-app-screen::-webkit-scrollbar {
+  display: none;
+}
+
+/* =========================================
+   NAVIGATION ENTRE LES PAGES (façon iOS)
+   push : la page arrive depuis la droite
+   pop  : la page revient depuis la gauche
+   ========================================= */
+
+.buckme-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1 0 auto;
+  width: 100%;
+}
+
+.buckme-page-push {
+  animation: buckme-push 0.42s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+.buckme-page-pop {
+  animation: buckme-pop 0.42s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+@keyframes buckme-push {
+  from { transform: translateX(42%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@keyframes buckme-pop {
+  from { transform: translateX(-28%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buckme-page-push,
+  .buckme-page-pop {
+    animation: none;
+  }
+}
+
+.buckme-app-screen button,
+.buckme-app-screen input {
+  font: inherit;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* =========================================
+   EN-TÊTE ACCUEIL
+   ========================================= */
+
+.buckme-header {
+  position: relative;
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+}
+
+.buckme-header-left {
+  position: absolute;
+  top: 50%;
+  left: -6px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  transform: translateY(-50%);
+}
+
+.buckme-home-back {
+  width: 26px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #6420a2;
+  font-size: 36px;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.buckme-home-back:active,
+.buckme-account-back:active {
+  opacity: 0.45;
+  transform: translateX(-2px);
+}
+
+.buckme-logo-image {
+  display: block;
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+}
+
+.buckme-premium {
+  min-width: 120px;
+  padding: 8px 28px;
+  border-radius: 30px;
+  background: linear-gradient(110deg, #17121c 35%, #5b2296);
+  color: #fff;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+}
+
+.buckme-divider {
+  width: 100%;
+  height: 1px;
+  flex-shrink: 0;
+  margin-bottom: 14px;
+  background: rgba(38, 29, 42, 0.12);
+}
+
+/* =========================================
+   ILLUSTRATIONS DE L'ACCUEIL
+   Les PNG font 512×512 avec beaucoup de marge
+   transparente : on recadre sur la zone utile
+   pour que les visuels restent grands.
+   ========================================= */
+
+.buckme-home-visual {
+  position: relative;
+  display: block;
+  width: 100%;
+  flex-shrink: 0;
+  padding: 0;
+  margin: 0 0 12px;
+  border: none;
+  outline: none;
+  background: transparent;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.2s ease;
+}
+
+.buckme-home-visual img {
+  display: block;
+  max-width: none;
+  height: auto;
+  pointer-events: none;
+}
+
+/* Carte noire : zone utile ≈ x 13→499, y 130→380 */
+.buckme-home-card-image {
+  aspect-ratio: 486 / 250;
+  border-radius: 18px;
+}
+
+.buckme-home-card-image img {
+  width: 105.35%;
+  margin-left: -2.67%;
+  margin-top: -26.75%;
+}
+
+/* Carte beige : zone utile ≈ x 5→507, y 80→432 */
+.buckme-home-savings-image {
+  aspect-ratio: 502 / 352;
+  margin-bottom: 10px;
+  border-radius: 22px;
+}
+
+.buckme-home-savings-image img {
+  width: 101.99%;
+  margin-left: -1%;
+  margin-top: -15.94%;
+}
+
+.buckme-home-visual:active {
+  transform: scale(0.98);
+}
+
+.buckme-lock-badge {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  padding: 4px 10px;
+  border-radius: 20px;
+  background: rgba(23, 18, 28, 0.82);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.buckme-home-progress {
+  width: 68%;
+  flex-shrink: 0;
+  margin: 14px auto 24px;
+}
+
+.buckme-home-progress .buckme-savings-progress-track {
+  height: 8px;
+}
+
+/* =========================================
+   BOUTONS DE L'ACCUEIL
+   ========================================= */
+
+.buckme-family-account {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 0 17px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(38, 29, 42, 0.35);
+  border-radius: 30px;
+  background: transparent;
+  color: #211b25;
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.buckme-family-account:active {
+  background: rgba(100, 32, 162, 0.08);
+}
+
+.buckme-piggy {
+  font-size: 19px;
+  color: #211b25;
+}
+
+.buckme-benefits {
+  width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 13px;
+  border: 1px solid rgba(100, 32, 162, 0.2);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.35);
+  color: #211b25;
+  font-size: 15px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.buckme-benefits {
+  transition: transform 0.18s ease, background 0.18s ease;
+}
+
+.buckme-benefits:active {
+  transform: scale(0.98);
+  background: rgba(100, 32, 162, 0.08);
+}
+
+.buckme-account-back {
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.buckme-family-account {
+  transition: transform 0.18s ease, background 0.2s ease;
+}
+
+.buckme-family-account:active {
+  transform: scale(0.98);
+}
+
+.buckme-benefits-icon {
+  width: 42px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  background: #17121c;
+  color: #5a5260;
+  font-size: 16px;
+}
+
+.buckme-benefits-arrow {
+  margin-left: auto;
+  color: #6420a2;
+  font-size: 25px;
+}
+
+
+/* =========================================
+   EN-TÊTES DES PAGES INTERNES
+   ========================================= */
+
+.buckme-account-header {
+  width: 100%;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 23px;
+}
+
+.buckme-account-header h1 {
+  margin: 0;
+  color: #6420a2;
+  font-size: 23px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+.buckme-account-back {
+  width: 34px;
+  height: 38px;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: #6420a2;
+  font-size: 31px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+/* =========================================
+   COMPTE COURANT
+   ========================================= */
+
+.buckme-current-balance {
+  width: 100%;
+  padding: 21px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #17121c, #302039);
+  color: #fff;
+  box-shadow: 0 9px 22px rgba(32, 18, 43, 0.13);
+}
+
+.buckme-balance-label {
+  display: block;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+  margin-bottom: 7px;
+}
+
+.buckme-balance-amount {
+  color: #fff;
+  font-size: 31px;
+  font-weight: 700;
+  letter-spacing: -0.7px;
+  margin-bottom: 18px;
+}
+
+.buckme-account-number {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.buckme-account-number span {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 12px;
+}
+
+.buckme-account-number strong {
+  color: #fff;
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+
+/* Actions du compte */
+
+.buckme-account-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 17px 0 25px;
+}
+
+.buckme-transfer-button,
+.buckme-contacts-button {
+  min-height: 49px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 8px;
+  border-radius: 15px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.18s ease;
+}
+
+.buckme-transfer-button {
+  border: none;
+  background: #6420a2;
+  color: #fff;
+}
+
+.buckme-contacts-button {
+  border: 1px solid rgba(100, 32, 162, 0.25);
+  background: rgba(255, 255, 255, 0.45);
+  color: #6420a2;
+}
+
+.buckme-transfer-button:active,
+.buckme-contacts-button:active {
+  transform: scale(0.97);
+}
+
+/* Transactions */
+
+.buckme-transactions {
+  width: 100%;
+}
+
+.buckme-transactions-header {
+  margin-bottom: 17px;
+}
+
+.buckme-transactions-header h2 {
+  margin: 0;
+  color: #6420a2;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.buckme-empty-transactions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 17px;
+  border: 1px solid rgba(100, 32, 162, 0.12);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.3);
+  text-align: center;
+}
+
+.buckme-empty-icon {
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 13px;
+  border-radius: 15px;
+  background: rgba(100, 32, 162, 0.1);
+  color: #6420a2;
+  font-size: 21px;
+}
+
+.buckme-empty-transactions h3 {
+  margin: 0 0 9px;
+  color: #6420a2;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.buckme-empty-transactions p {
+  margin: 0;
+  color: #766d7b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   COMPTE ÉPARGNE
+   ========================================= */
+
+.buckme-savings-balance {
+  padding: 23px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, #17121c, #302039);
+  color: #fff;
+  box-shadow: 0 9px 22px rgba(32, 18, 43, 0.13);
+}
+
+.buckme-savings-label {
+  display: block;
+  margin-bottom: 8px;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 13px;
+}
+
+.buckme-savings-amount {
+  margin-bottom: 9px;
+  color: #fff;
+  font-size: 31px;
+  font-weight: 700;
+}
+
+.buckme-savings-description {
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 12px;
+}
+
+.buckme-savings-progress-card {
+  margin-top: 17px;
+  padding: 20px;
+  border: 1px solid rgba(100, 32, 162, 0.13);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.48);
+}
+
+.buckme-savings-progress-header {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 13px;
+  color: #6420a2;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.buckme-savings-progress-track {
+  width: 100%;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: rgba(100, 32, 162, 0.12);
+}
+
+.buckme-savings-progress-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #6420a2, #c58aff);
+  transition: width 0.3s ease;
+}
+
+.buckme-savings-goal {
+  margin-top: 12px;
+  color: #766d7b;
+  font-size: 12px;
+}
+
+/* Verrouillage / dépôt */
+
+.buckme-savings-locked {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 17px;
+  padding: 16px;
+  border: 1px dashed rgba(100, 32, 162, 0.35);
+  border-radius: 18px;
+  background: rgba(100, 32, 162, 0.06);
+}
+
+.buckme-savings-locked-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #17121c;
+  font-size: 17px;
+}
+
+.buckme-savings-locked strong {
+  display: block;
+  margin-bottom: 4px;
+  color: #6420a2;
+  font-size: 14px;
+}
+
+.buckme-savings-locked p {
+  margin: 0;
+  color: #766d7b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.buckme-savings-deposit {
+  margin-top: 17px;
+}
+
+.buckme-savings-security {
+  margin-top: 18px;
+  padding: 21px;
+  border: 1px solid rgba(100, 32, 162, 0.13);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.35);
+}
+
+.buckme-savings-security-icon {
+  margin-bottom: 10px;
+  color: #6420a2;
+  font-size: 22px;
+}
+
+.buckme-savings-security h2 {
+  margin: 0 0 9px;
+  color: #6420a2;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.buckme-savings-security p {
+  margin: 0;
+  color: #766d7b;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   VIREMENT — SAISIE DU MONTANT
+   ========================================= */
+
+.buckme-transfer-amount-section {
+  padding: 20px;
+  border: 1px solid rgba(100, 32, 162, 0.13);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.buckme-transfer-label {
+  display: block;
+  margin-bottom: 20px;
+  color: #6420a2;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.buckme-transfer-amount-display {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  min-height: 65px;
+  padding: 12px 0;
+  border-bottom: 1px solid rgba(100, 32, 162, 0.15);
+}
+
+.buckme-transfer-amount {
+  max-width: 85%;
+  overflow: hidden;
+  color: #6420a2;
+  font-size: 39px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  text-overflow: ellipsis;
+}
+
+.buckme-transfer-currency {
+  color: #6420a2;
+  font-size: 22px;
+  font-weight: 600;
+}
+
+.buckme-transfer-source {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 17px;
+}
+
+.buckme-transfer-source-icon {
+  width: 39px;
+  height: 39px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: #17121c;
+  color: #c58aff;
+  font-size: 18px;
+}
+
+.buckme-transfer-source div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.buckme-transfer-source strong {
+  color: #34283d;
+  font-size: 13px;
+}
+
+.buckme-transfer-source span:not(.buckme-transfer-source-icon) {
+  color: #837989;
+  font-size: 11px;
+}
+
+/* Clavier numérique */
+
+.buckme-transfer-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin: 20px 0;
+}
+
+.buckme-key {
+  min-height: 52px;
+  border: 1px solid rgba(100, 32, 162, 0.12);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.62);
+  color: #6420a2;
+  font-size: 20px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.buckme-key:active {
+  transform: scale(0.95);
+  background: rgba(100, 32, 162, 0.12);
+}
+
+.buckme-key-delete {
+  background: rgba(100, 32, 162, 0.08);
+  font-size: 18px;
+}
+
+/* Bouton continuer */
+
+.buckme-transfer-continue {
+  width: 100%;
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 18px;
+  border: none;
+  border-radius: 15px;
+  background: #6420a2;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.buckme-transfer-continue:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.buckme-transfer-continue:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.buckme-transfer-continue span {
+  font-size: 20px;
+}
+
+/* =========================================
+   DESTINATAIRE
+   ========================================= */
+
+.buckme-recipient-intro {
+  margin-bottom: 20px;
+}
+
+.buckme-recipient-intro h2 {
+  margin: 0 0 8px;
+  color: #6420a2;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.buckme-recipient-intro p {
+  margin: 0;
+  color: #837989;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.buckme-recipient-option {
+  width: 100%;
+  min-height: 78px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px;
+  margin-bottom: 12px;
+  border: 1px solid rgba(100, 32, 162, 0.16);
+  border-radius: 19px;
+  background: rgba(255, 255, 255, 0.48);
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.buckme-recipient-option:active {
+  transform: scale(0.98);
+  background: rgba(100, 32, 162, 0.08);
+}
+
+.buckme-recipient-icon {
+  width: 45px;
+  height: 45px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 14px;
+  background: #17121c;
+  color: #c58aff;
+  font-size: 20px;
+}
+
+.buckme-recipient-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.buckme-recipient-text strong {
+  color: #6420a2;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.buckme-recipient-text span {
+  color: #837989;
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.buckme-recipient-arrow {
+  margin-left: auto;
+  color: #6420a2;
+  font-size: 25px;
+}
+
+.buckme-recipient-input-card {
+  margin-top: 13px;
+  padding: 18px;
+  border: 1px solid rgba(100, 32, 162, 0.15);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.48);
+}
+
+.buckme-recipient-input-card label {
+  display: block;
+  margin-bottom: 11px;
+  color: #6420a2;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.buckme-recipient-input-card input {
+  display: block;
+  width: 100%;
+  min-height: 47px;
+  padding: 12px 14px;
+  border: 1px solid rgba(100, 32, 162, 0.2);
+  border-radius: 13px;
+  outline: none;
+  background: #fff;
+  color: #30243a;
+  font-size: 13px;
+}
+
+.buckme-recipient-input-card input::placeholder {
+  color: #aaa1b0;
+}
+
+.buckme-recipient-input-card input:focus {
+  border-color: #6420a2;
+  box-shadow: 0 0 0 3px rgba(100, 32, 162, 0.08);
+}
+
+.buckme-recipient-input-card .buckme-transfer-continue {
+  margin-top: 15px;
+}
+
+.buckme-recipient-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 18px;
+  padding: 27px 19px;
+  border: 1px solid rgba(100, 32, 162, 0.13);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.35);
+  text-align: center;
+}
+
+.buckme-recipient-placeholder h3 {
+  margin: 0 0 9px;
+  color: #6420a2;
+  font-size: 15px;
+}
+
+.buckme-recipient-placeholder p {
+  margin: 0;
+  color: #837989;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* =========================================
+   ADAPTATION AUX PETITS ÉCRANS
+   ========================================= */
+
+@media (max-width: 380px) {
+  .buckme-app-screen {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .buckme-account-header h1 {
+    font-size: 21px;
+  }
+
+  .buckme-transfer-amount {
+    font-size: 34px;
+  }
+
+  .buckme-key {
+    min-height: 48px;
+  }
+
+  .buckme-account-actions {
+    gap: 7px;
+  }
+
+  .buckme-transfer-button,
+  .buckme-contacts-button {
+    font-size: 11px;
+  }
+}
+
+
+
+/* =========================================
+   COMPLÉMENTS — PARCOURS COMPLETS
+   (virement, contacts, épargne, avantages)
+   ========================================= */
+
+/* Pastille Premium cliquable */
+button.buckme-premium {
+  border: none;
+  cursor: pointer;
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+button.buckme-premium:active {
+  transform: scale(0.95);
+  filter: brightness(1.2);
+}
+
+/* En-têtes des pages internes */
+.buckme-account-back {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: 4px;
+}
+
+.buckme-header-right {
+  margin-left: auto;
+}
+
+.buckme-header-action {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 0 2px;
+  border: none;
+  border-radius: 50%;
+  background: #6420a2;
+  color: #fff;
+  font-size: 22px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.buckme-header-action:active {
+  transform: scale(0.9);
+}
+
+/* Numéro de compte copiable */
+button.buckme-account-number {
+  width: 100%;
+  margin: 0;
+  padding: 13px 0 0;
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Messages de formulaire */
+.buckme-form-error {
+  margin: 12px 0 0;
+  color: #c0263b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.buckme-form-hint {
+  margin: 8px 0 0;
+  color: #837989;
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.buckme-center {
+  text-align: center;
+}
+
+.buckme-label-spaced {
+  margin-top: 14px;
+}
+
+.buckme-recipient-input-card label.buckme-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px 0 0;
+  color: #332b36;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.buckme-recipient-input-card .buckme-checkbox input {
+  width: 18px;
+  min-height: 0;
+  height: 18px;
+  padding: 0;
+  accent-color: #6420a2;
+}
+
+.buckme-section-spaced {
+  margin-top: 22px;
+}
+
+/* Sélecteur à deux onglets */
+.buckme-segmented {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 14px;
+  border-radius: 14px;
+  background: rgba(100, 32, 162, 0.08);
+}
+
+.buckme-segmented button {
+  min-height: 36px;
+  border: none;
+  border-radius: 11px;
+  background: transparent;
+  color: #6420a2;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, box-shadow 0.2s ease;
+}
+
+.buckme-segmented button.is-active {
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(32, 18, 43, 0.1);
+}
+
+/* Avatars et listes de contacts */
+.buckme-avatar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #17121c, #5b2296);
+  color: #fff;
+  font-weight: 700;
+}
+
+.buckme-contact-list {
+  margin: 0 0 14px;
+  padding: 0;
+  list-style: none;
+  border: 1px solid rgba(100, 32, 162, 0.13);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.5);
+  overflow: hidden;
+}
+
+.buckme-contact-list li + li {
+  border-top: 1px solid rgba(100, 32, 162, 0.08);
+}
+
+.buckme-contact-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 13px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.buckme-contact-row:active {
+  background: rgba(100, 32, 162, 0.08);
+}
+
+.buckme-contact-text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.buckme-contact-text strong {
+  overflow: hidden;
+  color: #211b25;
+  font-size: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.buckme-contact-text span {
+  color: #837989;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+}
+
+.buckme-outline-button {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 14px;
+  border: 1px solid rgba(100, 32, 162, 0.3);
+  border-radius: 15px;
+  background: transparent;
+  color: #6420a2;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease;
+}
+
+.buckme-outline-button:active {
+  transform: scale(0.98);
+  background: rgba(100, 32, 162, 0.06);
+}
+
+.buckme-contact-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  margin: 6px 0 24px;
+  text-align: center;
+}
+
+.buckme-contact-hero h2 {
+  margin: 8px 0 0;
+  color: #211b25;
+  font-size: 21px;
+}
+
+.buckme-contact-hero span {
+  color: #6420a2;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 1px;
+}
+
+.buckme-contact-hero small {
+  color: #837989;
+  font-size: 12px;
+}
+
+.buckme-text-danger {
+  margin: 16px auto 0;
+  padding: 8px;
+  border: none;
+  background: transparent;
+  color: #c0263b;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.buckme-confirm-delete {
+  margin-top: 16px;
+  padding: 14px;
+  border-radius: 16px;
+  background: rgba(192, 38, 59, 0.07);
+  text-align: center;
+  animation: buckme-fade-up 0.25s ease both;
+}
+
+.buckme-confirm-delete p {
+  margin: 0 0 12px;
+  color: #332b36;
+  font-size: 13px;
+}
+
+.buckme-confirm-delete div {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.buckme-confirm-delete button {
+  min-height: 40px;
+  border: none;
+  border-radius: 12px;
+  background: #fff;
+  color: #332b36;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.buckme-confirm-delete button.is-danger {
+  background: #c0263b;
+  color: #fff;
+}
+
+/* Historique des transactions */
+.buckme-tx-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid rgba(100, 32, 162, 0.12);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.45);
+  overflow: hidden;
+}
+
+.buckme-tx {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 13px;
+  animation: buckme-fade-up 0.3s ease both;
+}
+
+.buckme-tx + .buckme-tx {
+  border-top: 1px solid rgba(100, 32, 162, 0.07);
+}
+
+.buckme-tx-icon {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #17121c;
+  color: #c58aff;
+  font-size: 15px;
+}
+
+.buckme-tx-icon-savings_deposit {
+  background: #f6e2b8;
+}
+
+.buckme-tx-icon-test_credit,
+.buckme-tx-icon-transfer_in {
+  background: rgba(31, 145, 90, 0.14);
+  color: #1f915a;
+}
+
+.buckme-tx-text {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.buckme-tx-text strong {
+  overflow: hidden;
+  color: #211b25;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.buckme-tx-text span {
+  overflow: hidden;
+  color: #837989;
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.buckme-tx-amount {
+  flex-shrink: 0;
+  color: #211b25;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.buckme-tx-amount.buckme-tx-plus {
+  color: #1f915a;
+}
+
+/* Récapitulatif du virement */
+.buckme-review-amount {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 4px 0 18px;
+}
+
+.buckme-review-amount span {
+  color: #837989;
+  font-size: 13px;
+}
+
+.buckme-review-amount strong {
+  color: #6420a2;
+  font-size: 36px;
+  letter-spacing: -1px;
+}
+
+.buckme-review-card {
+  padding: 4px 16px;
+  border: 1px solid rgba(100, 32, 162, 0.13);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.buckme-review-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 0;
+}
+
+.buckme-review-row + .buckme-review-row {
+  border-top: 1px solid rgba(100, 32, 162, 0.08);
+}
+
+.buckme-review-row > span {
+  color: #837989;
+  font-size: 13px;
+}
+
+.buckme-review-row div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 0;
+  text-align: right;
+}
+
+.buckme-review-row strong {
+  color: #211b25;
+  font-size: 14px;
+}
+
+.buckme-review-row small {
+  color: #837989;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+}
+
+.buckme-review-note {
+  margin: 14px 0 16px;
+}
+
+.buckme-confirm {
+  margin-top: auto;
+}
+
+.buckme-confirm.is-sending:disabled {
+  opacity: 0.85;
+  cursor: progress;
+}
+
+.buckme-spinner {
+  width: 17px;
+  height: 17px;
+  border: 2.5px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: buckme-spin 0.8s linear infinite;
+}
+
+@keyframes buckme-spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Virement envoyé */
+.buckme-done {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-bottom: 30px;
+  text-align: center;
+}
+
+.buckme-done-check {
+  width: 92px;
+  height: 92px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 10px;
+  border-radius: 50%;
+  background: #6420a2;
+  color: #fff;
+  animation: buckme-pop-in 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.buckme-done-check path {
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: buckme-draw 0.4s 0.25s ease forwards;
+}
+
+.buckme-done h2 {
+  margin: 0;
+  color: #211b25;
+  font-size: 21px;
+}
+
+.buckme-done-amount {
+  color: #6420a2;
+  font-size: 32px;
+}
+
+.buckme-done p {
+  margin: 0 0 24px;
+  color: #837989;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+@keyframes buckme-pop-in {
+  from { transform: scale(0.4); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+@keyframes buckme-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes buckme-fade-up {
+  from { transform: translateY(6px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* Paliers d'épargne */
+.buckme-tiers {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.buckme-tiers li {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  color: #a39aa8;
+  font-size: 9.5px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.buckme-tier-dot {
+  width: 20px;
+  height: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid rgba(100, 32, 162, 0.2);
+  border-radius: 50%;
+  color: #fff;
+  font-size: 11px;
+}
+
+.buckme-tiers li.is-done {
+  color: #6420a2;
+}
+
+.buckme-tiers li.is-done .buckme-tier-dot {
+  border-color: #6420a2;
+  background: #6420a2;
+}
+
+.buckme-tiers li.is-next {
+  color: #211b25;
+}
+
+.buckme-tiers li.is-next .buckme-tier-dot {
+  border-color: #6420a2;
+}
+
+/* Outils de test (temporaires) */
+.buckme-test-tools {
+  margin-top: 22px;
+  padding: 10px 14px;
+  border: 1px dashed rgba(100, 32, 162, 0.3);
+  border-radius: 14px;
+  color: #837989;
+  font-size: 12px;
+}
+
+.buckme-test-tools summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.buckme-test-tools div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.buckme-test-tools button {
+  min-height: 38px;
+  border: none;
+  border-radius: 11px;
+  background: rgba(100, 32, 162, 0.1);
+  color: #6420a2;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* Avantages Premium */
+.buckme-premium-card {
+  cursor: default;
+}
+
+.buckme-premium-status {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.buckme-premium-status div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border: 1px solid rgba(100, 32, 162, 0.13);
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.buckme-premium-status span {
+  color: #837989;
+  font-size: 11px;
+}
+
+.buckme-premium-status strong {
+  overflow: hidden;
+  color: #211b25;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.buckme-perks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.buckme-perks li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 0;
+  animation: buckme-fade-up 0.35s ease both;
+}
+
+.buckme-perks li + li {
+  border-top: 1px solid rgba(100, 32, 162, 0.08);
+}
+
+.buckme-perk-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #17121c;
+  font-size: 17px;
+}
+
+.buckme-perks strong {
+  display: block;
+  margin-bottom: 3px;
+  color: #6420a2;
+  font-size: 14px;
+}
+
+.buckme-perks p {
+  margin: 0;
+  color: #766d7b;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .buckme-tx,
+  .buckme-perks li,
+  .buckme-done-check,
+  .buckme-confirm-delete {
+    animation: none;
+  }
+
+  .buckme-done-check path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+.buckme-contact-hero .buckme-avatar,
+.buckme-contact-text .buckme-avatar {
+  color: #fff;
+  letter-spacing: 0;
+}
+
+/* =========================================
+   PLAFOND DU COMPTE COURANT (500 000 $)
+   ========================================= */
+
+.buckme-ceiling {
+  margin-top: 13px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(255, 255, 255, 0.16);
+}
+
+.buckme-ceiling-text {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 7px;
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 12px;
+}
+
+.buckme-ceiling-text span:last-child {
+  color: #fff;
+  font-weight: 600;
+}
+
+.buckme-ceiling-track {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.buckme-ceiling-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #8f4bd6, #c58aff);
+  transition: width 0.4s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.buckme-ceiling-fill.is-full {
+  background: linear-gradient(90deg, #ff8a5c, #ff453a);
+}
+
+.buckme-ceiling p {
+  margin: 8px 0 0;
+  color: #ffb4ad;
+  font-size: 11px;
+}
+
+/* Écran d'attente / compte pas encore ouvert par un banquier */
+.buckme-gate {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  margin: 40px 18px 0;
+  padding: 26px 20px;
+}
+.buckme-gate h2 {
+  margin: 6px 0 2px;
+  font-size: 18px;
+}
+.buckme-gate p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  opacity: 0.8;
+}
+.buckme-gate strong {
+  margin-top: 6px;
+  font-size: 18px;
+  letter-spacing: 1px;
+}

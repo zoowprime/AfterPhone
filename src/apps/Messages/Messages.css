@@ -1,0 +1,655 @@
+/* =========================================
+   MESSAGES — STYLES DE L'APPLICATION
+   Inspiration messagerie moderne : liste claire, discussion sur
+   fond beige à motifs « doodle », bulles vertes pour mes messages.
+   ========================================= */
+
+.ms-app {
+  --ms-accent: #17a37a;
+  --ms-accent-dark: #0f8a66;
+  --ms-blue: #007aff;
+  --ms-red: #ff3b30;
+  --ms-gray: #8e8e93;
+  --ms-bg-grouped: #f2f2f7;
+  --ms-separator: rgba(60, 60, 67, 0.16);
+  --ms-wall: #efe7dc;
+  --ms-mine: #d6f5e3;
+  --ms-theirs: #fff;
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  letter-spacing: -0.2px;
+}
+
+/* Règles de base sans priorité (:where) pour que les classes gagnent */
+:where(.ms-app) button,
+:where(.ms-app) input {
+  font: inherit;
+  color: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+:where(.ms-app) button {
+  border: 0;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+}
+.ms-app button:disabled { cursor: default; opacity: 0.4; }
+:where(.ms-app) input { border: 0; outline: 0; background: transparent; min-width: 0; }
+
+/* ---------- Zones ---------- */
+
+.ms-body { position: relative; flex: 1; min-height: 0; }
+
+.ms-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  padding-top: 54px;
+  scrollbar-width: none;
+}
+.ms-scroll::-webkit-scrollbar { display: none; }
+.ms-scroll.is-grouped { background: var(--ms-bg-grouped); }
+
+.ms-tab { min-height: 100%; padding: 0 16px 40px; }
+
+.ms-nav-row {
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.ms-large-title { margin: 0 0 10px; font-size: 34px; font-weight: 700; letter-spacing: -0.8px; }
+
+.ms-icon-button,
+.ms-text-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--ms-accent) !important;
+  font-size: 17px;
+}
+.ms-text-button.is-bold { font-weight: 600; }
+.ms-text-button.is-small { font-size: 14px; }
+.ms-text-button.is-danger { color: var(--ms-red) !important; }
+
+.ms-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  margin-bottom: 8px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: rgba(118, 118, 128, 0.12);
+  color: var(--ms-gray);
+}
+.ms-search input { flex: 1; font-size: 17px; color: #000; }
+.ms-search input::-webkit-search-cancel-button { display: none; }
+
+.ms-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 70px 18px 0;
+  text-align: center;
+  color: var(--ms-gray);
+}
+.ms-empty p { margin: 0; font-size: 20px; font-weight: 600; color: #3c3c43; }
+.ms-empty span { font-size: 14px; line-height: 1.35; }
+
+.ms-pill-button {
+  margin-top: 14px;
+  padding: 10px 20px !important;
+  border-radius: 22px;
+  background: var(--ms-accent) !important;
+  color: #fff !important;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+/* ---------- Avatar ---------- */
+
+.ms-avatar {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: linear-gradient(180deg, #b5bac4, #8f949f);
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.ms-avatar.is-group { background: linear-gradient(180deg, #4fc59d, var(--ms-accent-dark)); }
+.ms-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---------- Liste des discussions ---------- */
+
+.ms-list { list-style: none; margin: 0; padding: 0; }
+
+.ms-chat-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0 !important;
+  text-align: left;
+}
+.ms-chat-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  align-self: stretch;
+  justify-content: center;
+  padding-bottom: 8px;
+  border-bottom: 0.5px solid var(--ms-separator);
+}
+li:last-child .ms-chat-row-text { border-bottom: 0; }
+
+.ms-chat-row-top,
+.ms-chat-row-bottom { display: flex; align-items: center; gap: 8px; }
+
+.ms-chat-row-name {
+  flex: 1;
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ms-chat-row-time { flex: 0 0 auto; font-size: 14px; color: var(--ms-gray); }
+.ms-chat-row-time.is-unread { color: var(--ms-accent); font-weight: 600; }
+
+.ms-chat-row-preview {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  font-size: 15px;
+  line-height: 1.3;
+  color: var(--ms-gray);
+}
+
+.ms-badge {
+  flex: 0 0 auto;
+  min-width: 21px;
+  height: 21px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: var(--ms-accent);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 21px;
+  text-align: center;
+}
+
+.ms-ticks { display: inline-flex; margin-right: 3px; vertical-align: -1px; color: var(--ms-gray); }
+.ms-ticks.is-delivered { color: #3497f9; }
+
+/* ---------- Pages qui glissent (comme l'app Téléphone) ---------- */
+
+.ms-page {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  background: #fff;
+  animation: ms-push 0.42s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.ms-page.is-leaving { animation: ms-pop-out 0.32s cubic-bezier(0.4, 0, 0.2, 1) both; }
+.ms-page + .ms-page { z-index: 6; }
+
+@keyframes ms-push {
+  from { transform: translateX(42%); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+@keyframes ms-pop-out {
+  from { transform: translateX(0); opacity: 1; }
+  to { transform: translateX(42%); opacity: 0; }
+}
+
+/* ---------- Discussion ---------- */
+
+.ms-chat {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--ms-wall);
+}
+
+.ms-chat-header {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 54px 12px 8px 6px;
+  border-bottom: 0.5px solid var(--ms-separator);
+  background: rgba(248, 248, 248, 0.96);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+.ms-back {
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  padding: 6px 2px !important;
+  color: var(--ms-accent) !important;
+}
+.ms-back-count { font-size: 16px; font-weight: 500; }
+
+.ms-chat-header-who {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+}
+.ms-chat-header-text { min-width: 0; display: flex; flex-direction: column; }
+.ms-chat-header-name {
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.ms-chat-header-sub {
+  overflow: hidden;
+  font-size: 12.5px;
+  color: var(--ms-gray);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.ms-chat-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 10px 10px 12px;
+  background-size: 240px 240px;
+  scrollbar-width: none;
+}
+.ms-chat-scroll::-webkit-scrollbar { display: none; }
+
+.ms-chat-notice {
+  max-width: 86%;
+  margin: 2px auto 10px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: #fff3c4;
+  color: #5c4a12;
+  font-size: 12px;
+  line-height: 1.35;
+  text-align: center;
+}
+
+.ms-day,
+.ms-system {
+  width: fit-content;
+  max-width: 86%;
+  margin: 10px auto;
+  padding: 4px 10px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.92);
+  box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.08);
+  color: #54656f;
+  font-size: 12.5px;
+  text-align: center;
+}
+.ms-day { font-weight: 500; }
+.ms-day::first-letter { text-transform: uppercase; }
+.ms-system { background: rgba(225, 245, 254, 0.95); }
+
+.ms-bubble-row { display: flex; margin-bottom: 2px; padding: 0 8px; }
+.ms-bubble-row.is-mine { justify-content: flex-end; }
+.ms-bubble-row.is-last { margin-bottom: 8px; }
+
+.ms-bubble {
+  position: relative;
+  max-width: 78%;
+  padding: 6px 8px 7px 9px;
+  border-radius: 10px;
+  background: var(--ms-theirs);
+  box-shadow: 0 1px 0.5px rgba(0, 0, 0, 0.13);
+  font-size: 15.5px;
+  line-height: 1.32;
+  animation: ms-bubble-in 0.22s ease-out both;
+}
+.is-mine .ms-bubble { background: var(--ms-mine); }
+
+/* Petite queue de bulle, côté expéditeur */
+.ms-bubble.has-tail { border-top-left-radius: 0; }
+.is-mine .ms-bubble.has-tail { border-top-left-radius: 10px; border-top-right-radius: 0; }
+.ms-bubble.has-tail::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -7px;
+  width: 8px;
+  height: 11px;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 100% 100%);
+}
+.is-mine .ms-bubble.has-tail::before {
+  left: auto;
+  right: -7px;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+@keyframes ms-bubble-in {
+  from { opacity: 0; transform: translateY(6px) scale(0.98); }
+  to { opacity: 1; transform: none; }
+}
+
+.ms-bubble-sender { display: block; margin-bottom: 1px; font-size: 13px; font-weight: 600; }
+.ms-bubble-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* L'heure se cale en bas à droite, sans chevaucher le texte */
+.ms-bubble-meta {
+  float: right;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin: 8px 0 -4px 10px;
+  font-size: 11px;
+  color: #667781;
+  white-space: nowrap;
+}
+.ms-bubble-meta .ms-ticks { margin: 0; }
+
+/* ---------- Barre de saisie ---------- */
+
+.ms-composer {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px 32px;
+  background: rgba(246, 246, 246, 0.97);
+  border-top: 0.5px solid var(--ms-separator);
+}
+.ms-composer-input {
+  flex: 1;
+  height: 36px;
+  padding: 0 14px !important;
+  border: 0.5px solid rgba(0, 0, 0, 0.12) !important;
+  border-radius: 18px;
+  background: #fff !important;
+  font-size: 16px;
+}
+.ms-send {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--ms-accent) !important;
+  color: #fff !important;
+  transition: transform 0.15s ease, opacity 0.2s ease;
+}
+.ms-send:not(:disabled):active { transform: scale(0.9); }
+
+/* ---------- Infos discussion ---------- */
+
+.ms-info { min-height: 100%; padding: 0 16px 40px; }
+.ms-info .ms-nav-row { margin-left: -6px; }
+
+.ms-info-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 0 6px;
+  text-align: center;
+}
+.ms-info-name { margin: 8px 0 0; font-size: 24px; font-weight: 600; }
+.ms-info-name-input {
+  width: 100%;
+  margin-top: 8px;
+  padding: 2px 6px !important;
+  border-radius: 8px;
+  font-size: 24px;
+  font-weight: 600;
+  text-align: center;
+}
+.ms-info-name-input:focus { background: #fff !important; }
+.ms-info-sub { margin: 0; font-size: 15px; color: var(--ms-gray); }
+
+.ms-section-label {
+  margin: 22px 0 6px 14px;
+  font-size: 13px;
+  color: var(--ms-gray);
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+.ms-hint { margin: 4px 14px 0; font-size: 13px; color: var(--ms-gray); }
+
+.ms-list-inset { border-radius: 12px; overflow: hidden; background: #fff; }
+
+.ms-pick-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 7px 14px !important;
+  border-bottom: 0.5px solid var(--ms-separator) !important;
+  text-align: left;
+}
+li:last-child > .ms-pick-row,
+.ms-pick-row.is-static:last-child { border-bottom: 0 !important; }
+.ms-pick-row.is-danger { color: var(--ms-red); }
+
+.ms-pick-text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 17px; }
+.ms-pick-text small { font-size: 13px; color: var(--ms-gray); }
+.ms-pick-text .is-accent { color: var(--ms-accent); }
+
+.ms-round-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #e3f6ef;
+  color: var(--ms-accent);
+}
+.ms-check { display: flex; color: var(--ms-accent); }
+
+.ms-danger-list { margin-top: 26px; }
+.ms-confirm {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 0 14px;
+  font-size: 15px;
+}
+.ms-confirm span { flex: 1; }
+
+.ms-inline-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 12px;
+  background: #fff;
+}
+.ms-inline-form input { flex: 1; height: 36px; font-size: 17px; }
+.ms-inline-form .ms-text-button { font-size: 15px; }
+
+/* ---------- Champ numéro 555 ---------- */
+
+.ms-number-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: 52px;
+  padding: 0 14px;
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ms-gray);
+}
+.ms-number-prefix { font-size: 19px; font-weight: 500; color: var(--ms-gray); }
+.ms-number-field input {
+  flex: 1;
+  font-size: 19px;
+  font-weight: 500;
+  letter-spacing: 1px;
+  color: #000;
+}
+
+/* ---------- Groupe : nom + participants choisis ---------- */
+
+.ms-group-name {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 6px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #fff;
+}
+.ms-group-name-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: #e3f6ef;
+  color: var(--ms-accent);
+}
+.ms-group-name input { flex: 1; font-size: 18px; }
+
+.ms-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.ms-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px 3px 3px !important;
+  border-radius: 16px;
+  background: #fff !important;
+  box-shadow: 0 0 0 0.5px var(--ms-separator);
+  font-size: 14px;
+}
+.ms-chip svg:last-child { color: var(--ms-gray); }
+
+/* ---------- Feuilles (montent du bas) ---------- */
+
+.ms-sheet-layer {
+  position: absolute;
+  z-index: 20;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.ms-sheet-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  animation: ms-fade-in 0.3s ease both;
+}
+.ms-sheet-layer.is-closing .ms-sheet-backdrop { animation: ms-fade-out 0.3s ease both; }
+
+.ms-sheet {
+  position: relative;
+  height: calc(100% - 52px);
+  overflow: hidden;
+  border-radius: 12px 12px 0 0;
+  background: var(--ms-bg-grouped);
+  animation: ms-sheet-up 0.42s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+.ms-sheet-layer.is-closing .ms-sheet {
+  animation: ms-sheet-down 0.3s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+@keyframes ms-sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+@keyframes ms-sheet-down { from { transform: translateY(0); } to { transform: translateY(100%); } }
+@keyframes ms-fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes ms-fade-out { from { opacity: 1; } to { opacity: 0; } }
+
+.ms-sheet-body { height: 100%; display: flex; flex-direction: column; }
+
+.ms-sheet-header {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  height: 54px;
+  padding: 0 14px;
+}
+.ms-sheet-header > :first-child { justify-self: start; }
+.ms-sheet-header > :last-child { justify-self: end; }
+.ms-sheet-header .ms-text-button { font-size: 16px; }
+.ms-sheet-title { font-size: 17px; font-weight: 600; }
+
+.ms-sheet-scroll {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0 16px 40px;
+  scrollbar-width: none;
+}
+.ms-sheet-scroll::-webkit-scrollbar { display: none; }
+.ms-sheet-scroll > .ms-list-inset:first-child { margin-top: 4px; }
+
+/* ---------- Bulle d'info temporaire ---------- */
+
+.ms-toast {
+  position: absolute;
+  z-index: 40;
+  top: 58px;
+  left: 50%;
+  max-width: 86%;
+  padding: 9px 16px;
+  border-radius: 20px;
+  background: rgba(30, 30, 32, 0.88);
+  color: #fff;
+  font-size: 14px;
+  text-align: center;
+  animation: ms-toast 2.4s ease both;
+}
+@keyframes ms-toast {
+  0% { opacity: 0; transform: translate(-50%, -10px); }
+  10%, 85% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, -6px); }
+}
+
+/* ---------- Mobile / accessibilité ---------- */
+
+@media (max-width: 600px) {
+  .ms-composer { padding-bottom: 24px; }
+  .ms-chat-header { padding-top: 50px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ms-page,
+  .ms-page.is-leaving,
+  .ms-sheet,
+  .ms-sheet-layer.is-closing .ms-sheet,
+  .ms-bubble { animation-duration: 0.01s; }
+}
