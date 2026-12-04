@@ -717,18 +717,6 @@
 
 .ph-airdrop-help { margin: 14px 0 0; font-size: 14px; color: var(--ph-gray); }
 
-.ph-sim-note {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  margin: 34px 0 0;
-  padding: 10px 14px;
-  border-radius: 12px;
-  background: rgba(255, 204, 0, 0.18);
-  font-size: 12px;
-  color: #6b5a00;
-}
 
 /* ---------- Alerte AirDrop reçue ---------- */
 
@@ -1012,3 +1000,52 @@
 .ph-action-group button:last-child { border-bottom: 0 !important; }
 .ph-action-group button.is-danger { color: var(--ph-red) !important; }
 .ph-action-group button.is-bold { font-weight: 600; }
+
+/* ---------- Appel par-dessus tout le téléphone (CallOverlay) ---------- */
+
+.ph-call-layer {
+  /* au-dessus de l'écran verrouillé et des bannières, sous la barre d'état */
+  z-index: 38;
+  background: transparent;
+}
+
+/* Appel entrant : Refuser / Accepter */
+.ph-call-incoming-space { flex: 1; }
+
+.ph-call-answer-row {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 280px;
+}
+
+.ph-call-round {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  color: #fff !important;
+  font-size: 14px;
+}
+
+.ph-accept {
+  width: 76px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--ph-green);
+  color: #fff;
+  animation: ph-accept-pulse 1.4s ease-in-out infinite;
+}
+
+@keyframes ph-accept-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(52, 199, 89, 0.55); }
+  50% { box-shadow: 0 0 0 14px rgba(52, 199, 89, 0); }
+}
+
+@media (max-width: 380px) {
+  .ph-accept { width: 68px; height: 68px; }
+}

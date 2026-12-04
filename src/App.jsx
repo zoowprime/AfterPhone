@@ -25,7 +25,11 @@ import FaceId from './system/FaceId'
 import Onboarding from './system/Onboarding'
 import LoginScreen from './system/LoginScreen'
 import { checkSession, onAuthChange } from './system/api'
-import { startBuckmeSync, stopBuckmeSync } from './apps/Buckme/buckmeService'
+import { onLive, startLive, stopLive } from './system/live'
+import { loadBuckme, startBuckmeSync, stopBuckmeSync } from './apps/Buckme/buckmeService'
+import { loadPro } from './apps/BuckmePro/buckmeProService'
+import CallOverlay from './apps/Phone/CallOverlay'
+import { openChatWith } from './apps/Messages/messagesService'
 import {
   checkPasscode,
   clearNotifications,
@@ -37,7 +41,6 @@ import {
   hasPasscode,
   isSetupDone,
   isSilent,
-  notify,
   onSystemChange,
   setSilent,
   setTheme,
@@ -69,13 +72,6 @@ const ISLAND_ICONS = {
   bell: 'M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20.5a2.2 2.2 0 0 0 4 0',
   bellOff: 'M6 16V11a6 6 0 0 1 9.5-4.9M18 10.5V16l1.5 2h-15M10 20.5a2.2 2.2 0 0 0 4 0M3.5 3.5l17 17',
 }
-
-const TEST_NOTIFS = [
-  { app: 'messages', title: 'Maman', body: 'Tu rentres à quelle heure ce soir ?' },
-  { app: 'snapmatic', title: 'sunset.riley', body: 'A aimé votre publication' },
-  { app: 'buckme', title: 'Virement reçu', body: '250,00 $ de Lucas Bernard' },
-  { app: 'phone', title: 'Appel manqué', body: '555-0142' },
-]
 
 function App() {
   /* ---------- Connexion Discord (serveur AfterBot) ---------- */
@@ -112,11 +108,21 @@ function App() {
       document.removeEventListener('visibilitychange', recheck)
     }
   }, [auth, check])
-  // Une fois connecté : Buckme se met à jour tout seul (virements reçus)
+  // Une fois connecté : liaison en direct avec le serveur (messages, appels,
+  // AirDrop, Snapmatic) et Buckme à jour tout seul (virements reçus)
   useEffect(() => {
     if (auth !== 'in') return undefined
     startBuckmeSync()
-    return stopBuckmeSync
+    startLive()
+    const offBank = onLive('bank', () => {
+      loadBuckme().catch(() => {})
+      loadPro().catch(() => {})
+    })
+    return () => {
+      offBank()
+      stopLive()
+      stopBuckmeSync()
+    }
   }, [auth])
 
   /* ---------- Système : thème, premier lancement, verrouillage ---------- */
@@ -151,7 +157,9 @@ function App() {
   // Une app sombre (ex. écran d'appel) peut demander une barre d'état blanche
   const [appStatusLight, setAppStatusLight] = useState(false)
   const handleStatusBarLight = useCallback((light) => setAppStatusLight(light), [])
-  const darkChrome = activeApp && appPhase !== 'closing' && !appStatusLight && !locked
+  // Écran d'appel affiché (par-dessus tout) : barre d'état en blanc
+  const [inCall, setInCall] = useState(false)
+  const darkChrome = activeApp && appPhase !== 'closing' && !appStatusLight && !locked && !inCall
 
   // Fonds d'écran choisis dans Réglages (verrouillé / accueil)
   const [wallpapers, setWallpapers] = useState(getWallpaperChoice)
@@ -487,7 +495,14 @@ function App() {
                 onAnimationEnd={handleAppAnimationEnd}
               >
                 {activeApp === 'buckme' && <Buckme onBack={goHome} />}
-                {activeApp === 'phone' && <Phone onStatusBarLight={handleStatusBarLight} />}
+                {activeApp === 'phone' && (
+                  <Phone
+                    onMessage={(number) => {
+                      openChatWith(number)
+                      launch('messages', null)
+                    }}
+                  />
+                )}
                 {activeApp === 'messages' && <Messages />}
                 {activeApp === 'settings' && <Settings />}
                 {activeApp === 'snapmatic' && (
@@ -525,6 +540,8 @@ function App() {
                 }}
               />
             )}
+
+            {auth === 'in' && <CallOverlay onActiveChange={setInCall} />}
 
             {auth !== 'in' && <LoginScreen status={auth} onRetry={connect} />}
 
@@ -588,9 +605,6 @@ function App() {
                 onBrightness={setBrightness}
                 volume={volume}
                 onVolume={setVolume}
-                onTestNotification={() => {
-                  notify(TEST_NOTIFS[Math.floor(Math.random() * TEST_NOTIFS.length)])
-                }}
               />
             )}
 

@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Avatar } from './ContactPages'
 import { KeypadGrid } from './PhoneTabs'
-import { addRecent, contactName, findContactByNumber, startCall } from './phoneService'
+import { contactName, findContactByNumber } from './phoneService'
+import * as calls from './callService'
 import {
   AddPersonIcon,
   ContactsIcon,
@@ -16,61 +17,48 @@ const formatDuration = (seconds) =>
   `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(seconds % 60).padStart(2, '0')}`
 
 /* =========================================
-   ÉCRAN D'APPEL (audio seulement, pas de vidéo)
-   SIMULÉ : l'appel « décroche » tout seul après
-   quelques secondes, en attendant le serveur.
+   ÉCRAN D'APPEL (voix seulement, pas de vidéo)
+   Affiché par CallOverlay au-dessus de tout le téléphone.
+   L'état de l'appel vient de callService.js (appel réel entre joueurs).
    ========================================= */
 
-function CallScreen({ number, onEnded, onNotify }) {
-  const contact = findContactByNumber(number)
-  const [status, setStatus] = useState('calling') // calling | active | ended
-  const [seconds, setSeconds] = useState(0)
+function CallScreen({ call, onClosed, onNotify }) {
+  const contact = findContactByNumber(call.number)
+  const [now, setNow] = useState(Date.now())
   const [speaker, setSpeaker] = useState(false)
-  const [muted, setMuted] = useState(false)
-  const [onHold, setOnHold] = useState(false)
   const [showKeypad, setShowKeypad] = useState(false)
   const [tones, setTones] = useState('')
   const [closing, setClosing] = useState(false)
-  const sessionRef = useRef(null)
-  const secondsRef = useRef(0)
 
+  // Chrono pendant l'appel
   useEffect(() => {
-    sessionRef.current = startCall(number, { onAnswered: () => setStatus('active') })
-    return () => sessionRef.current?.hangUp()
-  }, [number])
-
-  useEffect(() => {
-    if (status !== 'active') return undefined
-    const id = setInterval(() => {
-      secondsRef.current += 1
-      setSeconds(secondsRef.current)
-    }, 1000)
+    if (call.status !== 'active') return undefined
+    const id = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(id)
-  }, [status])
+  }, [call.status])
 
-  const hangUp = () => {
-    if (status === 'ended') return
-    sessionRef.current?.hangUp()
-    addRecent({ number, direction: 'out', duration: secondsRef.current })
-    setStatus('ended')
-    // Petite pause « Appel terminé » puis l'écran se referme
-    setTimeout(() => setClosing(true), 700)
-  }
+  // « Appel terminé » reste affiché un instant, puis l'écran se referme
+  useEffect(() => {
+    if (call.status !== 'ended') return undefined
+    const id = setTimeout(() => setClosing(true), 1100)
+    return () => clearTimeout(id)
+  }, [call.status])
 
-  const statusText =
-    status === 'calling'
-      ? 'Mobile · appel…'
-      : status === 'ended'
-        ? 'Appel terminé'
-        : onHold
-          ? 'En attente'
-          : formatDuration(seconds)
+  const seconds = call.answeredAt ? Math.max(0, Math.floor((now - call.answeredAt) / 1000)) : 0
+  const ringing = call.status === 'ringing'
+  const statusText = {
+    dialing: 'Mobile · appel…',
+    calling: 'Mobile · appel…',
+    ringing: 'Appel entrant…',
+    connecting: 'Connexion…',
+    ended: call.endedText || 'Appel terminé',
+  }[call.status] || (call.onHold ? 'En attente' : formatDuration(seconds))
 
   return (
     <div
       className={`ph-call ${closing ? 'is-closing' : ''}`}
       onAnimationEnd={(e) => {
-        if (e.target === e.currentTarget && closing) onEnded()
+        if (e.target === e.currentTarget && closing) onClosed()
       }}
     >
       {contact?.photo && (
@@ -79,13 +67,13 @@ function CallScreen({ number, onEnded, onNotify }) {
 
       <div className="ph-call-top">
         {contact?.photo && !showKeypad && <Avatar contact={contact} size={72} />}
-        <h1 className="ph-call-name">{contact ? contactName(contact) : number}</h1>
-        <span className="ph-call-status">
-          {showKeypad && tones ? tones : statusText}
-        </span>
+        <h1 className="ph-call-name">{contact ? contactName(contact) : call.number}</h1>
+        <span className="ph-call-status">{showKeypad && tones ? tones : statusText}</span>
       </div>
 
-      {showKeypad ? (
+      {ringing ? (
+        <div className="ph-call-incoming-space" />
+      ) : showKeypad ? (
         <div className="ph-call-keypad">
           <KeypadGrid dark onKey={(k) => setTones((t) => (t + k).slice(-16))} />
         </div>
@@ -95,22 +83,18 @@ function CallScreen({ number, onEnded, onNotify }) {
           <CallButton label="Haut-parleur" active={speaker} onClick={() => setSpeaker((v) => !v)}>
             <SpeakerIcon size={24} />
           </CallButton>
-          <CallButton label="Silence" active={muted} onClick={() => setMuted((v) => !v)}>
+          <CallButton label="Silence" active={call.muted} onClick={calls.toggleMute}>
             <MicOffIcon size={24} />
           </CallButton>
           <CallButton
             label="Attente"
-            active={onHold}
-            disabled={status !== 'active'}
-            onClick={() => setOnHold((v) => !v)}
+            active={call.onHold}
+            disabled={call.status !== 'active'}
+            onClick={calls.toggleHold}
           >
             <PauseIcon size={24} />
           </CallButton>
-          <CallButton
-            label="Ajouter"
-            dim
-            onClick={() => onNotify("L'appel à plusieurs arrivera avec le serveur")}
-          >
+          <CallButton label="Ajouter" dim onClick={() => onNotify('Les appels à plusieurs ne sont pas disponibles')}>
             <AddPersonIcon size={24} />
           </CallButton>
           <CallButton label="Clavier" onClick={() => setShowKeypad(true)}>
@@ -122,30 +106,47 @@ function CallScreen({ number, onEnded, onNotify }) {
         </div>
       )}
 
-      <div className="ph-call-bottom">
-        <span />
-        <button
-          type="button"
-          className="ph-hangup"
-          onClick={hangUp}
-          disabled={status === 'ended'}
-          aria-label="Raccrocher"
-        >
-          <PhoneIcon size={36} />
-        </button>
-        {showKeypad ? (
-          <button type="button" className="ph-call-hide" onClick={() => setShowKeypad(false)}>
-            Masquer
+      {ringing ? (
+        <div className="ph-call-answer-row">
+          <button type="button" className="ph-call-round is-decline" onClick={() => calls.hangUp()}>
+            <span className="ph-hangup">
+              <PhoneIcon size={34} />
+            </span>
+            <span>Refuser</span>
           </button>
-        ) : (
+          <button type="button" className="ph-call-round is-accept" onClick={calls.answer}>
+            <span className="ph-accept">
+              <PhoneIcon size={34} />
+            </span>
+            <span>Accepter</span>
+          </button>
+        </div>
+      ) : (
+        <div className="ph-call-bottom">
           <span />
-        )}
-      </div>
+          <button
+            type="button"
+            className="ph-hangup"
+            onClick={() => calls.hangUp()}
+            disabled={call.status === 'ended'}
+            aria-label="Raccrocher"
+          >
+            <PhoneIcon size={36} />
+          </button>
+          {showKeypad ? (
+            <button type="button" className="ph-call-hide" onClick={() => setShowKeypad(false)}>
+              Masquer
+            </button>
+          ) : (
+            <span />
+          )}
+        </div>
+      )}
     </div>
   )
 }
 
-// dim = bouton grisé (fonction qui arrivera avec le serveur)
+// dim = bouton grisé (fonction non disponible)
 function CallButton({ label, active, dim, disabled, onClick, children }) {
   return (
     <button

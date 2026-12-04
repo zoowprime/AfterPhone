@@ -77,9 +77,6 @@ export default function Inbox({ onOpenChat, onNewChat, onEditNote, onOpenSnap, o
       <div className="sm-section-head">
         <h3><BoltIcon size={16} /> Instantanés</h3>
         <span>
-          <button type="button" className="sm-text-btn sm-test-btn" onClick={service.simulateIncomingSnap}>
-            Simuler (test)
-          </button>
           <button type="button" className="sm-text-btn" onClick={onSendSnap}>Envoyer</button>
         </span>
       </div>
@@ -202,7 +199,7 @@ export function NewChatSheet({ close, onCreated, notify, addTo }) {
   const existing = addTo ? service.getConversation(addTo) : null
   const isGroup = !existing && selected.length > 1
 
-  const create = () => {
+  const create = async () => {
     try {
       if (existing) {
         service.addMembers(existing.id, selected)
@@ -210,7 +207,7 @@ export function NewChatSheet({ close, onCreated, notify, addTo }) {
         close()
         return
       }
-      const conv = isGroup ? service.createGroup(selected, name) : service.openDirect(selected[0])
+      const conv = isGroup ? await service.createGroup(selected, name) : await service.openDirect(selected[0])
       close()
       onCreated(conv.id)
     } catch (err) {

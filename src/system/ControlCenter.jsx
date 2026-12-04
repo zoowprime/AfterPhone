@@ -29,7 +29,6 @@ const ICONS = {
   camera: 'M4 8h3.5l1.5-2.5h6L16.5 8H20a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1zM12 16.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4z',
   sun: 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4',
   speaker: 'M4 9.5h3.5L12 5.5v13l-4.5-4H4zM15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11',
-  test: 'M12 3.5a5.5 5.5 0 0 0-5.5 5.5v4.5L5 16h14l-1.5-2.5V9A5.5 5.5 0 0 0 12 3.5zM10 19.5a2 2 0 0 0 4 0',
 }
 
 function Slider({ value, onChange, icon, label }) {
@@ -90,7 +89,6 @@ function ControlCenter({
   onBrightness,
   volume,
   onVolume,
-  onTestNotification,
 }) {
   // Réglages décoratifs : simplement gardés le temps de la session
   const [radios, setRadios] = useState({ plane: false, cell: true, wifi: true, bt: true })
@@ -116,9 +114,6 @@ function ControlCenter({
         <div className="cc-block cc-now">
           <span className="cc-now-title">After Phone</span>
           <span className="cc-now-sub">Réseau 5G · Batterie 100 %</span>
-          <button type="button" className="cc-test" onClick={onTestNotification}>
-            <Icon d={ICONS.test} /> Notification test
-          </button>
         </div>
 
         <Toggle on={rotation} onClick={() => setRotation((r) => !r)} icon={ICONS.rotate} label="Verrouillage de la rotation" color="red" />

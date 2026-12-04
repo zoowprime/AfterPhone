@@ -2,27 +2,30 @@
    TÉLÉPHONE — COUCHE DE DONNÉES
    -----------------------------------------
    Tout ce que l'app Téléphone lit ou écrit passe par ce fichier.
-   Aujourd'hui : stockage local du navigateur (localStorage).
-   Plus tard : il suffira de remplacer le contenu de ces fonctions par
-   des appels au serveur (AfterBot), sans toucher aux écrans.
-
-   Le numéro du joueur vient du serveur AfterBot (commande /telephone).
-
-   ⚠️ SIMULÉ pour l'instant (pas de serveur) :
-   - les appels ne joignent personne (l'appel « décroche » tout seul) ;
-   - AirDrop dépose la fiche dans une boîte aux lettres locale :
-     seul ce navigateur peut la relever.
+   - Ma fiche et mes contacts : gardés sur ce téléphone (localStorage).
+   - Le numéro du joueur vient du serveur AfterBot (commande /telephone).
+   - Appels récents et AirDrop : sur le serveur, entre vrais joueurs.
+   - Les appels eux-mêmes : voir callService.js (voix en direct, WebRTC).
    ========================================= */
 
 import { notify } from '../../system/systemService'
-import { getProfile } from '../../system/api'
+import { apiFetch, getProfile } from '../../system/api'
+import { onLive } from '../../system/live'
 
 const KEYS = {
   myCard: 'afterphone.phone.myCard',
   contacts: 'afterphone.phone.contacts',
-  recents: 'afterphone.phone.recents',
-  voicemails: 'afterphone.phone.voicemails',
-  airdrop: 'afterphone.phone.airdropMailbox',
+}
+
+// Données du serveur gardées en mémoire ; EVENT prévient les écrans
+const EVENT = 'afterphone:phone'
+let recents = []
+let airdrops = []
+const changed = () => window.dispatchEvent(new Event(EVENT))
+
+export function subscribe(callback) {
+  window.addEventListener(EVENT, callback)
+  return () => window.removeEventListener(EVENT, callback)
 }
 
 const read = (key, fallback) => {
@@ -66,10 +69,6 @@ export function formatTyping(digits) {
   return `${digits.slice(0, 3)}-${digits.slice(3, 7)}`
 }
 
-function randomNumber() {
-  return `555-${String(Math.floor(Math.random() * 10000)).padStart(4, '0')}`
-}
-
 /* ---------- Ma fiche ---------- */
 
 export function getMyCard() {
@@ -83,7 +82,7 @@ export function getMyCard() {
       email: '',
       photo: null,
       ...(card && card.phone === profile?.phone ? card : {}),
-      phone: profile?.phone || card?.phone || randomNumber(),
+      phone: profile?.phone || card?.phone || '',
     }
     write(KEYS.myCard, card)
   }
@@ -143,103 +142,78 @@ export function contactName(contact) {
   return name || contact.company || contact.phone || 'Sans nom'
 }
 
-/* ---------- Appels récents ---------- */
+/* ---------- Appels récents (serveur) ---------- */
 
-export function getRecents() {
-  return read(KEYS.recents, [])
+export const getRecents = () => recents
+
+export async function loadRecents() {
+  recents = (await apiFetch('/calls/recents')).recents
+  changed()
 }
 
-// direction : 'out' (sortant), 'in' (entrant), 'missed' (manqué)
-export function addRecent({ number, direction, duration = 0 }) {
-  const entry = { id: newId(), number, direction, duration, at: Date.now() }
-  write(KEYS.recents, [entry, ...getRecents()].slice(0, 100))
-  return entry
-}
-
-export function clearRecents() {
-  write(KEYS.recents, [])
+export async function clearRecents() {
+  recents = []
+  changed()
+  await apiFetch('/calls/recents', { method: 'DELETE' })
 }
 
 /* ---------- Messagerie vocale ---------- */
 
-// SIMULÉ : vide tant qu'il n'y a pas de serveur pour déposer des messages
+// Pas de messagerie vocale dans After Story : la liste reste vide
 export function getVoicemails() {
-  return read(KEYS.voicemails, [])
+  return []
 }
 
-/* ---------- Appels ---------- */
+/* ---------- AirDrop (serveur) ---------- */
 
-// SIMULÉ : renvoie une « session d'appel ». Avec le serveur, on enverra
-// l'appel au joueur qui possède ce numéro et on attendra qu'il décroche.
-export function startCall(_number, { onAnswered }) {
-  const timer = setTimeout(() => onAnswered?.(), 2500)
-  return {
-    hangUp: () => clearTimeout(timer),
-  }
-}
-
-/* ---------- AirDrop ---------- */
-
-// Envoie une fiche contact au joueur 555-XXXX.
-// SIMULÉ : la fiche est déposée dans une boîte aux lettres locale.
-export function airdropSend(toNumber, card) {
+// Envoie une fiche contact au joueur 555-XXXX
+export async function airdropSend(toNumber, card) {
   const to = normalizeNumber(toNumber)
   if (!to) throw new Error('Numéro invalide')
-  const mailbox = read(KEYS.airdrop, {})
-  const item = {
-    id: newId(),
-    from: getMyCard().phone,
-    fromName: contactName(getMyCard()),
-    card: {
-      firstName: card.firstName || '',
-      lastName: card.lastName || '',
-      company: card.company || '',
-      address: card.address || '',
-      email: card.email || '',
-      phone: card.phone,
-      photo: card.photo || null,
+  if (to === getMyCard().phone) throw new Error('C’est votre propre numéro')
+  await apiFetch('/airdrop', {
+    method: 'POST',
+    body: {
+      to,
+      card: {
+        firstName: card.firstName || '',
+        lastName: card.lastName || '',
+        company: card.company || '',
+        address: card.address || '',
+        email: card.email || '',
+        phone: card.phone,
+        photo: card.photo || null,
+      },
     },
-    at: Date.now(),
-  }
-  mailbox[to] = [...(mailbox[to] || []), item]
-  write(KEYS.airdrop, mailbox)
-  return item
+  })
 }
 
-// Fiches reçues par mon numéro, en attente d'acceptation
-export function airdropInbox() {
-  return read(KEYS.airdrop, {})[getMyCard().phone] || []
+// Fiches reçues, en attente d'acceptation
+export const airdropInbox = () => airdrops
+
+export async function loadAirdrops() {
+  airdrops = (await apiFetch('/airdrop')).inbox
+  changed()
 }
 
-export function airdropDismiss(id) {
-  const mailbox = read(KEYS.airdrop, {})
-  const mine = getMyCard().phone
-  mailbox[mine] = (mailbox[mine] || []).filter((item) => item.id !== id)
-  write(KEYS.airdrop, mailbox)
+export async function airdropDismiss(id) {
+  airdrops = airdrops.filter((item) => item.id !== id)
+  changed()
+  airdrops = (await apiFetch(`/airdrop/${id}`, { method: 'DELETE' })).inbox
+  changed()
 }
 
-// TEST UNIQUEMENT : fait comme si un autre joueur m'envoyait sa fiche
-export function airdropSimulateIncoming() {
-  const names = [
-    ['Jade', 'Moreau'], ['Lucas', 'Bernard'], ['Inès', 'Garcia'], ['Noah', 'Petit'],
-  ]
-  const [firstName, lastName] = names[Math.floor(Math.random() * names.length)]
-  const from = randomNumber()
-  const mailbox = read(KEYS.airdrop, {})
-  const mine = getMyCard().phone
-  mailbox[mine] = [
-    ...(mailbox[mine] || []),
-    {
-      id: newId(),
-      from,
-      fromName: `${firstName} ${lastName}`,
-      card: { firstName, lastName, company: '', email: '', phone: from, photo: null },
-      at: Date.now(),
-    },
-  ]
-  write(KEYS.airdrop, mailbox)
-  notify({ app: 'phone', title: 'AirDrop', body: `${firstName} ${lastName} vous partage sa fiche contact.` })
-}
+/* ---------- Évènements en direct ---------- */
+
+onLive('reset', () => {
+  loadRecents().catch(() => {})
+  loadAirdrops().catch(() => {})
+})
+onLive('recents', () => loadRecents().catch(() => {}))
+onLive('airdrop', (data) => {
+  loadAirdrops().catch(() => {})
+  notify({ app: 'phone', title: 'AirDrop', body: `${data.fromName} vous partage une fiche contact.` })
+})
 
 /* ---------- Photos ---------- */
 

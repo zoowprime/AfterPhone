@@ -62,7 +62,7 @@ export default function ChatView({ conv, contacts, me, unreadElsewhere, onBack, 
 
       <div className="ms-chat-scroll" ref={scrollRef} style={{ backgroundImage: chatWallpaper }}>
         <div className="ms-chat-notice">
-          🔒 Les messages restent sur ce téléphone pour l'instant (pas encore de serveur).
+          🔒 Messages privés entre joueurs d'After Story.
         </div>
 
         {conv.messages.map((m, i) => {
@@ -99,8 +99,8 @@ export default function ChatView({ conv, contacts, me, unreadElsewhere, onBack, 
                   <span className="ms-bubble-meta">
                     {clock(m.at)}
                     {mine && (
-                      <span className={`ms-ticks ${m.status === 'delivered' ? 'is-delivered' : ''}`}>
-                        <TicksIcon double={m.status === 'delivered'} />
+                      <span className={`ms-ticks ${m.status === 'read' ? 'is-delivered' : ''}`}>
+                        <TicksIcon double={m.status !== 'sent'} />
                       </span>
                     )}
                   </span>

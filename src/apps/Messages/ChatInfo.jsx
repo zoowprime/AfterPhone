@@ -1,4 +1,4 @@
-/* Infos d'une discussion : contact ou groupe (nom, participants), test, suppression */
+/* Infos d'une discussion : contact ou groupe (nom, participants), suppression */
 
 import { useState } from 'react'
 import { ChevronLeftIcon, PlusIcon } from '../Phone/PhoneIcons'
@@ -14,7 +14,6 @@ export default function ChatInfo({
   onAddMembers,
   onRemoveMember,
   onSaveContact,
-  onSimulate,
   onDelete,
 }) {
   const isGroup = conv.type === 'group'
@@ -115,23 +114,6 @@ export default function ChatInfo({
           </ul>
         </>
       )}
-
-      <p className="ms-section-label">Test (en attendant le serveur)</p>
-      <ul className="ms-list ms-list-inset">
-        <li>
-          <button
-            type="button"
-            className="ms-pick-row"
-            onClick={onSimulate}
-            disabled={isGroup && conv.members.length === 0}
-          >
-            <span className="ms-pick-text">
-              <span className="is-accent">Simuler une réponse</span>
-              <small>Fait comme si {isGroup ? 'un participant' : "l'autre joueur"} répondait</small>
-            </span>
-          </button>
-        </li>
-      </ul>
 
       <ul className="ms-list ms-list-inset ms-danger-list">
         <li>

@@ -75,16 +75,22 @@ function Messages() {
     return () => clearTimeout(id)
   }, [toast])
 
-  // Relit les données régulièrement (et quand un autre onglet écrit).
-  // Avec le serveur, ce sera remplacé par une connexion en direct.
+  // Se met à jour dès qu'un message arrive (serveur en direct)
   useEffect(() => {
-    const id = setInterval(refresh, 2000)
-    window.addEventListener('storage', refresh)
-    return () => {
-      clearInterval(id)
-      window.removeEventListener('storage', refresh)
-    }
-  }, [refresh])
+    const off = service.subscribe(refresh)
+    service.loadConversations().catch((err) => notify(err.message))
+    return off
+  }, [refresh, notify])
+
+  // Action envoyée au serveur : en cas d'erreur, petit message en bas
+  const run = (promise, then) =>
+    promise.then(
+      (result) => {
+        refresh()
+        then?.(result)
+      },
+      (err) => notify(err.message),
+    )
 
   const conv = conversations.find((c) => c.id === chatId) || null
 
@@ -104,9 +110,9 @@ function Messages() {
     setChatLeaving(true)
   }
 
-  const openNumber = (number) => {
+  const openNumber = async (number) => {
     try {
-      const c = service.openDirect(number)
+      const c = await service.openDirect(number)
       refresh()
       openChat(c.id)
       return true
@@ -115,6 +121,13 @@ function Messages() {
       return false
     }
   }
+
+  // Ouvert depuis la fiche d'un contact : on va directement dans la discussion
+  useEffect(() => {
+    const number = service.takePendingNumber()
+    if (number) openNumber(number)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   const closeAll = () => {
     openChatRef.current = null
@@ -154,10 +167,7 @@ function Messages() {
                 setInfoLeaving(false)
                 setInfoOpen(true)
               }}
-              onSend={(text) => {
-                service.sendMessage(conv.id, text, refresh)
-                refresh()
-              }}
+              onSend={(text) => run(service.sendMessage(conv.id, text))}
             />
           </Page>
         )}
@@ -177,31 +187,16 @@ function Messages() {
               contacts={contacts}
               me={me}
               onBack={() => setInfoLeaving(true)}
-              onRename={(name) => {
-                service.renameGroup(conv.id, name)
-                refresh()
-              }}
+              onRename={(name) => run(service.renameGroup(conv.id, name))}
               onAddMembers={() => setSheet('addMembers')}
-              onRemoveMember={(n) => {
-                service.removeMember(conv.id, n)
-                refresh()
-              }}
+              onRemoveMember={(n) => run(service.removeMember(conv.id, n))}
               onSaveContact={(fullName) => {
                 const [firstName, ...rest] = fullName.trim().split(/\s+/)
                 saveContact({ firstName, lastName: rest.join(' '), phone: conv.number })
                 refresh()
                 notify('Contact enregistré')
               }}
-              onSimulate={() => {
-                service.simulateIncoming(conv.id)
-                refresh()
-                setInfoLeaving(true)
-              }}
-              onDelete={() => {
-                service.deleteConversation(conv.id)
-                closeAll()
-                refresh()
-              }}
+              onDelete={() => run(service.deleteConversation(conv.id), closeAll)}
             />
           </Page>
         )}
@@ -216,19 +211,15 @@ function Messages() {
                 me={me}
                 onNotify={notify}
                 onCancel={close}
-                onPickNumber={(number) => {
-                  if (openNumber(number)) close()
+                onPickNumber={async (number) => {
+                  if (await openNumber(number)) close()
                 }}
-                onCreateGroup={(name, numbers) => {
-                  try {
-                    const group = service.createGroup(name, numbers)
-                    refresh()
+                onCreateGroup={(name, numbers) =>
+                  run(service.createGroup(name, numbers), (group) => {
                     openChat(group.id)
                     close()
-                  } catch (err) {
-                    notify(err.message)
-                  }
-                }}
+                  })
+                }
               />
             ) : (
               conv && (
@@ -238,11 +229,7 @@ function Messages() {
                   exclude={conv.members}
                   onNotify={notify}
                   onCancel={close}
-                  onAdd={(numbers) => {
-                    service.addMembers(conv.id, numbers)
-                    refresh()
-                    close()
-                  }}
+                  onAdd={(numbers) => run(service.addMembers(conv.id, numbers), close)}
                 />
               )
             )

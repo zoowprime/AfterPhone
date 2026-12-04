@@ -250,16 +250,6 @@ export function ChatInfo({ convId, onBack, onOpenUser, onAddMembers, onLeft, not
       <div className="sm-card-list">
         <button
           type="button"
-          className="sm-list-action is-test"
-          onClick={() => {
-            service.simulateReply(convId)
-            notify('Réponse simulée reçue')
-          }}
-        >
-          Simuler une réponse (test)
-        </button>
-        <button
-          type="button"
           className="sm-list-action is-danger"
           onClick={() => {
             service.leaveConversation(convId)

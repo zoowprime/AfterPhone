@@ -44,7 +44,7 @@ export function ContactDetail({
   onCall,
   onToggleFavorite,
   onAirDrop,
-  onNotify,
+  onMessage,
 }) {
   return (
     <div className="ph-detail">
@@ -69,7 +69,7 @@ export function ContactDetail({
         <div className="ph-detail-actions">
           <button
             type="button"
-            onClick={() => onNotify('Messages arrive bientôt sur After Phone')}
+            onClick={() => onMessage(contact.phone)}
           >
             <MessageIcon />
             <span>message</span>
@@ -309,7 +309,7 @@ export function ContactEditor({ initial, isMe = false, isNew = false, onCancel, 
    AIRDROP : envoyer une fiche à 555-XXXX
    ========================================= */
 
-export function AirDropSender({ card, isMyCard, onCancel, onSend, onSimulateIncoming }) {
+export function AirDropSender({ card, isMyCard, onCancel, onSend }) {
   const [digits, setDigits] = useState('')
   const valid = digits.length === 4
 
@@ -354,12 +354,6 @@ export function AirDropSender({ card, isMyCard, onCancel, onSend, onSimulateInco
           Entrez les 4 derniers chiffres du joueur à qui envoyer la fiche.
         </p>
 
-        <p className="ph-sim-note">
-          Mode test : sans serveur, les fiches restent sur cet appareil.
-          <button type="button" className="ph-text-button is-small" onClick={onSimulateIncoming}>
-            Simuler une réception
-          </button>
-        </p>
       </div>
     </div>
   )

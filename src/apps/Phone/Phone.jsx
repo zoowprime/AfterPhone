@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import './Phone.css'
 import * as service from './phoneService'
-import CallScreen from './CallScreen'
+import { startCall } from './callService'
 import {
   AirDropSender,
   Avatar,
@@ -47,7 +47,7 @@ function Sheet({ onClosed, children }) {
   )
 }
 
-function Phone({ onStatusBarLight }) {
+function Phone({ onMessage }) {
   const [tab, setTab] = useState('contacts')
   const [contacts, setContacts] = useState(service.getContacts)
   const [myCard, setMyCard] = useState(service.getMyCard)
@@ -58,7 +58,6 @@ function Phone({ onStatusBarLight }) {
   const [pageLeaving, setPageLeaving] = useState(false)
   // Feuille ouverte : { type: 'new' | 'edit' | 'editMe' | 'airdrop' | 'pickFavorite', ... }
   const [sheet, setSheet] = useState(null)
-  const [callNumber, setCallNumber] = useState(null)
   const [inbox, setInbox] = useState(service.airdropInbox)
   const [toast, setToast] = useState(null)
 
@@ -79,22 +78,13 @@ function Phone({ onStatusBarLight }) {
     return () => clearTimeout(id)
   }, [toast])
 
-  // Relève la boîte AirDrop régulièrement (et quand un autre onglet écrit)
+  // Appels récents et AirDrop : mis à jour en direct par le serveur
   useEffect(() => {
-    const check = () => setInbox(service.airdropInbox())
-    const id = setInterval(check, 2000)
-    window.addEventListener('storage', check)
-    return () => {
-      clearInterval(id)
-      window.removeEventListener('storage', check)
-    }
-  }, [])
-
-  // L'écran d'appel est sombre : barre d'état en blanc
-  useEffect(() => {
-    onStatusBarLight?.(Boolean(callNumber))
-    return () => onStatusBarLight?.(false)
-  }, [callNumber, onStatusBarLight])
+    const off = service.subscribe(refresh)
+    service.loadRecents().catch(() => {})
+    service.loadAirdrops().catch(() => {})
+    return off
+  }, [refresh])
 
   /* ---------- Navigation ---------- */
 
@@ -118,7 +108,8 @@ function Phone({ onStatusBarLight }) {
     const normalized = service.normalizeNumber(number)
     if (!normalized) return notify('Numéro invalide')
     if (normalized === myCard.phone) return notify("Vous ne pouvez pas vous appeler vous-même")
-    setCallNumber(normalized)
+    // L'écran d'appel s'ouvre par-dessus tout le téléphone (CallOverlay)
+    startCall(normalized).catch((err) => notify(err.message))
   }
 
   /* ---------- Actions ---------- */
@@ -129,9 +120,11 @@ function Phone({ onStatusBarLight }) {
   }
 
   const sendAirDrop = (to, card) => {
-    service.airdropSend(to, card)
-    refresh()
-    notify(`Fiche envoyée à ${to}`)
+    notify('Envoi…')
+    service.airdropSend(to, card).then(
+      () => notify(`Fiche envoyée à ${to}`),
+      (err) => notify(err.message),
+    )
   }
 
   const acceptAirDrop = (item) => {
@@ -139,14 +132,14 @@ function Phone({ onStatusBarLight }) {
     const saved = service.saveContact(
       existing ? { ...existing, ...item.card, photo: item.card.photo || existing.photo } : item.card,
     )
-    service.airdropDismiss(item.id)
+    service.airdropDismiss(item.id).catch(() => {})
     refresh()
     setTab('contacts')
     openContact(saved.id)
   }
 
   const declineAirDrop = (item) => {
-    service.airdropDismiss(item.id)
+    service.airdropDismiss(item.id).catch(() => {})
     refresh()
   }
 
@@ -177,7 +170,7 @@ function Phone({ onStatusBarLight }) {
               onOpenContact={openContact}
               onNewContact={(phone) => setSheet({ type: 'new', preset: { phone } })}
               onClear={() => {
-                service.clearRecents()
+                service.clearRecents().catch((err) => notify(err.message))
                 refresh()
               }}
             />
@@ -221,7 +214,7 @@ function Phone({ onStatusBarLight }) {
               onCall={call}
               onToggleFavorite={() => toggleFavorite(pageContact)}
               onAirDrop={() => setSheet({ type: 'airdrop', card: pageContact, isMyCard: page.type === 'me' })}
-              onNotify={notify}
+              onMessage={onMessage}
             />
           </div>
         )}
@@ -296,11 +289,6 @@ function Phone({ onStatusBarLight }) {
                     sendAirDrop(to, sheet.card)
                     close()
                   }}
-                  onSimulateIncoming={() => {
-                    service.airdropSimulateIncoming()
-                    refresh()
-                    close()
-                  }}
                 />
               )
             }
@@ -322,7 +310,7 @@ function Phone({ onStatusBarLight }) {
       )}
 
       {/* Fiche reçue par AirDrop */}
-      {incoming && !sheet && !callNumber && (
+      {incoming && !sheet && (
         <div className="ph-alert-layer">
           <div className="ph-alert" key={incoming.id}>
             <span className="ph-alert-badge">
@@ -344,18 +332,6 @@ function Phone({ onStatusBarLight }) {
             </div>
           </div>
         </div>
-      )}
-
-      {callNumber && (
-        <CallScreen
-          key={callNumber}
-          number={callNumber}
-          onNotify={notify}
-          onEnded={() => {
-            setCallNumber(null)
-            refresh()
-          }}
-        />
       )}
 
       {toast && (

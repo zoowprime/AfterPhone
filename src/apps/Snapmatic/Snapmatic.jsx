@@ -4,7 +4,7 @@
    fil (tout le monde), stories, instantanés, notes, messages privés.
    Onglets en bas ; profils / publications / discussions glissent depuis
    la droite ; créer / commentaires / notes montent du bas.
-   Les données passent par snapmaticService.js (voir ce qui est SIMULÉ là-bas).
+   Les données passent par snapmaticService.js (serveur AfterBot, partagé entre joueurs).
    ========================================= */
 
 import { useCallback, useEffect, useState } from 'react'
@@ -86,13 +86,17 @@ function ShareSheet({ post, close, notify }) {
           type="button"
           className="sm-text-btn"
           disabled={!to.length}
-          onClick={() => {
-            for (const id of to) {
-              const conv = service.openDirect(id)
-              service.sendMessage(conv.id, { postRef: { postId: post.id } })
-            }
-            notify('Publication envoyée')
+          onClick={async () => {
             close()
+            try {
+              for (const id of to) {
+                const conv = await service.openDirect(id)
+                await service.sendMessage(conv.id, { postRef: { postId: post.id } })
+              }
+              notify('Publication envoyée')
+            } catch (err) {
+              notify(err.message)
+            }
           }}
         >
           Envoyer
@@ -116,8 +120,12 @@ function Snapmatic({ onStatusBarLight }) {
   const [snapId, setSnapId] = useState(null)
   const [toast, setToast] = useState(null)
 
-  // Relit l'écran à chaque changement de données (ou d'un autre onglet)
-  useEffect(() => service.subscribe(() => setVersion((v) => v + 1)), [])
+  // Relit l'écran à chaque changement (le serveur prévient en direct)
+  useEffect(() => {
+    const off = service.subscribe(() => setVersion((v) => v + 1))
+    service.loadSnap().catch((err) => setToast({ text: err.message, id: Date.now() }))
+    return off
+  }, [])
 
   // Une app sombre : barre d'état en blanc
   useEffect(() => {
@@ -144,7 +152,11 @@ function Snapmatic({ onStatusBarLight }) {
   const openUser = (id) => push('user', id)
   const openPost = (id) => push('post', id)
   const openChat = (id) => push('chat', id)
-  const message = (userId) => openChat(service.openDirect(userId).id)
+  const message = (userId) =>
+    service.openDirect(userId).then(
+      (conv) => openChat(conv.id),
+      (err) => notify(err.message),
+    )
 
   const switchTab = (next) => {
     setPages([])
@@ -159,6 +171,15 @@ function Snapmatic({ onStatusBarLight }) {
   const openComposer = (mode = 'post', to = []) => setSheet({ type: 'composer', mode, to })
 
   /* ---------- Premier lancement : créer son profil ---------- */
+
+  if (!service.isLoaded()) {
+    return (
+      <div className="sm-app">
+        <div className="sm-scroll sm-loading">Chargement…</div>
+        {toast && <div key={toast.id} className="sm-toast">{toast.text}</div>}
+      </div>
+    )
+  }
 
   if (!me) {
     return (

@@ -410,7 +410,7 @@ export function VoicemailTab({ voicemails }) {
         <div className="ph-empty">
           <VoicemailIcon size={44} />
           <p>Aucun message vocal</p>
-          <span>La messagerie arrivera avec le serveur After Phone.</span>
+          <span>Les appels manqués s’affichent dans Récents.</span>
         </div>
       )}
     </div>

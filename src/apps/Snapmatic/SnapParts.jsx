@@ -2,9 +2,8 @@
    avatar, photo/vidéo, dates, pages qui glissent, feuilles du bas. */
 
 import { useEffect, useRef, useState } from 'react'
-import { cachedMediaUrl, mediaUrl } from './mediaStore'
+import { mediaUrl } from './mediaStore'
 import * as service from './snapmaticService'
-import { artUrl } from './seed'
 import { CameraIcon, ImageIcon, SoundIcon } from './SnapIcons'
 
 /* ---------- Dates ---------- */
@@ -45,22 +44,11 @@ export function storyRing(userId) {
 
 /* ---------- Photo ou vidéo ---------- */
 
-// Adresse affichable d'un média (image de démo directe, ou fichier rangé dans IndexedDB)
+// Adresse affichable d'un média (fichier rangé sur le serveur)
 export function useMediaUrl(media) {
-  const id = media?.art || media?.src ? null : media?.id
-  const [loaded, setLoaded] = useState({ id: null, url: null })
-  useEffect(() => {
-    if (!id || cachedMediaUrl(id)) return undefined
-    let alive = true
-    mediaUrl(id).then((url) => alive && setLoaded({ id, url }))
-    return () => {
-      alive = false
-    }
-  }, [id])
   if (!media) return null
-  if (media.art) return artUrl(media.art)
   if (media.src) return media.src
-  return cachedMediaUrl(id) || (loaded.id === id ? loaded.url : null)
+  return mediaUrl(media.id)
 }
 
 export function Media({ media, className = '', autoPlay = true, sound = false, loop = true, onEnded, onLoaded, videoRef }) {

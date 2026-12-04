@@ -77,8 +77,8 @@ export default function ChatList({ conversations, contacts, me, onOpen, onCompos
                     <span className="ms-chat-row-bottom">
                       <span className="ms-chat-row-preview">
                         {last.mine && (
-                          <span className={`ms-ticks ${last.status === 'delivered' ? 'is-delivered' : ''}`}>
-                            <TicksIcon double={last.status === 'delivered'} />
+                          <span className={`ms-ticks ${last.status === 'read' ? 'is-delivered' : ''}`}>
+                            <TicksIcon double={last.status !== 'sent'} />
                           </span>
                         )}
                         {last.text}

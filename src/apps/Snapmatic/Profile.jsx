@@ -44,10 +44,10 @@ export function ProfileForm({ onDone, onCancel, notify }) {
     else notify('Crée d’abord ton avatar dans Réglages')
   }
 
-  const save = (e) => {
+  const save = async (e) => {
     e.preventDefault()
     try {
-      service.saveProfile({ username, displayName, bio, avatar })
+      await service.saveProfile({ username, displayName, bio, avatar })
       onDone()
     } catch (err) {
       notify(err.message)
@@ -186,7 +186,6 @@ export function UserProfile({ userId, onBack, onOpenPost, onEdit, onMessage, onO
       <section className="sm-profile-bio">
         <strong>{user.displayName}</strong>
         {user.bio && <p>{user.bio}</p>}
-        {user.seed && <small className="sm-demo-tag">Compte de démonstration</small>}
       </section>
 
       <div className="sm-profile-actions">

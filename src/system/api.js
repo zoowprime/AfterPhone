@@ -67,6 +67,7 @@ export async function checkSession() {
   if (window.location.search.includes('login=')) {
     window.history.replaceState(null, '', window.location.pathname)
   }
+  forgetOldLocalData()
   setProfile(data.player)
   return 'in'
 }
@@ -78,7 +79,7 @@ export async function checkSession() {
    - autre compte Discord/Buckme que celui retenu ici → effacé aussi. */
 const OWNER_KEY = 'afterphone.owner'
 const LOCAL_PREFIX = 'afterphone.'
-const LOCAL_DATABASES = ['afterphone-snapmatic']
+const LOCAL_DATABASES = []
 
 async function wipeIfNewOwner(player) {
   const owner = `${player.discordId}:${player.accountNumber}`
@@ -116,6 +117,18 @@ function deleteDatabase(name) {
       resolve()
     }
   })
+}
+
+// Anciennes données de test (avant le serveur) : messages, Snapmatic, appels
+// et AirDrop étaient gardés dans ce navigateur. Tout est sur le serveur désormais.
+function forgetOldLocalData() {
+  try {
+    ;['afterphone.messages.conversations', 'afterphone.snapmatic.v1', 'afterphone.phone.recents',
+      'afterphone.phone.voicemails', 'afterphone.phone.airdropMailbox'].forEach((key) => localStorage.removeItem(key))
+  } catch {
+    // stockage indisponible : rien à nettoyer
+  }
+  deleteDatabase('afterphone-snapmatic')
 }
 
 // Redirige vers la page « Se connecter avec Discord »

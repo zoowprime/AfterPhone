@@ -318,15 +318,6 @@
 .sm-profile-stats strong { color: var(--sm-text); font-size: 17px; }
 .sm-profile-bio { display: flex; flex-direction: column; gap: 3px; padding: 0 16px; line-height: 1.35; }
 .sm-profile-bio p { white-space: pre-wrap; overflow-wrap: anywhere; }
-.sm-demo-tag {
-  align-self: flex-start;
-  margin-top: 4px;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(34, 227, 255, 0.12);
-  color: var(--sm-cyan);
-  font-size: 11px;
-}
 .sm-profile-actions { display: flex; gap: 8px; padding: 14px 16px; }
 .sm-profile-tabs { display: flex; border-top: 1px solid var(--sm-line); }
 .sm-profile-tabs button {
@@ -594,7 +585,6 @@
 .sm-card-list .sm-person-row { padding: 8px 12px; }
 .sm-list-action { display: block; width: 100%; padding: 13px 14px; border-top: 1px solid var(--sm-line); color: var(--sm-pink); font-weight: 700; }
 .sm-card-list > .sm-list-action:first-child { border-top: 0; }
-.sm-list-action.is-test { color: var(--sm-cyan); }
 
 /* ---------- Créer ---------- */
 
@@ -897,4 +887,12 @@
   .sm-story-viewer,
   .sm-msg { animation-duration: 0.01s; }
 }
-.sm-test-btn { margin-right: 14px; color: var(--sm-cyan) !important; }
+
+/* Chargement des données du serveur */
+.sm-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 15px;
+}
