@@ -13,6 +13,7 @@ import { useCallback, useEffect, useState } from 'react'
 import './BuckmeImperial.css'
 import logo from '../../assets/buckmeimperial/buckmeimperial-logo.png'
 import { onLive } from '../../system/live'
+import { ClientSpace } from './ImperialSpace'
 import {
   CODE_LENGTH,
   getImperial,
@@ -36,14 +37,6 @@ const STATUS_TEXT = {
     title: 'Accès clôturé',
     text: 'Votre accès Buck Me Imperial a été clôturé par la Banque Winchester.',
   },
-}
-
-const formatDate = (ms) =>
-  new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
-
-function greeting() {
-  const hour = new Date().getHours()
-  return hour >= 18 || hour < 5 ? 'Bonsoir' : 'Bonjour'
 }
 
 function Brand({ small = false }) {
@@ -129,60 +122,6 @@ function CodePad({ onUnlocked }) {
   )
 }
 
-function Home({ client, onBack, onLock }) {
-  return (
-    <div className="bi-home">
-      <header className="bi-home-header">
-        <button type="button" className="bi-icon-button" onClick={onBack} aria-label="Retour à l'accueil du téléphone">
-          ‹
-        </button>
-        <div className="bi-home-title">
-          <img src={logo} alt="" />
-          <span>BUCK ME IMPERIAL</span>
-        </div>
-        <button type="button" className="bi-icon-button" onClick={onLock} aria-label="Verrouiller l'app">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <rect x="5" y="11" width="14" height="10" rx="2" />
-            <path d="M8 11V8a4 4 0 0 1 8 0v3" />
-          </svg>
-        </button>
-      </header>
-
-      <section className="bi-welcome">
-        <p>{greeting()},</p>
-        <h2>
-          {client.firstName} {client.lastName}
-        </h2>
-      </section>
-
-      <section className="bi-panel">
-        <div className="bi-panel-row">
-          <span>Statut</span>
-          <strong className="bi-status">Client privé</strong>
-        </div>
-        <div className="bi-panel-row">
-          <span>Client depuis le</span>
-          <strong>{formatDate(client.activatedAt)}</strong>
-        </div>
-        <div className="bi-panel-row">
-          <span>Votre banquier</span>
-          <strong>{client.advisor}</strong>
-        </div>
-      </section>
-
-      <section className="bi-note">
-        <span className="bi-note-mark">✦</span>
-        <p>
-          Votre espace Buck Me Imperial est ouvert. Vos comptes, vos cartes IMPERIAL NOIR et
-          votre conseiller y arrivent très prochainement.
-        </p>
-      </section>
-
-      <footer className="bi-footer">Winchester Bank · Banque privée</footer>
-    </div>
-  )
-}
-
 function BuckmeImperial({ onBack }) {
   // 'loading' | 'error' | 'ready'
   const [phase, setPhase] = useState('loading')
@@ -216,9 +155,12 @@ function BuckmeImperial({ onBack }) {
   useEffect(() => {
     const offImperial = onLive('imperial', reload)
     const offReset = onLive('reset', reload)
+    // Virement reçu sur le compte Imperial : le solde se met à jour
+    const offBank = onLive('bank', reload)
     return () => {
       offImperial()
       offReset()
+      offBank()
     }
   }, [reload])
 
@@ -232,7 +174,7 @@ function BuckmeImperial({ onBack }) {
   }
 
   let content
-  if (phase === 'loading') {
+  if (phase === 'loading' || (phase === 'ready' && !state)) {
     content = (
       <div className="bi-splash">
         <Brand />
@@ -265,7 +207,7 @@ function BuckmeImperial({ onBack }) {
   } else if (!state.unlocked) {
     content = <CodePad onUnlocked={bump} />
   } else {
-    content = <Home client={state.client} onBack={onBack} onLock={lock} />
+    content = <ClientSpace onBack={onBack} onLock={lock} />
   }
 
   return <div className="bi-app-screen">{content}</div>

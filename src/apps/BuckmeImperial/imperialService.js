@@ -42,3 +42,152 @@ export async function lockImperial() {
   state = await apiFetch('/imperial/lock', { method: 'POST' })
   return state
 }
+
+/* ---------- Compte Imperial (séparé du compte Buckme) ---------- */
+
+// Montants en CENTIMES, affichés en dollars américains : $1,250,000.00
+const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD' })
+
+export function formatUSD(cents, { sign = false } = {}) {
+  const text = usd.format(Math.abs(cents) / 100)
+  if (sign) return `${cents < 0 ? '−' : '+'} ${text}`
+  return cents < 0 ? `−${text}` : text
+}
+
+export const formatAccount = (number) => String(number || '').match(/.{1,2}/g)?.join(' ') || ''
+
+export const getClientInfo = () => state?.client || null
+export const getAccount = () => state?.account || null
+export const getTransactions = () => state?.transactions || []
+
+// Catégories pour les filtres de l'historique
+export const CATEGORIES = [
+  { id: 'all', label: 'Tout' },
+  { id: 'in', label: 'Reçus' },
+  { id: 'out', label: 'Émis' },
+  { id: 'bank', label: 'Dépôts et retraits' },
+]
+
+export function categoryOf(tx) {
+  if (tx.type === 'transfer_in') return 'in'
+  if (tx.type === 'transfer_out') return 'out'
+  return 'bank'
+}
+
+export function describe(tx) {
+  switch (tx.type) {
+    case 'transfer_in':
+      return { title: tx.counterpart?.name || 'Virement reçu', kind: 'Virement reçu' }
+    case 'transfer_out':
+      return { title: tx.counterpart?.name || 'Virement émis', kind: 'Virement émis' }
+    case 'staff_credit':
+      return { title: tx.label || 'Dépôt', kind: 'Dépôt Banque Winchester' }
+    case 'staff_debit':
+      return { title: tx.label || 'Retrait', kind: 'Retrait Banque Winchester' }
+    default:
+      return { title: tx.label || 'Opération', kind: 'Opération' }
+  }
+}
+
+// Derniers destinataires (tirés de l'historique réel, sans doublon)
+export function recentRecipients(limit = 6) {
+  const seen = new Set()
+  const out = []
+  for (const tx of getTransactions()) {
+    const number = tx.counterpart?.accountNumber
+    if (tx.type !== 'transfer_out' || !number || seen.has(number)) continue
+    seen.add(number)
+    out.push({ name: tx.counterpart.name, accountNumber: number })
+    if (out.length >= limit) break
+  }
+  return out
+}
+
+// Qui possède ce numéro ? { name, kind } ou Error
+export async function lookupAccount(number) {
+  return apiFetch(`/accounts/${String(number).replace(/\D/g, '')}`)
+}
+
+// Vérification rapide (le serveur revérifie tout). Message d'erreur ou null.
+export function checkTransfer({ amountCents, toAccount }) {
+  const account = getAccount()
+  if (!account) return 'Compte indisponible.'
+  if (!amountCents || amountCents <= 0) return 'Saisissez un montant.'
+  if (amountCents > account.balance) return 'Solde insuffisant.'
+  const clean = String(toAccount || '').replace(/\D/g, '')
+  if (!/^\d{10}$/.test(clean)) return 'Le numéro de compte doit contenir 10 chiffres.'
+  if (clean === account.number) return 'C’est le numéro de votre compte Imperial.'
+  return null
+}
+
+// Virement gratuit : le serveur débite et crédite en une seule fois
+export async function sendTransfer({ amountCents, toAccount, note = '' }) {
+  const error = checkTransfer({ amountCents, toAccount })
+  if (error) throw new Error(error)
+  state = await apiFetch('/imperial/transfer', {
+    method: 'POST',
+    body: { toAccount: String(toAccount).replace(/\D/g, ''), amountCents, note: note.trim() },
+  })
+  return state.transactions.find((tx) => tx.type === 'transfer_out') || null
+}
+
+/* ---------- Évolution du solde et relevés ---------- */
+
+const DAY = 86400000
+
+// Solde de fin de journée sur les `days` derniers jours (pour le graphique)
+export function balanceSeries(days = 30) {
+  const txs = getTransactions() // plus récent d'abord
+  const balance = getAccount()?.balance || 0
+  const end = new Date()
+  end.setHours(23, 59, 59, 999)
+  const points = []
+  let index = 0
+  let current = balance
+  for (let d = 0; d < days; d++) {
+    const dayEnd = end.getTime() - d * DAY
+    // Défait les opérations passées après la fin de ce jour
+    while (index < txs.length && txs[index].at > dayEnd) {
+      current = txs[index].balanceAfter - txs[index].amount
+      index++
+    }
+    points.unshift({ at: dayEnd, balance: current })
+  }
+  return points
+}
+
+// Entrées et sorties d'une période
+export function flows(fromMs, toMs = Infinity) {
+  let incoming = 0
+  let outgoing = 0
+  for (const tx of getTransactions()) {
+    if (tx.at < fromMs || tx.at >= toMs) continue
+    if (tx.amount > 0) incoming += tx.amount
+    else outgoing -= tx.amount
+  }
+  return { incoming, outgoing }
+}
+
+export const monthStart = (date = new Date()) => new Date(date.getFullYear(), date.getMonth(), 1).getTime()
+
+// Relevés : un par mois depuis l'ouverture du compte (le plus récent d'abord)
+export function statements() {
+  const client = getClientInfo()
+  if (!client) return []
+  const txs = getTransactions()
+  const list = []
+  const first = new Date(client.activatedAt)
+  let cursor = new Date()
+  for (;;) {
+    const from = monthStart(cursor)
+    const to = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 1).getTime()
+    const inMonth = txs.filter((tx) => tx.at >= from && tx.at < to)
+    const before = txs.find((tx) => tx.at < from)
+    const opening = before ? before.balanceAfter : 0
+    const closing = inMonth.length ? inMonth[0].balanceAfter : opening
+    list.push({ from, to, opening, closing, transactions: inMonth, ...flows(from, to) })
+    if (from <= monthStart(first)) break
+    cursor = new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1)
+  }
+  return list
+}
