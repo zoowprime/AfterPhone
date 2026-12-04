@@ -9,6 +9,7 @@
    ========================================= */
 
 import buckmeProIcon from '../buckmepro.png'
+import buckmeImperialIcon from '../buckmeimperial.png'
 import darkChatIcon from '../darkchat.png'
 import trickyTowerIcon from '../trickytower.png'
 import flappyBirdIcon from '../flappybird.png'
@@ -26,6 +27,19 @@ export const CATALOG = [
       'Le compte de votre entreprise, jusqu’à 1 500 000 $ : recevez les virements de vos clients, payez vos fournisseurs et ajoutez votre équipe depuis vos contacts. Accès réservé : un code d’accès est donné par votre banquier.',
     needsCode: true,
     accent: '#e0142d',
+  },
+  {
+    id: 'buckmeimperial',
+    name: 'Buck Me Imperial',
+    shortName: 'Imperial', // nom sous l'icône (le nom complet ne tient pas)
+    icon: buckmeImperialIcon,
+    category: 'apps',
+    genre: 'Finance',
+    subtitle: 'Banque privée Winchester',
+    description:
+      'La banque privée de la Banque Winchester : votre patrimoine, vos cartes IMPERIAL NOIR et votre conseiller dans une seule app. Accès réservé aux clients : votre banquier Winchester active votre accès et vous transmet votre code.',
+    needsCode: true,
+    accent: '#c9a45c',
   },
   {
     id: 'darkchat',

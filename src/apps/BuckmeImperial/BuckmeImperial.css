@@ -1,0 +1,363 @@
+/* =========================================
+   BUCK ME IMPERIAL — STYLES (bleu nuit, noir, or champagne)
+   Toutes les classes commencent par « bi- » pour ne jamais toucher
+   aux autres apps ni au reste du téléphone.
+   ========================================= */
+
+.bi-app-screen {
+  --bi-gold: #d9bf85;
+  --bi-gold-strong: #c9a45c;
+  --bi-champagne: #ece0c2;
+  --bi-silver: #9aa3b5;
+  --bi-text: #f3efe6;
+  --bi-muted: rgba(236, 224, 194, 0.55);
+  --bi-line: rgba(217, 191, 133, 0.16);
+  --bi-panel: linear-gradient(160deg, rgba(28, 36, 56, 0.72), rgba(10, 13, 22, 0.82));
+  --bi-serif: 'Didot', 'Bodoni MT', 'Bodoni 72', 'Times New Roman', serif;
+
+  position: absolute;
+  z-index: 10;
+  inset: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  background:
+    radial-gradient(90% 50% at 50% 30%, #16223a 0%, transparent 70%),
+    radial-gradient(80% 40% at 50% 110%, rgba(201, 164, 92, 0.08), transparent 70%),
+    linear-gradient(180deg, #0b1120 0%, #070a12 60%, #040508 100%);
+  color: var(--bi-text);
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  letter-spacing: -0.1px;
+  box-sizing: border-box;
+  scrollbar-width: none;
+  animation: bi-enter 0.5s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+}
+
+.bi-app-screen::-webkit-scrollbar { display: none; }
+
+.bi-app-screen button {
+  font: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes bi-enter {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes bi-fade-up {
+  from { opacity: 0; transform: translateY(12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- Marque (logo + nom) ---------- */
+
+.bi-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  animation: bi-fade-up 0.7s ease both;
+}
+
+.bi-brand-logo {
+  width: 132px;
+  filter: drop-shadow(0 12px 30px rgba(212, 170, 90, 0.28));
+}
+
+.bi-brand-name {
+  margin: 24px 0 0;
+  padding-left: 0.28em;
+  font-family: var(--bi-serif);
+  font-size: 25px;
+  font-weight: 400;
+  line-height: 1.25;
+  letter-spacing: 0.28em;
+  color: var(--bi-champagne);
+}
+
+.bi-rule {
+  width: 120px;
+  height: 1px;
+  margin: 14px 0;
+  background: linear-gradient(90deg, transparent, var(--bi-gold-strong), transparent);
+}
+
+.bi-brand-bank {
+  margin: 0;
+  padding-left: 0.34em;
+  font-size: 10.5px;
+  letter-spacing: 0.34em;
+  text-transform: uppercase;
+  color: var(--bi-silver);
+}
+
+.bi-brand.is-small .bi-brand-logo { width: 64px; }
+.bi-brand.is-small .bi-brand-name { margin-top: 14px; font-size: 17px; }
+.bi-brand.is-small .bi-rule { margin: 10px 0; width: 90px; }
+
+/* ---------- Ouverture (chargement) ---------- */
+
+.bi-splash {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding-bottom: 40px;
+  box-sizing: border-box;
+}
+
+.bi-loader {
+  width: 22px;
+  height: 22px;
+  margin-top: 46px;
+  border: 1.5px solid var(--bi-line);
+  border-top-color: var(--bi-gold);
+  border-radius: 50%;
+  animation: bi-spin 0.9s linear infinite;
+}
+
+@keyframes bi-spin { to { transform: rotate(360deg); } }
+
+/* ---------- Messages (pas d'accès, suspendu, erreur) ---------- */
+
+.bi-message {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 60px 34px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.bi-message h2 {
+  margin: 34px 0 10px;
+  font-family: var(--bi-serif);
+  font-size: 21px;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: var(--bi-champagne);
+}
+
+.bi-message p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--bi-muted);
+}
+
+.bi-button {
+  margin-top: 34px;
+  min-width: 180px;
+  height: 46px;
+  border: 1px solid var(--bi-gold-strong);
+  border-radius: 14px;
+  background: rgba(201, 164, 92, 0.06);
+  color: var(--bi-champagne);
+  font-size: 13px !important;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  transition: background 0.2s;
+}
+
+.bi-button:active { background: rgba(201, 164, 92, 0.18); }
+
+/* ---------- Code d'accès ---------- */
+
+.bi-lock {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 84px 0 30px;
+  box-sizing: border-box;
+}
+
+.bi-lock-hint {
+  margin: 28px 0 0;
+  font-size: 14px;
+  color: var(--bi-muted);
+}
+
+.bi-dots {
+  display: flex;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.bi-dots span {
+  width: 11px;
+  height: 11px;
+  border: 1px solid var(--bi-gold-strong);
+  border-radius: 50%;
+  transition: background 0.15s, box-shadow 0.3s;
+}
+
+.bi-dots span.is-filled { background: var(--bi-gold); }
+.bi-dots.is-success span { box-shadow: 0 0 12px rgba(217, 191, 133, 0.7); }
+.bi-dots.is-error { animation: bi-shake 0.4s; }
+
+@keyframes bi-shake {
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+.bi-lock-error {
+  min-height: 18px;
+  margin: 12px 0 0;
+  font-size: 13px;
+  color: #e08a7a;
+}
+
+.bi-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, 72px);
+  gap: 14px 22px;
+  margin-top: 16px;
+}
+
+.bi-key {
+  width: 72px;
+  height: 72px;
+  border: 1px solid var(--bi-line);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--bi-champagne);
+  font-family: var(--bi-serif) !important;
+  font-size: 27px !important;
+  transition: background 0.15s;
+}
+
+.bi-key:active { background: rgba(217, 191, 133, 0.16); }
+
+.bi-key-del {
+  border: none;
+  background: none;
+  color: var(--bi-muted);
+  font-size: 13px !important;
+  letter-spacing: 0.06em;
+}
+
+/* ---------- Espace client ---------- */
+
+.bi-home {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  padding: 64px 22px 30px;
+  box-sizing: border-box;
+  animation: bi-fade-up 0.55s ease both;
+}
+
+.bi-home-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bi-icon-button {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--bi-line);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--bi-gold);
+  font-size: 24px !important;
+  line-height: 1;
+  padding: 0 0 2px;
+}
+
+.bi-icon-button svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+}
+
+.bi-home-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--bi-serif);
+  font-size: 13px;
+  letter-spacing: 0.24em;
+  color: var(--bi-champagne);
+}
+
+.bi-home-title img { width: 26px; }
+
+.bi-welcome { margin-top: 38px; }
+
+.bi-welcome p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--bi-muted);
+}
+
+.bi-welcome h2 {
+  margin: 4px 0 0;
+  font-family: var(--bi-serif);
+  font-size: 30px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--bi-text);
+}
+
+.bi-panel {
+  margin-top: 28px;
+  padding: 6px 18px;
+  border: 1px solid var(--bi-line);
+  border-radius: 18px;
+  background: var(--bi-panel);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+}
+
+.bi-panel-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  font-size: 14px;
+}
+
+.bi-panel-row + .bi-panel-row { border-top: 1px solid var(--bi-line); }
+.bi-panel-row span { color: var(--bi-muted); }
+.bi-panel-row strong { font-weight: 500; color: var(--bi-text); text-align: right; }
+.bi-status { color: var(--bi-gold) !important; letter-spacing: 0.04em; }
+
+.bi-note {
+  display: flex;
+  gap: 12px;
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 18px;
+  background: rgba(201, 164, 92, 0.06);
+  border: 1px solid rgba(201, 164, 92, 0.18);
+}
+
+.bi-note-mark { color: var(--bi-gold); font-size: 14px; line-height: 1.5; }
+
+.bi-note p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--bi-champagne);
+  opacity: 0.85;
+}
+
+.bi-footer {
+  margin-top: auto;
+  padding-top: 30px;
+  text-align: center;
+  font-size: 9.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #5d6577;
+}

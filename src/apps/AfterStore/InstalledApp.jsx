@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import './InstalledApp.css'
 import BuckmePro from '../BuckmePro/BuckmePro'
+import BuckmeImperial from '../BuckmeImperial/BuckmeImperial'
 import {
   hasCompany as hasBuckmeProCompany,
   isUnlocked as isBuckmeProUnlocked,
@@ -29,6 +30,8 @@ const REAL_APPS = {
     verify: verifyBuckmeProCode,
     noAccess: 'Aucun compte entreprise. Un banquier Buckme doit en créer un pour votre entreprise.',
   },
+  // Buck Me Imperial gère lui-même son ouverture et son code (style banque privée)
+  buckmeimperial: { Screen: BuckmeImperial, standalone: true },
 }
 
 const CODE_LENGTH = 6
@@ -131,7 +134,7 @@ function InstalledApp({ app, onStatusBarLight, onBack }) {
 
   // Apps reliées au serveur : on demande d'abord si le joueur y a accès
   useEffect(() => {
-    if (!real) return undefined
+    if (!real || real.standalone) return undefined
     let cancelled = false
     real
       .load()
@@ -156,6 +159,8 @@ function InstalledApp({ app, onStatusBarLight, onBack }) {
     onStatusBarLight?.(true)
     return () => onStatusBarLight?.(false)
   }, [app.needsCode, onStatusBarLight])
+
+  if (real?.standalone) return <real.Screen onBack={onBack} />
 
   if (real) {
     if (status !== 'ready') {

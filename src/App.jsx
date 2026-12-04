@@ -412,7 +412,7 @@ function App() {
             : iconPressProps(id))}
         >
           <img className="app-icon-image" src={app.icon} alt="" draggable="false" />
-          <span>{app.name}</span>
+          <span>{app.shortName || app.name}</span>
         </button>
         {editMode && removable && (
           <button
