@@ -27,6 +27,7 @@ import {
 import { AddContactPage, ContactDetailPage, ContactsPage } from './BuckmeContacts'
 import { SavingsDepositPage, SavingsPage } from './BuckmeSavings'
 import { PremiumPage } from './BuckmePremium'
+import AtmPin from '../../system/AtmPin'
 
 const emptyDraft = { amountText: '', recipient: null, note: '' }
 
@@ -306,6 +307,8 @@ function Buckme({ onBack }) {
         <span>Avantages</span>
         <span className="buckme-benefits-arrow">›</span>
       </button>
+
+      <AtmPin theme="buckme" />
     </>
   )
 

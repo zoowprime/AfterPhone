@@ -20,6 +20,7 @@ import {
   TransferReviewPage,
 } from './BuckmeProTransfer'
 import { MemberDetailPage, TeamAddPage, TeamPage } from './BuckmeProTeam'
+import AtmPin from '../../system/AtmPin'
 
 const emptyDraft = { amountText: '', recipient: null, note: '' }
 
@@ -197,6 +198,8 @@ function BuckmePro({ onBack, onLock }) {
         </span>
         <span className="bp-home-row-arrow">›</span>
       </button>
+
+      <AtmPin theme="pro" />
     </>
   )
 

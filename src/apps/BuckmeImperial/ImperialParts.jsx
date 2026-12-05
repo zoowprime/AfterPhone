@@ -73,7 +73,7 @@ export function TxRow({ tx, hidden, onOpen, cards }) {
   return (
     <button type="button" className="bi-tx" onClick={() => onOpen?.(tx)}>
       <span className={`bi-tx-icon ${incoming ? 'is-in' : 'is-out'}`}>
-        <Icon name={tx.type.startsWith('staff') ? 'bank' : tx.type.startsWith('card') ? 'card' : incoming ? 'in' : 'out'} size={16} />
+        <Icon name={tx.type.startsWith('staff') || tx.type.startsWith('atm') ? 'bank' : tx.type.startsWith('card') ? 'card' : incoming ? 'in' : 'out'} size={16} />
       </span>
       <span className="bi-tx-text">
         <strong>{info.title}</strong>

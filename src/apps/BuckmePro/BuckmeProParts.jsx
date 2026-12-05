@@ -88,6 +88,9 @@ const TYPE_ICONS = {
   transfer_in: '↙',
   staff_credit: '＋',
   staff_debit: '−',
+  // Distributeur /atm sur Discord
+  atm_deposit: '🏧',
+  atm_withdrawal: '🏧',
 }
 
 const dateFormat = new Intl.DateTimeFormat('fr-FR', {

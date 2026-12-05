@@ -87,6 +87,9 @@ const TYPE_ICONS = {
   savings_deposit: '🐷',
   staff_credit: '＋',
   staff_debit: '−',
+  // Distributeur /atm sur Discord
+  atm_deposit: '🏧',
+  atm_withdrawal: '🏧',
   // Entre un compte entreprise Imperial et le compte personnel d'un dirigeant
   company_to_personal: '⇄',
   personal_to_company: '⇄',

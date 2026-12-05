@@ -19,6 +19,7 @@ import {
 } from './imperialService'
 import { BalanceChart, Empty, Icon, Money, TxRow } from './ImperialParts'
 import { CompanyLinks } from './ImperialCompany'
+import AtmPin from '../../system/AtmPin'
 
 function greeting() {
   const hour = new Date().getHours()
@@ -163,6 +164,8 @@ export function HomePage({ hidden, onToggleHidden, onLock, onBack, go, onOpenTx,
           <strong>{formatDate(client.activatedAt)}</strong>
         </div>
       </section>
+
+      <AtmPin theme="imperial" />
 
       {/* Accès professionnels : chaque entreprise garde son propre compte */}
       <CompanyLinks companies={companies} onOpen={onCompany} />
