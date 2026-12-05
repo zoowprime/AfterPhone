@@ -76,16 +76,17 @@ export function categoryOf(tx) {
   return 'bank'
 }
 
-export function describe(tx) {
+// cards : les cartes du compte affiché (par défaut, celles du client connecté)
+export function describe(tx, cards = getCards()) {
   switch (tx.type) {
     case 'transfer_in':
       return { title: tx.counterpart?.name || 'Virement reçu', kind: 'Virement reçu' }
     case 'transfer_out':
       return { title: tx.counterpart?.name || 'Virement émis', kind: 'Virement émis' }
     case 'card_payment':
-      return { title: tx.counterpart?.name || 'Paiement par carte', kind: `Carte •••• ${cardLast4(tx.cardId)}${tx.by?.name ? ` · ${tx.by.name}` : ''}` }
+      return { title: tx.counterpart?.name || 'Paiement par carte', kind: `Carte •••• ${cardLast4(tx.cardId, cards)}${tx.by?.name ? ` · ${tx.by.name}` : ''}` }
     case 'card_withdrawal':
-      return { title: 'Retrait d’espèces', kind: `Carte •••• ${cardLast4(tx.cardId)}${tx.by?.name ? ` · ${tx.by.name}` : ''}` }
+      return { title: 'Retrait d’espèces', kind: `Carte •••• ${cardLast4(tx.cardId, cards)}${tx.by?.name ? ` · ${tx.by.name}` : ''}` }
     case 'staff_credit':
       return { title: tx.label || 'Dépôt', kind: 'Dépôt Banque Winchester' }
     case 'staff_debit':
@@ -202,7 +203,7 @@ export function statements() {
 
 export const getCards = () => state?.cards || []
 export const getRequests = () => state?.requests || []
-const cardLast4 = (id) => getCards().find((c) => c.id === id)?.last4 || '····'
+const cardLast4 = (id, cards = getCards()) => cards.find((c) => c.id === id)?.last4 || '····'
 
 // Statuts où la carte ne servira plus jamais
 export const isFinal = (card) => card.status === 'lost' || card.status === 'disabled'
@@ -231,7 +232,7 @@ export const REQUEST_STATUS = { pending: 'En attente', done: 'Acceptée', refuse
 
 // Montant tapé (« 1,500 » / « 1500.50 ») => centimes, ou null si vide
 export function dollarsToCents(text) {
-  let clean = String(text ?? '').replace(/s/g, '')
+  let clean = String(text ?? '').replace(/\s/g, '')
   if (!clean) return null
   clean = clean.includes('.') ? clean.replace(/,/g, '') : clean.replace(',', '.')
   const value = Number(clean)

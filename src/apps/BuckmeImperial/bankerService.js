@@ -1,0 +1,121 @@
+/* =========================================
+   BUCK ME IMPERIAL — ESPACE BANQUIER (données)
+   -----------------------------------------
+   Réservé aux banquiers nommés sur Discord (/imperial banquier-ajouter),
+   avec leur propre code à 6 chiffres. Le serveur revérifie tout, écrit
+   chaque action dans le journal d'audit, et refuse qu'un banquier touche
+   à son propre dossier.
+   ========================================= */
+
+import { apiFetch } from '../../system/api'
+
+// { banker, unlocked, me?, stats?, clients?, requests?, audit? }
+let state = null
+
+export async function loadBanker() {
+  state = await apiFetch('/imperial/banker')
+  return state
+}
+
+export const getBanker = () => state
+
+// true = bon code ; lance une Error pour un autre refus
+export async function unlockBanker(code) {
+  try {
+    state = await apiFetch('/imperial/banker/unlock', { method: 'POST', body: { code: String(code) } })
+    return true
+  } catch (error) {
+    if (error.message === 'Code incorrect.') return false
+    throw error
+  }
+}
+
+export async function lockBanker() {
+  state = await apiFetch('/imperial/banker/lock', { method: 'POST' })
+  return state
+}
+
+/* ---------- Dossiers clients ---------- */
+
+// Dossier ouvert : { client, transactions, cards, requests, audit }
+const files = new Map()
+export const getFile = (clientId) => files.get(clientId) || null
+
+export async function loadFile(clientId) {
+  const file = await apiFetch(`/imperial/banker/clients/${encodeURIComponent(clientId)}`)
+  files.set(clientId, file)
+  return file
+}
+
+// Toutes les actions sur un dossier renvoient le dossier à jour
+async function fileAction(clientId, path, body) {
+  const file = await apiFetch(path, { method: 'POST', body })
+  files.set(clientId, file)
+  loadBanker().catch(() => {})
+  return file
+}
+
+const base = (clientId) => `/imperial/banker/clients/${encodeURIComponent(clientId)}`
+
+export const setClientStatus = (clientId, action, note) => fileAction(clientId, `${base(clientId)}/status`, { action, note })
+export const newClientCode = (clientId, note) => fileAction(clientId, `${base(clientId)}/code`, { note })
+export const moveMoney = (clientId, { credit, amountCents, reason }) =>
+  fileAction(clientId, `${base(clientId)}/move`, { credit, amountCents, reason })
+export const createCard = (clientId, data) => fileAction(clientId, `${base(clientId)}/cards`, data)
+export const setCardLimits = (clientId, cardId, data) => fileAction(clientId, `/imperial/banker/cards/${cardId}/limits`, data)
+export const setCardStatus = (clientId, cardId, action, note) =>
+  fileAction(clientId, `/imperial/banker/cards/${cardId}/status`, { action, note })
+
+// Nouveau client par son téléphone. Renvoie { clientId, sent, code? }
+export async function activateClient(phone, note) {
+  const result = await apiFetch('/imperial/banker/clients', { method: 'POST', body: { phone, note } })
+  state = result
+  return { clientId: result.clientId, sent: result.sent, code: result.code }
+}
+
+/* ---------- Demandes ---------- */
+
+export async function handleRequest(requestId, { accept, payLimit, withdrawLimit, note }) {
+  state = await apiFetch(`/imperial/banker/requests/${requestId}`, {
+    method: 'POST',
+    body: { accept, payLimit, withdrawLimit, note },
+  })
+  return state
+}
+
+/* ---------- Journal d'audit ---------- */
+
+// { audit, more } ; before = id de la dernière ligne déjà affichée
+export function loadAudit({ clientId = '', before = 0 } = {}) {
+  const params = new URLSearchParams()
+  if (clientId) params.set('client', clientId)
+  if (before) params.set('before', String(before))
+  return apiFetch(`/imperial/banker/audit?${params}`)
+}
+
+export const STATUS_ACTIONS = {
+  active: [
+    { action: 'suspend', label: 'Suspendre l’accès' },
+    { action: 'revoke', label: 'Révoquer définitivement', danger: true },
+  ],
+  suspended: [
+    { action: 'reactivate', label: 'Réactiver l’accès' },
+    { action: 'revoke', label: 'Révoquer définitivement', danger: true },
+  ],
+  revoked: [],
+}
+
+export const CARD_ACTIONS = {
+  active: [
+    { action: 'suspend', label: 'Suspendre la carte' },
+    { action: 'disable', label: 'Désactiver définitivement', danger: true },
+  ],
+  blocked: [
+    { action: 'suspend', label: 'Suspendre la carte' },
+    { action: 'disable', label: 'Désactiver définitivement', danger: true },
+  ],
+  suspended: [
+    { action: 'reactivate', label: 'Réactiver la carte' },
+    { action: 'disable', label: 'Désactiver définitivement', danger: true },
+  ],
+}

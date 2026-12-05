@@ -6,7 +6,9 @@
    2. pas d'accès / suspendu / révoqué : message clair ;
    3. accès actif : code à 6 chiffres reçu du banquier ;
    4. espace client.
-   Données : imperialService.js (serveur AfterBot).
+   Les banquiers Winchester ont en plus un « Espace banquier » (leur propre
+   code) : clients, cartes, demandes, dépôts et journal d'audit.
+   Données : imperialService.js et bankerService.js (serveur AfterBot).
    ========================================= */
 
 import { useCallback, useEffect, useState } from 'react'
@@ -14,6 +16,8 @@ import './BuckmeImperial.css'
 import logo from '../../assets/buckmeimperial/buckmeimperial-logo.png'
 import { onLive } from '../../system/live'
 import { ClientSpace } from './ImperialSpace'
+import { BankerSpace } from './ImperialBanker'
+import { getBanker, loadBanker, lockBanker, unlockBanker } from './bankerService'
 import {
   CODE_LENGTH,
   getImperial,
@@ -54,7 +58,7 @@ function Brand({ small = false }) {
   )
 }
 
-function CodePad({ onUnlocked }) {
+function CodePad({ onUnlocked, unlock = unlockImperial, hint = 'Saisissez votre code d’accès', extra = null }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState('')
   const [success, setSuccess] = useState(false)
@@ -70,7 +74,7 @@ function CodePad({ onUnlocked }) {
   useEffect(() => {
     if (code.length !== CODE_LENGTH) return undefined
     let cancelled = false
-    unlockImperial(code)
+    unlock(code)
       .then((ok) => {
         if (cancelled) return
         if (ok) {
@@ -89,12 +93,12 @@ function CodePad({ onUnlocked }) {
     return () => {
       cancelled = true
     }
-  }, [code, onUnlocked])
+  }, [code, onUnlocked, unlock])
 
   return (
     <div className="bi-lock">
       <Brand small />
-      <p className="bi-lock-hint">Saisissez votre code d’accès</p>
+      <p className="bi-lock-hint">{hint}</p>
       <div className={`bi-dots ${error ? 'is-error' : ''} ${success ? 'is-success' : ''}`}>
         {Array.from({ length: CODE_LENGTH }, (_, i) => (
           <span key={i} className={i < code.length || success ? 'is-filled' : ''} />
@@ -118,7 +122,16 @@ function CodePad({ onUnlocked }) {
           ),
         )}
       </div>
+      {extra}
     </div>
+  )
+}
+
+function BankerLink({ onClick, label = 'Espace banquier' }) {
+  return (
+    <button type="button" className="bi-banker-link" onClick={onClick}>
+      {label}
+    </button>
   )
 }
 
@@ -127,6 +140,10 @@ function BuckmeImperial({ onBack }) {
   const [phase, setPhase] = useState('loading')
   const [errorText, setErrorText] = useState('')
   const [, setVersion] = useState(0)
+  // 'client' | 'banker' (espace banquier, pour les banquiers nommés)
+  const [mode, setMode] = useState('client')
+  const [bankerPhase, setBankerPhase] = useState('loading') // loading | ready | error
+  const [bankerVersion, setBankerVersion] = useState(0)
 
   const reload = useCallback(() => {
     return loadImperial()
@@ -151,6 +168,37 @@ function BuckmeImperial({ onBack }) {
       })
   }, [])
 
+  const reloadBanker = useCallback(() => {
+    return loadBanker()
+      .then(() => {
+        setBankerPhase('ready')
+        setBankerVersion((v) => v + 1)
+      })
+      .catch(() => setBankerPhase('error'))
+  }, [])
+
+  const openBanker = () => {
+    setBankerPhase('loading')
+    setMode('banker')
+    reloadBanker()
+  }
+
+  const exitBanker = () => {
+    setMode('client')
+    reload()
+  }
+
+  // Espace banquier ouvert : un autre banquier ou un client agit, on se met à jour
+  useEffect(() => {
+    if (mode !== 'banker') return undefined
+    const off = onLive('imperialBanker', reloadBanker)
+    const offImperial = onLive('imperial', reloadBanker)
+    return () => {
+      off()
+      offImperial()
+    }
+  }, [mode, reloadBanker])
+
   // Le banquier change l'accès (suspension, nouveau code…) : on recharge
   useEffect(() => {
     const offImperial = onLive('imperial', reload)
@@ -173,8 +221,48 @@ function BuckmeImperial({ onBack }) {
       .catch(() => {})
   }
 
+  const banker = mode === 'banker' ? getBanker() : null
+  const bankerEntry = state?.banker ? <BankerLink onClick={openBanker} /> : null
+
   let content
-  if (phase === 'loading' || (phase === 'ready' && !state)) {
+  if (mode === 'banker') {
+    if (bankerPhase === 'loading' || (bankerPhase === 'ready' && !banker)) {
+      content = (
+        <div className="bi-splash">
+          <Brand />
+          <div className="bi-loader" />
+        </div>
+      )
+    } else if (bankerPhase === 'error' || !banker.banker) {
+      content = (
+        <div className="bi-message">
+          <Brand small />
+          <h2>Espace banquier</h2>
+          <p>{bankerPhase === 'error' ? 'Connexion impossible. Réessayez.' : 'Cet espace est réservé aux banquiers de la Banque Winchester.'}</p>
+          <button type="button" className="bi-button" onClick={exitBanker}>
+            Retour
+          </button>
+        </div>
+      )
+    } else if (!banker.unlocked) {
+      content = (
+        <CodePad
+          unlock={unlockBanker}
+          hint="Code banquier Winchester"
+          onUnlocked={reloadBanker}
+          extra={<BankerLink onClick={exitBanker} label="Retour" />}
+        />
+      )
+    } else {
+      content = (
+        <BankerSpace
+          version={bankerVersion}
+          onExit={exitBanker}
+          onLock={() => lockBanker().then(() => setBankerVersion((v) => v + 1)).catch(() => {})}
+        />
+      )
+    }
+  } else if (phase === 'loading' || (phase === 'ready' && !state)) {
     content = (
       <div className="bi-splash">
         <Brand />
@@ -202,12 +290,13 @@ function BuckmeImperial({ onBack }) {
         <button type="button" className="bi-button" onClick={onBack}>
           Retour
         </button>
+        {bankerEntry}
       </div>
     )
   } else if (!state.unlocked) {
-    content = <CodePad onUnlocked={bump} />
+    content = <CodePad onUnlocked={bump} extra={bankerEntry} />
   } else {
-    content = <ClientSpace onBack={onBack} onLock={lock} />
+    content = <ClientSpace onBack={onBack} onLock={lock} onBanker={state.banker ? openBanker : null} />
   }
 
   return <div className="bi-app-screen">{content}</div>

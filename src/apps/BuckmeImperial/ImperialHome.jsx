@@ -25,7 +25,7 @@ function greeting() {
 const formatDate = (ms) =>
   new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 
-export function HomePage({ hidden, onToggleHidden, onLock, onBack, go, onOpenTx }) {
+export function HomePage({ hidden, onToggleHidden, onLock, onBack, go, onOpenTx, onBanker }) {
   const client = getClientInfo()
   const account = getAccount()
   const recent = getTransactions().slice(0, 5)
@@ -149,6 +149,14 @@ export function HomePage({ hidden, onToggleHidden, onLock, onBack, go, onOpenTx 
           <strong>{formatDate(client.activatedAt)}</strong>
         </div>
       </section>
+
+      {onBanker && (
+        <button type="button" className="bi-banker-entry" onClick={onBanker}>
+          <Icon name="shield" size={18} />
+          <span>Espace banquier Winchester</span>
+          <span className="bi-chevron">›</span>
+        </button>
+      )}
     </div>
   )
 }

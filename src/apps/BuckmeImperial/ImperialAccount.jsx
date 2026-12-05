@@ -197,8 +197,8 @@ export function AccountsPage({ hidden, section = 'ops', onSection, onOpenTx, onO
   )
 }
 
-export function TxDetailPage({ tx, hidden, onBack }) {
-  const info = describe(tx)
+export function TxDetailPage({ tx, hidden, onBack, cards }) {
+  const info = describe(tx, cards)
   const rows = [
     ['Type', info.kind],
     ['Date', new Date(tx.at).toLocaleString('fr-FR', { dateStyle: 'long', timeStyle: 'short' })],

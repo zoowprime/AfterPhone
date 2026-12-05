@@ -22,6 +22,11 @@ const PATHS = {
   out: 'M7 17L17 7M9 7h8v8',
   bank: 'M3 9l9-5 9 5M5 10v8M19 10v8M3 20h18M12 10v8',
   card: 'M3 6h18v12H3zM3 10h18M7 15h4',
+  users: 'M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4.5-6.5',
+  inbox: 'M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5',
+  list: 'M8 6h13M8 12h13M8 18h13M3.5 6h.5M3.5 12h.5M3.5 18h.5',
+  plus: 'M12 5v14M5 12h14',
+  shield: 'M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z',
 }
 
 export function Icon({ name, size = 20 }) {
@@ -59,8 +64,8 @@ export function Money({ cents, hidden, sign = false, className = '' }) {
 
 const timeFormat = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 
-export function TxRow({ tx, hidden, onOpen }) {
-  const info = describe(tx)
+export function TxRow({ tx, hidden, onOpen, cards }) {
+  const info = describe(tx, cards)
   const incoming = tx.amount > 0
   return (
     <button type="button" className="bi-tx" onClick={() => onOpen?.(tx)}>

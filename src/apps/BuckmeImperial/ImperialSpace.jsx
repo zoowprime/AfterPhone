@@ -20,7 +20,7 @@ const TABS = [
   { id: 'transfer', label: 'Virement', icon: 'transfer' },
 ]
 
-export function ClientSpace({ onBack, onLock }) {
+export function ClientSpace({ onBack, onLock, onBanker }) {
   const [tab, setTab] = useState('home')
   const [section, setSection] = useState('ops')
   const [transferKey, setTransferKey] = useState(0)
@@ -117,6 +117,7 @@ export function ClientSpace({ onBack, onLock }) {
         onToggleHidden={toggleHidden}
         onLock={onLock}
         onBack={onBack}
+        onBanker={onBanker}
         go={go}
         onOpenTx={openTx}
       />

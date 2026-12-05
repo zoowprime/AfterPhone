@@ -21,8 +21,7 @@ import {
   sendRequest,
 } from './imperialService'
 import { Empty, Money, PageHeader, TxRow } from './ImperialParts'
-
-const RELATIONS = ['Conjoint', 'Membre de la famille', 'Assistant personnel', 'Collaborateur autorisé']
+import { RELATIONS, useAction } from './imperialShared'
 
 export function CardVisual({ card, holderName }) {
   return (
@@ -41,7 +40,7 @@ export function CardVisual({ card, holderName }) {
   )
 }
 
-function LimitBar({ label, used, limit, hidden }) {
+export function LimitBar({ label, used, limit, hidden }) {
   const percent = limit ? Math.min((used / limit) * 100, 100) : 100
   return (
     <div className="bi-limit">
@@ -75,24 +74,6 @@ function LimitFields({ pay, setPay, withdraw, setWithdraw }) {
       </label>
     </>
   )
-}
-
-function useAction() {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const run = async (fn, after) => {
-    setBusy(true)
-    setError('')
-    try {
-      await fn()
-      after?.()
-    } catch (err) {
-      setError(err.message)
-    } finally {
-      setBusy(false)
-    }
-  }
-  return { busy, error, run }
 }
 
 export function CardDetailPage({ cardId, hidden, onBack, onOpenTx, onDone }) {
