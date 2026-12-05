@@ -292,6 +292,89 @@
 .st-action-group button:active { background: #e5e5ea; }
 .st-action-group .is-bold { font-weight: 600; }
 
+.st-app .st-action-group .is-danger { color: #ff3b30; }
+.st-app .st-link { color: var(--st-blue); }
+
+/* ---------- Recadrage d'une photo (plein écran, fond noir) ---------- */
+
+.st-crop {
+  position: fixed;
+  inset: 0;
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+  color: #fff;
+  animation: st-fade 0.25s ease both;
+}
+.st-crop-bar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 54px;
+  padding: 0 16px;
+  height: 44px;
+  font-size: 17px;
+}
+.st-crop-bar span { font-weight: 600; }
+.st-app .st-crop-bar button { color: #ffd60a; font-size: 17px; }
+.st-app .st-crop-bar button.is-bold { font-weight: 600; }
+.st-app .st-crop-bar button:disabled { opacity: 0.4; }
+
+.st-crop-stage {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 12px 0;
+}
+.st-crop-frame {
+  position: relative;
+  height: 100%;
+  aspect-ratio: 368 / 822;
+  overflow: hidden;
+  border-radius: 22px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+  background: #1c1c1e;
+  touch-action: none;
+  cursor: grab;
+}
+.st-crop-frame:active { cursor: grabbing; }
+.st-crop-frame img {
+  position: absolute;
+  top: 50%; left: 50%;
+  max-width: none;
+  user-select: none;
+  pointer-events: none;
+}
+.st-crop-time {
+  position: absolute;
+  top: 9%; left: 0; right: 0;
+  text-align: center;
+  font-size: 44px;
+  font-weight: 300;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+  pointer-events: none;
+}
+
+.st-crop-tools {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 34px 0;
+  font-size: 20px;
+  color: rgba(255, 255, 255, 0.7);
+}
+.st-crop-tools input { flex: 1; accent-color: #ffd60a; }
+.st-crop-hint {
+  margin: 8px 16px 34px;
+  text-align: center;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.55);
+}
+
 @keyframes st-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes st-sheet-up { from { transform: translateY(110%); } to { transform: translateY(0); } }
 

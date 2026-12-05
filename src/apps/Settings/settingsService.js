@@ -59,6 +59,42 @@ export function setWallpaper(where, id) {
   return next
 }
 
+/* ---------- Fond d'écran perso (photo du joueur) ----------
+   Une seule photo, déjà recadrée au format de l'écran (JPEG en data URL).
+   Gardée en mémoire pour ne pas relire le stockage à chaque affichage. */
+
+const CUSTOM_KEY = 'afterphone.settings.customWallpaper'
+let customCache
+
+export function getCustomWallpaper() {
+  if (customCache === undefined) {
+    try {
+      customCache = localStorage.getItem(CUSTOM_KEY) || null
+    } catch {
+      customCache = null
+    }
+  }
+  return customCache
+}
+
+// Renvoie false si le stockage du navigateur est plein
+export function setCustomWallpaper(dataUrl) {
+  try {
+    if (dataUrl) localStorage.setItem(CUSTOM_KEY, dataUrl)
+    else localStorage.removeItem(CUSTOM_KEY)
+  } catch {
+    return false
+  }
+  customCache = dataUrl || null
+  window.dispatchEvent(new Event(EVENT))
+  return true
+}
+
+// Changé depuis un autre onglet : on relira le stockage
+window.addEventListener('storage', (e) => {
+  if (e.key === CUSTOM_KEY || e.key === null) customCache = undefined
+})
+
 /* ---------- Sonnerie ---------- */
 
 export function getRingtone() {

@@ -9,7 +9,9 @@
       Taille conseillée : 1104 × 2466 px (voir le README du dossier).
    ========================================= */
 
-const svgUrl = (svg) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
+import { getCustomWallpaper } from './settingsService'
+
+const svgUrl =(svg) => `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`
 
 // Format de l'écran du téléphone (368 × 822), en ×3
 const W = 1104
@@ -72,6 +74,15 @@ const FROM_FOLDER = Object.entries(files)
 // Tes dessins d'abord, puis les fonds intégrés
 export const WALLPAPERS = [...FROM_FOLDER, ...BUILT_IN]
 
+// Photo choisie par le joueur (Réglages > Fond d'écran > Ma photo)
+export const CUSTOM_ID = 'custom'
+
+export function customWallpaper() {
+  const url = getCustomWallpaper()
+  return url ? { id: CUSTOM_ID, name: 'Ma photo', url } : null
+}
+
 export function wallpaperById(id) {
+  if (id === CUSTOM_ID) return customWallpaper() || BUILT_IN[0]
   return WALLPAPERS.find((w) => w.id === id) || BUILT_IN[0]
 }

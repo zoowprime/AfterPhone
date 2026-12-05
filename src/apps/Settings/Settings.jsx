@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import './Settings.css'
 import { contactName, getMyCard, saveMyCard } from '../Phone/phoneService'
 import * as settings from './settingsService'
-import { WALLPAPERS, wallpaperById } from './wallpapers'
+import { CUSTOM_ID, WALLPAPERS, customWallpaper, wallpaperById } from './wallpapers'
+import WallpaperCropper from './WallpaperCropper'
 import { RINGTONES, playRingtone } from './ringtones'
 import { DEFAULT_AVATAR, OPTIONS, avatarDataUrl, avatarToPng, randomAvatar } from './avatar'
 
@@ -67,13 +68,57 @@ function ScreenPreview({ wallpaper, kind, onClick, label }) {
 
 /* ---------- Page : Fond d'écran ---------- */
 
-function WallpaperPage({ choice, onChoose }) {
+function WallpaperPage({ choice, onChoose, onChoiceChange, onToast }) {
   // Fond touché : on demande où l'appliquer
   const [picked, setPicked] = useState(null)
+  const [custom, setCustom] = useState(customWallpaper)
+  const [cropSrc, setCropSrc] = useState(null) // photo en cours de recadrage
+  const fileRef = useRef(null)
+
   const apply = (where) => {
     onChoose(where, picked.id)
     setPicked(null)
   }
+
+  // Libère la photo d'origine quand on ferme le recadrage
+  useEffect(() => () => cropSrc && URL.revokeObjectURL(cropSrc), [cropSrc])
+
+  const pickFile = (e) => {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+    if (!file.type.startsWith('image/')) {
+      onToast('Ce fichier n’est pas une image')
+      return
+    }
+    setPicked(null)
+    setCropSrc(URL.createObjectURL(file))
+  }
+
+  const saveCrop = (dataUrl) => {
+    setCropSrc(null)
+    if (!settings.setCustomWallpaper(dataUrl)) {
+      onToast('Stockage plein : photo non enregistrée')
+      return
+    }
+    const next = customWallpaper()
+    setCustom(next)
+    setPicked(next)
+  }
+
+  const removeCustom = () => {
+    settings.setCustomWallpaper(null)
+    setCustom(null)
+    setPicked(null)
+    // Les écrans qui l'utilisaient reprennent le fond After Story
+    let next = settings.getWallpaperChoice()
+    if (next.lock === CUSTOM_ID) next = settings.setWallpaper('lock', 'after-story')
+    if (next.home === CUSTOM_ID) next = settings.setWallpaper('home', 'after-story')
+    onChoiceChange(next)
+    onToast('Photo supprimée')
+  }
+
+  const list = custom ? [custom, ...WALLPAPERS] : WALLPAPERS
 
   return (
     <div className="st-page-inner">
@@ -82,9 +127,17 @@ function WallpaperPage({ choice, onChoose }) {
         <ScreenPreview kind="home" label="Accueil" wallpaper={wallpaperById(choice.home)} />
       </div>
 
+      <div className="st-group">
+        <button type="button" className="st-row st-row-plain" onClick={() => fileRef.current?.click()}>
+          <span className="st-row-label st-link">{custom ? 'Changer ma photo' : 'Choisir une photo…'}</span>
+          <Chevron />
+        </button>
+      </div>
+      <input ref={fileRef} type="file" accept="image/*" hidden onChange={pickFile} />
+
       <p className="st-section-title">Choisir un fond</p>
       <div className="st-wall-grid">
-        {WALLPAPERS.map((w) => (
+        {list.map((w) => (
           <button
             type="button"
             key={w.id}
@@ -110,12 +163,19 @@ function WallpaperPage({ choice, onChoose }) {
               <button type="button" onClick={() => apply('home')}>Écran d’accueil</button>
               <button type="button" onClick={() => apply('both')}>Les deux</button>
             </div>
+            {picked.id === CUSTOM_ID && (
+              <div className="st-action-group">
+                <button type="button" className="is-danger" onClick={removeCustom}>Supprimer ma photo</button>
+              </div>
+            )}
             <div className="st-action-group">
               <button type="button" className="is-bold" onClick={() => setPicked(null)}>Annuler</button>
             </div>
           </div>
         </div>
       )}
+
+      {cropSrc && <WallpaperCropper src={cropSrc} onCancel={() => setCropSrc(null)} onDone={saveCrop} />}
     </div>
   )
 }
@@ -322,6 +382,8 @@ function Settings() {
                   setChoice(settings.setWallpaper(where, id))
                   setToast('Fond d’écran appliqué')
                 }}
+                onChoiceChange={setChoice}
+                onToast={setToast}
               />
             )}
             {page === 'avatar' && (
