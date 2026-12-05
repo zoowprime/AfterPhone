@@ -753,6 +753,17 @@
     linear-gradient(135deg, #1a1d24 0%, #0a0c10 48%, #161a20 100%);
 }
 
+/* IMPERIAL SOVEREIGN (entreprises) : noir bleuté, filet doré plus marqué */
+.bi-card.is-sovereign {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.012) 0 1px, transparent 1px 3px),
+    linear-gradient(180deg, transparent 0 63%, rgba(217, 191, 133, 0.35) 63% calc(63% + 1px), transparent calc(63% + 1px)),
+    radial-gradient(120% 90% at 15% 0%, rgba(217, 191, 133, 0.12), transparent 55%),
+    linear-gradient(135deg, #141a26 0%, #07090e 50%, #121722 100%);
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.55), inset 0 0 0 1px rgba(217, 191, 133, 0.22);
+}
+.bi-card-company { left: 20px; top: 40px; max-width: 62%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 9px; letter-spacing: 0.24em; color: #a9a294; }
+
 .bi-card.is-off { filter: grayscale(0.7) brightness(0.7); }
 
 .bi-card > span { position: absolute; }
@@ -850,7 +861,11 @@
   border: none;
   border-top: 1px solid var(--bi-line);
   background: none;
-  font: inherit;
+  font-family: inherit;
+  padding-left: 0;
+  padding-right: 0;
+  text-align: left;
+  cursor: pointer;
 }
 
 /* =========================================
@@ -1114,3 +1129,65 @@
 }
 .bi-space.is-banker .bi-tabbar { padding-left: 4px; padding-right: 4px; }
 .bi-space.is-banker .bi-tabbar button { flex: 1; min-width: 0; }
+
+/* =========================================
+   ESPACE ENTREPRISE
+   ========================================= */
+
+.bi-company-links { display: flex; flex-direction: column; width: 100%; }
+
+.bi-company-links .bi-banker-entry span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+
+.bi-company-links small {
+  overflow: hidden;
+  color: var(--bi-muted);
+  font-size: 11.5px;
+  letter-spacing: 0.2px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Sur les écrans de code et d'accès, la liste reste étroite et centrée */
+.bi-lock .bi-company-links,
+.bi-message .bi-company-links { max-width: 300px; }
+
+.bi-subtitle {
+  margin: 18px 0 8px;
+  color: var(--bi-muted);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+
+.bi-perms { display: flex; flex-direction: column; gap: 6px; }
+
+.bi-perm {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 14px;
+  border: 1px solid var(--bi-line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--bi-text);
+  font-size: 13.5px !important;
+  text-align: left;
+}
+
+.bi-perm.is-on { border-color: rgba(201, 164, 92, 0.45); background: rgba(201, 164, 92, 0.07); }
+
+.bi-perm-box {
+  display: grid;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  border: 1px solid rgba(217, 191, 133, 0.45);
+  border-radius: 6px;
+  color: var(--bi-gold);
+}
+
+.bi-perm.is-on .bi-perm-box { background: rgba(201, 164, 92, 0.18); }
+
+.bi-actions button:disabled { opacity: 0.35; }

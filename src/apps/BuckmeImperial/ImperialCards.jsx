@@ -23,10 +23,15 @@ import {
 import { Empty, Money, PageHeader, TxRow } from './ImperialParts'
 import { RELATIONS, useAction } from './imperialShared'
 
-export function CardVisual({ card, holderName }) {
+// company : nom de l'entreprise => carte professionnelle IMPERIAL SOVEREIGN
+export function CardVisual({ card, holderName, company }) {
+  const sovereign = Boolean(company)
   return (
-    <div className={`bi-card ${card.kind === 'secondary' ? 'is-secondary' : ''} ${card.status !== 'active' ? 'is-off' : ''}`}>
-      <span className="bi-card-name">IMPERIAL NOIR</span>
+    <div
+      className={`bi-card ${sovereign ? 'is-sovereign' : ''} ${card.kind === 'secondary' ? 'is-secondary' : ''} ${card.status !== 'active' ? 'is-off' : ''}`}
+    >
+      <span className="bi-card-name">{sovereign ? 'IMPERIAL SOVEREIGN' : 'IMPERIAL NOIR'}</span>
+      {sovereign && <span className="bi-card-company">{company.toUpperCase()}</span>}
       <img className="bi-card-mono" src={logo} alt="" draggable="false" />
       <span className="bi-card-chip" />
       <span className="bi-card-number">•••• •••• •••• {card.last4}</span>
@@ -34,7 +39,7 @@ export function CardVisual({ card, holderName }) {
       <span className="bi-card-exp">
         <small>EXP</small> {card.expires}
       </span>
-      <span className="bi-card-bank">{card.kind === 'secondary' ? 'CARTE SECONDAIRE' : 'WINCHESTER BANK'}</span>
+      <span className="bi-card-bank">{sovereign ? 'BUSINESS · WINCHESTER BANK' : card.kind === 'secondary' ? 'CARTE SECONDAIRE' : 'WINCHESTER BANK'}</span>
       {card.status !== 'active' && <span className="bi-card-status">{card.statusLabel}</span>}
     </div>
   )

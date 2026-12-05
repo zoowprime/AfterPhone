@@ -154,3 +154,88 @@ export const loadConversations = () => apiFetch('/imperial/banker/messages')
 export const loadThread = (clientId) => apiFetch(`/imperial/banker/messages/${encodeURIComponent(clientId)}`)
 export const sendBankerMessage = (clientId, body) =>
   apiFetch(`/imperial/banker/messages/${encodeURIComponent(clientId)}`, { method: 'POST', body: { body } })
+
+/* ---------- Entreprises ---------- */
+
+// Dossier entreprise ouvert : { company, members, transactions, cards, spending, requests, contracts, audit, perms }
+const companyFiles = new Map()
+export const getCompanyFile = (companyId) => companyFiles.get(companyId) || null
+
+export async function loadCompanyFile(companyId) {
+  const file = await apiFetch(`/imperial/banker/companies/${companyId}`)
+  companyFiles.set(companyId, file)
+  return file
+}
+
+async function companyAction(companyId, path, body) {
+  const file = await apiFetch(path, { method: 'POST', body })
+  companyFiles.set(companyId, file)
+  loadBanker().catch(() => {})
+  return file
+}
+
+const cbase = (companyId) => `/imperial/banker/companies/${companyId}`
+
+// data : { name, registration, legalRep, sector, adminPhone, advisor, note }. Renvoie { companyId, sent, code? }
+export async function createCompany(data) {
+  const result = await apiFetch('/imperial/banker/companies', { method: 'POST', body: data })
+  state = result
+  return { companyId: result.companyId, sent: result.sent, code: result.code }
+}
+
+export const updateCompanyInfo = (companyId, data) => companyAction(companyId, `${cbase(companyId)}/info`, data)
+export const setCompanyStatus = (companyId, action, note) => companyAction(companyId, `${cbase(companyId)}/status`, { action, note })
+export const newCompanyCode = (companyId, note) => companyAction(companyId, `${cbase(companyId)}/code`, { note })
+export const setCompanyAdmin = (companyId, phone, note) => companyAction(companyId, `${cbase(companyId)}/admin`, { phone, note })
+export const moveCompanyMoney = (companyId, { credit, amountCents, reason }) =>
+  companyAction(companyId, `${cbase(companyId)}/move`, { credit, amountCents, reason })
+
+export const addCompanyMember = (companyId, data) => companyAction(companyId, `${cbase(companyId)}/members`, data)
+export const updateCompanyMember = (companyId, memberId, data) => companyAction(companyId, `${cbase(companyId)}/members/${memberId}`, data)
+export const removeCompanyMember = (companyId, memberId, note) =>
+  companyAction(companyId, `${cbase(companyId)}/members/${memberId}/remove`, { note })
+
+export const createSovereignCard = (companyId, data) => companyAction(companyId, `${cbase(companyId)}/cards`, data)
+export const setSovereignLimits = (companyId, cardId, data) => companyAction(companyId, `/imperial/banker/company-cards/${cardId}/limits`, data)
+export const setSovereignStatus = (companyId, cardId, action, note) =>
+  companyAction(companyId, `/imperial/banker/company-cards/${cardId}/status`, { action, note })
+
+export async function handleCompanyRequest(requestId, { accept, payLimit, withdrawLimit, note }) {
+  state = await apiFetch(`/imperial/banker/company-requests/${requestId}`, {
+    method: 'POST',
+    body: { accept, payLimit, withdrawLimit, note },
+  })
+  return state
+}
+
+export const openCompanyContract = (companyId, data) => companyAction(companyId, `${cbase(companyId)}/contracts`, data)
+export const companyContractAction = (companyId, contractId, { type, amountCents, note }) =>
+  companyAction(companyId, `/imperial/banker/company-contracts/${contractId}/op`, { type, amountCents, note })
+export const closeCompanyContract = (companyId, contractId, note) =>
+  companyAction(companyId, `/imperial/banker/company-contracts/${contractId}/close`, { note })
+
+export const loadCompanyThread = (companyId) => apiFetch(`/imperial/banker/company-messages/${companyId}`)
+export const sendCompanyBankerMessage = (companyId, body) =>
+  apiFetch(`/imperial/banker/company-messages/${companyId}`, { method: 'POST', body: { body } })
+
+// Cartes SOVEREIGN : actions du banquier selon le statut
+export const SOVEREIGN_ACTIONS = {
+  active: [
+    { action: 'suspend', label: 'Suspendre la carte' },
+    { action: 'disable', label: 'Désactiver définitivement', danger: true },
+  ],
+  blocked: [
+    { action: 'suspend', label: 'Suspendre la carte' },
+    { action: 'disable', label: 'Désactiver définitivement', danger: true },
+  ],
+  suspended: [
+    { action: 'reactivate', label: 'Réactiver la carte' },
+    { action: 'disable', label: 'Désactiver définitivement', danger: true },
+  ],
+}
+
+// Le banquier fait-il partie de cette entreprise ? (il ne peut alors rien y faire)
+export function isMyCompany(file) {
+  const me = state?.me?.id
+  return file.company.adminId === me || file.members.some((m) => m.id === me)
+}

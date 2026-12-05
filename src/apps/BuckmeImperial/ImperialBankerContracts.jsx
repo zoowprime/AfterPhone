@@ -4,20 +4,12 @@
    - le gérer (versements, intérêts, revalorisation, ajustements, clôture) ;
    - répondre aux clients dans la messagerie sécurisée.
    Chaque action demande un motif et finit dans le journal d'audit.
+   Les mêmes pages servent aux particuliers et aux entreprises : le dossier
+   (holder) et les actions serveur sont passés en props.
    ========================================= */
 
 import { useEffect, useState } from 'react'
-import {
-  BANKER_OPS,
-  closeContract,
-  contractAction,
-  getBanker,
-  getFile,
-  loadConversations,
-  loadThread,
-  openContract,
-  sendBankerMessage,
-} from './bankerService'
+import { BANKER_OPS, loadConversations } from './bankerService'
 import { dollarsToCents, formatUSD } from './imperialService'
 import { Empty, PageHeader } from './ImperialParts'
 import { useAction } from './imperialShared'
@@ -44,8 +36,8 @@ function readCents(text, { optional = false, label = 'Montant' } = {}) {
   return cents
 }
 
-export function NewContractPage({ clientId, onBack, onDone }) {
-  const file = getFile(clientId)
+// holder : { name, balance } ; onSubmit(data) ouvre le contrat sur le serveur
+export function NewContractPage({ holder, onSubmit, onBack, onDone }) {
   const [kind, setKind] = useState('savings')
   const [title, setTitle] = useState('')
   const [conditions, setConditions] = useState('')
@@ -54,12 +46,12 @@ export function NewContractPage({ clientId, onBack, onDone }) {
   const [due, setDue] = useState('')
   const [note, setNote] = useState('')
   const { busy, error, run } = useAction()
-  if (!file) return null
+  if (!holder) return null
 
   const submit = async () => {
     const amountCents = readCents(amount, { optional: kind === 'savings', label: kind === 'loan' ? 'Somme prêtée' : 'Montant' })
     const totalDueCents = kind === 'loan' ? readCents(due, { label: 'Total à rembourser' }) : undefined
-    await openContract(clientId, { kind, title, conditions, endDate, amountCents, totalDueCents, note })
+    await onSubmit({ kind, title, conditions, endDate, amountCents, totalDueCents, note })
     onDone('Contrat ouvert.')
   }
 
@@ -67,7 +59,7 @@ export function NewContractPage({ clientId, onBack, onDone }) {
     <div className="bi-page-body">
       <PageHeader title="Nouveau contrat" onBack={onBack} />
       <p className="bi-available">
-        {file.client.name} · Compte : <strong>{formatUSD(file.client.balance)}</strong>
+        {holder.name} · Compte : <strong>{formatUSD(holder.balance)}</strong>
       </p>
       <div className="bi-chips">
         {KINDS.map((k) => (
@@ -116,18 +108,16 @@ export function NewContractPage({ clientId, onBack, onDone }) {
   )
 }
 
-export function BankerContractPage({ clientId, contractId, onBack, onDone }) {
-  const file = getFile(clientId)
-  const contract = file?.contracts.find((c) => c.id === contractId)
+// holder : { name, balance } ; onOp({ type, amountCents, note }) ; onClose(note) ; isMe : son propre dossier
+export function BankerContractPage({ holder, contract, isMe, onOp, onClose, onBack, onDone }) {
   const ops = contract ? BANKER_OPS[contract.kind] : []
   const [type, setType] = useState(ops[0]?.type)
   const [amount, setAmount] = useState('')
   const [note, setNote] = useState('')
   const [closing, setClosing] = useState(false)
   const { busy, error, run } = useAction()
-  if (!contract) return null
+  if (!contract || !holder) return null
   const open = contract.status === 'active'
-  const isMe = getBanker().me.id === clientId
 
   if (closing) {
     const back = contract.kind === 'loan' ? 0 : contract.balance
@@ -143,7 +133,7 @@ export function BankerContractPage({ clientId, contractId, onBack, onDone }) {
             ? contract.balance > 0
               ? `Il reste ${formatUSD(contract.balance)} à rembourser : la clôture vaut remise de cette somme. Le motif est obligatoire.`
               : 'Le crédit est entièrement remboursé.'
-            : `${formatUSD(back)} revient sur le compte Imperial du client.`}
+            : `${formatUSD(back)} revient sur le compte Imperial du titulaire.`}
         </p>
         <label className="bi-field">
           <span>{contract.kind === 'loan' && contract.balance > 0 ? 'Motif (obligatoire)' : 'Motif (facultatif)'}</span>
@@ -154,7 +144,7 @@ export function BankerContractPage({ clientId, contractId, onBack, onDone }) {
           type="button"
           className="bi-button is-wide is-danger"
           disabled={busy}
-          onClick={() => run(() => closeContract(clientId, contract.id, note), () => onDone('Contrat clôturé.'))}
+          onClick={() => run(() => onClose(note), () => onDone('Contrat clôturé.'))}
         >
           Confirmer la clôture
         </button>
@@ -165,14 +155,14 @@ export function BankerContractPage({ clientId, contractId, onBack, onDone }) {
   const submit = async () => {
     const amountCents = readCents(amount)
     if (note.trim().length < 3) throw new Error('Indiquez le motif de l’opération.')
-    await contractAction(clientId, contract.id, { type, amountCents, note: note.trim() })
+    await onOp({ type, amountCents, note: note.trim() })
     setAmount('')
     setNote('')
   }
 
   return (
     <div className="bi-page-body">
-      <PageHeader title={`${contract.kindLabel} · ${file.client.name}`} onBack={onBack} />
+      <PageHeader title={`${contract.kindLabel} · ${holder.name}`} onBack={onBack} />
       <ContractInfo contract={contract} />
 
       {open && !isMe && (
@@ -188,7 +178,7 @@ export function BankerContractPage({ clientId, contractId, onBack, onDone }) {
             ))}
           </div>
           <p className="bi-available">
-            Compte du client : <strong>{formatUSD(file.client.balance)}</strong>
+            Compte du titulaire : <strong>{formatUSD(holder.balance)}</strong>
           </p>
           <label className="bi-field">
             <span>Montant (USD)</span>
@@ -220,14 +210,38 @@ export function BankerContractPage({ clientId, contractId, onBack, onDone }) {
   )
 }
 
-export function MessagesTab({ version, onOpenChat }) {
+function ConversationRow({ c, onOpen, company = false }) {
+  return (
+    <button type="button" className="bi-tx" onClick={onOpen}>
+      <span className="bi-tx-text">
+        <strong>
+          {company ? '🏢 ' : ''}
+          {c.name}
+          {c.unread > 0 && <span className="bi-dot" aria-label="Non lu" />}
+        </strong>
+        <small>
+          {c.lastFromBank ? 'Vous : ' : ''}
+          {c.last}
+        </small>
+      </span>
+      <small className="bi-muted">{when.format(c.lastAt)}</small>
+    </button>
+  )
+}
+
+export function MessagesTab({ version, onOpenChat, onOpenCompanyChat }) {
   const [list, setList] = useState(null)
+  const [companies, setCompanies] = useState([])
   const [error, setError] = useState('')
 
   useEffect(() => {
     let cancelled = false
     loadConversations()
-      .then((r) => !cancelled && setList(r.conversations))
+      .then((r) => {
+        if (cancelled) return
+        setList(r.conversations)
+        setCompanies(r.companies || [])
+      })
       .catch((err) => !cancelled && setError(err.message))
     return () => {
       cancelled = true
@@ -240,24 +254,25 @@ export function MessagesTab({ version, onOpenChat }) {
       {error && <p className="bi-form-error">{error}</p>}
       {list === null ? (
         !error && <div className="bi-loader" />
-      ) : list.length ? (
-        <div className="bi-tx-list">
-          {list.map((c) => (
-            <button key={c.clientId} type="button" className="bi-tx" onClick={() => onOpenChat(c.clientId)}>
-              <span className="bi-tx-text">
-                <strong>
-                  {c.name}
-                  {c.unread > 0 && <span className="bi-dot" aria-label="Non lu" />}
-                </strong>
-                <small>
-                  {c.lastFromBank ? 'Vous : ' : ''}
-                  {c.last}
-                </small>
-              </span>
-              <small className="bi-muted">{when.format(c.lastAt)}</small>
-            </button>
-          ))}
-        </div>
+      ) : list.length || companies.length ? (
+        <>
+          {companies.length > 0 && (
+            <>
+              <h4 className="bi-subtitle">Entreprises</h4>
+              <div className="bi-tx-list">
+                {companies.map((c) => (
+                  <ConversationRow key={c.companyId} c={c} company onOpen={() => onOpenCompanyChat(c.companyId)} />
+                ))}
+              </div>
+              {list.length > 0 && <h4 className="bi-subtitle">Particuliers</h4>}
+            </>
+          )}
+          <div className="bi-tx-list">
+            {list.map((c) => (
+              <ConversationRow key={c.clientId} c={c} onOpen={() => onOpenChat(c.clientId)} />
+            ))}
+          </div>
+        </>
       ) : (
         <Empty>Aucune conversation. Vous pouvez écrire à un client depuis son dossier.</Empty>
       )}
@@ -265,21 +280,22 @@ export function MessagesTab({ version, onOpenChat }) {
   )
 }
 
-export function BankerChatPage({ clientId, version, onBack, onOpenClient }) {
+// load() / send(text) : conversation d'un client ou d'une entreprise ; isMe : son propre dossier
+export function BankerChatPage({ load, send, isMe, version, onBack, onOpenFile }) {
   const [thread, setThread] = useState(null)
   const [error, setError] = useState('')
 
   useEffect(() => {
     let cancelled = false
-    loadThread(clientId)
+    load()
       .then((r) => !cancelled && setThread(r))
       .catch((err) => !cancelled && setError(err.message))
     return () => {
       cancelled = true
     }
-  }, [clientId, version])
-
-  const isMe = getBanker().me.id === clientId
+    // load change à chaque rendu : on ne recharge qu'au changement de version
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [version])
 
   return (
     <div className="bi-page-body">
@@ -287,7 +303,7 @@ export function BankerChatPage({ clientId, version, onBack, onOpenClient }) {
       {error && <p className="bi-form-error">{error}</p>}
       {thread && (
         <>
-          <button type="button" className="bi-banker-link" onClick={() => onOpenClient(clientId)}>
+          <button type="button" className="bi-banker-link" onClick={onOpenFile}>
             Ouvrir le dossier
           </button>
           {isMe && <p className="bi-fine">C’est votre propre dossier : un autre banquier doit répondre.</p>}
@@ -295,7 +311,7 @@ export function BankerChatPage({ clientId, version, onBack, onOpenClient }) {
             messages={thread.messages}
             mine={(m) => m.fromBank}
             disabled={isMe || thread.status === 'revoked'}
-            onSend={(text) => sendBankerMessage(clientId, text).then(setThread)}
+            onSend={(text) => send(text).then(setThread)}
             placeholder={`Écrire à ${thread.name}`}
           />
         </>

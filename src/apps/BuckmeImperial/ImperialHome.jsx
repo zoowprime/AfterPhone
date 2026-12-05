@@ -18,6 +18,7 @@ import {
   unreadMessages,
 } from './imperialService'
 import { BalanceChart, Empty, Icon, Money, TxRow } from './ImperialParts'
+import { CompanyLinks } from './ImperialCompany'
 
 function greeting() {
   const hour = new Date().getHours()
@@ -27,7 +28,7 @@ function greeting() {
 const formatDate = (ms) =>
   new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 
-export function HomePage({ hidden, onToggleHidden, onLock, onBack, go, onOpenTx, onBanker, open }) {
+export function HomePage({ hidden, onToggleHidden, onLock, onBack, go, onOpenTx, onBanker, open, companies, onCompany }) {
   const totals = contractTotals()
   const unread = unreadMessages()
   const client = getClientInfo()
@@ -162,6 +163,9 @@ export function HomePage({ hidden, onToggleHidden, onLock, onBack, go, onOpenTx,
           <strong>{formatDate(client.activatedAt)}</strong>
         </div>
       </section>
+
+      {/* Accès professionnels : chaque entreprise garde son propre compte */}
+      <CompanyLinks companies={companies} onOpen={onCompany} />
 
       {onBanker && (
         <button type="button" className="bi-banker-entry" onClick={onBanker}>

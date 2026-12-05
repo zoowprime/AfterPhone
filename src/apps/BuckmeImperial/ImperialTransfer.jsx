@@ -17,7 +17,12 @@ import {
 import { Icon, PageHeader } from './ImperialParts'
 import { getProfile } from '../../system/api'
 
-const KIND_LABEL = { player: 'Compte Buckme', company: 'Compte entreprise', imperial: 'Compte Imperial' }
+const KIND_LABEL = {
+  player: 'Compte Buckme',
+  company: 'Compte entreprise',
+  imperial: 'Compte Imperial',
+  imperial_company: 'Compte entreprise Imperial',
+}
 
 // « 1,250.50 » ou « 1250,5 » => 125050 centimes
 function toCents(text) {
@@ -27,11 +32,15 @@ function toCents(text) {
   return Number.isFinite(value) && value > 0 ? Math.round(value * 100) : 0
 }
 
-export function TransferPage({ onDone }) {
-  const account = getAccount()
+// source (facultatif) : virement depuis un autre compte (entreprise)
+//   { account: { number, balance }, fromLabel, recents, check(), send() }
+export function TransferPage({ onDone, source }) {
+  const account = source?.account || getAccount()
+  const check = source?.check || checkTransfer
+  const send = source?.send || sendTransfer
   // Mon compte Buckme classique en premier, puis les derniers destinataires
   const myBuckme = getProfile()?.accountNumber
-  const recents = [
+  const recents = source?.recents || [
     ...(myBuckme ? [{ name: 'Mon compte Buckme', accountNumber: myBuckme }] : []),
     ...recentRecipients().filter((r) => r.accountNumber !== myBuckme),
   ]
@@ -60,13 +69,13 @@ export function TransferPage({ onDone }) {
 
   const shownOwner = digits.length === 10 ? owner : null
   const problem =
-    shownOwner?.error || checkTransfer({ amountCents, toAccount: digits }) || (shownOwner ? null : ' ')
+    shownOwner?.error || check({ amountCents, toAccount: digits }) || (shownOwner ? null : ' ')
 
   const confirm = async () => {
     setSending(true)
     setError('')
     try {
-      const tx = await sendTransfer({ amountCents, toAccount: digits, note })
+      const tx = await send({ amountCents, toAccount: digits, note })
       onDone(tx)
     } catch (err) {
       setError(err.message)
@@ -103,7 +112,9 @@ export function TransferPage({ onDone }) {
           )}
           <div className="bi-panel-row">
             <span>Depuis</span>
-            <strong>Compte Imperial · {formatAccount(account.number)}</strong>
+            <strong>
+              {source?.fromLabel || 'Compte Imperial'} · {formatAccount(account.number)}
+            </strong>
           </div>
           <div className="bi-panel-row">
             <span>Frais</span>
@@ -121,9 +132,11 @@ export function TransferPage({ onDone }) {
   return (
     <div className="bi-page-body">
       <PageHeader title="Virement" />
-      <p className="bi-available">
-        Disponible : <strong>{formatUSD(account.balance)}</strong>
-      </p>
+      {account.balance !== undefined && (
+        <p className="bi-available">
+          Disponible : <strong>{formatUSD(account.balance)}</strong>
+        </p>
+      )}
 
       <label className="bi-field">
         <span>Montant (USD)</span>

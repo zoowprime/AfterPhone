@@ -71,6 +71,8 @@ export const CATEGORIES = [
 ]
 
 export function categoryOf(tx) {
+  // Entre compte entreprise et compte personnel : selon le sens
+  if (tx.type === 'company_to_personal' || tx.type === 'personal_to_company') return tx.amount > 0 ? 'in' : 'out'
   if (tx.type === 'transfer_in') return 'in'
   if (tx.type === 'transfer_out') return 'out'
   if (tx.type === 'card_payment' || tx.type === 'card_withdrawal') return 'card'
@@ -84,7 +86,16 @@ export function describe(tx, cards = getCards()) {
     case 'transfer_in':
       return { title: tx.counterpart?.name || 'Virement reçu', kind: 'Virement reçu' }
     case 'transfer_out':
-      return { title: tx.counterpart?.name || 'Virement émis', kind: 'Virement émis' }
+      return { title: tx.counterpart?.name || 'Virement émis', kind: `Virement émis${tx.by?.name && tx.by.role ? ` · ${tx.by.name}` : ''}` }
+    // Séparation des patrimoines : ces virements restent des opérations à part
+    case 'company_to_personal':
+      return tx.amount < 0
+        ? { title: tx.counterpart?.name || 'Compte personnel', kind: `Vers un compte personnel${tx.by?.name ? ` · ${tx.by.name}` : ''}` }
+        : { title: tx.counterpart?.name || 'Compte entreprise', kind: 'Depuis votre entreprise' }
+    case 'personal_to_company':
+      return tx.amount < 0
+        ? { title: tx.counterpart?.name || 'Entreprise', kind: 'Apport à votre entreprise' }
+        : { title: tx.counterpart?.name || 'Apport personnel', kind: 'Apport personnel d’un dirigeant' }
     case 'card_payment':
       return { title: tx.counterpart?.name || 'Paiement par carte', kind: `Carte •••• ${cardLast4(tx.cardId, cards)}${tx.by?.name ? ` · ${tx.by.name}` : ''}` }
     case 'card_withdrawal':
@@ -103,12 +114,12 @@ export function describe(tx, cards = getCards()) {
 }
 
 // Derniers destinataires (tirés de l'historique réel, sans doublon)
-export function recentRecipients(limit = 6) {
+export function recentRecipients(limit = 6, txs = getTransactions()) {
   const seen = new Set()
   const out = []
-  for (const tx of getTransactions()) {
+  for (const tx of txs) {
     const number = tx.counterpart?.accountNumber
-    if (tx.type !== 'transfer_out' || !number || seen.has(number)) continue
+    if (tx.amount >= 0 || !['transfer_out', 'company_to_personal', 'personal_to_company'].includes(tx.type) || !number || seen.has(number)) continue
     seen.add(number)
     out.push({ name: tx.counterpart.name, accountNumber: number })
     if (out.length >= limit) break
@@ -149,9 +160,8 @@ export async function sendTransfer({ amountCents, toAccount, note = '' }) {
 const DAY = 86400000
 
 // Solde de fin de journée sur les `days` derniers jours (pour le graphique)
-export function balanceSeries(days = 30) {
-  const txs = getTransactions() // plus récent d'abord
-  const balance = getAccount()?.balance || 0
+// txs : plus récent d'abord ; par défaut le compte Imperial personnel
+export function balanceSeries(days = 30, txs = getTransactions(), balance = getAccount()?.balance || 0) {
   const end = new Date()
   end.setHours(23, 59, 59, 999)
   const points = []
@@ -170,10 +180,10 @@ export function balanceSeries(days = 30) {
 }
 
 // Entrées et sorties d'une période
-export function flows(fromMs, toMs = Infinity) {
+export function flows(fromMs, toMs = Infinity, txs = getTransactions()) {
   let incoming = 0
   let outgoing = 0
-  for (const tx of getTransactions()) {
+  for (const tx of txs) {
     if (tx.at < fromMs || tx.at >= toMs) continue
     if (tx.amount > 0) incoming += tx.amount
     else outgoing -= tx.amount
@@ -184,12 +194,10 @@ export function flows(fromMs, toMs = Infinity) {
 export const monthStart = (date = new Date()) => new Date(date.getFullYear(), date.getMonth(), 1).getTime()
 
 // Relevés : un par mois depuis l'ouverture du compte (le plus récent d'abord)
-export function statements() {
-  const client = getClientInfo()
-  if (!client) return []
-  const txs = getTransactions()
+export function statements(txs = getTransactions(), since = getClientInfo()?.activatedAt) {
+  if (!since) return []
   const list = []
-  const first = new Date(client.activatedAt)
+  const first = new Date(since)
   let cursor = new Date()
   for (;;) {
     const from = monthStart(cursor)
@@ -198,7 +206,7 @@ export function statements() {
     const before = txs.find((tx) => tx.at < from)
     const opening = before ? before.balanceAfter : 0
     const closing = inMonth.length ? inMonth[0].balanceAfter : opening
-    list.push({ from, to, opening, closing, transactions: inMonth, ...flows(from, to) })
+    list.push({ from, to, opening, closing, transactions: inMonth, ...flows(from, to, txs) })
     if (from <= monthStart(first)) break
     cursor = new Date(cursor.getFullYear(), cursor.getMonth() - 1, 1)
   }

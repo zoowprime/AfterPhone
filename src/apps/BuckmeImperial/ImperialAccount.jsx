@@ -39,12 +39,13 @@ function periodRange(id) {
 const dayLabel = (ms) => new Date(ms).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })
 const monthLabel = (ms) => new Date(ms).toLocaleDateString('fr-FR', { month: 'long', year: 'numeric' })
 
-function Operations({ hidden, onOpenTx }) {
+// transactions / cards : par défaut le compte Imperial personnel (aussi utilisé pour l'entreprise)
+export function Operations({ hidden, onOpenTx, transactions, cards }) {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('all')
   const [period, setPeriod] = useState('all')
 
-  const all = getTransactions()
+  const all = transactions || getTransactions()
   const groups = useMemo(() => {
     const [from, to] = periodRange(period)
     const text = query.trim().toLowerCase()
@@ -52,7 +53,7 @@ function Operations({ hidden, onOpenTx }) {
       if (tx.at < from || tx.at >= to) return false
       if (category !== 'all' && categoryOf(tx) !== category) return false
       if (!text) return true
-      const info = describe(tx)
+      const info = describe(tx, cards)
       return [info.title, info.kind, tx.note, tx.counterpart?.accountNumber, formatUSD(tx.amount)]
         .join(' ')
         .toLowerCase()
@@ -66,7 +67,7 @@ function Operations({ hidden, onOpenTx }) {
       else byDay.push({ label, items: [tx] })
     }
     return byDay
-  }, [all, query, category, period])
+  }, [all, query, category, period, cards])
 
   return (
     <>
@@ -99,7 +100,7 @@ function Operations({ hidden, onOpenTx }) {
             <h4>{group.label}</h4>
             <div className="bi-tx-list">
               {group.items.map((tx) => (
-                <TxRow key={tx.id} tx={tx} hidden={hidden} onOpen={onOpenTx} />
+                <TxRow key={tx.id} tx={tx} hidden={hidden} onOpen={onOpenTx} cards={cards} />
               ))}
             </div>
           </section>
@@ -111,8 +112,7 @@ function Operations({ hidden, onOpenTx }) {
   )
 }
 
-function Statements({ hidden, onOpen }) {
-  const list = statements()
+export function Statements({ hidden, onOpen, list = statements() }) {
   return (
     <div className="bi-tx-list">
       {list.map((s) => (
@@ -232,14 +232,13 @@ export function TxDetailPage({ tx, hidden, onBack, cards }) {
 }
 
 // Relevé du mois : consultation + téléchargement (fichier CSV)
-export function StatementPage({ statement: s, hidden, onBack, onOpenTx }) {
-  const client = getClientInfo()
-  const account = getAccount()
+// holder / accountNumber / cards / filePrefix : pour un autre compte (entreprise)
+export function StatementPage({ statement: s, hidden, onBack, onOpenTx, holder, accountNumber, cards, filePrefix = 'releve-imperial' }) {
   const download = () => {
     const rows = [
       ['Banque', 'Winchester Bank'],
-      ['Titulaire', client.holder],
-      ['Compte', account.number],
+      ['Titulaire', holder || getClientInfo().holder],
+      ['Compte', accountNumber || getAccount().number],
       ['Période', monthLabel(s.from)],
       ['Solde initial', (s.opening / 100).toFixed(2)],
       ['Solde final', (s.closing / 100).toFixed(2)],
@@ -247,7 +246,7 @@ export function StatementPage({ statement: s, hidden, onBack, onOpenTx }) {
       ['Date', 'Opération', 'Compte', 'Motif', 'Montant USD', 'Solde USD'],
       ...[...s.transactions].reverse().map((tx) => [
         new Date(tx.at).toLocaleString('fr-FR'),
-        `${describe(tx).kind} - ${describe(tx).title}`,
+        `${describe(tx, cards).kind} - ${describe(tx, cards).title}`,
         tx.counterpart?.accountNumber || '',
         tx.note || '',
         (tx.amount / 100).toFixed(2),
@@ -259,7 +258,7 @@ export function StatementPage({ statement: s, hidden, onBack, onOpenTx }) {
     const link = document.createElement('a')
     const d = new Date(s.from)
     link.href = url
-    link.download = `releve-imperial-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}.csv`
+    link.download = `${filePrefix}-${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}.csv`
     link.click()
     setTimeout(() => URL.revokeObjectURL(url), 1000)
   }
@@ -292,7 +291,7 @@ export function StatementPage({ statement: s, hidden, onBack, onOpenTx }) {
         {s.transactions.length ? (
           <div className="bi-tx-list">
             {s.transactions.map((tx) => (
-              <TxRow key={tx.id} tx={tx} hidden={hidden} onOpen={onOpenTx} />
+              <TxRow key={tx.id} tx={tx} hidden={hidden} onOpen={onOpenTx} cards={cards} />
             ))}
           </div>
         ) : (

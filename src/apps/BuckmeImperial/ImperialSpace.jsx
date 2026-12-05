@@ -21,7 +21,7 @@ const TABS = [
   { id: 'transfer', label: 'Virement', icon: 'transfer' },
 ]
 
-export function ClientSpace({ onBack, onLock, onBanker }) {
+export function ClientSpace({ onBack, onLock, onBanker, companies, onCompany }) {
   const [tab, setTab] = useState('home')
   const [section, setSection] = useState('ops')
   const [transferKey, setTransferKey] = useState(0)
@@ -130,6 +130,8 @@ export function ClientSpace({ onBack, onLock, onBanker }) {
         onLock={onLock}
         onBack={onBack}
         onBanker={onBanker}
+        companies={companies}
+        onCompany={onCompany}
         open={push}
         go={go}
         onOpenTx={openTx}

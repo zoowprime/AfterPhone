@@ -7,8 +7,10 @@
    3. accès actif : code à 6 chiffres reçu du banquier ;
    4. espace client.
    Les banquiers Winchester ont en plus un « Espace banquier » (leur propre
-   code) : clients, cartes, demandes, dépôts et journal d'audit.
-   Données : imperialService.js et bankerService.js (serveur AfterBot).
+   code) : clients, entreprises, cartes, demandes, dépôts et journal d'audit.
+   Les dirigeants et collaborateurs d'une entreprise cliente ont un « Espace
+   entreprise » (code de l'entreprise), séparé de leur espace personnel.
+   Données : imperialService.js, companyService.js et bankerService.js.
    ========================================= */
 
 import { useCallback, useEffect, useState } from 'react'
@@ -17,6 +19,8 @@ import logo from '../../assets/buckmeimperial/buckmeimperial-logo.png'
 import { onLive } from '../../system/live'
 import { ClientSpace } from './ImperialSpace'
 import { BankerSpace } from './ImperialBanker'
+import { CompanyLinks, CompanySpace } from './ImperialCompany'
+import { forgetCompany, getCompany, loadCompany, lockCompany, unlockCompany } from './companyService'
 import { getBanker, loadBanker, lockBanker, unlockBanker } from './bankerService'
 import {
   CODE_LENGTH,
@@ -144,6 +148,11 @@ function BuckmeImperial({ onBack }) {
   const [mode, setMode] = useState('client')
   const [bankerPhase, setBankerPhase] = useState('loading') // loading | ready | error
   const [bankerVersion, setBankerVersion] = useState(0)
+  // Espace entreprise ouvert : son id et son état
+  const [companyId, setCompanyId] = useState(null)
+  const [companyPhase, setCompanyPhase] = useState('loading') // loading | locked | ready | error
+  const [companyError, setCompanyError] = useState('')
+  const [, setCompanyVersion] = useState(0)
 
   const reload = useCallback(() => {
     return loadImperial()
@@ -188,6 +197,54 @@ function BuckmeImperial({ onBack }) {
     reload()
   }
 
+  const reloadCompany = useCallback(() => {
+    if (!companyId) return Promise.resolve()
+    return loadCompany(companyId)
+      .then(() => {
+        setCompanyPhase('ready')
+        setCompanyVersion((v) => v + 1)
+      })
+      .catch((err) => {
+        // Code pas encore tapé sur ce téléphone : on le demande
+        if (/code de l.entreprise/.test(err.message)) setCompanyPhase('locked')
+        else {
+          setCompanyError(err.message)
+          setCompanyPhase('error')
+        }
+      })
+  }, [companyId])
+
+  const openCompany = (id) => {
+    const link = getImperial()?.companies?.find((c) => c.id === id)
+    forgetCompany()
+    setCompanyError('')
+    setCompanyId(id)
+    setMode('company')
+    setCompanyPhase(link?.unlocked ? 'loading' : 'locked')
+  }
+
+  const exitCompany = () => {
+    forgetCompany()
+    setCompanyId(null)
+    setMode('client')
+    reload()
+  }
+
+  // Code déjà tapé : on charge l'espace entreprise
+  useEffect(() => {
+    if (mode === 'company' && companyPhase === 'loading') reloadCompany()
+  }, [mode, companyPhase, reloadCompany])
+
+  // Espace entreprise ouvert : un collègue ou la banque agit, on se met à jour
+  useEffect(() => {
+    if (mode !== 'company' || companyPhase !== 'ready') return undefined
+    const off = onLive('imperial', reloadCompany)
+    const offBank = onLive('bank', reloadCompany)
+    return () => {
+      off()
+      offBank()
+    }
+  }, [mode, companyPhase, reloadCompany])
   // Espace banquier ouvert : un autre banquier ou un client agit, on se met à jour
   useEffect(() => {
     if (mode !== 'banker') return undefined
@@ -223,9 +280,52 @@ function BuckmeImperial({ onBack }) {
 
   const banker = mode === 'banker' ? getBanker() : null
   const bankerEntry = state?.banker ? <BankerLink onClick={openBanker} /> : null
+  const companyEntry = <CompanyLinks companies={state?.companies} onOpen={openCompany} />
+  const company = mode === 'company' ? getCompany() : null
+  const companyName = state?.companies?.find((c) => c.id === companyId)?.name || 'votre entreprise'
 
   let content
-  if (mode === 'banker') {
+  if (mode === 'company') {
+    if (companyPhase === 'locked') {
+      content = (
+        <CodePad
+          unlock={(code) => unlockCompany(companyId, code)}
+          hint={`Code de l’entreprise · ${companyName}`}
+          onUnlocked={() => setCompanyPhase('ready')}
+          extra={<BankerLink onClick={exitCompany} label="Retour" />}
+        />
+      )
+    } else if (companyPhase === 'error') {
+      content = (
+        <div className="bi-message">
+          <Brand small />
+          <h2>Espace entreprise</h2>
+          <p>{companyError}</p>
+          <button type="button" className="bi-button" onClick={exitCompany}>
+            Retour
+          </button>
+        </div>
+      )
+    } else if (companyPhase === 'loading' || !company) {
+      content = (
+        <div className="bi-splash">
+          <Brand />
+          <div className="bi-loader" />
+        </div>
+      )
+    } else {
+      content = (
+        <CompanySpace
+          onExit={exitCompany}
+          onLock={() =>
+            lockCompany()
+              .then(() => setCompanyPhase('locked'))
+              .catch(() => {})
+          }
+        />
+      )
+    }
+  } else if (mode === 'banker') {
     if (bankerPhase === 'loading' || (bankerPhase === 'ready' && !banker)) {
       content = (
         <div className="bi-splash">
@@ -290,13 +390,32 @@ function BuckmeImperial({ onBack }) {
         <button type="button" className="bi-button" onClick={onBack}>
           Retour
         </button>
+        {companyEntry}
         {bankerEntry}
       </div>
     )
   } else if (!state.unlocked) {
-    content = <CodePad onUnlocked={bump} extra={bankerEntry} />
+    content = (
+      <CodePad
+        onUnlocked={bump}
+        extra={
+          <>
+            {companyEntry}
+            {bankerEntry}
+          </>
+        }
+      />
+    )
   } else {
-    content = <ClientSpace onBack={onBack} onLock={lock} onBanker={state.banker ? openBanker : null} />
+    content = (
+      <ClientSpace
+        onBack={onBack}
+        onLock={lock}
+        onBanker={state.banker ? openBanker : null}
+        companies={state.companies}
+        onCompany={openCompany}
+      />
+    )
   }
 
   return <div className="bi-app-screen">{content}</div>

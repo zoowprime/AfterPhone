@@ -13,7 +13,19 @@ import {
   CARD_ACTIONS,
   STATUS_ACTIONS,
   activateClient,
+  closeContract,
+  closeCompanyContract,
+  companyContractAction,
+  contractAction,
   createCard,
+  getCompanyFile,
+  isMyCompany,
+  loadCompanyThread,
+  loadThread,
+  openCompanyContract,
+  openContract,
+  sendBankerMessage,
+  sendCompanyBankerMessage,
   getBanker,
   getFile,
   handleRequest,
@@ -26,12 +38,27 @@ import {
   setClientStatus,
 } from './bankerService'
 import { CardVisual, LimitBar } from './ImperialCards'
-import { RELATIONS, useAction } from './imperialShared'
+import { RELATIONS, readLimits, useAction } from './imperialShared'
+import { AuditRow, CodeNotice, LimitInputs, NoteField, StatusPill } from './ImperialBankerParts'
 import { TxDetailPage } from './ImperialAccount'
 import { dollarsToCents, formatAccount, formatUSD } from './imperialService'
 import { Empty, Icon, PageHeader, TxRow } from './ImperialParts'
 import { BankerChatPage, BankerContractPage, MessagesTab, NewContractPage } from './ImperialBankerContracts'
 import { ContractRow } from './ImperialWealth'
+import {
+  BankerSovereignCardPage,
+  CompaniesList,
+  CompanyAdminPage,
+  CompanyFilePage,
+  CompanyInfoPage,
+  CompanyMemberPage,
+  CompanyMovePage,
+  CompanyRequestPage,
+  CompanyRequestRow,
+  CompanyStatusPage,
+  NewCompanyPage,
+  NewSovereignCardPage,
+} from './ImperialBankerCompanies'
 
 const TABS = [
   { id: 'home', label: 'Tableau', icon: 'home' },
@@ -41,64 +68,8 @@ const TABS = [
   { id: 'audit', label: 'Journal', icon: 'list' },
 ]
 
-const STATUS_LABEL = { active: 'Actif', suspended: 'Suspendu', revoked: 'Révoqué' }
-
 const when = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
 const day = (ms) => new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
-
-function StatusPill({ status, label }) {
-  return <span className={`bi-pill is-${status}`}>{label || STATUS_LABEL[status] || status}</span>
-}
-
-const WORDS = {
-  none: 'aucun accès',
-  active: 'actif',
-  suspended: 'suspendu',
-  revoked: 'révoqué',
-  banquier: 'Banquier Winchester',
-}
-const CARD_WORDS = { active: 'active', blocked: 'bloquée', suspended: 'suspendue', lost: 'perdue', disabled: 'désactivée' }
-
-// Détail lisible d'une ligne du journal (montants en dollars, statuts en français)
-function auditDetail(a) {
-  if (a.action === 'staff_credit' || a.action === 'staff_debit') {
-    return `Solde ${formatUSD(Number(a.oldValue) || 0)} → ${formatUSD(Number(a.newValue) || 0)}`
-  }
-  const money = (text) =>
-    String(text || '')
-      .replace(/(paiement|retrait) (\d+)/g, (_, k, n) => `${k} ${formatUSD(Number(n))}`)
-      // Lignes de cartes : « #3 active » => « Carte #3 : active »
-      .replace(/^#(\d+) (\w+)/, (m, id, w) => (a.action.startsWith('card_') ? `Carte #${id} : ${CARD_WORDS[w] || w}` : m))
-      .replace(/\b(none|active|suspended|revoked|banquier)\b/g, (w) => (a.action.startsWith('contract_') ? w : WORDS[w]))
-  if (a.oldValue && a.newValue) {
-    const before = money(a.oldValue)
-    let after = money(a.newValue)
-    // « Contrat #1 : $300,000.00 → Contrat #1 : $303,750.00 » => « … → $303,750.00 »
-    const prefix = before.match(/^(Contrat|Carte) #\d+ : /)?.[0]
-    if (prefix && after.startsWith(prefix)) after = after.slice(prefix.length)
-    return `${before} → ${after}`
-  }
-  return money(a.newValue || a.oldValue)
-}
-
-function AuditRow({ entry, showClient = true, onOpenClient }) {
-  const detail = auditDetail(entry)
-  const Tag = onOpenClient ? 'button' : 'div'
-  return (
-    <Tag type={onOpenClient ? 'button' : undefined} className={`bi-audit ${onOpenClient ? '' : 'is-static'}`} onClick={onOpenClient ? () => onOpenClient(entry.clientId) : undefined}>
-      <span className="bi-audit-top">
-        <strong>{entry.label}</strong>
-        <small>{when.format(entry.at)}</small>
-      </span>
-      <small>
-        Par {entry.staff}
-        {showClient && entry.client ? ` · ${entry.client}` : ''}
-      </small>
-      {detail && <small className="bi-audit-detail">{detail}</small>}
-      {entry.note && <small className="bi-audit-note">« {entry.note} »</small>}
-    </Tag>
-  )
-}
 
 function requestDetails(r) {
   const p = r.payload || {}
@@ -128,32 +99,19 @@ function RequestRow({ request, onOpen }) {
   )
 }
 
-function NoteField({ value, onChange, required = false }) {
-  return (
-    <label className="bi-field">
-      <span>{required ? 'Motif (obligatoire)' : 'Motif (facultatif, gardé dans le journal)'}</span>
-      <input value={value} maxLength={200} onChange={(e) => onChange(e.target.value)} placeholder="Ex. Rendez-vous du 4 décembre" />
-    </label>
-  )
-}
-
-function CodeNotice({ result }) {
-  if (!result) return null
-  return result.code ? (
-    <div className="bi-code-box">
-      <small>MP fermés : donnez ce code au client, en privé</small>
-      <strong className="bi-mono">{result.code}</strong>
-    </div>
-  ) : (
-    <p className="bi-notice">Code envoyé au client en message privé sur Discord.</p>
-  )
-}
-
 /* ---------- Onglets ---------- */
+
+// Messages non lus : clients et entreprises
+const unread = () => (getBanker().stats.unreadMessages || 0) + (getBanker().companyStats?.unreadMessages || 0)
+const pendingCount = () => getBanker().requests.length + (getBanker().companyRequests?.length || 0)
+
+// « company:3 » (journal d'audit) ouvre le dossier entreprise, sinon le dossier client
+const fileOf = (id) => (String(id).startsWith('company:') ? { page: 'company', id: Number(String(id).slice(8)) } : { page: 'client', id })
 
 function HomeTab({ onExit, onLock, go, push }) {
   const data = getBanker()
   const s = data.stats
+  const cs = data.companyStats
   return (
     <div className="bi-home">
       <header className="bi-home-header">
@@ -209,15 +167,49 @@ function HomeTab({ onExit, onLock, go, push }) {
         </div>
         <button type="button" className="bi-panel-row bi-panel-link" onClick={() => go('messages')}>
           <span>Messages non lus</span>
-          <strong className={s.unreadMessages ? 'bi-gold' : 'bi-muted'}>{s.unreadMessages} ›</strong>
+          <strong className={unread() ? 'bi-gold' : 'bi-muted'}>{unread()} ›</strong>
         </button>
+      </section>
+
+      <section className="bi-panel">
+        <h3 className="bi-panel-title">Entreprises</h3>
+        <button type="button" className="bi-panel-row bi-panel-link" onClick={() => go('clients', 'companies')}>
+          <span>Entreprises actives</span>
+          <strong>
+            {cs.active} / {cs.count} ›
+          </strong>
+        </button>
+        <div className="bi-panel-row">
+          <span>Encours des comptes pro</span>
+          <strong>{formatUSD(cs.deposits)}</strong>
+        </div>
+        <div className="bi-panel-row">
+          <span>Contrats entreprises</span>
+          <strong>{formatUSD(cs.contracts.savings + cs.contracts.investment + cs.contracts.loan)}</strong>
+        </div>
       </section>
 
       <div className="bi-card-actions">
         <button type="button" onClick={() => push({ page: 'newClient' })}>
           Ouvrir un nouveau client
         </button>
+        <button type="button" onClick={() => push({ page: 'newCompany' })}>
+          Ouvrir une entreprise
+        </button>
       </div>
+
+      {data.companyRequests.length > 0 && (
+        <section className="bi-section">
+          <div className="bi-section-head">
+            <h3>Demandes des entreprises</h3>
+          </div>
+          <div className="bi-tx-list">
+            {data.companyRequests.slice(0, 3).map((r) => (
+              <CompanyRequestRow key={r.id} request={r} onOpen={(id) => push({ page: 'companyRequest', id })} />
+            ))}
+          </div>
+        </section>
+      )}
 
       {data.requests.length > 0 && (
         <section className="bi-section">
@@ -245,7 +237,7 @@ function HomeTab({ onExit, onLock, go, push }) {
         {data.audit.length ? (
           <div className="bi-tx-list">
             {data.audit.slice(0, 6).map((a) => (
-              <AuditRow key={a.id} entry={a} onOpenClient={(id) => push({ page: 'client', id })} />
+              <AuditRow key={a.id} entry={a} onOpenClient={(id) => push(fileOf(id))} />
             ))}
           </div>
         ) : (
@@ -263,7 +255,8 @@ const FILTERS = [
   { id: 'revoked', label: 'Révoqués' },
 ]
 
-function ClientsTab({ push }) {
+function ClientsTab({ push, initialKind = 'people' }) {
+  const [kind, setKind] = useState(initialKind)
   const [search, setSearch] = useState('')
   const [filter, setFilter] = useState('all')
   const words = search.trim().toLowerCase()
@@ -279,14 +272,27 @@ function ClientsTab({ push }) {
   return (
     <div className="bi-page-body">
       <PageHeader title="Clients" right={
-        <button type="button" className="bi-icon-button" onClick={() => push({ page: 'newClient' })} aria-label="Nouveau client">
+        <button
+          type="button"
+          className="bi-icon-button"
+          onClick={() => push({ page: kind === 'companies' ? 'newCompany' : 'newClient' })}
+          aria-label={kind === 'companies' ? 'Nouvelle entreprise' : 'Nouveau client'}
+        >
           <Icon name="plus" size={18} />
         </button>
       } />
       <label className="bi-search">
         <Icon name="search" size={16} />
-        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Nom, téléphone ou compte" />
+        <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder={kind === 'companies' ? 'Entreprise, administrateur ou compte' : 'Nom, téléphone ou compte'} />
       </label>
+      <div className="bi-segment">
+        <button type="button" className={kind === 'people' ? 'is-on' : ''} onClick={() => setKind('people')}>
+          Particuliers
+        </button>
+        <button type="button" className={kind === 'companies' ? 'is-on' : ''} onClick={() => setKind('companies')}>
+          Entreprises
+        </button>
+      </div>
       <div className="bi-chips">
         {FILTERS.map((f) => (
           <button key={f.id} type="button" className={filter === f.id ? 'is-on' : ''} onClick={() => setFilter(f.id)}>
@@ -294,7 +300,9 @@ function ClientsTab({ push }) {
           </button>
         ))}
       </div>
-      {list.length ? (
+      {kind === 'companies' ? (
+        <CompaniesList search={search} filter={filter} push={push} />
+      ) : list.length ? (
         <div className="bi-tx-list">
           {list.map((c) => (
             <button key={c.id} type="button" className="bi-tx" onClick={() => push({ page: 'client', id: c.id })}>
@@ -323,9 +331,23 @@ function ClientsTab({ push }) {
 
 function RequestsTab({ push }) {
   const list = getBanker().requests
+  const companyList = getBanker().companyRequests || []
   return (
     <div className="bi-page-body">
       <PageHeader title="Demandes" />
+      {companyList.length > 0 && (
+        <section className="bi-section">
+          <div className="bi-section-head">
+            <h3>Entreprises</h3>
+          </div>
+          <div className="bi-tx-list">
+            {companyList.map((r) => (
+              <CompanyRequestRow key={r.id} request={r} onOpen={(id) => push({ page: 'companyRequest', id })} />
+            ))}
+          </div>
+        </section>
+      )}
+      {companyList.length > 0 && list.length > 0 && <h3 className="bi-subtitle">Particuliers</h3>}
       {list.length ? (
         <div className="bi-tx-list">
           {list.map((r) => (
@@ -333,7 +355,7 @@ function RequestsTab({ push }) {
           ))}
         </div>
       ) : (
-        <Empty>Aucune demande en attente.</Empty>
+        !companyList.length && <Empty>Aucune demande en attente.</Empty>
       )}
     </div>
   )
@@ -374,7 +396,7 @@ function AuditTab({ push, clientId = '', version }) {
       {entries.length ? (
         <div className="bi-tx-list">
           {entries.map((a) => (
-            <AuditRow key={a.id} entry={a} onOpenClient={(id) => push({ page: 'client', id })} />
+            <AuditRow key={a.id} entry={a} onOpenClient={(id) => push(fileOf(id))} />
           ))}
         </div>
       ) : (
@@ -708,28 +730,6 @@ function StatusPage({ clientId, action, onBack, onDone }) {
   )
 }
 
-function LimitInputs({ pay, setPay, withdraw, setWithdraw, placeholders = ['100,000', '20,000'] }) {
-  return (
-    <>
-      <label className="bi-field">
-        <span>Plafond de paiement (30 jours, USD)</span>
-        <input inputMode="decimal" value={pay} onChange={(e) => setPay(e.target.value)} placeholder={placeholders[0]} />
-      </label>
-      <label className="bi-field">
-        <span>Plafond de retrait (30 jours, USD)</span>
-        <input inputMode="decimal" value={withdraw} onChange={(e) => setWithdraw(e.target.value)} placeholder={placeholders[1]} />
-      </label>
-    </>
-  )
-}
-
-function readLimits(pay, withdraw) {
-  const p = dollarsToCents(pay)
-  const w = dollarsToCents(withdraw)
-  if (Number.isNaN(p) || Number.isNaN(w)) throw new Error('Montant invalide.')
-  return { payLimit: p ?? undefined, withdrawLimit: w ?? undefined }
-}
-
 function NewCardPage({ clientId, onBack, onDone }) {
   const file = getFile(clientId)
   const hasPrimary = file?.cards.some((k) => k.kind === 'primary' && k.status !== 'lost' && k.status !== 'disabled')
@@ -948,6 +948,7 @@ function RequestPage({ id, onBack, onDone, onOpenClient }) {
 
 export function BankerSpace({ onExit, onLock, version }) {
   const [tab, setTab] = useState('home')
+  const [clientsKind, setClientsKind] = useState('people')
   const [stack, setStack] = useState([])
   const [notice, setNotice] = useState('')
   const scrollRef = useRef(null)
@@ -967,12 +968,24 @@ export function BankerSpace({ onExit, onLock, version }) {
     setStack((s) => s.slice(0, -1))
     setNotice(message)
   }
-  const go = (id) => {
+  const go = (id, kind = 'people') => {
     setStack([])
     setNotice('')
     setTab(id)
+    setClientsKind(kind)
   }
-  const openClient = (id) => push({ page: 'client', id })
+  const openClient = (id) => push(fileOf(id))
+  const openCompany = (id) => push({ page: 'company', id })
+  const replaceTop = (page) => setStack((s) => [...s.slice(0, -1), page])
+  const me = getBanker().me.id
+  const clientHolder = (id) => {
+    const c = getFile(id)?.client
+    return c ? { name: c.name, balance: c.balance } : { name: '', balance: 0 }
+  }
+  const companyHolder = (id) => {
+    const c = getCompanyFile(id)?.company
+    return c ? { name: c.name, balance: c.balance } : { name: '', balance: 0 }
+  }
 
   let page
   if (top?.page === 'client')
@@ -985,12 +998,84 @@ export function BankerSpace({ onExit, onLock, version }) {
   else if (top?.page === 'newCard') page = <NewCardPage clientId={top.clientId} onBack={pop} onDone={done} />
   else if (top?.page === 'card') page = <BankerCardPage clientId={top.clientId} cardId={top.cardId} onBack={pop} onDone={done} />
   else if (top?.page === 'request') page = <RequestPage id={top.id} onBack={pop} onDone={done} onOpenClient={openClient} />
-  else if (top?.page === 'newContract') page = <NewContractPage clientId={top.clientId} onBack={pop} onDone={done} />
-  else if (top?.page === 'contract')
-    page = <BankerContractPage clientId={top.clientId} contractId={top.contractId} onBack={pop} onDone={done} />
-  else if (top?.page === 'chat')
-    page = <BankerChatPage clientId={top.id} version={version} onBack={pop} onOpenClient={openClient} />
-  else if (tab === 'clients') page = <ClientsTab push={push} />
+  else if (top?.page === 'newContract')
+    page = <NewContractPage holder={clientHolder(top.clientId)} onSubmit={(d) => openContract(top.clientId, d)} onBack={pop} onDone={done} />
+  else if (top?.page === 'contract') {
+    const contract = getFile(top.clientId)?.contracts.find((k) => k.id === top.contractId)
+    page = contract ? (
+      <BankerContractPage
+        holder={clientHolder(top.clientId)}
+        contract={contract}
+        isMe={me === top.clientId}
+        onOp={(op) => contractAction(top.clientId, contract.id, op)}
+        onClose={(note) => closeContract(top.clientId, contract.id, note)}
+        onBack={pop}
+        onDone={done}
+      />
+    ) : null
+  } else if (top?.page === 'chat')
+    page = (
+      <BankerChatPage
+        load={() => loadThread(top.id)}
+        send={(text) => sendBankerMessage(top.id, text)}
+        isMe={me === top.id}
+        version={version}
+        onBack={pop}
+        onOpenFile={() => openClient(top.id)}
+      />
+    )
+  // Entreprises
+  else if (top?.page === 'company')
+    page = (
+      <CompanyFilePage
+        companyId={top.id}
+        push={push}
+        onBack={pop}
+        onOpenTx={(tx) => push({ page: 'tx', tx, cards: getCompanyFile(top.id)?.cards })}
+        notice={notice}
+        version={version}
+      />
+    )
+  else if (top?.page === 'newCompany') page = <NewCompanyPage onBack={pop} onOpenCompany={(id) => replaceTop({ page: 'company', id })} />
+  else if (top?.page === 'companyMove') page = <CompanyMovePage companyId={top.companyId} credit={top.credit} onBack={pop} onDone={done} />
+  else if (top?.page === 'companyStatus') page = <CompanyStatusPage companyId={top.companyId} action={top.action} onBack={pop} onDone={done} />
+  else if (top?.page === 'companyInfo') page = <CompanyInfoPage companyId={top.companyId} onBack={pop} onDone={done} />
+  else if (top?.page === 'companyAdmin') page = <CompanyAdminPage companyId={top.companyId} onBack={pop} onDone={done} />
+  else if (top?.page === 'companyMember') page = <CompanyMemberPage companyId={top.companyId} memberId={top.memberId} onBack={pop} onDone={done} />
+  else if (top?.page === 'companyNewCard') page = <NewSovereignCardPage companyId={top.companyId} onBack={pop} onDone={done} />
+  else if (top?.page === 'companyCard')
+    page = <BankerSovereignCardPage companyId={top.companyId} cardId={top.cardId} onBack={pop} onDone={done} />
+  else if (top?.page === 'companyRequest') page = <CompanyRequestPage id={top.id} onBack={pop} onDone={done} onOpenCompany={openCompany} />
+  else if (top?.page === 'companyNewContract')
+    page = (
+      <NewContractPage holder={companyHolder(top.companyId)} onSubmit={(d) => openCompanyContract(top.companyId, d)} onBack={pop} onDone={done} />
+    )
+  else if (top?.page === 'companyContract') {
+    const file = getCompanyFile(top.companyId)
+    const contract = file?.contracts.find((k) => k.id === top.contractId)
+    page = contract ? (
+      <BankerContractPage
+        holder={companyHolder(top.companyId)}
+        contract={contract}
+        isMe={isMyCompany(file)}
+        onOp={(op) => companyContractAction(top.companyId, contract.id, op)}
+        onClose={(note) => closeCompanyContract(top.companyId, contract.id, note)}
+        onBack={pop}
+        onDone={done}
+      />
+    ) : null
+  } else if (top?.page === 'companyChat')
+    page = (
+      <BankerChatPage
+        load={() => loadCompanyThread(top.id)}
+        send={(text) => sendCompanyBankerMessage(top.id, text)}
+        isMe={Boolean(getCompanyFile(top.id) && isMyCompany(getCompanyFile(top.id)))}
+        version={version}
+        onBack={pop}
+        onOpenFile={() => openCompany(top.id)}
+      />
+    )
+  else if (tab === 'clients') page = <ClientsTab key={clientsKind} push={push} initialKind={clientsKind} />
   else if (tab === 'requests')
     page = (
       <>
@@ -998,7 +1083,9 @@ export function BankerSpace({ onExit, onLock, version }) {
         <RequestsTab push={push} />
       </>
     )
-  else if (tab === 'messages') page = <MessagesTab version={version} onOpenChat={(id) => push({ page: 'chat', id })} />
+  else if (tab === 'messages') page = (
+      <MessagesTab version={version} onOpenChat={(id) => push({ page: 'chat', id })} onOpenCompanyChat={(id) => push({ page: 'companyChat', id })} />
+    )
   else if (tab === 'audit') page = <AuditTab push={push} version={version} />
   else page = <HomeTab onExit={onExit} onLock={onLock} go={go} push={push} />
 
@@ -1015,8 +1102,8 @@ export function BankerSpace({ onExit, onLock, version }) {
             <Icon name={t.icon} size={21} />
             <span>
               {t.label}
-              {t.id === 'requests' && getBanker().requests.length > 0 && <span className="bi-tab-count">{getBanker().requests.length}</span>}
-              {t.id === 'messages' && getBanker().stats.unreadMessages > 0 && <span className="bi-tab-count">{getBanker().stats.unreadMessages}</span>}
+              {t.id === 'requests' && pendingCount() > 0 && <span className="bi-tab-count">{pendingCount()}</span>}
+              {t.id === 'messages' && unread() > 0 && <span className="bi-tab-count">{unread()}</span>}
             </span>
           </button>
         ))}
