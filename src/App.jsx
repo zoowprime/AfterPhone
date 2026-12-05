@@ -7,7 +7,7 @@ import Snapmatic from './apps/Snapmatic/Snapmatic'
 import AfterStore from './apps/AfterStore/AfterStore'
 import InstalledApp from './apps/AfterStore/InstalledApp'
 import { appById } from './apps/AfterStore/storeCatalog'
-import { getInstalledApps, onStoreChange, uninstallApp } from './apps/AfterStore/storeService'
+import { getInstalledApps, isInstalled, onStoreChange, uninstallApp } from './apps/AfterStore/storeService'
 import afterStoreIcon from './apps/afterstore.png'
 import { getWallpaperChoice, onSettingsChange } from './apps/Settings/settingsService'
 import { wallpaperById } from './apps/Settings/wallpapers'
@@ -41,6 +41,7 @@ import {
   hasPasscode,
   isSetupDone,
   isSilent,
+  notify,
   onSystemChange,
   setSilent,
   setTheme,
@@ -118,8 +119,14 @@ function App() {
       loadBuckme().catch(() => {})
       loadPro().catch(() => {})
     })
+    // Buck Me Imperial : messages du banquier, contrats, cartes, demandes
+    const offImperial = onLive('imperialNotice', (data) => {
+      if (!isInstalled('buckmeimperial') || !data?.title) return
+      notify({ app: 'buckmeimperial', title: data.title, body: data.body || '' })
+    })
     return () => {
       offBank()
+      offImperial()
       stopLive()
       stopBuckmeSync()
     }

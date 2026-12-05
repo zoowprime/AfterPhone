@@ -30,11 +30,14 @@ import { RELATIONS, useAction } from './imperialShared'
 import { TxDetailPage } from './ImperialAccount'
 import { dollarsToCents, formatAccount, formatUSD } from './imperialService'
 import { Empty, Icon, PageHeader, TxRow } from './ImperialParts'
+import { BankerChatPage, BankerContractPage, MessagesTab, NewContractPage } from './ImperialBankerContracts'
+import { ContractRow } from './ImperialWealth'
 
 const TABS = [
   { id: 'home', label: 'Tableau', icon: 'home' },
   { id: 'clients', label: 'Clients', icon: 'users' },
   { id: 'requests', label: 'Demandes', icon: 'inbox' },
+  { id: 'messages', label: 'Messages', icon: 'mail' },
   { id: 'audit', label: 'Journal', icon: 'list' },
 ]
 
@@ -64,9 +67,17 @@ function auditDetail(a) {
   const money = (text) =>
     String(text || '')
       .replace(/(paiement|retrait) (\d+)/g, (_, k, n) => `${k} ${formatUSD(Number(n))}`)
-      .replace(/#(\d+) (\w+)/g, (_, id, w) => `Carte #${id} : ${CARD_WORDS[w] || w}`)
-      .replace(/\b(none|active|suspended|revoked|banquier)\b/g, (w) => WORDS[w])
-  if (a.oldValue && a.newValue) return `${money(a.oldValue)} → ${money(a.newValue)}`
+      // Lignes de cartes : « #3 active » => « Carte #3 : active »
+      .replace(/^#(\d+) (\w+)/, (m, id, w) => (a.action.startsWith('card_') ? `Carte #${id} : ${CARD_WORDS[w] || w}` : m))
+      .replace(/\b(none|active|suspended|revoked|banquier)\b/g, (w) => (a.action.startsWith('contract_') ? w : WORDS[w]))
+  if (a.oldValue && a.newValue) {
+    const before = money(a.oldValue)
+    let after = money(a.newValue)
+    // « Contrat #1 : $300,000.00 → Contrat #1 : $303,750.00 » => « … → $303,750.00 »
+    const prefix = before.match(/^(Contrat|Carte) #\d+ : /)?.[0]
+    if (prefix && after.startsWith(prefix)) after = after.slice(prefix.length)
+    return `${before} → ${after}`
+  }
   return money(a.newValue || a.oldValue)
 }
 
@@ -179,6 +190,26 @@ function HomeTab({ onExit, onLock, go, push }) {
         <button type="button" onClick={() => go('clients')}>
           <small>Accès suspendus</small>
           <strong>{s.suspended}</strong>
+        </button>
+      </section>
+
+      <section className="bi-panel">
+        <h3 className="bi-panel-title">Contrats en cours</h3>
+        <div className="bi-panel-row">
+          <span>Épargne</span>
+          <strong>{formatUSD(s.contracts.savings)}</strong>
+        </div>
+        <div className="bi-panel-row">
+          <span>Placements</span>
+          <strong>{formatUSD(s.contracts.investment)}</strong>
+        </div>
+        <div className="bi-panel-row">
+          <span>Crédits (reste dû)</span>
+          <strong>{formatUSD(s.contracts.loan)}</strong>
+        </div>
+        <button type="button" className="bi-panel-row bi-panel-link" onClick={() => go('messages')}>
+          <span>Messages non lus</span>
+          <strong className={s.unreadMessages ? 'bi-gold' : 'bi-muted'}>{s.unreadMessages} ›</strong>
         </button>
       </section>
 
@@ -430,6 +461,10 @@ function ClientPage({ clientId, push, onBack, onOpenTx, notice, version }) {
               <Icon name="lock" size={18} />
               <span>Nouveau code</span>
             </button>
+            <button type="button" onClick={() => push({ page: 'chat', id: clientId })}>
+              <Icon name="mail" size={18} />
+              <span>{file.unreadMessages ? `Messages (${file.unreadMessages})` : 'Messages'}</span>
+            </button>
           </div>
         )
       )}
@@ -444,6 +479,26 @@ function ClientPage({ clientId, push, onBack, onOpenTx, notice, version }) {
           <span>Ouvert par</span>
           <strong>{c.advisor}</strong>
         </div>
+      </section>
+
+      <section className="bi-section">
+        <div className="bi-section-head">
+          <h3>Contrats</h3>
+          {!isMe && c.status === 'active' && (
+            <button type="button" onClick={() => push({ page: 'newContract', clientId })}>
+              Ouvrir
+            </button>
+          )}
+        </div>
+        {file.contracts.length ? (
+          <div className="bi-tx-list">
+            {file.contracts.map((k) => (
+              <ContractRow key={k.id} contract={k} onOpen={(contractId) => push({ page: 'contract', clientId, contractId })} />
+            ))}
+          </div>
+        ) : (
+          <Empty>Aucun contrat. Épargne, crédit et placement s’ouvrent ici.</Empty>
+        )}
       </section>
 
       <section className="bi-section">
@@ -930,6 +985,11 @@ export function BankerSpace({ onExit, onLock, version }) {
   else if (top?.page === 'newCard') page = <NewCardPage clientId={top.clientId} onBack={pop} onDone={done} />
   else if (top?.page === 'card') page = <BankerCardPage clientId={top.clientId} cardId={top.cardId} onBack={pop} onDone={done} />
   else if (top?.page === 'request') page = <RequestPage id={top.id} onBack={pop} onDone={done} onOpenClient={openClient} />
+  else if (top?.page === 'newContract') page = <NewContractPage clientId={top.clientId} onBack={pop} onDone={done} />
+  else if (top?.page === 'contract')
+    page = <BankerContractPage clientId={top.clientId} contractId={top.contractId} onBack={pop} onDone={done} />
+  else if (top?.page === 'chat')
+    page = <BankerChatPage clientId={top.id} version={version} onBack={pop} onOpenClient={openClient} />
   else if (tab === 'clients') page = <ClientsTab push={push} />
   else if (tab === 'requests')
     page = (
@@ -938,6 +998,7 @@ export function BankerSpace({ onExit, onLock, version }) {
         <RequestsTab push={push} />
       </>
     )
+  else if (tab === 'messages') page = <MessagesTab version={version} onOpenChat={(id) => push({ page: 'chat', id })} />
   else if (tab === 'audit') page = <AuditTab push={push} version={version} />
   else page = <HomeTab onExit={onExit} onLock={onLock} go={go} push={push} />
 
@@ -955,6 +1016,7 @@ export function BankerSpace({ onExit, onLock, version }) {
             <span>
               {t.label}
               {t.id === 'requests' && getBanker().requests.length > 0 && <span className="bi-tab-count">{getBanker().requests.length}</span>}
+              {t.id === 'messages' && getBanker().stats.unreadMessages > 0 && <span className="bi-tab-count">{getBanker().stats.unreadMessages}</span>}
             </span>
           </button>
         ))}

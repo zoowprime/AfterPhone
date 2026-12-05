@@ -10,6 +10,7 @@ import { CardDetailPage, CardRequestPage, CardsPage } from './ImperialCards'
 import { HomePage } from './ImperialHome'
 import { Icon } from './ImperialParts'
 import { TransferDonePage, TransferPage } from './ImperialTransfer'
+import { ContractPage, MessagesPage, WealthPage } from './ImperialWealth'
 
 const HIDDEN_KEY = 'afterphone.imperial.hidden'
 
@@ -83,6 +84,17 @@ export function ClientSpace({ onBack, onLock, onBanker }) {
         }}
       />
     )
+  else if (top?.page === 'wealth')
+    page = (
+      <WealthPage
+        hidden={hidden}
+        onBack={pop}
+        onOpenContract={(contractId) => push({ page: 'contract', contractId })}
+        onMessages={() => push({ page: 'messages' })}
+      />
+    )
+  else if (top?.page === 'contract') page = <ContractPage contractId={top.contractId} hidden={hidden} onBack={pop} />
+  else if (top?.page === 'messages') page = <MessagesPage onBack={pop} />
   else if (tab === 'cards')
     page = (
       <CardsPage
@@ -118,6 +130,7 @@ export function ClientSpace({ onBack, onLock, onBanker }) {
         onLock={onLock}
         onBack={onBack}
         onBanker={onBanker}
+        open={push}
         go={go}
         onOpenTx={openTx}
       />

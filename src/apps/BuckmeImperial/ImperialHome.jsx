@@ -7,6 +7,7 @@
 import logo from '../../assets/buckmeimperial/buckmeimperial-logo.png'
 import {
   balanceSeries,
+  contractTotals,
   flows,
   formatAccount,
   getAccount,
@@ -14,6 +15,7 @@ import {
   getClientInfo,
   getTransactions,
   monthStart,
+  unreadMessages,
 } from './imperialService'
 import { BalanceChart, Empty, Icon, Money, TxRow } from './ImperialParts'
 
@@ -25,7 +27,9 @@ function greeting() {
 const formatDate = (ms) =>
   new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
 
-export function HomePage({ hidden, onToggleHidden, onLock, onBack, go, onOpenTx, onBanker }) {
+export function HomePage({ hidden, onToggleHidden, onLock, onBack, go, onOpenTx, onBanker, open }) {
+  const totals = contractTotals()
+  const unread = unreadMessages()
   const client = getClientInfo()
   const account = getAccount()
   const recent = getTransactions().slice(0, 5)
@@ -91,9 +95,14 @@ export function HomePage({ hidden, onToggleHidden, onLock, onBack, go, onOpenTx,
           <Icon name="accounts" />
           <span>Mes comptes</span>
         </button>
-        <button type="button" onClick={() => go('accounts', { section: 'rib' })}>
-          <Icon name="doc" />
-          <span>RIB</span>
+        <button type="button" onClick={() => open({ page: 'wealth' })}>
+          <Icon name="chart" />
+          <span>Patrimoine</span>
+        </button>
+        <button type="button" onClick={() => open({ page: 'messages' })} className="bi-action-badge">
+          <Icon name="mail" />
+          <span>Messages</span>
+          {unread > 0 && <em>{unread}</em>}
         </button>
       </section>
 
@@ -103,20 +112,24 @@ export function HomePage({ hidden, onToggleHidden, onLock, onBack, go, onOpenTx,
           <span>Disponible</span>
           <Money cents={account.balance} hidden={hidden} />
         </div>
-        <div className="bi-panel-row">
+        <button type="button" className="bi-panel-row bi-panel-link" onClick={() => open({ page: 'wealth' })}>
           <span>Épargne</span>
-          <strong className="bi-muted">Aucun contrat</strong>
-        </div>
+          {totals.savings ? <Money cents={totals.savings} hidden={hidden} /> : <strong className="bi-muted">Aucun contrat ›</strong>}
+        </button>
+        <button type="button" className="bi-panel-row bi-panel-link" onClick={() => open({ page: 'wealth' })}>
+          <span>Placements</span>
+          {totals.investment ? <Money cents={totals.investment} hidden={hidden} /> : <strong className="bi-muted">Aucun ›</strong>}
+        </button>
         <button type="button" className="bi-panel-row bi-panel-link" onClick={() => go('cards')}>
           <span>Cartes IMPERIAL NOIR</span>
           <strong className={activeCards ? '' : 'bi-muted'}>
             {activeCards ? `${activeCards} carte${activeCards > 1 ? 's' : ''} ›` : 'Aucune carte ›'}
           </strong>
         </button>
-        <div className="bi-panel-row">
+        <button type="button" className="bi-panel-row bi-panel-link" onClick={() => open({ page: 'wealth' })}>
           <span>Crédits en cours</span>
-          <strong className="bi-muted">Aucun</strong>
-        </div>
+          {totals.loan ? <Money cents={totals.loan} hidden={hidden} /> : <strong className="bi-muted">Aucun ›</strong>}
+        </button>
       </section>
 
       <section className="bi-section">

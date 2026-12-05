@@ -119,3 +119,38 @@ export const CARD_ACTIONS = {
     { action: 'disable', label: 'Désactiver définitivement', danger: true },
   ],
 }
+
+/* ---------- Contrats (épargne, crédit, placement) ---------- */
+
+// data : { kind, title, conditions, endDate, amountCents, totalDueCents, note }
+export const openContract = (clientId, data) => fileAction(clientId, `${base(clientId)}/contracts`, data)
+export const contractAction = (clientId, contractId, { type, amountCents, note }) =>
+  fileAction(clientId, `/imperial/banker/contracts/${contractId}/op`, { type, amountCents, note })
+export const closeContract = (clientId, contractId, note) =>
+  fileAction(clientId, `/imperial/banker/contracts/${contractId}/close`, { note })
+
+// Opérations proposées au banquier, par type de contrat
+export const BANKER_OPS = {
+  savings: [
+    { type: 'deposit', label: 'Versement depuis le compte' },
+    { type: 'withdraw', label: 'Retrait vers le compte' },
+    { type: 'interest', label: 'Intérêts négociés' },
+  ],
+  loan: [
+    { type: 'repay', label: 'Remboursement depuis le compte' },
+    { type: 'adjust_up', label: 'Ajuster à la hausse' },
+    { type: 'adjust_down', label: 'Ajuster à la baisse' },
+  ],
+  investment: [
+    { type: 'deposit', label: 'Versement depuis le compte' },
+    { type: 'value_up', label: 'Revaloriser (hausse)' },
+    { type: 'value_down', label: 'Revaloriser (baisse)' },
+  ],
+}
+
+/* ---------- Messagerie ---------- */
+
+export const loadConversations = () => apiFetch('/imperial/banker/messages')
+export const loadThread = (clientId) => apiFetch(`/imperial/banker/messages/${encodeURIComponent(clientId)}`)
+export const sendBankerMessage = (clientId, body) =>
+  apiFetch(`/imperial/banker/messages/${encodeURIComponent(clientId)}`, { method: 'POST', body: { body } })

@@ -26,6 +26,9 @@ const PATHS = {
   inbox: 'M3 13l3-8h12l3 8v6H3zM3 13h5l1 3h6l1-3h5',
   list: 'M8 6h13M8 12h13M8 18h13M3.5 6h.5M3.5 12h.5M3.5 18h.5',
   plus: 'M12 5v14M5 12h14',
+  chart: 'M3 20h18M6 16l4-5 3 3 6-8M15 6h4v4',
+  vault: 'M4 5h16v14H4zM12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM7 19v2M17 19v2M12 9V8',
+  mail: 'M3 6h18v12H3zM3 7l9 6 9-6',
   shield: 'M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z',
 }
 

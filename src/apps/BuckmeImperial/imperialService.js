@@ -66,6 +66,7 @@ export const CATEGORIES = [
   { id: 'in', label: 'Reçus' },
   { id: 'out', label: 'Émis' },
   { id: 'card', label: 'Cartes' },
+  { id: 'contracts', label: 'Contrats' },
   { id: 'bank', label: 'Dépôts et retraits' },
 ]
 
@@ -73,6 +74,7 @@ export function categoryOf(tx) {
   if (tx.type === 'transfer_in') return 'in'
   if (tx.type === 'transfer_out') return 'out'
   if (tx.type === 'card_payment' || tx.type === 'card_withdrawal') return 'card'
+  if (tx.type === 'contract_in' || tx.type === 'contract_out') return 'contracts'
   return 'bank'
 }
 
@@ -87,6 +89,10 @@ export function describe(tx, cards = getCards()) {
       return { title: tx.counterpart?.name || 'Paiement par carte', kind: `Carte •••• ${cardLast4(tx.cardId, cards)}${tx.by?.name ? ` · ${tx.by.name}` : ''}` }
     case 'card_withdrawal':
       return { title: 'Retrait d’espèces', kind: `Carte •••• ${cardLast4(tx.cardId, cards)}${tx.by?.name ? ` · ${tx.by.name}` : ''}` }
+    case 'contract_in':
+      return { title: tx.label || 'Contrat', kind: `${tx.counterpart?.name || 'Contrat'} → compte` }
+    case 'contract_out':
+      return { title: tx.label || 'Contrat', kind: `Compte → ${tx.counterpart?.name || 'contrat'}` }
     case 'staff_credit':
       return { title: tx.label || 'Dépôt', kind: 'Dépôt Banque Winchester' }
     case 'staff_debit':
@@ -237,4 +243,39 @@ export function dollarsToCents(text) {
   clean = clean.includes('.') ? clean.replace(/,/g, '') : clean.replace(',', '.')
   const value = Number(clean)
   return Number.isFinite(value) && value >= 0 ? Math.round(value * 100) : NaN
+}
+
+/* ---------- Contrats négociés (épargne, crédit, placement) ---------- */
+// Aucun taux n'est affiché : chaque contrat a ses conditions, négociées avec le banquier.
+
+export const getContracts = () => state?.contracts || []
+export const activeContracts = () => getContracts().filter((c) => c.status === 'active')
+
+// Totaux pour la synthèse : { savings, loan, investment }
+export function contractTotals() {
+  const totals = { savings: 0, loan: 0, investment: 0 }
+  for (const c of activeContracts()) totals[c.kind] += c.balance
+  return totals
+}
+
+// type : 'deposit' (épargne, placement) | 'repay' (crédit)
+export async function contractOp(contractId, type, amountCents) {
+  state = await apiFetch(`/imperial/contracts/${contractId}/op`, { method: 'POST', body: { type, amountCents } })
+  return state
+}
+
+/* ---------- Messagerie avec la Banque Winchester ---------- */
+
+export const getMessages = () => state?.messages || []
+export const unreadMessages = () => state?.unreadMessages || 0
+
+export async function sendMessage(body) {
+  state = await apiFetch('/imperial/messages', { method: 'POST', body: { body } })
+  return state
+}
+
+export async function markMessagesRead() {
+  if (!unreadMessages()) return state
+  state = await apiFetch('/imperial/messages/read', { method: 'POST' })
+  return state
 }
