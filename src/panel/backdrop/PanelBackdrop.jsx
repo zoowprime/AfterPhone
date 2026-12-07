@@ -15,15 +15,9 @@ import './PanelBackdrop.css'
 const SLIDE_MS = 9500 // durée d'une image avant le fondu
 const FADE_MS = 1800 // durée du fondu (doit suivre le CSS)
 
-// Directions du léger glissement (en % de l'image), une au hasard par image
-const PANS = [
-  [-2, -1.5],
-  [2, -1],
-  [-1.5, 1.5],
-  [2, 1.5],
-  [0, -2],
-  [-2.5, 0],
-]
+// Glissement horizontal seulement (en % de l'image), un au hasard par image :
+// le haut de l'image (les visages) reste toujours visible
+const PANS = [-2, 2, -1.5, 1.5, -1, 1]
 
 function shuffle(list) {
   const copy = [...list]
@@ -97,6 +91,8 @@ function PanelBackdrop() {
 
   return (
     <div className={`pn-backdrop ${hidden ? 'is-paused' : ''}`} aria-hidden="true">
+      {/* Sous la barre du haut (et au-dessus de celle du bas sur mobile) */}
+      <div className="pn-backdrop-stage">
       {layers.map((layer, index) =>
         layer ? (
           <div
@@ -105,13 +101,13 @@ function PanelBackdrop() {
             className={`pn-backdrop-slide ${ready && index === front ? 'is-visible' : ''}`}
             style={{
               backgroundImage: `url("${layer.src}")`,
-              '--pn-pan-x': `${layer.pan[0]}%`,
-              '--pn-pan-y': `${layer.pan[1]}%`,
+              '--pn-pan-x': `${layer.pan}%`,
               '--pn-slide-ms': `${SLIDE_MS + FADE_MS * 2}ms`,
             }}
           />
         ) : null,
       )}
+      </div>
       {order.length > 0 && <div className="pn-backdrop-tint" />}
     </div>
   )
