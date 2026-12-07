@@ -16,6 +16,7 @@ import './Panel.css'
 import AfterLogo from './AfterLogo'
 import PanelBackdrop from './backdrop/PanelBackdrop'
 import { usePanelMusic } from './music/usePanelMusic'
+import MusicControl from './music/MusicControl'
 
 /* =========================================
    PANEL AFTER STORY — écran principal après la connexion
@@ -187,18 +188,7 @@ function Panel() {
           </button>
         </nav>
 
-        {music.available && (
-          <button
-            type="button"
-            className={`pn-music ${music.muted ? 'is-muted' : ''}`}
-            onClick={music.toggleMuted}
-            aria-pressed={!music.muted}
-            aria-label={music.muted ? 'Remettre la musique' : 'Couper la musique'}
-            title={music.muted ? 'Remettre la musique' : 'Couper la musique'}
-          >
-            <Icon name={music.muted ? 'mute' : 'sound'} size={20} />
-          </button>
-        )}
+        <MusicControl music={music} />
 
         <button type="button" className="pn-logout" onClick={signOut} title="Se déconnecter">
           <Icon name="logout" size={18} />

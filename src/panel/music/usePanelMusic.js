@@ -2,26 +2,46 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 
 /* =========================================
    MUSIQUE DU PANEL
-   - Fichier : public/panel-music.mp3 (remplaçable, pas dans git).
-     S'il manque, rien ne se passe (le bouton son est caché).
+   - Fichier : public/panel-music.mp3 (remplaçable).
+     S'il manque, rien ne joue (le bouton son reste, grisé).
    - Les navigateurs bloquent la lecture automatique : la musique démarre
      au premier clic ou à la première touche dans le panel.
-   - En boucle, volume modéré, petit fondu à l'entrée et à la sortie.
+   - En boucle, petit fondu à l'entrée et à la sortie.
    - Coupée tant que le téléphone est ouvert ou que l'onglet est caché.
-   - Le choix « son coupé » est retenu dans ce navigateur.
+   - Son coupé et volume (0 à 100) retenus dans ce navigateur.
    ========================================= */
 
 const SRC = '/panel-music.mp3'
-const STORAGE_KEY = 'afterstory.panel.music.muted'
-const VOLUME = 0.35
+const MUTED_KEY = 'afterstory.panel.music.muted'
+const VOLUME_KEY = 'afterstory.panel.music.volume'
+const DEFAULT_VOLUME = 35
 const FADE_IN_MS = 1500
 const FADE_OUT_MS = 350
 
 function readMuted() {
   try {
-    return localStorage.getItem(STORAGE_KEY) === '1'
+    return localStorage.getItem(MUTED_KEY) === '1'
   } catch {
     return false
+  }
+}
+
+function readVolume() {
+  try {
+    const saved = localStorage.getItem(VOLUME_KEY)
+    if (saved === null) return DEFAULT_VOLUME
+    const value = Number(saved)
+    return Number.isFinite(value) ? Math.min(100, Math.max(0, Math.round(value))) : DEFAULT_VOLUME
+  } catch {
+    return DEFAULT_VOLUME
+  }
+}
+
+function save(key, value) {
+  try {
+    localStorage.setItem(key, String(value))
+  } catch {
+    // stockage indisponible : le choix vaut pour cette visite
   }
 }
 
@@ -31,7 +51,12 @@ export function usePanelMusic({ paused = false } = {}) {
   const [available, setAvailable] = useState(false)
   const [interacted, setInteracted] = useState(false)
   const [hidden, setHidden] = useState(() => document.visibilityState === 'hidden')
-  const [muted, setMuted] = useState(readMuted)
+  const [muted, setMutedState] = useState(readMuted)
+  const [volume, setVolumeState] = useState(readVolume)
+  const volumeRef = useRef(volume)
+  useEffect(() => {
+    volumeRef.current = volume
+  }, [volume])
 
   /* ---------- Chargement du fichier ---------- */
   useEffect(() => {
@@ -40,7 +65,7 @@ export function usePanelMusic({ paused = false } = {}) {
     audio.preload = 'auto'
     audio.volume = 0
     const onReady = () => setAvailable(true)
-    // Fichier absent (ou pas un son) : la fonction reste inactive
+    // Fichier absent (ou pas un son) : rien ne joue
     const onError = () => setAvailable(false)
     audio.addEventListener('loadedmetadata', onReady)
     audio.addEventListener('error', onError)
@@ -77,7 +102,8 @@ export function usePanelMusic({ paused = false } = {}) {
   }, [])
 
   /* ---------- Lecture / arrêt avec fondu ---------- */
-  const shouldPlay = available && interacted && !muted && !paused && !hidden
+  const audible = !muted && volume > 0
+  const shouldPlay = available && interacted && audible && !paused && !hidden
   useEffect(() => {
     const audio = audioRef.current
     if (!audio || !available) return
@@ -99,7 +125,7 @@ export function usePanelMusic({ paused = false } = {}) {
     if (shouldPlay) {
       audio
         .play()
-        .then(() => fadeTo(VOLUME, FADE_IN_MS))
+        .then(() => fadeTo(volumeRef.current / 100, FADE_IN_MS))
         .catch((error) => {
           // Lecture refusée par le navigateur : on réessaiera au prochain geste
           // (une lecture simplement interrompue par une pause n'est pas un refus)
@@ -110,17 +136,29 @@ export function usePanelMusic({ paused = false } = {}) {
     }
   }, [shouldPlay, available])
 
-  const toggleMuted = useCallback(() => {
-    setMuted((current) => {
-      const next = !current
-      try {
-        localStorage.setItem(STORAGE_KEY, next ? '1' : '0')
-      } catch {
-        // stockage indisponible : le choix vaut pour cette visite
-      }
-      return next
-    })
+  // Volume changé pendant la lecture : appliqué tout de suite
+  useEffect(() => {
+    const audio = audioRef.current
+    if (!audio || audio.paused || !shouldPlay) return
+    clearInterval(fadeRef.current)
+    audio.volume = volume / 100
+  }, [volume, shouldPlay])
+
+  const setMuted = useCallback((next) => {
+    setMutedState(next)
+    save(MUTED_KEY, next ? '1' : '0')
   }, [])
 
-  return { available, muted, toggleMuted }
+  const setVolume = useCallback((next) => {
+    const value = Math.min(100, Math.max(0, Math.round(Number(next) || 0)))
+    setVolumeState(value)
+    save(VOLUME_KEY, value)
+    // Remonter le volume enlève le « son coupé »
+    if (value > 0) {
+      setMutedState(false)
+      save(MUTED_KEY, '0')
+    }
+  }, [])
+
+  return { available, muted, setMuted, volume, setVolume, audible }
 }
