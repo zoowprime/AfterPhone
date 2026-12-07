@@ -24,9 +24,9 @@ import ControlCenter from './system/ControlCenter'
 import FaceId from './system/FaceId'
 import Onboarding from './system/Onboarding'
 import LoginScreen from './system/LoginScreen'
-import { checkSession, onAuthChange } from './system/api'
+import { checkSession, getProfile, onAuthChange } from './system/api'
 import { onLive, startLive, stopLive } from './system/live'
-import { loadBuckme, startBuckmeSync, stopBuckmeSync } from './apps/Buckme/buckmeService'
+import { getAccount, loadBuckme, onBuckmeChange, startBuckmeSync, stopBuckmeSync } from './apps/Buckme/buckmeService'
 import { loadPro } from './apps/BuckmePro/buckmeProService'
 import CallOverlay from './apps/Phone/CallOverlay'
 import { openChatWith } from './apps/Messages/messagesService'
@@ -178,6 +178,14 @@ function App() {
   }
 
   // Apps installées depuis l'After Store (affichées après les apps de base)
+  /* ---------- Buckme : absent tant qu'un banquier n'a pas ouvert le compte ----------
+     La première fois que le joueur voit son écran d'accueil après l'ouverture,
+     l'icône apparaît avec une animation (une seule fois, retenu dans ce navigateur). */
+  const [buckmeOpen, setBuckmeOpen] = useState(() => getAccount().unlocked)
+  useEffect(() => onBuckmeChange((account) => setBuckmeOpen(Boolean(account?.unlocked))), [])
+  const [buckmeReveal, setBuckmeReveal] = useState(false)
+  const isHiddenApp = (id) => id === 'buckme' && !buckmeOpen
+
   const [installedApps, setInstalledApps] = useState(getInstalledApps)
   useEffect(() => onStoreChange(() => setInstalledApps(getInstalledApps())), [])
   const storeApp = activeApp ? appById(activeApp) : null
@@ -397,13 +405,42 @@ function App() {
 
   const homeBehind = (activeApp && appPhase !== 'closing') || locked
 
+  // Accueil visible + compte Buckme ouvert + animation jamais jouée => on la joue
+  const homeVisible = setupDone && !homeBehind && !unlocking
+  useEffect(() => {
+    if (!buckmeOpen || !homeVisible) return undefined
+    const key = `afterphone.buckme.revealed.${getProfile()?.discordId || 'anon'}`
+    try {
+      if (localStorage.getItem(key)) return undefined
+    } catch {
+      return undefined
+    }
+    // Retenue seulement une fois l'animation vue en entier (sinon elle rejouera)
+    const start = setTimeout(() => setBuckmeReveal(true), 350)
+    const end = setTimeout(() => {
+      setBuckmeReveal(false)
+      try {
+        localStorage.setItem(key, '1')
+      } catch {
+        // stockage indisponible : l'animation pourra rejouer
+      }
+    }, 2600)
+    return () => {
+      clearTimeout(start)
+      clearTimeout(end)
+      setBuckmeReveal(false)
+    }
+  }, [buckmeOpen, homeVisible])
+
   const renderIcon = (id, removable) => {
     const app = appInfo(id)
     if (!app) return null
     return (
       <div
         key={id}
-        className={`app-slot ${editMode ? 'is-jiggling' : ''} ${removable ? 'app-icon-new' : ''}`}
+        className={`app-slot ${editMode ? 'is-jiggling' : ''} ${removable ? 'app-icon-new' : ''} ${
+          id === 'buckme' && buckmeReveal ? 'app-icon-reveal' : ''
+        }`}
       >
         <button
           type="button"
@@ -474,17 +511,19 @@ function App() {
                   if (editMode && event.target === event.currentTarget) setEditMode(false)
                 }}
               >
-                {HOME_ORDER.map((id) => renderIcon(id, false))}
+                {HOME_ORDER.filter((id) => !isHiddenApp(id)).map((id) => renderIcon(id, false))}
                 {/* Apps installées depuis l'After Store : supprimables */}
                 {installedApps.map((id) => renderIcon(id, true))}
               </div>
 
               <div className="dock">
-                {DOCK.map((id) => (
+                {DOCK.filter((id) => !isHiddenApp(id)).map((id) => (
                   <button
                     key={id}
                     type="button"
-                    className={`dock-icon dock-image-icon ${editMode ? 'is-jiggling' : ''}`}
+                    className={`dock-icon dock-image-icon ${editMode ? 'is-jiggling' : ''} ${
+                      id === 'buckme' && buckmeReveal ? 'app-icon-reveal' : ''
+                    }`}
                     aria-label={`Ouvrir ${appInfo(id).name}`}
                     {...iconPressProps(id)}
                   >

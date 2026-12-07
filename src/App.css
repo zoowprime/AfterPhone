@@ -1441,3 +1441,33 @@ button { font: inherit; }
   color: #ff453a;
   font-weight: 600;
 }
+
+/* =========================================
+   BUCKME APPARAÎT SUR L'ÉCRAN D'ACCUEIL
+   (une seule fois, quand le banquier vient d'ouvrir le compte)
+   ========================================= */
+.app-icon-reveal { position: relative; animation: buckme-reveal 2.1s cubic-bezier(.2, .9, .25, 1.2) both; }
+.app-icon-reveal::after {
+  content: '';
+  position: absolute;
+  inset: -10%;
+  border-radius: 30%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(255, 255, 255, .9) 0%, rgba(120, 255, 190, .55) 35%, transparent 70%);
+  animation: buckme-reveal-glow 2.1s ease-out both;
+}
+@keyframes buckme-reveal {
+  0% { transform: scale(0) rotate(-25deg); opacity: 0; }
+  35% { transform: scale(1.25) rotate(6deg); opacity: 1; }
+  50% { transform: scale(.92) rotate(-2deg); }
+  62% { transform: scale(1.06) rotate(0); }
+  75%, 100% { transform: scale(1); }
+}
+@keyframes buckme-reveal-glow {
+  0%, 20% { opacity: 0; transform: scale(.4); }
+  40% { opacity: 1; transform: scale(1.5); }
+  100% { opacity: 0; transform: scale(2.2); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-icon-reveal, .app-icon-reveal::after { animation-duration: .01s; }
+}
