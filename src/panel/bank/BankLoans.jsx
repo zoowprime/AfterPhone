@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ConfirmDialog, Dialog } from '../common/Dialog'
 import { Icon } from '../icons'
-import { bankBlacklist, bankCreateLoan, bankLoan, bankLoanAction, bankLoans, bankSimulate } from '../panelApi'
+import { bankBlacklist, bankSendStatement, bankCreateLoan, bankLoan, bankLoanAction, bankLoans, bankSimulate } from '../panelApi'
 import { formatWhen } from '../staff/staffText'
 import { LOAN_FILTERS, LOAN_HEALTH, dayText, formatMoney, pctText, spacedAccount } from './bankText'
 
@@ -189,6 +189,11 @@ export function ClientLoans({ client, access, canOperate, onRun, onReload, onToa
           {canPrepare && accounts.length > 0 && !black && (
             <button type="button" className="pn-mini" onClick={() => setDialog('new')}>
               <Icon name="plus" size={16} /> {canOperate ? 'Nouveau crédit' : 'Préparer un crédit'}
+            </button>
+          )}
+          {accounts.length > 0 && (
+            <button type="button" className="pn-mini" onClick={() => bankSendStatement(client.id).then((o) => onToast(o.message)).catch((e) => onToast(e.message))}>
+              <Icon name="history" size={16} /> Envoyer le relevé
             </button>
           )}
           {canOperate && !black && (

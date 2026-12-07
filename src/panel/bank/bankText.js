@@ -82,6 +82,7 @@ export const AUDIT_LABELS = {
   loan_seize: 'Saisie',
   blacklist_add: 'Liste noire',
   blacklist_remove: 'Retiré de la liste noire',
+  ritual_run: 'Rituel du dimanche',
 }
 
 export const AUDIT_ICONS = {

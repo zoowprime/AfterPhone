@@ -287,3 +287,13 @@
   .pn-bank-schedule li { grid-template-columns: 1fr auto; }
 }
 .pn-bank-contract .pn-nowrap { white-space: nowrap; }
+
+/* ---------- Rituel du dimanche ---------- */
+.pn-bank-total.is-todo { border-color: rgba(255, 190, 90, 0.7); }
+.pn-bank-ritual { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pn-bank-ritual li { display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--pn-line); }
+.pn-bank-ritual li.is-off { opacity: 0.55; }
+.pn-bank-ritual .pn-check > span { display: flex; flex-direction: column; gap: 2px; align-items: flex-start; }
+.pn-bank-ritual small { color: var(--pn-muted); font-size: 12.5px; }
+.pn-bank-ritual-amount { width: 130px; flex: none; text-align: right; }
+.pn-bank-warn-text, .pn-bank-ritual small.pn-bank-warn-text { color: #ffb3c1; }

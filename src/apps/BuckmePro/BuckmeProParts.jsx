@@ -91,6 +91,9 @@ const TYPE_ICONS = {
   // Crédits de la banque (versement, remboursement)
   loan_out: '🤝',
   loan_repay: '↩',
+  // Rituel du dimanche : abonnement prélevé, intérêts du livret
+  bank_fee: '🏦',
+  savings_interest: '✨',
   // Distributeur /atm sur Discord
   atm_deposit: '🏧',
   atm_withdrawal: '🏧',

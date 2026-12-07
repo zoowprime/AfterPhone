@@ -138,3 +138,6 @@ export const bankSimulate = (body) => panelFetch('/bank/simulate', { method: 'PO
 export const bankCreateLoan = (body) => panelFetch('/bank/loans', { method: 'POST', body })
 export const bankLoanAction = (id, action, body = {}) => panelFetch(`/bank/loans/${Number(id)}/${action}`, { method: 'POST', body })
 export const bankBlacklist = () => panelFetch('/bank/blacklist')
+export const bankRitual = () => panelFetch('/bank/ritual')
+export const bankRunRitual = (body) => panelFetch('/bank/ritual', { method: 'POST', body })
+export const bankSendStatement = (id) => panelFetch(`/bank/clients/${encodeURIComponent(id)}/statement`, { method: 'POST', body: {} })
