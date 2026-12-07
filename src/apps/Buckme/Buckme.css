@@ -1735,3 +1735,190 @@ button.buckme-account-number {
   font-size: 18px;
   letter-spacing: 1px;
 }
+
+/* =========================================
+   BANQUE WINCHESTER DANS BUCKME
+   Comptes, cartes, crédits, factures (lot 7)
+   ========================================= */
+
+.buckme-switch {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.buckme-switch-chip {
+  flex: none;
+  padding: 8px 14px;
+  border: 1px solid rgba(100, 32, 162, 0.25);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.5);
+  color: #211b25;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.buckme-switch-chip.is-active { background: #6420a2; border-color: #6420a2; color: #fff; cursor: default; }
+.buckme-switch-chip.is-pro { border-color: rgba(224, 20, 45, 0.45); color: #b3101f; }
+.buckme-switch-chip.is-imperial { background: #111; border-color: #c9a45c; color: #e8cf94; }
+.buckme-switch-chip:active { transform: scale(0.97); }
+
+.buckme-shortcuts { display: grid; gap: 10px; margin-bottom: 12px; }
+.buckme-shortcut > span:nth-child(2) { display: flex; flex-direction: column; gap: 2px; }
+.buckme-shortcut small { color: #6c6272; font-size: 12.5px; }
+.buckme-shortcut.is-alert { border-color: rgba(224, 102, 20, 0.55); background: rgba(255, 236, 214, 0.65); }
+.buckme-shortcut-badge {
+  margin-left: auto;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #e0142d;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.buckme-empty, .buckme-hint { color: #6c6272; font-size: 14px; line-height: 1.4; }
+.buckme-hint { font-size: 12.5px; margin-top: 14px; }
+.buckme-ok { color: #1d7a45; font-weight: 600; }
+.buckme-error { color: #c0182c; font-weight: 600; }
+.buckme-section-title { margin: 22px 0 10px; font-size: 17px; color: #211b25; }
+
+.buckme-tag {
+  display: inline-block;
+  width: fit-content;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(100, 32, 162, 0.1);
+  color: #6420a2;
+}
+.buckme-tag.is-ok { background: rgba(29, 122, 69, 0.12); color: #1d7a45; }
+.buckme-tag.is-warn { background: rgba(224, 132, 20, 0.15); color: #a85a00; }
+.buckme-tag.is-late { background: rgba(224, 20, 45, 0.12); color: #c0182c; }
+.buckme-tag.is-done { background: rgba(33, 27, 37, 0.08); color: #6c6272; }
+
+/* Cartes */
+.buckme-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+.buckme-cards li.is-off { opacity: 0.5; }
+.buckme-plastic {
+  position: relative;
+  aspect-ratio: 1.586;
+  border-radius: 16px;
+  padding: 16px 18px;
+  color: #fff;
+  background: linear-gradient(135deg, #7b2fd0, #3b0f6e);
+  box-shadow: 0 14px 30px rgba(59, 15, 110, 0.3);
+  overflow: hidden;
+}
+.buckme-plastic.is-premium { background: linear-gradient(135deg, #d9dde6, #8a909c); color: #1b1d22; }
+.buckme-plastic.is-pro { background: linear-gradient(135deg, #2a0a0e, #b3101f); }
+.buckme-plastic.is-imperial, .buckme-plastic.is-corporate { background: linear-gradient(135deg, #1a1a1a, #000); color: #e8cf94; }
+.buckme-plastic-bank { font-size: 12px; font-weight: 800; letter-spacing: 3px; }
+.buckme-plastic-chip { position: absolute; left: 18px; top: 42%; width: 38px; height: 28px; border-radius: 6px; background: linear-gradient(135deg, #f3d98c, #b8913d); }
+.buckme-plastic-number { position: absolute; right: 18px; top: 46%; font-size: 17px; letter-spacing: 2px; font-weight: 600; }
+.buckme-plastic-name { position: absolute; left: 18px; bottom: 14px; font-size: 13px; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase; }
+.buckme-plastic-exp { position: absolute; right: 18px; bottom: 14px; font-size: 12px; opacity: 0.85; }
+.buckme-card-info { display: flex; flex-direction: column; gap: 4px; margin-top: 10px; font-size: 13.5px; color: #4b4252; }
+.buckme-card-info strong { color: #211b25; font-size: 15px; }
+
+/* Score et crédits */
+.buckme-score {
+  padding: 16px;
+  margin-bottom: 16px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, rgba(100, 32, 162, 0.12), rgba(255, 255, 255, 0.5));
+  border: 1px solid rgba(100, 32, 162, 0.2);
+}
+.buckme-score > div:first-child { display: flex; align-items: baseline; gap: 10px; }
+.buckme-score > div:first-child span { color: #6c6272; font-size: 14px; }
+.buckme-score strong { font-size: 34px; color: #6420a2; }
+.buckme-score small { color: #4b4252; font-weight: 600; }
+.buckme-score p { margin: 10px 0 0; color: #6c6272; font-size: 12.5px; line-height: 1.4; }
+.buckme-score-track { height: 8px; margin-top: 8px; border-radius: 999px; background: rgba(100, 32, 162, 0.12); overflow: hidden; }
+.buckme-score-track span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #b44cff, #6420a2); }
+
+.buckme-loans, .buckme-invoices { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.buckme-loans button,
+.buckme-invoices li {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  border: 1px solid rgba(100, 32, 162, 0.18);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.45);
+  color: #211b25;
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+}
+.buckme-invoices li { cursor: default; }
+.buckme-invoices li.is-late { border-color: rgba(224, 20, 45, 0.4); }
+.buckme-loans button > span,
+.buckme-invoices li > div { display: flex; flex-direction: column; gap: 3px; }
+.buckme-loans button > span:last-child,
+.buckme-invoices li > div:last-child { align-items: flex-end; flex: none; }
+.buckme-loans small, .buckme-invoices small { color: #6c6272; font-size: 12.5px; }
+.buckme-pay-button {
+  padding: 6px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #6420a2;
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+}
+.buckme-pay-button:disabled { opacity: 0.6; }
+
+.buckme-loan-summary { display: flex; flex-direction: column; gap: 4px; margin-bottom: 16px; }
+.buckme-loan-summary strong { font-size: 32px; color: #211b25; }
+.buckme-loan-summary small { color: #6c6272; font-size: 13px; }
+.buckme-schedule { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 6px; }
+.buckme-schedule li {
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.45);
+  font-size: 14px;
+}
+.buckme-schedule li.is-paid { opacity: 0.55; }
+.buckme-schedule li.is-late strong, .buckme-schedule li.is-grace strong { color: #c0182c; }
+.buckme-primary-button {
+  width: 100%;
+  min-height: 50px;
+  border: 0;
+  border-radius: 14px;
+  background: #6420a2;
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.buckme-primary-button:disabled { opacity: 0.6; }
+
+/* Code Buckme Pro ouvert depuis Buckme */
+.buckme-embedded-code { position: absolute; inset: 0; z-index: 10; background: #0b0b0d; }
+.buckme-embedded-back {
+  position: absolute;
+  z-index: 2;
+  top: 58px;
+  left: 16px;
+  border: 0;
+  background: none;
+  color: #fff;
+  font-size: 16px;
+  cursor: pointer;
+}
+.buckme-shortcut .buckme-benefits-icon { background: rgba(100, 32, 162, 0.1); font-size: 18px; }
+.buckme-embedded-code.is-imperial .buckme-embedded-back { z-index: 30; top: 52px; color: #c9a45c; }

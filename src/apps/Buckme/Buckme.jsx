@@ -28,6 +28,33 @@ import { AddContactPage, ContactDetailPage, ContactsPage } from './BuckmeContact
 import { SavingsDepositPage, SavingsPage } from './BuckmeSavings'
 import { PremiumPage } from './BuckmePremium'
 import AtmPin from '../../system/AtmPin'
+import BuckmePro from '../BuckmePro/BuckmePro'
+import BuckmeImperial from '../BuckmeImperial/BuckmeImperial'
+import { isUnlocked as isProUnlocked, loadPro, verifyAccessCode as verifyProCode } from '../BuckmePro/buckmeProService'
+import { AccessCode } from '../AfterStore/InstalledApp'
+import buckmeProIcon from '../buckmepro.png'
+import { getBank, loadBank, onBankChange } from './buckmeBank'
+import { AccountSwitcher, BankShortcuts, CardsPage, InvoicesPage, LoanPage, LoansPage } from './BuckmeBankPages'
+
+// Buckme Pro ouvert depuis Buckme : même code d'accès que l'app Buckme Pro
+function ProSpace({ onBack }) {
+  const [state, setState] = useState('loading')
+  useEffect(() => {
+    loadPro()
+      .then(() => setState(isProUnlocked() ? 'open' : 'code'))
+      .catch(() => setState('code'))
+  }, [])
+  if (state === 'loading') return <div className="ia-app ia-soon"><p>Connexion…</p></div>
+  if (state === 'open') return <BuckmePro onBack={onBack} onLock={() => setState('code')} />
+  return (
+    <div className="buckme-embedded-code">
+      <button type="button" className="buckme-embedded-back" onClick={onBack} aria-label="Retour à Buckme">
+        ‹ Buckme
+      </button>
+      <AccessCode app={{ name: 'Buckme Pro', icon: buckmeProIcon, accent: '#e0142d' }} verify={verifyProCode} onUnlock={() => setState('open')} />
+    </div>
+  )
+}
 
 const emptyDraft = { amountText: '', recipient: null, note: '' }
 
@@ -73,11 +100,16 @@ function Buckme({ onBack }) {
       setLoadError('')
       refresh()
     })
-    const load = () => loadBuckme().catch((error) => setLoadError(error.message))
+    const offBank = onBankChange(refresh)
+    const load = () => {
+      loadBank().catch(() => {})
+      return loadBuckme().catch((error) => setLoadError(error.message))
+    }
     load()
     const timer = setInterval(load, 15000)
     return () => {
       unsubscribe()
+      offBank()
       clearInterval(timer)
     }
   }, [])
@@ -88,6 +120,7 @@ function Buckme({ onBack }) {
   }, [stack.length, current.page])
 
   const account = getAccount()
+  const bank = getBank()
   const { progress } = getSavingsTierInfo(account.savingsBalance)
 
   const renderPage = () => {
@@ -173,6 +206,14 @@ function Buckme({ onBack }) {
         return <SavingsDepositPage onBack={pop} onDone={pop} />
       case 'premium':
         return <PremiumPage onBack={pop} />
+      case 'cards':
+        return <CardsPage bank={bank} onBack={pop} />
+      case 'loans':
+        return <LoansPage bank={bank} onBack={pop} onOpen={(loanId) => push('loan', { loanId })} />
+      case 'loan':
+        return <LoanPage bank={bank} loanId={current.params.loanId} onBack={pop} />
+      case 'invoices':
+        return <InvoicesPage bank={bank} onBack={pop} />
       default:
         return renderHome()
     }
@@ -259,6 +300,8 @@ function Buckme({ onBack }) {
 
       <div className="buckme-divider" />
 
+      <AccountSwitcher bank={bank} onPro={() => push('pro')} onImperial={() => push('imperial')} />
+
       <button
         type="button"
         className="buckme-home-visual buckme-home-card-image"
@@ -289,6 +332,13 @@ function Buckme({ onBack }) {
         </div>
       </div>
 
+      <BankShortcuts
+        bank={bank}
+        onCards={() => push('cards')}
+        onLoans={() => push('loans')}
+        onInvoices={() => push('invoices')}
+      />
+
       <button
         type="button"
         className="buckme-family-account"
@@ -311,6 +361,19 @@ function Buckme({ onBack }) {
       <AtmPin theme="buckme" />
     </>
   )
+
+  // Autres comptes : leur propre app, en plein écran, ouverte depuis Buckme
+  if (current.page === 'pro') return <ProSpace onBack={pop} />
+  if (current.page === 'imperial') {
+    return (
+      <div className="buckme-embedded-code is-imperial">
+        <button type="button" className="buckme-embedded-back" onClick={pop} aria-label="Retour à Buckme">
+          ‹ Buckme
+        </button>
+        <BuckmeImperial onBack={pop} />
+      </div>
+    )
+  }
 
   return (
     <div className="buckme-app-screen" ref={screenRef}>

@@ -44,7 +44,7 @@ const REAL_APPS = {
 const CODE_LENGTH = 6
 const KEYS = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '', '0', 'del']
 
-function AccessCode({ app, verify, onUnlock }) {
+export function AccessCode({ app, verify, onUnlock }) {
   const [code, setCode] = useState('')
   const [error, setError] = useState(false)
   const [message, setMessage] = useState('')
