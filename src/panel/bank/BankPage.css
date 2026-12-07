@@ -1,0 +1,189 @@
+/* =========================================
+   CATÉGORIE BANQUE — même style que le panel, avec l'or Winchester
+   Couleurs des formules :
+     Buck Me = cyan · Premium = argent · Impérial = or · Pro = rouge · Corporate = or foncé
+   ========================================= */
+
+.pn-root {
+  --bk-gold: #e2c27a;
+  --bk-gold-line: rgba(226, 194, 122, 0.55);
+}
+
+.pn-badge.is-gold { border-color: var(--bk-gold-line); color: #f6e3b4; box-shadow: 0 0 12px rgba(226, 194, 122, 0.25); }
+
+.pn-bank .pn-staff-grid > .pn-staff-card:nth-last-child(-n + 1) { grid-column: auto; }
+.pn-bank .pn-staff-fiche > .pn-staff-card { margin-top: 14px; }
+
+/* ---------- Pastilles de formule ---------- */
+
+.pn-plan-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border: 1px solid var(--pn-line);
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+.pn-plan-pill.is-buckme { border-color: rgba(2, 219, 231, 0.6); color: #bff6ff; }
+.pn-plan-pill.is-premium { border-color: rgba(220, 226, 240, 0.65); color: #eef1f8; background: rgba(200, 208, 225, 0.1); }
+.pn-plan-pill.is-imperial { border-color: rgba(226, 194, 122, 0.7); color: #f6e3b4; background: rgba(226, 194, 122, 0.12); }
+.pn-plan-pill.is-pro { border-color: rgba(255, 99, 99, 0.6); color: #ffc9c9; }
+.pn-plan-pill.is-corporate { border-color: rgba(190, 150, 70, 0.7); color: #e8cf98; }
+.pn-plan-pill.is-frozen { border-color: rgba(120, 190, 255, 0.7); color: #cfe7ff; background: rgba(80, 160, 255, 0.12); }
+.pn-plan-pill.is-warn { border-color: rgba(255, 190, 90, 0.7); color: #ffe0b0; }
+
+.pn-bank-row-badges { display: inline-flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px; margin-left: auto; }
+.pn-bank-filters { margin: 10px 0; }
+.pn-bank-list .pn-player-row { gap: 10px; }
+
+/* Bordure colorée selon la formule */
+.pn-bank-card.is-premium { border-color: rgba(220, 226, 240, 0.35); }
+.pn-bank-card.is-imperial { border-color: rgba(226, 194, 122, 0.4); }
+.pn-bank-card.is-pro { border-color: rgba(255, 99, 99, 0.3); }
+.pn-bank-card.is-corporate { border-color: rgba(190, 150, 70, 0.45); }
+
+/* ---------- Tableau de bord ---------- */
+
+.pn-bank-overview { display: flex; flex-direction: column; gap: 14px; }
+.pn-bank-total {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 20px;
+  border: 1px solid var(--bk-gold-line);
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(226, 194, 122, 0.14), rgba(24, 8, 32, 0.7));
+}
+.pn-bank-total span { color: var(--pn-muted); font-weight: 600; }
+.pn-bank-total strong { font-size: clamp(26px, 5vw, 38px); color: #f6e3b4; }
+.pn-bank-total small { color: var(--pn-muted); }
+
+.pn-bank-stats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.pn-bank-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px;
+  border: 1px solid var(--pn-line);
+  border-radius: 16px;
+  background: var(--pn-surface);
+}
+.pn-bank-stat strong { font-size: 24px; }
+.pn-bank-stat span { color: var(--pn-muted); font-size: 13px; }
+.pn-bank-stat.is-buckme strong { color: #8ff1f7; }
+.pn-bank-stat.is-premium strong { color: #e6eaf3; }
+.pn-bank-stat.is-imperial strong,
+.pn-bank-stat.is-corporate strong { color: #f0d79c; }
+.pn-bank-stat.is-pro strong { color: #ffb0b0; }
+.pn-bank-stat.is-alert { border-color: rgba(255, 190, 90, 0.6); }
+.pn-bank-stat.is-alert strong { color: #ffd08a; }
+.pn-bank-hint { margin: 0 0 14px; font-size: 13.5px; }
+
+/* ---------- Opérations ---------- */
+
+.pn-bank-tx { display: flex; flex-direction: column; margin: 10px 0 0; padding: 0; list-style: none; }
+.pn-bank-tx li { display: flex; align-items: center; gap: 12px; padding: 9px 2px; border-bottom: 1px solid rgba(214, 92, 255, 0.1); }
+.pn-bank-tx li:last-child { border-bottom: none; }
+.pn-bank-tx-text { display: flex; flex-direction: column; min-width: 0; font-size: 14px; }
+.pn-bank-tx-text small { color: var(--pn-muted); overflow-wrap: anywhere; }
+.pn-bank-tx-amount { margin-left: auto; font-weight: 800; white-space: nowrap; }
+.pn-bank-tx-amount.is-in { color: #8df0b5; }
+.pn-bank-tx-amount.is-out { color: #ffb0c4; }
+
+.pn-bank-mini-list { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pn-bank-mini-list li { display: flex; flex-direction: column; font-size: 14px; }
+.pn-bank-mini-list span { color: var(--pn-muted); font-size: 13px; }
+.pn-bank-more { margin-top: 10px; }
+
+/* ---------- Formules ---------- */
+
+.pn-bank-plans { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.pn-bank-plan {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid var(--pn-line);
+  border-radius: 20px;
+  background: var(--pn-surface);
+}
+.pn-bank-plan.is-premium { border-color: rgba(220, 226, 240, 0.35); }
+.pn-bank-plan.is-imperial,
+.pn-bank-plan.is-corporate { border-color: var(--bk-gold-line); }
+.pn-bank-plan.is-pro { border-color: rgba(255, 99, 99, 0.35); }
+.pn-bank-plan header h3 { margin: 2px 0 4px; font-size: 19px; }
+.pn-bank-plan header p { margin: 0; color: var(--pn-muted); font-size: 13.5px; }
+.pn-bank-plan-kind { color: var(--pn-muted); font-size: 11.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+
+/* Petite carte bancaire dessinée en CSS (couleur de la formule) */
+.pn-bank-cardart {
+  position: relative;
+  aspect-ratio: 1.586;
+  max-width: 280px;
+  padding: 16px;
+  border-radius: 16px;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(135deg, #062a3a, #0b5f73 55%, #02dbe7);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.pn-bank-cardart.is-premium { background: linear-gradient(135deg, #2b2f38, #6d7586 50%, #d9dee8); color: #10131a; }
+.pn-bank-cardart.is-imperial { background: linear-gradient(135deg, #050505, #1a1508 55%, #3b2f12); color: #e2c27a; }
+.pn-bank-cardart.is-pro { background: linear-gradient(135deg, #0b0b0b, #3a0b0b 55%, #b3202a); }
+.pn-bank-cardart.is-corporate { background: linear-gradient(135deg, #0d0b06, #2e2410 50%, #8a6a2a); color: #f3dea7; }
+.pn-bank-cardart-brand { position: absolute; top: 14px; left: 16px; font-size: 11px; font-weight: 800; letter-spacing: 0.22em; opacity: 0.85; }
+.pn-bank-cardart-name { position: absolute; left: 16px; bottom: 14px; font-size: 18px; font-weight: 900; letter-spacing: 0.12em; }
+.pn-bank-cardart-chip {
+  position: absolute;
+  top: 42%;
+  left: 16px;
+  width: 38px;
+  height: 28px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #f1d58a, #a9822f);
+  opacity: 0.9;
+}
+
+.pn-bank-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 12px; }
+@media (max-width: 640px) {
+  .pn-bank-form { grid-template-columns: 1fr; }
+}
+
+/* ---------- Banquiers ---------- */
+
+.pn-bank-bankers { display: flex; flex-direction: column; margin: 12px 0 0; padding: 0; list-style: none; }
+.pn-bank-bankers li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 2px;
+  border-bottom: 1px solid rgba(214, 92, 255, 0.1);
+}
+.pn-bank-bankers li:last-child { border-bottom: none; }
+
+.pn-bank-roles { display: flex; flex-direction: column; gap: 8px; margin: 8px 0; }
+.pn-bank-role {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: 1px solid var(--pn-line);
+  border-radius: 14px;
+  background: rgba(16, 6, 22, 0.6);
+  color: var(--pn-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pn-bank-role small { color: var(--pn-muted); }
+.pn-bank-role.is-active { border-color: var(--bk-gold-line); box-shadow: 0 0 14px rgba(226, 194, 122, 0.3); }
+
+.pn-bank-plan .pn-staff-facts { grid-template-columns: 1fr auto; font-size: 13.5px; }
+.pn-bank-plan .pn-staff-facts dd { text-align: right; white-space: nowrap; }
+.pn-bank-plan-note { margin: 0; color: var(--pn-muted); font-size: 13px; }
+.pn-bank-plan-note strong { color: var(--pn-text); }

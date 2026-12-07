@@ -112,3 +112,23 @@ export function shrinkPhoto(file, maxSide = 900) {
     img.src = url
   })
 }
+
+/* ---------- Catégorie Banque (le serveur revérifie le rang à chaque appel) ---------- */
+
+export const bankOverview = () => panelFetch('/bank/overview')
+export const bankClients = (q = '', filter = 'all') =>
+  panelFetch(`/bank/clients?q=${encodeURIComponent(q)}&filter=${encodeURIComponent(filter)}`)
+export const bankClient = (id) => panelFetch(`/bank/clients/${encodeURIComponent(id)}`)
+// action : open, close, savings, plan, freeze, move, pro, pro-code, imperial
+export const bankClientAction = (id, action, body = {}) =>
+  panelFetch(`/bank/clients/${encodeURIComponent(id)}/${action}`, { method: 'POST', body })
+export const bankPlans = () => panelFetch('/bank/plans')
+export const bankUpdatePlan = (plan, changes) => panelFetch(`/bank/plans/${plan}`, { method: 'POST', body: { changes } })
+export const bankResetPlan = (plan) => panelFetch(`/bank/plans/${plan}/reset`, { method: 'POST', body: {} })
+export const bankAudit = (target = '', before = 0) =>
+  panelFetch(`/bank/audit?target=${encodeURIComponent(target)}&before=${before || 0}`)
+export const bankBankers = () => panelFetch('/bank/bankers')
+export const bankPlayers = (q = '') => panelFetch(`/bank/players?q=${encodeURIComponent(q)}`)
+export const bankAddBanker = (id, role, note) => panelFetch('/bank/bankers', { method: 'POST', body: { id, role, note } })
+export const bankBankerAction = (id, action, body = {}) =>
+  panelFetch(`/bank/bankers/${encodeURIComponent(id)}/${action}`, { method: 'POST', body })

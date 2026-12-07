@@ -468,50 +468,7 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
                     <dt>Liquide</dt>
                     <dd>{formatMoney(inv.cash * 100)}</dd>
                   </dl>
-                  <div className="pn-staff-buttons pn-staff-buttons-top">
-                    <button
-                      type="button"
-                      className="pn-mini"
-                      onClick={() =>
-                        confirm({
-                          title: phone.buckmeUnlocked ? 'Verrouiller Buckme' : 'Ouvrir Buckme',
-                          icon: 'bank',
-                          tone: phone.buckmeUnlocked ? 'danger' : '',
-                          confirmLabel: phone.buckmeUnlocked ? 'Verrouiller' : 'Ouvrir',
-                          text: phone.buckmeUnlocked
-                            ? `${name} ne pourra plus utiliser Buckme jusqu’à réouverture.`
-                            : `${name} verra apparaître Buckme sur son téléphone.`,
-                          action: 'bank/buckme',
-                          body: { open: !phone.buckmeUnlocked },
-                        })
-                      }
-                    >
-                      {phone.buckmeUnlocked ? 'Verrouiller Buckme' : 'Ouvrir Buckme'}
-                    </button>
-                    <button
-                      type="button"
-                      className="pn-mini"
-                      disabled={!phone.buckmeUnlocked && !phone.savingsUnlocked}
-                      onClick={() =>
-                        confirm({
-                          title: phone.savingsUnlocked ? 'Verrouiller l’épargne' : 'Ouvrir l’épargne',
-                          icon: 'bank',
-                          confirmLabel: phone.savingsUnlocked ? 'Verrouiller' : 'Ouvrir',
-                          text: phone.savingsUnlocked ? 'L’épargne sera verrouillée.' : 'Le joueur pourra mettre de l’argent de côté.',
-                          action: 'bank/savings',
-                          body: { open: !phone.savingsUnlocked },
-                        })
-                      }
-                    >
-                      {phone.savingsUnlocked ? 'Verrouiller l’épargne' : 'Ouvrir l’épargne'}
-                    </button>
-                    <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'money', credit: true })}>
-                      <Icon name="plus" size={16} /> Déposer
-                    </button>
-                    <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'money', credit: false })}>
-                      <Icon name="minus" size={16} /> Retirer
-                    </button>
-                  </div>
+                  <p className="pn-muted pn-staff-hint">Ouvrir, geler, créditer ou débiter : tout se fait dans la catégorie Banque.</p>
                 </>
               ) : (
                 <p className="pn-muted">Pas de compte : le joueur n’a pas encore de téléphone. Liquide : {formatMoney(inv.cash * 100)}</p>
@@ -522,32 +479,6 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
               <Section
                 icon="briefcase"
                 title="Buckme Pro"
-                actions={
-                  <>
-                    {!player.buckmePro && (
-                      <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'pro' })}>
-                        <Icon name="plus" size={16} /> Créer
-                      </button>
-                    )}
-                    {player.buckmePro?.role === 'boss' && (
-                      <button
-                        type="button"
-                        className="pn-mini"
-                        onClick={() =>
-                          confirm({
-                            title: 'Nouveau code Buckme Pro',
-                            icon: 'lock',
-                            confirmLabel: 'Générer',
-                            text: `Un nouveau code pour ${player.buckmePro.name} sera envoyé en MP au patron. L’ancien ne marchera plus.`,
-                            action: 'bank/pro-code',
-                          })
-                        }
-                      >
-                        Nouveau code
-                      </button>
-                    )}
-                  </>
-                }
               >
                 {player.buckmePro ? (
                   <dl className="pn-staff-facts">

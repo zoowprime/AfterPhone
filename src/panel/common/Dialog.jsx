@@ -58,6 +58,8 @@ export function ConfirmDialog({
   motifPlaceholder = 'Pourquoi ? (visible dans les logs)',
   children,
   extra,
+  // false quand « extra » a déjà son propre champ à remplir en premier (montant…)
+  motifAutoFocus = true,
   onConfirm,
   onClose,
 }) {
@@ -116,7 +118,7 @@ export function ConfirmDialog({
             value={text}
             placeholder={motifPlaceholder}
             onChange={(e) => setText(e.target.value)}
-            autoFocus
+            autoFocus={motifAutoFocus}
           />
         </label>
       )}
