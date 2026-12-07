@@ -351,3 +351,41 @@
   .pn-fiche-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .pn-fiche-tab { padding: 8px 11px; font-size: 13px; }
 }
+
+/* ---------- Entreprise RP en détail ---------- */
+.pn-company-boss { color: #ff5fd2; }
+.pn-company-gauge {
+  height: 6px;
+  margin: 0 0 12px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+.pn-company-gauge span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #ff5fd2, #3ee8ff);
+  box-shadow: 0 0 10px rgba(62, 232, 255, 0.6);
+}
+.pn-company-logs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: 360px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+.pn-company-logs li {
+  display: flex;
+  gap: 12px;
+  padding: 8px 4px;
+  border-bottom: 1px solid var(--pn-line);
+}
+.pn-company-logs li:last-child { border-bottom: 0; }
+.pn-company-logs li > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pn-company-logs strong { font-size: 14px; overflow-wrap: anywhere; }
+.pn-company-logs small { color: var(--pn-muted); font-size: 12px; overflow-wrap: anywhere; }
+.pn-company-log-when { flex: none; width: 92px; color: var(--pn-muted); font-size: 12px; padding-top: 2px; }

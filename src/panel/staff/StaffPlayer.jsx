@@ -3,6 +3,7 @@ import { formatMoney } from '../../apps/Buckme/buckmeService'
 import { Avatar, ConfirmDialog, Dialog, QuantityField } from '../common/Dialog'
 import { Icon } from '../icons'
 import { formatCount, formatKg, itemIconUrl, staffAction, staffCatalogue, staffPlayer } from '../panelApi'
+import StaffCompany from './StaffCompany'
 import StaffHistory from './StaffHistory'
 import { DELETE_CHOICES, formatWhen } from './staffText'
 
@@ -609,9 +610,21 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
               </p>
             )}
             <p className="pn-muted pn-staff-hint">
-              Équipe, stockage et fermeture : /entreprise et /mon-entreprise sur Discord.
+              Entreprise RP du serveur (/entreprise), sans lien avec les comptes Buckme Pro.
             </p>
           </Section>
+        )}
+        {current === 'company' && rpCompany && (
+          <StaffCompany
+            key={rpCompany.id}
+            companyId={rpCompany.id}
+            can={can}
+            onToast={onToast}
+            onChanged={() => {
+              load()
+              onChanged?.()
+            }}
+          />
         )}
 
         {current === 'inventory' && (

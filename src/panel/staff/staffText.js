@@ -15,6 +15,9 @@ export const ACTION_LABELS = {
   pro_create: 'Buckme Pro créé',
   pro_code: 'Nouveau code Buckme Pro',
   company_create: 'Entreprise créée',
+  company_close: 'Entreprise fermée',
+  company_hire: 'Embauche (staff)',
+  company_fire: 'Licenciement (staff)',
   ban: 'Ban Discord',
   unban: 'Débannissement',
 }
@@ -27,6 +30,9 @@ export const ACTION_ICONS = {
   character_reset: 'idcard',
   phone_reset: 'phone',
   company_create: 'briefcase',
+  company_close: 'trash',
+  company_hire: 'plus',
+  company_fire: 'minus',
   ban: 'gavel',
   unban: 'check',
 }
@@ -49,3 +55,19 @@ export const DELETE_CHOICES = [
   { value: 259200, label: '3 derniers jours' },
   { value: 604800, label: '7 derniers jours' },
 ]
+
+// Journal d'une entreprise RP (actions écrites par le bot)
+export const COMPANY_LOG_LABELS = {
+  create: 'Création',
+  hire: 'Embauche',
+  fire: 'Licenciement',
+  quit: 'Démission',
+  deposit: 'Dépôt',
+  withdraw: 'Retrait',
+  destroy: 'Objet détruit',
+  lock: 'Retraits fermés',
+  unlock: 'Retraits ouverts',
+  rename: 'Renommée',
+  boss: 'Nouveau patron',
+  delete: 'Fermeture',
+}

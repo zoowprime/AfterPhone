@@ -66,6 +66,10 @@ export const staffCatalogue = () => panelFetch('/staff/catalogue')
 export const staffHistory = (target) => panelFetch(`/staff/history${target ? `?target=${encodeURIComponent(target)}` : ''}`)
 export const staffBans = () => panelFetch('/staff/bans')
 // action : 'inventory/add', 'phone/reset', 'bank/move', 'ban'…
+// Entreprise RP (consultation Modérateur+, actions Resp. staff+)
+export const staffCompany = (id) => panelFetch(`/staff/companies/${encodeURIComponent(id)}`)
+export const staffCompanyAction = (id, action, body = {}) =>
+  panelFetch(`/staff/companies/${encodeURIComponent(id)}/${action}`, { method: 'POST', body })
 export const staffAction = (id, action, body = {}) =>
   panelFetch(`/staff/players/${encodeURIComponent(id)}/${action}`, { method: 'POST', body })
 
