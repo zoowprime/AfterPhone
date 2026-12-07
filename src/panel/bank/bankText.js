@@ -32,6 +32,7 @@ export const FILTERS = [
   { id: 'imperial', label: 'Impérial' },
   { id: 'frozen', label: 'Gelés' },
   { id: 'below', label: 'Sous le dépôt min.' },
+  { id: 'blacklist', label: 'Liste noire' },
 ]
 
 export const IMPERIAL_STATUS = {
@@ -64,6 +65,23 @@ export const AUDIT_LABELS = {
   banker_code: 'Nouveau code banquier',
   plan_update: 'Formule modifiée',
   plan_reset: 'Formule remise par défaut',
+  card_create: 'Carte émise',
+  card_limits: 'Plafonds de carte',
+  card_suspend: 'Carte suspendue',
+  card_reactivate: 'Carte réactivée',
+  card_disable: 'Carte désactivée',
+  loan_draft: 'Crédit préparé',
+  loan_start: 'Crédit accordé',
+  loan_repay: 'Remboursement',
+  loan_penalty: 'Mise en demeure',
+  loan_freeze: 'Pénalités gelées',
+  loan_unfreeze: 'Pénalités dégelées',
+  loan_edit: 'Crédit modifié',
+  loan_cancel: 'Brouillon annulé',
+  loan_remit: 'Dette remise',
+  loan_seize: 'Saisie',
+  blacklist_add: 'Liste noire',
+  blacklist_remove: 'Retiré de la liste noire',
 }
 
 export const AUDIT_ICONS = {
@@ -77,6 +95,12 @@ export const AUDIT_ICONS = {
   banker_remove: 'trash',
   plan_update: 'grid',
   plan_reset: 'undo',
+  card_create: 'card',
+  loan_start: 'cash',
+  loan_repay: 'cash',
+  loan_penalty: 'warning',
+  loan_seize: 'gavel',
+  blacklist_add: 'ban',
 }
 
 export const ROLE_SHORT = { conseiller: 'Conseiller', senior: 'Senior', directeur: 'Directeur' }
@@ -99,3 +123,28 @@ export function planValue(value, unit, zero = 'Aucun') {
   if (unit === '%') return `${String(value).replace('.', ',')} %`
   return `${value} h`
 }
+
+// Crédits : couleur du statut calculé par le bot
+export const LOAN_HEALTH = {
+  ok: { label: 'OK', tone: 'is-ok' },
+  grace: { label: 'Délai de grâce', tone: 'is-warn' },
+  late: { label: 'Retard', tone: 'is-danger' },
+  draft: { label: 'À valider', tone: 'is-warn' },
+  paid: { label: 'Remboursé', tone: 'is-dim' },
+  seized: { label: 'Saisi', tone: 'is-danger' },
+  cancelled: { label: 'Annulé', tone: 'is-dim' },
+}
+
+export const LOAN_FILTERS = [
+  { id: 'current', label: 'En cours' },
+  { id: 'late', label: 'En retard' },
+  { id: 'draft', label: 'À valider' },
+  { id: 'closed', label: 'Terminés' },
+  { id: 'blacklist', label: 'Liste noire' },
+]
+
+// 4.5 => « 4,5 % »
+export const pctText = (n) => `${String(n).replace('.', ',')} %`
+
+export const dayText = (ms) =>
+  new Date(ms).toLocaleDateString('fr-FR', { weekday: 'short', day: 'numeric', month: 'short' })

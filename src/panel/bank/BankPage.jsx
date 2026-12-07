@@ -4,6 +4,7 @@ import { bankClients, bankOverview } from '../panelApi'
 import BankAudit from './BankAudit'
 import BankBankers from './BankBankers'
 import BankClient from './BankClient'
+import BankLoansTab from './BankLoans'
 import BankPlans from './BankPlans'
 import { FILTERS, PLAN_SHORT, PLAN_TONES, formatMoney } from './bankText'
 import '../staff/StaffPage.css'
@@ -15,6 +16,7 @@ import './BankPage.css'
    banquiers ajoutés par le staff (Conseiller, Banquier senior, Directeur).
    - Tableau : les chiffres de la banque, calculés par le bot
    - Clients : une ligne par client + la fiche avec tous ses comptes
+   - Crédits : une ligne par crédit (statut OK / Retard), retards, saisies, liste noire
    - Formules : Buck Me, Premium, Impérial, Pro, Corporate (modifiables par le Directeur)
    - Banquiers : qui a accès et à quel rang (géré par le staff)
    - Journal : chaque action faite ici
@@ -42,6 +44,7 @@ function BankPage({ access }) {
   const tabs = [
     { id: 'overview', label: 'Tableau', icon: 'grid' },
     { id: 'clients', label: 'Clients', icon: 'user' },
+    { id: 'loans', label: 'Crédits', icon: 'cash' },
     { id: 'plans', label: 'Formules', icon: 'card' },
     { id: 'bankers', label: 'Banquiers', icon: 'shield' },
     { id: 'audit', label: 'Journal', icon: 'history' },
@@ -74,6 +77,7 @@ function BankPage({ access }) {
 
       {tab === 'overview' && <Overview onOpen={openClient} onFilter={() => setTab('clients')} />}
       {tab === 'clients' && <Clients access={access} selected={selected} onSelect={setSelected} onToast={onToast} />}
+      {tab === 'loans' && <BankLoansTab access={access} onOpenClient={openClient} onToast={onToast} />}
       {tab === 'plans' && <BankPlans access={access} onToast={onToast} />}
       {tab === 'bankers' && <BankBankers access={access} onToast={onToast} />}
       {tab === 'audit' && <BankAudit onOpen={openClient} />}
@@ -124,6 +128,14 @@ function Overview({ onFilter }) {
         <Stat label="Comptes gelés" value={data.frozen} alert={data.frozen > 0} />
         <Stat label="Sous le dépôt minimum" value={data.below} alert={data.below > 0} />
         <Stat label="Banquiers" value={data.bankers} />
+        {data.loans && (
+          <>
+            <Stat label="Crédits en cours" value={data.loans.active} />
+            <Stat label="Reste à encaisser" value={formatMoney(data.loans.outstanding)} />
+            <Stat label="Crédits en retard" value={data.loans.late} alert={data.loans.late > 0} />
+            <Stat label="Crédits à valider" value={data.loans.drafts} alert={data.loans.drafts > 0} />
+          </>
+        )}
       </div>
       <p className="pn-muted pn-bank-hint">
         Les chiffres sont calculés par le bot à chaque ouverture. « Sous le dépôt minimum » : le client a moins que le dépôt demandé
@@ -214,6 +226,7 @@ function Clients({ access, selected, onSelect, onToast }) {
                     )}
                     {(c.frozen || c.pro?.frozen) && <span className="pn-plan-pill is-frozen">Gelé</span>}
                     {c.belowMinimum && <span className="pn-plan-pill is-warn">Min.</span>}
+                    {c.blacklisted && <span className="pn-plan-pill is-danger">Liste noire</span>}
                   </span>
                 </button>
               </li>

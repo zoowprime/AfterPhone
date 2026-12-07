@@ -132,3 +132,9 @@ export const bankPlayers = (q = '') => panelFetch(`/bank/players?q=${encodeURICo
 export const bankAddBanker = (id, role, note) => panelFetch('/bank/bankers', { method: 'POST', body: { id, role, note } })
 export const bankBankerAction = (id, action, body = {}) =>
   panelFetch(`/bank/bankers/${encodeURIComponent(id)}/${action}`, { method: 'POST', body })
+export const bankLoans = (filter = 'current') => panelFetch(`/bank/loans?filter=${encodeURIComponent(filter)}`)
+export const bankLoan = (id) => panelFetch(`/bank/loans/${Number(id)}`)
+export const bankSimulate = (body) => panelFetch('/bank/simulate', { method: 'POST', body })
+export const bankCreateLoan = (body) => panelFetch('/bank/loans', { method: 'POST', body })
+export const bankLoanAction = (id, action, body = {}) => panelFetch(`/bank/loans/${Number(id)}/${action}`, { method: 'POST', body })
+export const bankBlacklist = () => panelFetch('/bank/blacklist')

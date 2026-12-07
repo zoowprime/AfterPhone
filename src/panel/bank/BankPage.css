@@ -205,3 +205,85 @@
 @media (max-width: 520px) {
   .pn-bank-cards li { flex-direction: column; }
 }
+
+/* ---------- Crédits ---------- */
+.pn-plan-pill.is-danger { border-color: rgba(255, 90, 120, 0.75); color: #ffd0da; background: rgba(255, 77, 109, 0.12); }
+.pn-plan-pill.is-dim { opacity: 0.7; }
+.pn-bank-loans { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pn-bank-loan-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--pn-line);
+  border-radius: 14px;
+  background: rgba(16, 6, 22, 0.45);
+  color: var(--pn-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pn-bank-loan-row:hover { border-color: var(--bk-gold-line); }
+.pn-bank-loan-main, .pn-bank-loan-side { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.pn-bank-loan-main small, .pn-bank-loan-side small { color: var(--pn-muted); font-size: 12.5px; overflow-wrap: anywhere; }
+.pn-bank-loan-side { align-items: flex-end; text-align: right; }
+.pn-bank-loan-head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+.pn-bank-black {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 90, 120, 0.5);
+  border-radius: 12px;
+  background: rgba(255, 77, 109, 0.08);
+  font-size: 14px;
+}
+.pn-bank-black > span { flex: 1; }
+.pn-bank-black small { color: var(--pn-muted); }
+.pn-bank-form-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.pn-bank-sim { display: flex; flex-direction: column; gap: 10px; padding: 12px; border: 1px solid var(--bk-gold-line); border-radius: 14px; background: rgba(226, 194, 122, 0.06); }
+.pn-bank-sim-total { display: flex; flex-direction: column; gap: 2px; }
+.pn-bank-sim-total span, .pn-bank-sim-total small { color: var(--pn-muted); font-size: 13px; }
+.pn-bank-sim-total strong { font-size: 24px; color: var(--bk-gold); }
+.pn-bank-schedule { display: flex; flex-direction: column; gap: 4px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+.pn-bank-schedule li { display: grid; grid-template-columns: 1fr 1fr auto auto; gap: 10px; align-items: baseline; padding: 4px 0; border-bottom: 1px dashed var(--pn-line); }
+.pn-bank-schedule li small { color: var(--pn-muted); }
+.pn-bank-schedule li.is-paid { opacity: 0.6; }
+.pn-bank-schedule li.is-late small { color: #ff9fb2; }
+.pn-bank-schedule li.is-grace small { color: #ffe0b0; }
+.pn-bank-warning { display: flex; gap: 8px; align-items: flex-start; margin: 0; color: #ffe0b0; font-size: 13.5px; }
+.pn-check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; cursor: pointer; }
+.pn-check input { margin-top: 3px; accent-color: var(--bk-gold); }
+.pn-bank-ops { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 13.5px; }
+.pn-bank-ops li { display: flex; flex-direction: column; gap: 2px; padding: 6px 0; border-bottom: 1px solid var(--pn-line); }
+.pn-bank-ops small { color: var(--pn-muted); }
+
+/* Le contrat, façon document de la Banque Winchester */
+.pn-bank-contract {
+  margin: 12px 0;
+  padding: 18px;
+  border: 1px solid var(--bk-gold-line);
+  border-radius: 14px;
+  background: linear-gradient(160deg, rgba(40, 30, 14, 0.55), rgba(12, 8, 16, 0.75));
+  font-size: 14px;
+}
+.pn-bank-contract header { display: flex; flex-direction: column; gap: 2px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--bk-gold-line); text-align: center; }
+.pn-bank-contract header span { color: var(--bk-gold); font-size: 11px; font-weight: 800; letter-spacing: 0.32em; }
+.pn-bank-contract header strong { font-size: 18px; }
+.pn-bank-contract header small { color: var(--pn-muted); }
+.pn-bank-contract dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0 0 12px; }
+.pn-bank-contract dt { color: var(--pn-muted); }
+.pn-bank-contract dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+.pn-bank-contract-clause { margin: 12px 0; color: var(--pn-muted); font-size: 12.5px; line-height: 1.5; }
+.pn-bank-contract footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding-top: 10px; border-top: 1px solid var(--bk-gold-line); color: var(--pn-muted); font-size: 12.5px; font-style: italic; }
+.pn-bank-notice { margin: 0; padding: 14px; border: 1px solid var(--pn-line); border-radius: 12px; background: rgba(0, 0, 0, 0.3); white-space: pre-wrap; font: inherit; font-size: 13.5px; }
+@media (max-width: 640px) {
+  .pn-bank-form-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pn-bank-loan-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .pn-bank-loan-row > .pn-plan-pill { grid-column: 1 / -1; justify-self: start; }
+  .pn-bank-schedule li { grid-template-columns: 1fr auto; }
+}
+.pn-bank-contract .pn-nowrap { white-space: nowrap; }

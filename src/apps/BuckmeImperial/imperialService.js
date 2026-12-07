@@ -108,6 +108,10 @@ export function describe(tx, cards = getCards()) {
       return { title: 'Dépôt ATM', kind: `Distributeur Winchester · espèces${tx.by?.name ? ` · ${tx.by.name}` : ''}` }
     case 'atm_withdrawal':
       return { title: 'Retrait ATM', kind: `Distributeur Winchester · espèces${tx.by?.name ? ` · ${tx.by.name}` : ''}` }
+    case 'loan_out':
+      return { title: tx.label || 'Crédit', kind: 'Crédit versé par la Banque Winchester' }
+    case 'loan_repay':
+      return { title: tx.label || 'Remboursement', kind: 'Remboursement de crédit' }
     case 'staff_credit':
       return { title: tx.label || 'Dépôt', kind: 'Dépôt Banque Winchester' }
     case 'staff_debit':

@@ -5,6 +5,7 @@ import { bankClient, bankClientAction } from '../panelApi'
 import { formatWhen } from '../staff/staffText'
 import { AuditList } from './BankAudit'
 import BankCards from './BankCards'
+import { ClientLoans } from './BankLoans'
 import { IMPERIAL_STATUS, PLAN_TONES, formatMoney, spacedAccount } from './bankText'
 
 /* =========================================
@@ -91,6 +92,7 @@ function BankClient({ clientId, access, onToast, onChanged }) {
             {!opened && <span className="pn-badge">Compte Buck Me pas ouvert</span>}
             {c.frozen && <span className="pn-plan-pill is-frozen">Compte gelé</span>}
             {c.belowMinimum && <span className="pn-plan-pill is-warn">Sous le dépôt minimum</span>}
+            {c.blacklist && <span className="pn-plan-pill is-danger">Liste noire</span>}
             <span className="pn-badge is-dim">Client depuis le {formatWhen(c.createdAt)}</span>
           </div>
         </div>
@@ -450,6 +452,18 @@ function BankClient({ clientId, access, onToast, onChanged }) {
       </div>
 
       <BankCards client={c} canOperate={canOperate} onRun={run} />
+
+      <ClientLoans
+        client={c}
+        access={access}
+        canOperate={canOperate}
+        onRun={run}
+        onToast={onToast}
+        onReload={() => {
+          load()
+          onChanged()
+        }}
+      />
 
       {/* ---------- Opérations ---------- */}
       <Section icon="history" title="Dernières opérations">

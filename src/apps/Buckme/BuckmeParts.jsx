@@ -87,6 +87,9 @@ const TYPE_ICONS = {
   savings_deposit: '🐷',
   staff_credit: '＋',
   staff_debit: '−',
+  // Crédits de la banque (versement, remboursement)
+  loan_out: '🤝',
+  loan_repay: '↩',
   // Distributeur /atm sur Discord
   atm_deposit: '🏧',
   atm_withdrawal: '🏧',
