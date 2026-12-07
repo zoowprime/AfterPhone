@@ -187,3 +187,21 @@
 .pn-bank-plan .pn-staff-facts dd { text-align: right; white-space: nowrap; }
 .pn-bank-plan-note { margin: 0; color: var(--pn-muted); font-size: 13px; }
 .pn-bank-plan-note strong { color: var(--pn-text); }
+
+/* ---------- Cartes du client ---------- */
+.pn-bank-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.pn-bank-cards li { display: flex; gap: 14px; align-items: flex-start; padding: 12px; border: 1px solid var(--pn-line); border-radius: 16px; background: rgba(16, 6, 22, 0.45); }
+.pn-bank-cards li.is-dead { opacity: 0.55; }
+.pn-bank-card-info { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; min-width: 0; font-size: 14px; }
+.pn-bank-card-info small { color: var(--pn-muted); overflow-wrap: anywhere; }
+.pn-bank-cardart.is-small { flex: none; width: 150px; padding: 10px; border-radius: 10px; }
+.pn-bank-cardart.is-small .pn-bank-cardart-brand { top: 9px; left: 10px; font-size: 8px; }
+.pn-bank-cardart.is-small .pn-bank-cardart-name { left: 10px; bottom: 9px; font-size: 10.5px; }
+.pn-bank-cardart.is-small .pn-bank-cardart-chip { left: 10px; width: 22px; height: 16px; border-radius: 4px; top: 34%; }
+.pn-bank-cardart-number { position: absolute; right: 10px; top: 52%; font-size: 10px; font-weight: 700; letter-spacing: 0.12em; opacity: 0.9; }
+.pn-bank-cardart-exp { position: absolute; right: 10px; bottom: 9px; font-size: 9px; opacity: 0.8; }
+.pn-bank-cardart.is-dead { filter: grayscale(1); }
+.pn-plan-pill.is-ok { border-color: rgba(120, 230, 170, 0.6); color: #c6f7dc; }
+@media (max-width: 520px) {
+  .pn-bank-cards li { flex-direction: column; }
+}

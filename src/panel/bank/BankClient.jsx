@@ -4,6 +4,7 @@ import { Icon } from '../icons'
 import { bankClient, bankClientAction } from '../panelApi'
 import { formatWhen } from '../staff/staffText'
 import { AuditList } from './BankAudit'
+import BankCards from './BankCards'
 import { IMPERIAL_STATUS, PLAN_TONES, formatMoney, spacedAccount } from './bankText'
 
 /* =========================================
@@ -447,6 +448,8 @@ function BankClient({ clientId, access, onToast, onChanged }) {
           </Section>
         )}
       </div>
+
+      <BankCards client={c} canOperate={canOperate} onRun={run} />
 
       {/* ---------- Opérations ---------- */}
       <Section icon="history" title="Dernières opérations">
