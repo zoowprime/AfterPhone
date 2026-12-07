@@ -14,6 +14,7 @@ import StaffPage from './staff/StaffPage'
 import ShownDocuments from './viewer/ShownDocuments'
 import './Panel.css'
 import AfterLogo from './AfterLogo'
+import { usePanelMusic } from './music/usePanelMusic'
 
 /* =========================================
    PANEL AFTER STORY — écran principal après la connexion
@@ -128,6 +129,9 @@ function Panel() {
     setAuth('out')
   }
 
+  // Musique de fond (coupée tant que le téléphone est ouvert)
+  const music = usePanelMusic({ paused: phoneOpen || auth !== 'in' || !me })
+
   if (auth !== 'in' || !me) return <PanelLogin status={auth} onRetry={refresh} onSignOut={signOut} />
 
   // Onglet Staff : seulement avec un grade (Modérateur, Resp. staff, Admin)
@@ -181,6 +185,19 @@ function Panel() {
             <span>Téléphone</span>
           </button>
         </nav>
+
+        {music.available && (
+          <button
+            type="button"
+            className={`pn-music ${music.muted ? 'is-muted' : ''}`}
+            onClick={music.toggleMuted}
+            aria-pressed={!music.muted}
+            aria-label={music.muted ? 'Remettre la musique' : 'Couper la musique'}
+            title={music.muted ? 'Remettre la musique' : 'Couper la musique'}
+          >
+            <Icon name={music.muted ? 'mute' : 'sound'} size={20} />
+          </button>
+        )}
 
         <button type="button" className="pn-logout" onClick={signOut} title="Se déconnecter">
           <Icon name="logout" size={18} />

@@ -278,6 +278,19 @@ const PATHS = {
       <path d="M4 19.5h16" />
     </>
   ),
+  // Musique (son / son coupé)
+  sound: (
+    <>
+      <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" />
+      <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+    </>
+  ),
+  mute: (
+    <>
+      <path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z" />
+      <path d="m15.5 9.5 5 5M20.5 9.5l-5 5" />
+    </>
+  ),
   // Attention
   warning: (
     <>
