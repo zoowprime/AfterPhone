@@ -1,0 +1,51 @@
+/* PAGES « BIENTÔT » DU PANEL */
+
+.pn-soon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 56px 24px;
+  text-align: center;
+  border: 1px dashed rgba(214, 92, 255, 0.4);
+  border-radius: 24px;
+  background:
+    radial-gradient(50% 60% at 50% 0%, rgba(214, 92, 255, 0.16), transparent 70%),
+    var(--pn-surface);
+}
+.pn-soon p { margin: 0; font-size: 16px; }
+.pn-soon .pn-soon-sub { font-size: 14px; color: var(--pn-muted); }
+
+.pn-soon-ring {
+  display: grid;
+  place-items: center;
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  border: 1px solid rgba(214, 92, 255, 0.5);
+  background: radial-gradient(circle, rgba(2, 219, 231, 0.12), transparent 70%);
+  box-shadow: 0 0 30px rgba(214, 92, 255, 0.35), inset 0 0 24px rgba(2, 219, 231, 0.18);
+  animation: pn-pulse 3s ease-in-out infinite;
+}
+@keyframes pn-pulse {
+  50% { box-shadow: 0 0 44px rgba(214, 92, 255, 0.55), inset 0 0 30px rgba(2, 219, 231, 0.3); }
+}
+
+.pn-soon-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(2, 219, 231, 0.5);
+  background: rgba(2, 219, 231, 0.1);
+  color: var(--pn-cyan);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pn-soon-ring { animation: none; }
+}

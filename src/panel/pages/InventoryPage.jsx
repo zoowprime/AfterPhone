@@ -1,0 +1,456 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { formatMoney } from '../../apps/Buckme/buckmeService'
+import { Icon } from '../icons'
+import { ConfirmDialog, Dialog, QuantityField } from '../common/Dialog'
+import PlayerPicker from '../common/PlayerPicker'
+import {
+  dropItem,
+  formatCount,
+  formatKg,
+  giveItem,
+  itemIconUrl,
+  loadPanelInventory,
+  recoverDrop,
+  searchPlayers,
+  showDocument,
+  useItem,
+} from '../panelApi'
+import FloatingViewer from '../viewer/FloatingViewer'
+import './InventoryPage.css'
+
+/* =========================================
+   INVENTAIRE : mêmes cases, poids et liquide que /inventaire
+   Donner, jeter, utiliser et récupérer : mêmes règles que sur Discord
+   (vérifiées par le bot). Les papiers ne se donnent pas et ne se jettent pas.
+   ========================================= */
+
+// Icône du bot ; sans icône (ou image cassée), le nom de l'objet suffit
+function ItemIcon({ item }) {
+  const [broken, setBroken] = useState(false)
+  if (!item.icon || broken) {
+    return <span className="pn-item-fallback">{item.name.slice(0, 2).toUpperCase()}</span>
+  }
+  return <img src={itemIconUrl(item.icon)} alt="" loading="lazy" onError={() => setBroken(true)} />
+}
+
+// Quantité affichée : dollars pour l'argent, xN pour le reste
+const quantityText = (item) => (item.cash ? formatMoney(item.quantity * 100) : `x${formatCount(item.quantity)}`)
+
+// Texte d'une quantité choisie : « 3 × Pain » ou « 150,00 $ »
+const amountText = (item, qty) => (item.cash ? formatMoney(qty * 100) : `${formatCount(qty)} × ${item.name}`)
+
+/* ---------- Donner : quantité, joueur, puis confirmation ---------- */
+function GiveDialog({ item, onDone, onClose }) {
+  const [quantity, setQuantity] = useState(item.stackable ? item.quantity : 1)
+  const [target, setTarget] = useState(null)
+  const [confirming, setConfirming] = useState(false)
+  const qty = Number(quantity) || 1
+
+  if (confirming && target) {
+    return (
+      <ConfirmDialog
+        title="Confirmer le don"
+        icon="give"
+        confirmLabel="Donner"
+        onClose={() => setConfirming(false)}
+        onConfirm={async () => onDone(await giveItem(item.id, qty, target.id))}
+      >
+        <p>
+          Tu vas donner <strong>{amountText(item, qty)}</strong> à <strong>{target.rpName}</strong>
+          {target.displayName && <span className="pn-muted"> ({target.displayName})</span>}.
+        </p>
+        <p className="pn-muted">Il recevra un message privé sur Discord.</p>
+      </ConfirmDialog>
+    )
+  }
+
+  return (
+    <Dialog
+      title={`Donner : ${item.name}`}
+      icon="give"
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className="pn-ghost-button" onClick={onClose}>
+            Annuler
+          </button>
+          <button type="button" className="pn-button" disabled={!target} onClick={() => setConfirming(true)}>
+            Continuer
+          </button>
+        </>
+      }
+    >
+      {item.stackable && item.quantity > 1 && (
+        <QuantityField
+          label={item.cash ? 'Montant ($)' : 'Quantité'}
+          unit={item.cash ? ' $' : ''}
+          value={quantity}
+          max={item.quantity}
+          onChange={setQuantity}
+        />
+      )}
+      <span className="pn-input-label">À qui ?</span>
+      <PlayerPicker
+        load={searchPlayers}
+        selectedId={target?.id}
+        onPick={setTarget}
+        empty="Aucun autre joueur n’a encore de personnage."
+      />
+    </Dialog>
+  )
+}
+
+/* ---------- Montrer ses papiers : joueur puis confirmation ---------- */
+function ShowDialog({ item, onDone, onClose }) {
+  const [target, setTarget] = useState(null)
+  const [confirming, setConfirming] = useState(false)
+  if (confirming && target) {
+    return (
+      <ConfirmDialog
+        title="Montrer un document"
+        icon="eye"
+        confirmLabel="Montrer"
+        onClose={() => setConfirming(false)}
+        onConfirm={async () => onDone(await showDocument(item.id, target.id))}
+      >
+        <p>
+          Montrer <strong>{item.itemId === 'permis' ? 'ton permis de conduire' : 'ta carte d’identité'}</strong> à <strong>{target.rpName}</strong>
+          {target.displayName && <span className="pn-muted"> ({target.displayName})</span>} ?
+        </p>
+        <p className="pn-muted">Le document s’affiche en grand sur son panel (pendant 10 minutes s’il n’est pas connecté).</p>
+      </ConfirmDialog>
+    )
+  }
+  return (
+    <Dialog
+      title={`Montrer : ${item.name}`}
+      icon="eye"
+      onClose={onClose}
+      footer={
+        <>
+          <button type="button" className="pn-ghost-button" onClick={onClose}>
+            Annuler
+          </button>
+          <button type="button" className="pn-button" disabled={!target} onClick={() => setConfirming(true)}>
+            Continuer
+          </button>
+        </>
+      }
+    >
+      <span className="pn-input-label">À qui ?</span>
+      <PlayerPicker load={searchPlayers} selectedId={target?.id} onPick={setTarget} empty="Aucun autre joueur n’a encore de personnage." />
+    </Dialog>
+  )
+}
+
+/* ---------- Jeter : quantité puis confirmation ---------- */
+function DropDialog({ item, onDone, onClose }) {
+  const [quantity, setQuantity] = useState(item.stackable ? item.quantity : 1)
+  return (
+    <ConfirmDialog
+      title={`Jeter : ${item.name}`}
+      icon="trash"
+      tone="danger"
+      confirmLabel="Jeter"
+      onClose={onClose}
+      onConfirm={async () => onDone(await dropItem(item.id, Number(quantity) || 1))}
+      extra={
+        item.stackable &&
+        item.quantity > 1 && (
+          <QuantityField
+            label={item.cash ? 'Montant ($)' : 'Quantité'}
+            unit={item.cash ? ' $' : ''}
+            value={quantity}
+            max={item.quantity}
+            onChange={setQuantity}
+          />
+        )
+      }
+    >
+      <p>
+        L’objet tombe par terre. Tu peux le <strong>récupérer pendant 10 minutes</strong>, ensuite il disparaît.
+      </p>
+    </ConfirmDialog>
+  )
+}
+
+// Objet en grand : l'icône (ou la carte dessinée par le bot pour les papiers)
+function ItemViewer({ item, onClose, onAction, acting }) {
+  const visual = item.image ? (
+    <img src={item.image} alt={item.name} />
+  ) : item.icon ? (
+    <img src={itemIconUrl(item.icon)} alt={item.name} />
+  ) : (
+    <span className="pn-item-fallback pn-item-fallback-lg">{item.name.slice(0, 2).toUpperCase()}</span>
+  )
+  return (
+    <FloatingViewer visual={visual} wide={Boolean(item.image)} title={item.name} subtitle={item.category} onClose={onClose}>
+      <ul className="pn-viewer-facts">
+        <li>
+          <Icon name={item.cash ? 'cash' : 'grid'} size={16} />
+          {quantityText(item)}
+        </li>
+        <li>
+          <Icon name="weight" size={16} />
+          {formatKg(item.weight)}
+          {!item.cash && item.quantity > 1 && item.unitWeight != null && <small> ({formatKg(item.unitWeight)} l’unité)</small>}
+        </li>
+      </ul>
+      <p className="pn-viewer-desc">{item.description}</p>
+
+      {item.document ? (
+        <>
+          <div className="pn-viewer-actions">
+            <button type="button" className="pn-action" onClick={() => onAction('show', item)} disabled={acting}>
+              <Icon name="eye" size={20} />
+              Montrer à un joueur
+            </button>
+          </div>
+          <p className="pn-viewer-note">Tes papiers ne se donnent pas et ne se jettent pas.</p>
+        </>
+      ) : (
+        <div className="pn-viewer-actions">
+          {item.usable && (
+            <button type="button" className="pn-action" onClick={() => onAction('use', item)} disabled={acting}>
+              <Icon name="use" size={20} />
+              Utiliser
+            </button>
+          )}
+          <button type="button" className="pn-action" onClick={() => onAction('give', item)} disabled={acting}>
+            <Icon name="give" size={20} />
+            Donner
+          </button>
+          <button type="button" className="pn-action is-danger" onClick={() => onAction('drop', item)} disabled={acting}>
+            <Icon name="trash" size={20} />
+            Jeter
+          </button>
+        </div>
+      )}
+    </FloatingViewer>
+  )
+}
+
+// « dans 7 min » avant que l'objet jeté disparaisse
+function minutesLeft(expiresAt, now) {
+  const min = Math.max(0, Math.ceil((expiresAt - now) / 60000))
+  return min <= 1 ? 'moins d’une minute' : `${min} min`
+}
+
+function InventoryPage() {
+  const [selected, setSelected] = useState(null)
+  const closeViewer = useCallback(() => setSelected(null), [])
+  const [data, setData] = useState(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(true)
+
+  const load = useCallback(() => {
+    loadPanelInventory()
+      .then((next) => {
+        setData(next)
+        setError('')
+      })
+      .catch((e) => setError(e.message))
+      .finally(() => setBusy(false))
+  }, [])
+  useEffect(load, [load])
+  const refresh = () => {
+    setBusy(true)
+    load()
+  }
+
+  /* ---------- Actions : donner, jeter, utiliser, récupérer ---------- */
+  const [dialog, setDialog] = useState(null) // { kind: 'give' | 'drop' | 'show', item }
+  const [acting, setActing] = useState(false)
+  const [toast, setToast] = useState(null) // { text, error? }
+  const toastTimer = useRef(null)
+  const showToast = (text, isError = false) => {
+    clearTimeout(toastTimer.current)
+    setToast({ text, error: isError })
+    toastTimer.current = setTimeout(() => setToast(null), 5000)
+  }
+  useEffect(() => () => clearTimeout(toastTimer.current), [])
+
+  // Réponse du bot : message + inventaire à jour
+  const applyResult = (result) => {
+    setDialog(null)
+    setSelected(null)
+    if (result.inventory) setData(result.inventory)
+    showToast(result.message)
+  }
+
+  const onAction = async (kind, item) => {
+    if (kind !== 'use') {
+      setSelected(null)
+      setDialog({ kind, item })
+      return
+    }
+    setActing(true)
+    try {
+      applyResult(await useItem(item.id))
+    } catch (e) {
+      showToast(e.message, true)
+    } finally {
+      setActing(false)
+    }
+  }
+
+  const recover = async (drop) => {
+    setActing(true)
+    try {
+      applyResult(await recoverDrop(drop.id))
+    } catch (e) {
+      showToast(e.message, true)
+      load()
+    } finally {
+      setActing(false)
+    }
+  }
+
+  // Compte à rebours des objets jetés (rafraîchi toutes les 20 s)
+  const [now, setNow] = useState(() => Date.now())
+  const drops = (data?.drops || []).filter((d) => d.expiresAt > Math.max(now, Date.now()))
+  useEffect(() => {
+    if (!data?.drops?.length) return undefined
+    const timer = setInterval(() => setNow(Date.now()), 20000)
+    return () => clearInterval(timer)
+  }, [data])
+
+  const ratio = data ? Math.min(1, data.weight / data.maxWeight) : 0
+  const level = ratio >= 0.9 ? 'is-full' : ratio >= 0.7 ? 'is-high' : ''
+
+  return (
+    <section className="pn-page">
+      <header className="pn-page-head">
+        <h1 className="pn-title pn-title-sm">
+          <Icon name="bag" size={28} />
+          Inventaire
+        </h1>
+        <button type="button" className="pn-icon-button" onClick={refresh} disabled={busy} title="Actualiser">
+          <Icon name="refresh" size={20} className={busy ? 'pn-spin' : ''} />
+        </button>
+      </header>
+
+      {error && (
+        <div className="pn-notice">
+          <p>{error}</p>
+        </div>
+      )}
+      {!data && !error && <p className="pn-loading">Chargement…</p>}
+
+      {data && (
+        <>
+          <div className="pn-inv-stats">
+            <div className="pn-stat pn-stat-weight">
+              <span className="pn-stat-label">
+                <Icon name="weight" size={16} />
+                Poids
+              </span>
+              <strong>
+                {formatKg(data.weight)} <small>/ {formatKg(data.maxWeight)}</small>
+              </strong>
+              <span
+                className={`pn-weight-bar ${level}`}
+                role="meter"
+                aria-valuemin={0}
+                aria-valuemax={data.maxWeight}
+                aria-valuenow={data.weight}
+                aria-label="Poids porté"
+              >
+                <span style={{ width: `${ratio * 100}%` }} />
+              </span>
+            </div>
+            <div className="pn-stat">
+              <span className="pn-stat-label">
+                <Icon name="grid" size={16} />
+                Cases
+              </span>
+              <strong>
+                {data.slots} <small>/ {data.maxSlots}</small>
+              </strong>
+            </div>
+            <div className="pn-stat">
+              <span className="pn-stat-label">
+                <Icon name="cash" size={16} />
+                Liquide
+              </span>
+              <strong>{formatMoney(data.cash * 100)}</strong>
+            </div>
+          </div>
+
+          {data.items.length === 0 ? (
+            <div className="pn-notice">
+              <p>Ton inventaire est vide.</p>
+            </div>
+          ) : (
+            <ul className="pn-inv-grid">
+              {data.items.map((item) => (
+                <li key={item.id}>
+                  <button
+                    type="button"
+                    className={`pn-item ${item.document ? 'is-document' : ''}`}
+                    onClick={() => setSelected(item)}
+                    aria-label={`Voir ${item.name} en grand`}
+                  >
+                    <span className="pn-item-icon">
+                      <ItemIcon item={item} />
+                    </span>
+                    <span className="pn-item-name">{item.name}</span>
+                    <span className="pn-item-meta">
+                      {quantityText(item)}
+                      {item.weight > 0 && <> · {formatKg(item.weight)}</>}
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          {drops.length > 0 && (
+            <section className="pn-drops" aria-label="Objets jetés">
+              <h2>
+                <Icon name="hourglass" size={20} />
+                Jetés récemment
+              </h2>
+              <ul>
+                {drops.map((d) => (
+                  <li key={d.id} className="pn-drop">
+                    <span className="pn-item-icon pn-drop-icon">
+                      <ItemIcon item={d} />
+                    </span>
+                    <span className="pn-drop-text">
+                      <strong>{amountText(d, d.quantity)}</strong>
+                      <small>Disparaît dans {minutesLeft(d.expiresAt, Math.max(now, Date.now()))}</small>
+                    </span>
+                    <button type="button" className="pn-action" onClick={() => recover(d)} disabled={acting}>
+                      <Icon name="undo" size={18} />
+                      Récupérer
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          <p className="pn-footnote">Touche un objet pour le voir en grand, le donner, le jeter ou l’utiliser.</p>
+        </>
+      )}
+
+      {selected && <ItemViewer item={selected} onClose={closeViewer} onAction={onAction} acting={acting} />}
+      {dialog?.kind === 'give' && <GiveDialog item={dialog.item} onDone={applyResult} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'show' && <ShowDialog item={dialog.item} onDone={applyResult} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'drop' && <DropDialog item={dialog.item} onDone={applyResult} onClose={() => setDialog(null)} />}
+
+      {toast && (
+        <div className={`pn-toast ${toast.error ? 'is-error' : ''}`} role="status">
+          <Icon name={toast.error ? 'warning' : 'check'} size={18} />
+          <span>{toast.text}</span>
+          <button type="button" onClick={() => setToast(null)} aria-label="Fermer le message">
+            <Icon name="close" size={16} />
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}
+
+export default InventoryPage

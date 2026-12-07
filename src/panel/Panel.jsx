@@ -1,0 +1,228 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import App from '../App'
+import { checkSession, logout, onAuthChange } from '../system/api'
+import CharacterPage from './character/CharacterPage'
+import { Icon } from './icons'
+import { loadPanelMe } from './panelApi'
+import PanelErrorBoundary from './PanelErrorBoundary'
+import PanelLogin from './PanelLogin'
+import { PAGES } from './panelPages'
+import HomePage from './pages/HomePage'
+import InventoryPage from './pages/InventoryPage'
+import SoonPage from './pages/SoonPage'
+import StaffPage from './staff/StaffPage'
+import ShownDocuments from './viewer/ShownDocuments'
+import './Panel.css'
+import AfterLogo from './AfterLogo'
+
+/* =========================================
+   PANEL AFTER STORY — écran principal après la connexion
+   - Accès : connexion Discord + rôle whitelist (vérifié par le serveur)
+   - Navigation : barre du bas sur mobile, barre du haut sur ordinateur
+   - Le téléphone (App) s'ouvre par-dessus avec « Téléphone ». Il est
+     verrouillé tant que le personnage n'est pas créé, puis tant que le
+     joueur n'a pas fait /telephone sur Discord. Une fois ouvert, il reste
+     chargé quand on le ferme (on retrouve l'app où on l'avait laissée).
+   ========================================= */
+
+const PHONE_LOCK = {
+  character: 'Crée ton personnage pour débloquer ton téléphone.',
+  telephone: 'Ton téléphone t’attend : tape /telephone sur le Discord After Story pour l’activer.',
+}
+
+function Panel() {
+  /* ---------- Connexion et profil ---------- */
+  // 'loading' | 'offline' | 'out' | 'denied' (pas whitelisté) | 'in'
+  const [auth, setAuth] = useState('loading')
+  const [me, setMe] = useState(null)
+  const refresh = useCallback(() => {
+    loadPanelMe()
+      .then((next) => {
+        setMe(next)
+        setAuth('in')
+      })
+      .catch((error) => {
+        if (error.status === 401) setAuth('out')
+        else if (error.code === 'not_whitelisted') setAuth('denied')
+        else setAuth((current) => (current === 'in' ? current : 'offline'))
+      })
+  }, [])
+  useEffect(() => {
+    refresh()
+    // Déconnexion depuis le téléphone (ou session expirée) : on revérifie
+    return onAuthChange((profile) => {
+      if (!profile) refresh()
+    })
+  }, [refresh])
+  // Retour de Discord sur une page déjà ouverte (mobile) : on revérifie
+  useEffect(() => {
+    if (auth !== 'out' && auth !== 'offline') return undefined
+    const recheck = () => {
+      if (document.visibilityState === 'visible') refresh()
+    }
+    const timer = setInterval(recheck, 3000)
+    window.addEventListener('focus', recheck)
+    document.addEventListener('visibilitychange', recheck)
+    return () => {
+      clearInterval(timer)
+      window.removeEventListener('focus', recheck)
+      document.removeEventListener('visibilitychange', recheck)
+    }
+  }, [auth, refresh])
+
+  /* ---------- Petit message en bas (téléphone verrouillé…) ---------- */
+  const [toast, setToast] = useState(null) // { text, action? }
+  const toastTimer = useRef(null)
+  const showToast = (next) => {
+    clearTimeout(toastTimer.current)
+    setToast(next)
+    toastTimer.current = setTimeout(() => setToast(null), 5000)
+  }
+  useEffect(() => () => clearTimeout(toastTimer.current), [])
+
+  /* ---------- Navigation et téléphone ---------- */
+  const [page, setPage] = useState('home')
+  const [phoneOpen, setPhoneOpen] = useState(false)
+  const [phoneLoaded, setPhoneLoaded] = useState(false)
+  const [phoneStarting, setPhoneStarting] = useState(false)
+  const phoneLock = !me?.character ? 'character' : !me?.phone ? 'telephone' : null
+
+  const goTo = (id) => {
+    setPage(id)
+    setPhoneOpen(false)
+    window.scrollTo({ top: 0 })
+  }
+
+  const togglePhone = async () => {
+    if (phoneOpen) return setPhoneOpen(false)
+    if (phoneLock === 'character') {
+      goTo('character')
+      return showToast({ text: PHONE_LOCK.character })
+    }
+    if (phoneLock) return showToast({ text: PHONE_LOCK.telephone })
+    if (!phoneLoaded) {
+      // Première ouverture : la connexion du téléphone (même cookie) est vérifiée
+      // comme avant (téléphone remis à neuf par le staff, autre compte…)
+      setPhoneStarting(true)
+      try {
+        if ((await checkSession()) !== 'in') return showToast({ text: PHONE_LOCK.telephone })
+      } catch {
+        return showToast({ text: 'Le téléphone ne répond pas. Réessaie dans un instant.' })
+      } finally {
+        setPhoneStarting(false)
+      }
+      setPhoneLoaded(true)
+    }
+    setPhoneOpen(true)
+  }
+
+  // Pas de défilement du panel derrière le téléphone
+  useEffect(() => {
+    document.body.classList.toggle('pn-phone-open', phoneOpen)
+    return () => document.body.classList.remove('pn-phone-open')
+  }, [phoneOpen])
+
+  const signOut = async () => {
+    setPhoneOpen(false)
+    await logout()
+    setAuth('out')
+  }
+
+  if (auth !== 'in' || !me) return <PanelLogin status={auth} onRetry={refresh} onSignOut={signOut} />
+
+  // Onglet Staff : seulement avec un grade (Modérateur, Resp. staff, Admin)
+  const pages = PAGES.filter((p) => p.id !== 'staff' || me.staff)
+  const current = pages.find((p) => p.id === page)
+
+  return (
+    <div className="pn-root">
+      <div className="pn-backdrop" aria-hidden="true" />
+
+      <header className="pn-topbar">
+        <span className="pn-brand">
+          <span className="pn-brand-mark" aria-hidden="true">
+          <AfterLogo />
+        </span>
+          <span className="pn-brand-name">
+            After <b>Story</b>
+          </span>
+        </span>
+
+        <nav className="pn-nav" aria-label="Navigation du panel">
+          {pages.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              className={`pn-nav-item ${p.id === page && !phoneOpen ? 'is-active' : ''}`}
+              aria-current={p.id === page ? 'page' : undefined}
+              onClick={() => goTo(p.id)}
+            >
+              <Icon name={p.icon} size={22} />
+              <span>{p.label}</span>
+            </button>
+          ))}
+          <button
+            type="button"
+            className={`pn-nav-item pn-nav-phone ${phoneOpen ? 'is-active' : ''} ${phoneLock ? 'is-locked' : ''}`}
+            aria-pressed={phoneOpen}
+            aria-disabled={phoneLock ? true : undefined}
+            title={phoneLock ? PHONE_LOCK[phoneLock] : undefined}
+            onClick={togglePhone}
+            disabled={phoneStarting}
+          >
+            <span className="pn-nav-icon">
+              <Icon name="phone" size={22} />
+              {phoneLock && (
+                <span className="pn-lock-badge" aria-hidden="true">
+                  <Icon name="lock" size={12} />
+                </span>
+              )}
+            </span>
+            <span>Téléphone</span>
+          </button>
+        </nav>
+
+        <button type="button" className="pn-logout" onClick={signOut} title="Se déconnecter">
+          <Icon name="logout" size={18} />
+          <span>Déconnexion</span>
+        </button>
+      </header>
+
+      <main className="pn-main" key={page}>
+        {/* Une page qui plante affiche un message (la navigation reste là) */}
+        <PanelErrorBoundary onBack={() => goTo('home')}>
+          {page === 'home' && <HomePage me={me} onOpen={goTo} onPhone={togglePhone} phoneLock={phoneLock} />}
+          {page === 'inventory' && <InventoryPage />}
+          {page === 'character' && <CharacterPage me={me} onCreated={setMe} onOpen={goTo} />}
+          {page === 'staff' && me.staff && <StaffPage staff={me.staff} />}
+          {current && !['home', 'inventory', 'staff'].includes(page) && <SoonPage page={current} />}
+        </PanelErrorBoundary>
+      </main>
+
+      {/* Papiers montrés par un autre joueur (pas par-dessus le téléphone ouvert) */}
+      {!phoneOpen && <ShownDocuments />}
+
+      {toast && (
+        <div className="pn-toast" role="status">
+          <Icon name="lock" size={18} />
+          <span>{toast.text}</span>
+          <button type="button" onClick={() => setToast(null)} aria-label="Fermer le message">
+            <Icon name="close" size={16} />
+          </button>
+        </div>
+      )}
+
+      {/* Le téléphone. Caché (pas démonté) quand on le ferme. */}
+      {phoneLoaded && (
+        <div className={`pn-phone-layer ${phoneOpen ? 'is-open' : ''}`} inert={!phoneOpen}>
+          <button type="button" className="pn-phone-close" onClick={togglePhone} aria-label="Fermer le téléphone">
+            <Icon name="close" size={20} />
+          </button>
+          <App />
+        </div>
+      )}
+    </div>
+  )
+}
+
+export default Panel

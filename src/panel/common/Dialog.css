@@ -1,0 +1,211 @@
+/* FENÊTRES DU PANEL : confirmation, choix du joueur, formulaires staff */
+
+.pn-dialog-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+  background: rgba(8, 3, 12, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  animation: pn-dialog-fade 0.2s ease both;
+  overflow-y: auto;
+}
+@keyframes pn-dialog-fade { from { opacity: 0; } }
+
+.pn-dialog {
+  width: min(480px, 100%);
+  max-height: calc(100dvh - 36px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(214, 92, 255, 0.4);
+  border-radius: 22px;
+  background:
+    radial-gradient(80% 50% at 50% 0%, rgba(214, 92, 255, 0.18), transparent 70%),
+    rgba(18, 6, 26, 0.96);
+  box-shadow: 0 0 36px rgba(214, 92, 255, 0.25), 0 30px 70px rgba(0, 0, 0, 0.55);
+  animation: pn-dialog-pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
+}
+.pn-dialog.is-danger { border-color: rgba(255, 99, 140, 0.55); box-shadow: 0 0 36px rgba(255, 77, 109, 0.22), 0 30px 70px rgba(0, 0, 0, 0.55); }
+@keyframes pn-dialog-pop { from { opacity: 0; transform: scale(0.94) translateY(10px); } }
+
+.pn-dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 18px 18px 6px 20px;
+}
+.pn-dialog-head h2 { display: inline-flex; align-items: center; gap: 10px; margin: 0; font-size: 19px; }
+.pn-dialog-x {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--pn-line);
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pn-dialog-body {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 10px 20px 16px;
+  overflow-y: auto;
+  color: var(--pn-text);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.pn-dialog-body p { margin: 0; }
+.pn-dialog-body .pn-muted { color: var(--pn-muted); }
+
+.pn-dialog-foot {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 12px 20px 18px;
+  border-top: 1px solid rgba(214, 92, 255, 0.14);
+}
+
+.pn-dialog-error {
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 111, 174, 0.45);
+  border-radius: 12px;
+  background: rgba(255, 77, 109, 0.1);
+  color: #ffb3cf;
+}
+
+/* ---------- Boutons secondaires ---------- */
+
+.pn-ghost-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: 1px solid var(--pn-line);
+  border-radius: 14px;
+  background: transparent;
+  color: var(--pn-text);
+  font-weight: 600;
+  cursor: pointer;
+}
+.pn-ghost-button:hover { border-color: rgba(214, 92, 255, 0.55); }
+.pn-ghost-button:disabled, .pn-button:disabled { opacity: 0.55; cursor: default; transform: none; }
+
+.pn-button.pn-button-danger {
+  border-color: rgba(255, 99, 140, 0.7);
+  background: linear-gradient(135deg, rgba(255, 77, 109, 0.4), rgba(214, 92, 255, 0.22));
+  box-shadow: 0 0 18px rgba(255, 77, 109, 0.35);
+}
+.pn-button.pn-button-danger:hover { box-shadow: 0 0 26px rgba(255, 77, 109, 0.55); }
+
+.pn-chip {
+  padding: 7px 11px;
+  border: 1px solid rgba(2, 219, 231, 0.45);
+  border-radius: 999px;
+  background: rgba(2, 219, 231, 0.08);
+  color: var(--pn-text);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pn-chip.is-active { border-color: var(--pn-cyan); background: rgba(2, 219, 231, 0.22); box-shadow: 0 0 12px rgba(2, 219, 231, 0.3); }
+
+/* ---------- Champs ---------- */
+
+.pn-input-wrap { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+.pn-input-label {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--pn-muted);
+}
+.pn-input {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 13px;
+  border: 1px solid rgba(214, 92, 255, 0.3);
+  border-radius: 12px;
+  background: rgba(8, 3, 12, 0.6);
+  color: var(--pn-text);
+  font: inherit;
+  font-size: 15px;
+  outline: none;
+  resize: vertical;
+}
+.pn-input:focus { border-color: var(--pn-cyan); box-shadow: 0 0 0 3px rgba(2, 219, 231, 0.15); }
+.pn-input::placeholder { color: rgba(169, 156, 200, 0.55); }
+select.pn-input { cursor: pointer; }
+
+.pn-qty { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.pn-qty .pn-input { width: 110px; text-align: center; font-weight: 700; }
+.pn-qty-step {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 42px;
+  border: 1px solid var(--pn-line);
+  border-radius: 12px;
+  background: var(--pn-surface);
+  cursor: pointer;
+}
+
+.pn-search {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+.pn-search .pn-icon { position: absolute; left: 12px; pointer-events: none; }
+.pn-search .pn-input { padding-left: 40px; }
+
+/* ---------- Avatar et liste de joueurs ---------- */
+
+.pn-avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid rgba(214, 92, 255, 0.45);
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(214, 92, 255, 0.35), rgba(2, 219, 231, 0.25));
+  font-weight: 700;
+}
+.pn-avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+.pn-player-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 340px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+.pn-player-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 11px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: rgba(30, 10, 40, 0.5);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pn-player-row:hover { border-color: rgba(214, 92, 255, 0.45); }
+.pn-player-row.is-selected { border-color: var(--pn-cyan); background: rgba(2, 219, 231, 0.12); box-shadow: 0 0 14px rgba(2, 219, 231, 0.22); }
+.pn-player-names { display: flex; flex-direction: column; min-width: 0; }
+.pn-player-names strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-player-names small { overflow: hidden; color: var(--pn-muted); text-overflow: ellipsis; white-space: nowrap; }
+.pn-player-row > .pn-icon:last-child { margin-left: auto; flex: none; }

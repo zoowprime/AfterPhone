@@ -1,0 +1,511 @@
+/* =========================================
+   PANEL AFTER STORY — thème du fond d'écran After Story :
+   dégradé violet → noir, accents magenta et cyan (comme le logo)
+   Toutes les classes commencent par « pn- » : rien ne touche au téléphone.
+   ========================================= */
+
+.pn-root {
+  --pn-bg: #09040D;
+  --pn-bg-2: #16041C;
+  --pn-surface: rgba(24, 8, 32, 0.66);
+  --pn-surface-2: rgba(44, 14, 58, 0.55);
+  --pn-line: rgba(214, 92, 255, 0.22);
+  --pn-violet: #D65CFF;
+  --pn-cyan: #02DBE7;
+  --pn-pink: #E040C8;
+  --pn-text: #F7EEFF;
+  --pn-muted: #BFAED3;
+  --pn-glow: 0 0 18px rgba(214, 92, 255, 0.35), 0 0 40px rgba(2, 219, 231, 0.12);
+  --pn-nav-h: 68px;
+
+  position: relative;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--pn-bg);
+  color: var(--pn-text);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  isolation: isolate;
+}
+
+/* Fond : dégradé violet → noir du fond d'écran After Story */
+.pn-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(70% 38% at 50% 0%, rgba(232, 70, 236, 0.42), transparent 72%),
+    radial-gradient(40% 30% at 50% 58%, rgba(214, 92, 255, 0.12), transparent 70%),
+    radial-gradient(45% 30% at 100% 100%, rgba(2, 219, 231, 0.08), transparent 70%),
+    linear-gradient(180deg, #7A127E 0%, #460A48 20%, #16041C 42%, #09040D 62%, #000 82%);
+}
+
+body.pn-phone-open { overflow: hidden; }
+
+/* ---------- Icônes ---------- */
+
+.pn-icon {
+  flex: 0 0 auto;
+  filter: drop-shadow(0 0 3px rgba(214, 92, 255, 0.55)) drop-shadow(0 0 6px rgba(2, 219, 231, 0.25));
+}
+
+.pn-spin { animation: pn-spin 0.9s linear infinite; }
+@keyframes pn-spin { to { transform: rotate(360deg); } }
+
+/* ---------- Barre de navigation (ordinateur : en haut) ---------- */
+
+.pn-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  height: 72px;
+  padding: 0 28px;
+  background: rgba(8, 2, 12, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid var(--pn-line);
+  box-shadow: 0 1px 0 rgba(2, 219, 231, 0.08), 0 8px 30px rgba(0, 0, 0, 0.3);
+}
+
+.pn-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+/* Logo After Story (image officielle, sa lueur est déjà dans l'image) */
+.pn-brand-mark {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+}
+.pn-brand-mark img { width: 100%; height: 100%; object-fit: contain; }
+
+/* « After Story » aux couleurs du logo : rose néon → cyan */
+.pn-brand-name,
+.pn-login h1 {
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  background: linear-gradient(90deg, #FF3FD0 0%, #F07BEA 40%, #3EE8F5 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 6px rgba(255, 63, 208, 0.45));
+}
+.pn-brand-name b,
+.pn-login h1 b { font-weight: 800; }
+
+.pn-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 auto;
+}
+
+.pn-nav-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: none;
+  color: var(--pn-muted);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s, background 0.2s, border-color 0.2s, box-shadow 0.2s;
+}
+.pn-nav-item .pn-icon { opacity: 0.7; transition: opacity 0.2s; }
+.pn-nav-item:hover { color: var(--pn-text); background: rgba(214, 92, 255, 0.08); }
+.pn-nav-item:hover .pn-icon { opacity: 1; }
+.pn-nav-item.is-active {
+  color: var(--pn-text);
+  background: linear-gradient(135deg, rgba(214, 92, 255, 0.2), rgba(2, 219, 231, 0.12));
+  border-color: rgba(214, 92, 255, 0.45);
+  box-shadow: var(--pn-glow);
+}
+.pn-nav-item.is-active .pn-icon { opacity: 1; }
+
+/* Le bouton Téléphone se distingue un peu (séparateur) */
+.pn-nav-phone { margin-left: 10px; position: relative; }
+.pn-nav-phone::before {
+  content: '';
+  position: absolute;
+  left: -8px;
+  top: 20%;
+  bottom: 20%;
+  width: 1px;
+  background: var(--pn-line);
+}
+
+.pn-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--pn-line);
+  border-radius: 10px;
+  background: none;
+  color: var(--pn-muted);
+  font-size: 13px;
+  cursor: pointer;
+}
+.pn-logout:hover { color: var(--pn-text); border-color: rgba(214, 92, 255, 0.5); }
+
+/* ---------- Pages ---------- */
+
+.pn-main {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 32px 28px 48px;
+  animation: pn-enter 0.35s ease both;
+}
+@keyframes pn-enter {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+.pn-page-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 22px;
+}
+
+.pn-title {
+  margin: 0;
+  font-size: clamp(28px, 5vw, 42px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+.pn-title-sm {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: clamp(24px, 4vw, 32px);
+}
+
+.pn-glow-text {
+  background: linear-gradient(90deg, var(--pn-violet), var(--pn-cyan));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 14px rgba(214, 92, 255, 0.45));
+}
+
+.pn-loading { color: var(--pn-muted); }
+
+.pn-notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px solid var(--pn-line);
+  border-radius: 16px;
+  background: var(--pn-surface);
+}
+.pn-notice p { margin: 0; color: var(--pn-muted); }
+
+.pn-footnote {
+  margin: 22px 0 0;
+  font-size: 13px;
+  color: var(--pn-muted);
+}
+
+.pn-root code {
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: rgba(2, 219, 231, 0.12);
+  color: var(--pn-cyan);
+  font-size: 0.92em;
+}
+
+/* ---------- Boutons ---------- */
+
+.pn-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 12px 20px;
+  border: 1px solid rgba(214, 92, 255, 0.6);
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(214, 92, 255, 0.32), rgba(2, 219, 231, 0.2));
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--pn-glow);
+  transition: transform 0.15s, box-shadow 0.2s;
+}
+.pn-button:hover { transform: translateY(-1px); box-shadow: 0 0 24px rgba(214, 92, 255, 0.55), 0 0 50px rgba(2, 219, 231, 0.2); }
+.pn-button .pn-icon { --pn-icon-a: #fff; --pn-icon-b: #d9f8ff; }
+
+.pn-icon-button {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--pn-line);
+  border-radius: 12px;
+  background: var(--pn-surface);
+  cursor: pointer;
+}
+.pn-icon-button:hover { border-color: rgba(214, 92, 255, 0.55); box-shadow: var(--pn-glow); }
+.pn-icon-button:disabled { cursor: default; opacity: 0.7; }
+
+/* ---------- Téléphone par-dessus le panel ---------- */
+
+.pn-phone-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: none;
+  overflow: auto;
+  background: rgba(8, 3, 12, 0.82);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+.pn-phone-layer.is-open {
+  display: block;
+  animation: pn-phone-in 0.28s ease both;
+}
+@keyframes pn-phone-in {
+  from { opacity: 0; transform: scale(0.97); }
+  to { opacity: 1; transform: none; }
+}
+
+.pn-phone-close {
+  position: fixed;
+  z-index: 1001;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid rgba(214, 92, 255, 0.55);
+  border-radius: 50%;
+  background: rgba(16, 6, 22, 0.85);
+  cursor: pointer;
+  box-shadow: 0 0 16px rgba(214, 92, 255, 0.45);
+}
+.pn-phone-close:hover { box-shadow: 0 0 22px rgba(2, 219, 231, 0.55); }
+
+/* ---------- Connexion ---------- */
+
+.pn-login {
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.pn-login-card {
+  width: min(420px, 100%);
+  padding: 36px 28px;
+  text-align: center;
+  border: 1px solid var(--pn-line);
+  border-radius: 24px;
+  background: var(--pn-surface);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: var(--pn-glow);
+}
+.pn-login-card h1 { margin: 16px 0 10px; font-size: 32px; font-weight: 600; }
+.pn-login-card p { margin: 0 0 18px; color: var(--pn-muted); line-height: 1.5; }
+.pn-login-card .pn-error { color: #ff9ac2; }
+
+.pn-brand-mark-lg {
+  width: 96px;
+  height: 96px;
+  margin: 0 auto;
+  border-radius: 20px;
+  font-size: 32px;
+}
+
+/* Ordinateur étroit : on garde la place pour la navigation */
+@media (max-width: 1100px) {
+  .pn-topbar { gap: 12px; padding: 0 18px; }
+  .pn-logout span { display: none; }
+  .pn-logout { padding: 8px; }
+  .pn-nav-item { padding: 9px 11px; }
+}
+
+/* ---------- Mobile : barre d'onglets en bas ---------- */
+
+@media (max-width: 820px) {
+  .pn-topbar {
+    height: 58px;
+    padding: 0 16px;
+    padding-top: env(safe-area-inset-top);
+    box-sizing: content-box;
+    /* Pas de flou ici : il empêcherait la barre du bas (fixe) de se coller à l'écran */
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(16, 6, 22, 0.94);
+  }
+
+  .pn-logout span { display: none; }
+  .pn-logout { margin-left: auto; padding: 8px; }
+
+  .pn-nav {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 60;
+    justify-content: space-around;
+    gap: 0;
+    margin: 0;
+    height: var(--pn-nav-h);
+    padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+    box-sizing: content-box;
+    background: rgba(16, 6, 22, 0.9);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    border-top: 1px solid var(--pn-line);
+    box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.35);
+  }
+
+  .pn-nav-item {
+    flex: 1 1 0;
+    min-width: 0;
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 2px;
+    font-size: 10.5px;
+    border-radius: 14px;
+  }
+  .pn-nav-item span {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .pn-nav-phone { margin-left: 0; }
+  .pn-nav-phone::before { display: none; }
+
+  /* Petit bouton dans le coin, hors de l'écran du téléphone */
+  .pn-phone-close {
+    top: max(4px, env(safe-area-inset-top));
+    right: max(4px, env(safe-area-inset-right));
+    width: 32px;
+    height: 32px;
+  }
+
+  .pn-main {
+    padding: 22px 16px calc(var(--pn-nav-h) + 32px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pn-main,
+  .pn-phone-layer.is-open,
+  .pn-spin { animation: none; }
+}
+
+/* ---------- Téléphone verrouillé (pas de personnage / pas de /telephone) ---------- */
+
+.pn-nav-icon { position: relative; display: inline-grid; }
+.pn-lock-badge {
+  position: absolute;
+  right: -7px;
+  bottom: -5px;
+  display: grid;
+  place-items: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--pn-bg);
+  border: 1px solid rgba(2, 219, 231, 0.6);
+}
+.pn-nav-item.is-locked { opacity: 0.8; }
+.pn-nav-item:disabled { cursor: progress; }
+
+/* ---------- Message en bas de l'écran ---------- */
+
+.pn-toast {
+  position: fixed;
+  z-index: 70;
+  left: 50%;
+  bottom: 28px;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: 12px 12px 12px 16px;
+  border: 1px solid rgba(2, 219, 231, 0.5);
+  border-radius: 16px;
+  background: rgba(16, 6, 22, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 0 22px rgba(2, 219, 231, 0.25), 0 10px 30px rgba(0, 0, 0, 0.4);
+  font-size: 14px;
+  animation: pn-toast-in 0.3s ease both;
+}
+.pn-toast button {
+  display: grid;
+  place-items: center;
+  padding: 4px;
+  border: none;
+  background: none;
+  cursor: pointer;
+}
+@keyframes pn-toast-in {
+  from { opacity: 0; transform: translate(-50%, 12px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+/* ---------- Accès refusé (pas whitelisté) ---------- */
+
+.pn-denied {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  text-align: left;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 111, 174, 0.45);
+  background: rgba(255, 111, 174, 0.08);
+  color: var(--pn-text) !important;
+  --pn-icon-a: #ff6fae;
+  --pn-icon-b: #D65CFF;
+}
+.pn-login-card.is-denied { border-color: rgba(255, 111, 174, 0.35); }
+.pn-login-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.pn-button-ghost { background: transparent; box-shadow: none; }
+
+@media (max-width: 820px) {
+  .pn-toast { bottom: calc(var(--pn-nav-h) + 24px + env(safe-area-inset-bottom)); }
+}
+
+/* ---------- Page qui a planté (PanelErrorBoundary) ---------- */
+
+.pn-crash {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 40px 24px;
+  text-align: center;
+  border: 1px solid rgba(255, 111, 174, 0.4);
+  border-radius: 22px;
+  background: var(--pn-surface);
+  --pn-icon-a: #ff6fae;
+  --pn-icon-b: #D65CFF;
+}
+.pn-crash h1 { margin: 0; font-size: 22px; }
+.pn-crash p { margin: 0; color: var(--pn-muted); }
+.pn-crash code { max-width: 100%; overflow-wrap: anywhere; }

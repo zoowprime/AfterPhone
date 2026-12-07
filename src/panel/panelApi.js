@@ -1,0 +1,110 @@
+/* =========================================
+   DONNÉES DU PANEL
+   Même serveur et même cookie de connexion Discord que le téléphone.
+   Le panel demande en plus le rôle whitelist (vérifié par le serveur).
+   ========================================= */
+
+const OUTDATED_BOT =
+  'Le bot n’est pas à jour : redémarre-le (Ctrl+C puis npm start dans C:\\AfterBot), puis recharge la page.'
+
+// Appel au serveur. En cas d'échec : Error avec .status (401, 403…) et .code
+async function panelFetch(path, { method = 'GET', body } = {}) {
+  let response
+  try {
+    response = await fetch(`/api/panel${path}`, {
+      method,
+      credentials: 'same-origin',
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  } catch {
+    throw Object.assign(new Error('Pas de connexion au serveur. Réessaie.'), { status: 0 })
+  }
+  const data = await response.json().catch(() => ({}))
+  // Adresse que le bot ne connaît pas : il tourne avec une ancienne version
+  if (response.status === 404 && (!data.error || data.error === 'Adresse inconnue.')) {
+    throw Object.assign(new Error(OUTDATED_BOT), { status: 404, code: 'outdated_bot' })
+  }
+  if (!response.ok) {
+    const fallback = response.status === 413 ? 'Photo trop lourde.' : 'Erreur du serveur, réessaie.'
+    throw Object.assign(new Error(data.error || fallback), { status: response.status, code: data.code })
+  }
+  return data
+}
+
+// Personnage, téléphone, compte Buckme, entreprise, liquide
+export const loadPanelMe = () => panelFetch('/me')
+
+// Inventaire : cases, poids (grammes), liquide ($)
+export const loadPanelInventory = () => panelFetch('/inventory')
+
+// Aperçu des papiers (rien n'est enregistré) : { idCard, licence } en images
+export const previewCharacter = (fields) => panelFetch('/character/preview', { method: 'POST', body: fields })
+
+// Création du personnage (une seule fois) : renvoie le nouveau profil du panel
+export const createCharacter = (fields) => panelFetch('/character', { method: 'POST', body: fields })
+
+/* ---------- Actions sur l'inventaire (renvoient { message, inventory }) ---------- */
+
+// Joueurs à qui donner : nom RP, pseudo du serveur ou nom d'utilisateur Discord
+export const searchPlayers = (q = '') => panelFetch(`/players?q=${encodeURIComponent(q)}`)
+export const giveItem = (slotId, quantity, toId) =>
+  panelFetch('/inventory/give', { method: 'POST', body: { slotId, quantity, toId } })
+export const dropItem = (slotId, quantity) => panelFetch('/inventory/drop', { method: 'POST', body: { slotId, quantity } })
+export const useItem = (slotId) => panelFetch('/inventory/use', { method: 'POST', body: { slotId } })
+// Papiers : les montrer à un joueur, et voir ceux qu'on me montre
+export const showDocument = (slotId, toId) => panelFetch('/inventory/show', { method: 'POST', body: { slotId, toId } })
+export const loadShown = () => panelFetch('/shown')
+export const dismissShown = (id) => panelFetch(`/shown/${encodeURIComponent(id)}/dismiss`, { method: 'POST', body: {} })
+export const recoverDrop = (dropId) => panelFetch('/inventory/recover', { method: 'POST', body: { dropId } })
+
+/* ---------- Onglet Staff (le serveur revérifie le grade à chaque appel) ---------- */
+
+export const staffSearch = (q = '') => panelFetch(`/staff/players?q=${encodeURIComponent(q)}`)
+export const staffPlayer = (id) => panelFetch(`/staff/players/${encodeURIComponent(id)}`)
+export const staffCatalogue = () => panelFetch('/staff/catalogue')
+export const staffHistory = (target) => panelFetch(`/staff/history${target ? `?target=${encodeURIComponent(target)}` : ''}`)
+export const staffBans = () => panelFetch('/staff/bans')
+// action : 'inventory/add', 'phone/reset', 'bank/move', 'ban'…
+export const staffAction = (id, action, body = {}) =>
+  panelFetch(`/staff/players/${encodeURIComponent(id)}/${action}`, { method: 'POST', body })
+
+// Icône d'un objet servie par AfterBot (même icône que dans Discord)
+export const itemIconUrl = (iconId) => `/api/panel/icons/${encodeURIComponent(iconId)}.png`
+
+// Carte d'identité / permis du joueur, dessinés par le bot
+export const documentUrl = (kind, version) => `/api/panel/documents/${kind}?v=${version || 0}`
+
+// 1860 => « 1,86 kg »
+export function formatKg(grams) {
+  return `${(grams / 1000).toLocaleString('fr-FR', { maximumFractionDigits: 2 })} kg`
+}
+
+// 1500 => « 1 500 »
+export const formatCount = (n) => Number(n).toLocaleString('fr-FR')
+
+// Réduit une photo dans le navigateur (JPEG, 900 px max) avant l'envoi
+export function shrinkPhoto(file, maxSide = 900) {
+  return new Promise((resolve, reject) => {
+    if (!file?.type?.startsWith('image/')) {
+      reject(new Error('Choisis une image (PNG, JPG ou WebP).'))
+      return
+    }
+    const url = URL.createObjectURL(file)
+    const img = new Image()
+    img.onload = () => {
+      const scale = Math.min(1, maxSide / Math.max(img.width, img.height))
+      const canvas = document.createElement('canvas')
+      canvas.width = Math.round(img.width * scale)
+      canvas.height = Math.round(img.height * scale)
+      canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height)
+      URL.revokeObjectURL(url)
+      resolve(canvas.toDataURL('image/jpeg', 0.86))
+    }
+    img.onerror = () => {
+      URL.revokeObjectURL(url)
+      reject(new Error('Impossible de lire cette image. Essaie avec une autre (PNG ou JPG).'))
+    }
+    img.src = url
+  })
+}

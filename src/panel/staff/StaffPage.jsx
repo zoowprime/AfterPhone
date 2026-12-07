@@ -1,0 +1,170 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Avatar } from '../common/Dialog'
+import PlayerPicker from '../common/PlayerPicker'
+import { Icon } from '../icons'
+import { staffBans, staffHistory, staffSearch } from '../panelApi'
+import StaffHistory from './StaffHistory'
+import StaffPlayer from './StaffPlayer'
+import './StaffPage.css'
+
+/* =========================================
+   ONGLET STAFF
+   Visible seulement avec un grade (Modérateur, Resp. staff, Admin).
+   - Joueurs : recherche + fiche (actions selon le grade)
+   - Historique : toutes les actions staff faites depuis le panel
+   - Bannis : bannis du serveur Discord (Resp. staff et Admin)
+   ========================================= */
+
+function StaffPage({ staff }) {
+  const can = staff.can
+  const [tab, setTab] = useState('players')
+  const [selected, setSelected] = useState(null)
+  const [version, setVersion] = useState(0) // relance la liste après une action
+
+  const [toast, setToast] = useState(null)
+  const toastTimer = useRef(null)
+  const onToast = useCallback((text) => {
+    clearTimeout(toastTimer.current)
+    setToast(text)
+    toastTimer.current = setTimeout(() => setToast(null), 5000)
+  }, [])
+  useEffect(() => () => clearTimeout(toastTimer.current), [])
+
+  const open = (id) => {
+    setSelected(id)
+    setTab('players')
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const tabs = [
+    { id: 'players', label: 'Joueurs', icon: 'user' },
+    { id: 'history', label: 'Historique', icon: 'history' },
+    can.ban && { id: 'bans', label: 'Bannis', icon: 'gavel' },
+  ].filter(Boolean)
+
+  return (
+    <section className="pn-page pn-staff">
+      <header className="pn-page-head">
+        <h1 className="pn-title pn-title-sm">
+          <Icon name="shield" size={28} />
+          Staff
+        </h1>
+        <span className="pn-badge is-staff">{staff.label}</span>
+      </header>
+
+      <nav className="pn-staff-tabs" aria-label="Sections staff">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            className={`pn-staff-tab ${tab === t.id ? 'is-active' : ''}`}
+            onClick={() => setTab(t.id)}
+            aria-current={tab === t.id ? 'page' : undefined}
+          >
+            <Icon name={t.icon} size={18} />
+            {t.label}
+          </button>
+        ))}
+      </nav>
+
+      {tab === 'players' && (
+        <div className={`pn-staff-split ${selected ? 'has-selection' : ''}`}>
+          <aside className="pn-staff-search">
+            <PlayerPicker
+              key={version}
+              load={staffSearch}
+              selectedId={selected}
+              onPick={(p) => setSelected(p.id)}
+              placeholder="Nom RP, pseudo, @, numéro ou ID…"
+              empty="Aucun personnage créé pour le moment."
+            />
+          </aside>
+          <div className="pn-staff-main">
+            {selected ? (
+              <>
+                <button type="button" className="pn-ghost-button pn-staff-back" onClick={() => setSelected(null)}>
+                  <Icon name="chevron" size={16} className="pn-flip" /> Retour à la recherche
+                </button>
+                <StaffPlayer
+                  key={selected}
+                  playerId={selected}
+                  can={can}
+                  onToast={onToast}
+                  onChanged={() => setVersion((v) => v + 1)}
+                />
+              </>
+            ) : (
+              <div className="pn-notice">
+                <p>Cherche un joueur pour ouvrir sa fiche : personnage, téléphone, argent, inventaire et historique.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {tab === 'history' && <HistoryTab onOpen={open} />}
+      {tab === 'bans' && can.ban && <BansTab onOpen={open} />}
+
+      {toast && (
+        <div className="pn-toast" role="status">
+          <Icon name="check" size={18} />
+          <span>{toast}</span>
+          <button type="button" onClick={() => setToast(null)} aria-label="Fermer le message">
+            <Icon name="close" size={16} />
+          </button>
+        </div>
+      )}
+    </section>
+  )
+}
+
+function HistoryTab({ onOpen }) {
+  const [actions, setActions] = useState(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    staffHistory()
+      .then((data) => setActions(data.actions))
+      .catch((e) => setError(e.message))
+  }, [])
+  if (error) return <div className="pn-notice"><p>{error}</p></div>
+  if (!actions) return <p className="pn-loading">Chargement…</p>
+  return (
+    <div className="pn-staff-card">
+      <StaffHistory actions={actions} onOpen={onOpen} />
+    </div>
+  )
+}
+
+function BansTab({ onOpen }) {
+  const [bans, setBans] = useState(null)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    staffBans()
+      .then((data) => setBans(data.bans))
+      .catch((e) => setError(e.message))
+  }, [])
+  if (error) return <div className="pn-notice"><p>{error}</p></div>
+  if (!bans) return <p className="pn-loading">Chargement…</p>
+  if (!bans.length) return <div className="pn-notice"><p>Personne n’est banni du serveur.</p></div>
+  return (
+    <ul className="pn-player-list pn-staff-bans">
+      {bans.map((b) => (
+        <li key={b.id}>
+          <button type="button" className="pn-player-row" onClick={() => onOpen(b.id)}>
+            <Avatar src={b.avatar} name={b.rpName || b.username} />
+            <span className="pn-player-names">
+              <strong>{b.rpName || `@${b.username}`}</strong>
+              <small>
+                @{b.username}
+                {b.reason && ` · ${b.reason}`}
+              </small>
+            </span>
+            <Icon name="chevron" size={18} />
+          </button>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+export default StaffPage
