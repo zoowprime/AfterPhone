@@ -94,6 +94,16 @@ const TYPE_ICONS = {
   // Rituel du dimanche : abonnement prélevé, intérêts du livret
   bank_fee: '🏦',
   savings_interest: '✨',
+  // Services aux entreprises : paie, factures, séquestre, ligne de trésorerie
+  payroll_in: '💼',
+  payroll_out: '💼',
+  invoice_in: '🧾',
+  invoice_out: '🧾',
+  escrow_hold: '🔒',
+  escrow_release: '🔓',
+  escrow_refund: '↩',
+  credit_line: '🏦',
+  credit_line_repay: '↩',
   // Distributeur /atm sur Discord
   atm_deposit: '🏧',
   atm_withdrawal: '🏧',

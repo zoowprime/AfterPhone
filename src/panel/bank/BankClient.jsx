@@ -6,6 +6,7 @@ import { formatWhen } from '../staff/staffText'
 import { AuditList } from './BankAudit'
 import BankCards from './BankCards'
 import { ClientLoans } from './BankLoans'
+import { ClientBusiness } from './BankBusiness'
 import { IMPERIAL_STATUS, PLAN_TONES, formatMoney, spacedAccount } from './bankText'
 
 /* =========================================
@@ -452,6 +453,17 @@ function BankClient({ clientId, access, onToast, onChanged }) {
       </div>
 
       <BankCards client={c} canOperate={canOperate} onRun={run} />
+
+      <ClientBusiness
+        client={c}
+        access={access}
+        canOperate={canOperate}
+        onToast={onToast}
+        onReload={() => {
+          load()
+          onChanged()
+        }}
+      />
 
       <ClientLoans
         client={c}

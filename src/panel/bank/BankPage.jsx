@@ -6,6 +6,7 @@ import BankBankers from './BankBankers'
 import BankClient from './BankClient'
 import BankLoansTab from './BankLoans'
 import BankRitual from './BankRitual'
+import BankServicesTab from './BankBusiness'
 import BankPlans from './BankPlans'
 import { FILTERS, PLAN_SHORT, PLAN_TONES, formatMoney } from './bankText'
 import '../staff/StaffPage.css'
@@ -46,6 +47,7 @@ function BankPage({ access }) {
     { id: 'overview', label: 'Tableau', icon: 'grid' },
     { id: 'clients', label: 'Clients', icon: 'user' },
     { id: 'loans', label: 'Crédits', icon: 'cash' },
+    { id: 'services', label: 'Services', icon: 'briefcase' },
     { id: 'ritual', label: 'Dimanche', icon: 'hourglass' },
     { id: 'plans', label: 'Formules', icon: 'card' },
     { id: 'bankers', label: 'Banquiers', icon: 'shield' },
@@ -80,6 +82,7 @@ function BankPage({ access }) {
       {tab === 'overview' && <Overview onOpen={openClient} onFilter={() => setTab('clients')} />}
       {tab === 'clients' && <Clients access={access} selected={selected} onSelect={setSelected} onToast={onToast} />}
       {tab === 'loans' && <BankLoansTab access={access} onOpenClient={openClient} onToast={onToast} />}
+      {tab === 'services' && <BankServicesTab access={access} onOpenClient={openClient} onToast={onToast} />}
       {tab === 'ritual' && <BankRitual access={access} onOpenClient={openClient} onToast={onToast} />}
       {tab === 'plans' && <BankPlans access={access} onToast={onToast} />}
       {tab === 'bankers' && <BankBankers access={access} onToast={onToast} />}

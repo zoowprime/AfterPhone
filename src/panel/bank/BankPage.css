@@ -297,3 +297,10 @@
 .pn-bank-ritual small { color: var(--pn-muted); font-size: 12.5px; }
 .pn-bank-ritual-amount { width: 130px; flex: none; text-align: right; }
 .pn-bank-warn-text, .pn-bank-ritual small.pn-bank-warn-text { color: #ffb3c1; }
+
+/* ---------- Services aux entreprises ---------- */
+.pn-bank-service { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px 14px; align-items: center; padding: 12px 14px; border: 1px solid var(--pn-line); border-radius: 14px; background: rgba(16, 6, 22, 0.45); }
+.pn-bank-service > .pn-staff-buttons { grid-column: 1 / -1; margin: 0; }
+.pn-bank-pay-row { flex-direction: row !important; justify-content: space-between; align-items: center; gap: 10px; }
+.pn-bank-pay-row > span:last-child { display: flex; gap: 8px; align-items: center; }
+@media (max-width: 640px) { .pn-bank-service { grid-template-columns: minmax(0, 1fr) auto; } }

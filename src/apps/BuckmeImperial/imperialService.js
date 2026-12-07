@@ -114,6 +114,24 @@ export function describe(tx, cards = getCards()) {
       return { title: tx.label || 'Crédit', kind: 'Crédit versé par la Banque Winchester' }
     case 'loan_repay':
       return { title: tx.label || 'Remboursement', kind: 'Remboursement de crédit' }
+    case 'payroll_out':
+      return { title: tx.label || 'Paie', kind: 'Paie groupée des employés' }
+    case 'payroll_in':
+      return { title: tx.label || 'Salaire', kind: 'Salaire versé' }
+    case 'invoice_in':
+      return { title: tx.label || 'Facture encaissée', kind: tx.counterpart?.name ? `Payée par ${tx.counterpart.name}` : 'Facture encaissée' }
+    case 'invoice_out':
+      return { title: tx.label || 'Facture payée', kind: tx.counterpart?.name ? `Payée à ${tx.counterpart.name}` : 'Facture payée' }
+    case 'escrow_hold':
+      return { title: tx.label || 'Séquestre', kind: 'Fonds bloqués chez la banque' }
+    case 'escrow_release':
+      return { title: tx.label || 'Séquestre libéré', kind: 'Fonds libérés par la banque' }
+    case 'escrow_refund':
+      return { title: tx.label || 'Séquestre annulé', kind: 'Remboursement du séquestre' }
+    case 'credit_line':
+      return { title: tx.label || 'Ligne de trésorerie', kind: 'Tirage sur la ligne de trésorerie' }
+    case 'credit_line_repay':
+      return { title: tx.label || 'Ligne de trésorerie', kind: 'Remboursement de la ligne' }
     case 'staff_credit':
       return { title: tx.label || 'Dépôt', kind: 'Dépôt Banque Winchester' }
     case 'staff_debit':

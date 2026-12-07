@@ -83,6 +83,20 @@ export const AUDIT_LABELS = {
   blacklist_add: 'Liste noire',
   blacklist_remove: 'Retiré de la liste noire',
   ritual_run: 'Rituel du dimanche',
+  payroll_set: 'Paie : employé',
+  payroll_remove: 'Paie : employé retiré',
+  payroll_run: 'Paie groupée versée',
+  invoice_create: 'Facture émise',
+  invoice_paid: 'Facture encaissée',
+  invoice_factor: 'Affacturage',
+  invoice_cancel: 'Facture annulée',
+  escrow_create: 'Séquestre ouvert',
+  escrow_release: 'Séquestre libéré',
+  escrow_cancel: 'Séquestre annulé',
+  credit_line_set: 'Ligne de trésorerie',
+  credit_line_close: 'Ligne fermée',
+  credit_line_draw: 'Tirage de trésorerie',
+  credit_line_repay: 'Remboursement de trésorerie',
 }
 
 export const AUDIT_ICONS = {
