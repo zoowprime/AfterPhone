@@ -7,6 +7,7 @@ import BankClient from './BankClient'
 import BankLoansTab from './BankLoans'
 import BankRitual from './BankRitual'
 import BankServicesTab from './BankBusiness'
+import BankPilot from './BankPilot'
 import BankPlans from './BankPlans'
 import { FILTERS, PLAN_SHORT, PLAN_TONES, formatMoney } from './bankText'
 import '../staff/StaffPage.css'
@@ -48,6 +49,7 @@ function BankPage({ access }) {
     { id: 'clients', label: 'Clients', icon: 'user' },
     { id: 'loans', label: 'Crédits', icon: 'cash' },
     { id: 'services', label: 'Services', icon: 'briefcase' },
+    { id: 'pilot', label: 'Pilotage', icon: 'shield' },
     { id: 'ritual', label: 'Dimanche', icon: 'hourglass' },
     { id: 'plans', label: 'Formules', icon: 'card' },
     { id: 'bankers', label: 'Banquiers', icon: 'shield' },
@@ -83,6 +85,7 @@ function BankPage({ access }) {
       {tab === 'clients' && <Clients access={access} selected={selected} onSelect={setSelected} onToast={onToast} />}
       {tab === 'loans' && <BankLoansTab access={access} onOpenClient={openClient} onToast={onToast} />}
       {tab === 'services' && <BankServicesTab access={access} onOpenClient={openClient} onToast={onToast} />}
+      {tab === 'pilot' && <BankPilot access={access} onOpenClient={openClient} onToast={onToast} />}
       {tab === 'ritual' && <BankRitual access={access} onOpenClient={openClient} onToast={onToast} />}
       {tab === 'plans' && <BankPlans access={access} onToast={onToast} />}
       {tab === 'bankers' && <BankBankers access={access} onToast={onToast} />}
@@ -115,6 +118,11 @@ function Overview({ onFilter }) {
   const d = data.deposits
   return (
     <div className="pn-bank-overview">
+      {data.pilot?.crisis?.on && (
+        <p className="pn-bank-warning">
+          <Icon name="warning" size={16} /> Mode crise actif : {data.pilot.crisis.note}. Nouveaux crédits réservés aux Directeurs.
+        </p>
+      )}
       <div className="pn-bank-total">
         <span>Dépôts de tous les clients</span>
         <strong>{formatMoney(d.total)}</strong>
@@ -142,6 +150,7 @@ function Overview({ onFilter }) {
             <Stat label="Crédits à valider" value={data.loans.drafts} alert={data.loans.drafts > 0} />
           </>
         )}
+        {data.pilot && <Stat label="Mouvements suspects" value={data.pilot.alerts} alert={data.pilot.alerts > 0} />}
       </div>
       <p className="pn-muted pn-bank-hint">
         Les chiffres sont calculés par le bot à chaque ouverture. « Sous le dépôt minimum » : le client a moins que le dépôt demandé

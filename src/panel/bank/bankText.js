@@ -97,6 +97,13 @@ export const AUDIT_LABELS = {
   credit_line_close: 'Ligne fermée',
   credit_line_draw: 'Tirage de trésorerie',
   credit_line_repay: 'Remboursement de trésorerie',
+  score_set: 'Score Buck corrigé',
+  score_reset: 'Score Buck recalculé',
+  crisis_on: 'Mode crise activé',
+  crisis_off: 'Mode crise levé',
+  alert_dismiss: 'Alerte classée',
+  alert_restore: 'Alerte rouverte',
+  pilot_thresholds: 'Seuils des alertes',
 }
 
 export const AUDIT_ICONS = {

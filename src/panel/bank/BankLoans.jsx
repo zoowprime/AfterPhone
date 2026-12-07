@@ -330,7 +330,7 @@ function NewLoanDialog({ client, access, onClose, onDone }) {
     }
     let cancelled = false
     const timer = setTimeout(() => {
-      bankSimulate({ ...form, clientId: client.id })
+      bankSimulate({ ...form, clientId: client.id, accountKey, product: productKey })
         .then((d) => !cancelled && (setSim(d.simulation), setSimError('')))
         .catch((e) => !cancelled && (setSim(null), setSimError(e.message)))
     }, 250)
@@ -338,7 +338,7 @@ function NewLoanDialog({ client, access, onClose, onDone }) {
       cancelled = true
       clearTimeout(timer)
     }
-  }, [form, client.id])
+  }, [form, client.id, accountKey, productKey])
 
   const advance = product.terms.advance
   const advised = advance && collateralValue ? Math.floor((Number(collateralValue.replace(',', '.')) * advance) / 100) : 0
@@ -473,6 +473,25 @@ function NewLoanDialog({ client, access, onClose, onDone }) {
               <Icon name="warning" size={16} /> {w}
             </p>
           ))}
+          {sim.crisis && (
+            <p className="pn-bank-warning">
+              <Icon name="warning" size={16} /> Mode crise : seul un Directeur peut verser ce crédit.
+            </p>
+          )}
+          {sim.capacity && sim.principal > sim.capacity.capacity && (
+            <p className="pn-bank-warning">
+              <Icon name="warning" size={16} /> Au-dessus de la capacité d’emprunt conseillée ({formatMoney(sim.capacity.capacity)}).
+            </p>
+          )}
+          {sim.suggestion && sim.suggestion.rate !== Number(String(form.rate).replace(',', '.')) && (
+            <p className="pn-muted">
+              Taux conseillé par le bot : <strong>{String(sim.suggestion.rate).replace('.', ',')} %</strong>
+              {sim.suggestion.reasons.length ? ` (${sim.suggestion.reasons.join(' · ')})` : ''}.{' '}
+              <button type="button" className="pn-link" onClick={() => setForm((f) => ({ ...f, rate: String(sim.suggestion.rate) }))}>
+                Appliquer
+              </button>
+            </p>
+          )}
         </div>
       )}
 
