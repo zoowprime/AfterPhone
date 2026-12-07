@@ -48,7 +48,8 @@ function save(key, value) {
 export function usePanelMusic({ paused = false } = {}) {
   const audioRef = useRef(null)
   const fadeRef = useRef(null)
-  const [available, setAvailable] = useState(false)
+  const [available, setAvailable] = useState(false) // fichier prêt à jouer
+  const [missing, setMissing] = useState(false) // fichier introuvable (vérifié)
   const [interacted, setInteracted] = useState(false)
   const [hidden, setHidden] = useState(() => document.visibilityState === 'hidden')
   const [muted, setMutedState] = useState(readMuted)
@@ -64,9 +65,20 @@ export function usePanelMusic({ paused = false } = {}) {
     audio.loop = true
     audio.preload = 'auto'
     audio.volume = 0
-    const onReady = () => setAvailable(true)
+    const onReady = () => {
+      setAvailable(true)
+      setMissing(false)
+    }
     // Fichier absent (ou pas un son) : rien ne joue
-    const onError = () => setAvailable(false)
+    const onError = () => {
+      setAvailable(false)
+      setMissing(true)
+    }
+    // Fichier ajouté entre-temps : on réessaie quand on revient sur la page
+    const onFocus = () => {
+      if (audio.error) audio.load()
+    }
+    window.addEventListener('focus', onFocus)
     audio.addEventListener('loadedmetadata', onReady)
     audio.addEventListener('error', onError)
     audio.src = SRC
@@ -75,6 +87,7 @@ export function usePanelMusic({ paused = false } = {}) {
       clearInterval(fadeRef.current)
       audio.removeEventListener('loadedmetadata', onReady)
       audio.removeEventListener('error', onError)
+      window.removeEventListener('focus', onFocus)
       audio.pause()
       audio.removeAttribute('src')
       audio.load()
@@ -160,5 +173,5 @@ export function usePanelMusic({ paused = false } = {}) {
     }
   }, [])
 
-  return { available, muted, setMuted, volume, setVolume, audible }
+  return { available, missing, muted, setMuted, volume, setVolume, audible }
 }

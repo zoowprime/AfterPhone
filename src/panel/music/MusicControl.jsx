@@ -5,11 +5,12 @@ import { Icon } from '../icons'
    BOUTON MUSIQUE (barre du haut)
    Toujours visible. Un clic ouvre un petit panneau néon :
    couper / remettre le son + réglage du volume.
-   Sans fichier de musique : bouton grisé « Aucune musique ».
+   Fichier de musique introuvable : bouton grisé « Aucune musique ».
+   (Pendant le chargement, le panneau s'ouvre déjà : le volume se règle.)
    ========================================= */
 
 function MusicControl({ music }) {
-  const { available, muted, setMuted, volume, setVolume, audible } = music
+  const { missing, muted, setMuted, volume, setVolume, audible } = music
   const [open, setOpen] = useState(false)
   const rootRef = useRef(null)
 
@@ -30,16 +31,16 @@ function MusicControl({ music }) {
     }
   }, [open])
 
-  const icon = !available || !audible ? 'mute' : volume < 50 ? 'soundLow' : 'sound'
-  const label = !available ? 'Aucune musique' : 'Musique'
+  const icon = missing || !audible ? 'mute' : volume < 50 ? 'soundLow' : 'sound'
+  const label = missing ? 'Aucune musique' : 'Musique'
 
   return (
     <div className="pn-music-wrap" ref={rootRef}>
       <button
         type="button"
-        className={`pn-music ${!audible || !available ? 'is-muted' : ''}`}
+        className={`pn-music ${!audible || missing ? 'is-muted' : ''}`}
         onClick={() => setOpen((current) => !current)}
-        disabled={!available}
+        disabled={missing}
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={label}
@@ -48,7 +49,7 @@ function MusicControl({ music }) {
         <Icon name={icon} size={20} />
       </button>
 
-      {open && available && (
+      {open && !missing && (
         <div className="pn-music-pop" role="dialog" aria-label="Réglages de la musique">
           <div className="pn-music-pop-head">
             <span>Musique</span>
