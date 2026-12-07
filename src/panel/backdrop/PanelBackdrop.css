@@ -1,0 +1,43 @@
+/* FOND DU PANEL : images qui défilent, très discrètes, fondues dans le dégradé.
+   Le dégradé violet → noir lui-même est dans Panel.css (.pn-backdrop). */
+
+.pn-backdrop { overflow: hidden; }
+
+.pn-backdrop-slide {
+  position: absolute;
+  inset: -4%;
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  opacity: 0;
+  transform-origin: center;
+  will-change: opacity, transform;
+  transition: opacity 1.8s ease-in-out;
+  animation: pn-kenburns var(--pn-slide-ms, 13000ms) linear both;
+}
+.pn-backdrop-slide.is-visible { opacity: 0.22; }
+
+/* Zoom lent + léger glissement (style écran de chargement) */
+@keyframes pn-kenburns {
+  from { transform: scale(1) translate3d(0, 0, 0); }
+  to { transform: scale(1.08) translate3d(var(--pn-pan-x, 0%), var(--pn-pan-y, 0%), 0); }
+}
+
+/* Teinte par-dessus : les images se fondent dans le violet en haut
+   et disparaissent dans le noir en bas, derrière le contenu. */
+.pn-backdrop-tint {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(70% 38% at 50% 0%, rgba(232, 70, 236, 0.22), transparent 72%),
+    radial-gradient(90% 70% at 50% 45%, transparent 30%, rgba(9, 4, 13, 0.55) 100%),
+    linear-gradient(180deg, rgba(122, 18, 126, 0.25) 0%, rgba(70, 10, 72, 0.2) 22%, rgba(22, 4, 28, 0.35) 45%, rgba(9, 4, 13, 0.7) 68%, rgba(0, 0, 0, 0.9) 90%);
+}
+
+/* Onglet caché : tout s'arrête */
+.pn-backdrop.is-paused .pn-backdrop-slide { animation-play-state: paused; }
+
+/* Mouvements réduits : image fixe, fondu lent seulement */
+@media (prefers-reduced-motion: reduce) {
+  .pn-backdrop-slide { animation: none; transition-duration: 3s; }
+}

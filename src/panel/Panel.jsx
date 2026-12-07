@@ -14,6 +14,7 @@ import StaffPage from './staff/StaffPage'
 import ShownDocuments from './viewer/ShownDocuments'
 import './Panel.css'
 import AfterLogo from './AfterLogo'
+import PanelBackdrop from './backdrop/PanelBackdrop'
 import { usePanelMusic } from './music/usePanelMusic'
 
 /* =========================================
@@ -140,7 +141,7 @@ function Panel() {
 
   return (
     <div className="pn-root">
-      <div className="pn-backdrop" aria-hidden="true" />
+      <PanelBackdrop />
 
       <header className="pn-topbar">
         <span className="pn-brand">

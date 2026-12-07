@@ -26,3 +26,8 @@ dist-ssr
 # Secrets
 .env
 .env.*
+
+# Fonds du panel : seuls les .webp optimisés sont publiés (originaux gardés en local)
+public/panel-bg/*.png
+public/panel-bg/*.jpg
+public/panel-bg/*.jpeg

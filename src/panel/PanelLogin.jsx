@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { loginWithDiscord, readLoginError } from '../system/api'
 import { Icon } from './icons'
 import AfterLogo from './AfterLogo'
+import PanelBackdrop from './backdrop/PanelBackdrop'
 
 /* =========================================
    CONNEXION AU PANEL
@@ -23,7 +24,7 @@ function PanelLogin({ status, onRetry, onSignOut }) {
 
   return (
     <div className="pn-root pn-login">
-      <div className="pn-backdrop" aria-hidden="true" />
+      <PanelBackdrop />
       <div className={`pn-login-card ${denied ? 'is-denied' : ''}`}>
         <span className="pn-brand-mark pn-brand-mark-lg" aria-hidden="true">
           <AfterLogo />
