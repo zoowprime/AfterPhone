@@ -114,3 +114,11 @@
   font: inherit;
   cursor: pointer;
 }
+
+/* ---------- Jeux : fond pendant le chargement ---------- */
+
+.ia-game-loading { background: #0b0520; }
+
+/* ---------- Jeux : fond pendant le chargement ---------- */
+
+.ia-game-loading { background: #0b0520; }

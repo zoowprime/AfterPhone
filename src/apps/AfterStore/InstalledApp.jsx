@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useState } from 'react'
 import './InstalledApp.css'
 import BuckmePro from '../BuckmePro/BuckmePro'
 import BuckmeImperial from '../BuckmeImperial/BuckmeImperial'
@@ -8,6 +8,10 @@ import {
   loadPro,
   verifyAccessCode as verifyBuckmeProCode,
 } from '../BuckmePro/buckmeProService'
+
+// Jeux : chargés seulement à l'ouverture (le téléphone démarre plus vite)
+const PiouPiou = lazy(() => import('../PiouPiou/PiouPiou'))
+const TourBancale = lazy(() => import('../TourBancale/TourBancale'))
 
 /* =========================================
    APP INSTALLÉE
@@ -32,6 +36,9 @@ const REAL_APPS = {
   },
   // Buck Me Imperial gère lui-même son ouverture et son code (style banque privée)
   buckmeimperial: { Screen: BuckmeImperial, standalone: true },
+  // Jeux (Piou Piou et Tour Bancale)
+  flappybird: { Screen: PiouPiou, standalone: true, game: true },
+  trickytower: { Screen: TourBancale, standalone: true, game: true },
 }
 
 const CODE_LENGTH = 6
@@ -160,6 +167,13 @@ function InstalledApp({ app, onStatusBarLight, onBack }) {
     return () => onStatusBarLight?.(false)
   }, [app.needsCode, onStatusBarLight])
 
+  if (real?.game) {
+    return (
+      <Suspense fallback={<div className="ia-app ia-game-loading" />}>
+        <real.Screen onBack={onBack} onStatusBarLight={onStatusBarLight} />
+      </Suspense>
+    )
+  }
   if (real?.standalone) return <real.Screen onBack={onBack} />
 
   if (real) {
