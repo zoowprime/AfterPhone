@@ -119,6 +119,14 @@ function Panel() {
     setPhoneOpen(true)
   }
 
+  // Téléphone remis à zéro par le staff (ou personnage supprimé) : le panel reste
+  // connecté, le téléphone se referme et sera revérifié à la prochaine ouverture
+  useEffect(() => {
+    if (!phoneLock) return
+    setPhoneOpen(false)
+    setPhoneLoaded(false)
+  }, [phoneLock])
+
   // Pas de défilement du panel derrière le téléphone
   useEffect(() => {
     document.body.classList.toggle('pn-phone-open', phoneOpen)
