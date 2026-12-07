@@ -14,6 +14,7 @@ export const ACTION_LABELS = {
   bank_debit: 'Retrait',
   pro_create: 'Buckme Pro créé',
   pro_code: 'Nouveau code Buckme Pro',
+  company_create: 'Entreprise créée',
   ban: 'Ban Discord',
   unban: 'Débannissement',
 }
@@ -25,6 +26,7 @@ export const ACTION_ICONS = {
   inventory_clear: 'trash',
   character_reset: 'idcard',
   phone_reset: 'phone',
+  company_create: 'briefcase',
   ban: 'gavel',
   unban: 'check',
 }

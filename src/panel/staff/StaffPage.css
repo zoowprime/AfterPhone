@@ -259,3 +259,95 @@
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   pointer-events: none;
 }
+
+/* ---------- Fiche joueur : catégories (onglets) ---------- */
+
+.pn-fiche-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 4px 0 14px;
+  padding: 5px;
+  border: 1px solid var(--pn-line);
+  border-radius: 16px;
+  background: rgba(10, 3, 14, 0.55);
+  flex-wrap: wrap;
+}
+.pn-fiche-tabs::-webkit-scrollbar { display: none; }
+
+.pn-fiche-tab {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 13px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: none;
+  color: var(--pn-muted);
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s, border-color 0.15s, box-shadow 0.15s;
+}
+.pn-fiche-tab:hover { color: var(--pn-text); background: rgba(214, 92, 255, 0.08); }
+.pn-fiche-tab.is-active {
+  color: var(--pn-text);
+  border-color: rgba(2, 219, 231, 0.55);
+  background: linear-gradient(180deg, rgba(214, 92, 255, 0.14), rgba(2, 219, 231, 0.12));
+  box-shadow: 0 6px 14px -8px rgba(2, 219, 231, 0.9), inset 0 0 10px rgba(2, 219, 231, 0.12);
+}
+.pn-fiche-tab em {
+  min-width: 20px;
+  padding: 1px 6px;
+  border-radius: 99px;
+  background: rgba(214, 92, 255, 0.22);
+  color: var(--pn-text);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 700;
+  text-align: center;
+}
+.pn-fiche-tab.is-alert::after {
+  content: '';
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ff4d6d;
+  box-shadow: 0 0 8px rgba(255, 77, 109, 0.9);
+}
+
+.pn-fiche-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  animation: pn-enter 0.22s ease both;
+}
+
+.pn-staff-buttons-top { margin-top: 14px; }
+
+/* Avertissement dans une confirmation (ex. entreprise fermée avec le perso) */
+.pn-staff-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 10px !important;
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 184, 107, 0.55);
+  border-radius: 12px;
+  background: rgba(255, 184, 107, 0.1);
+  color: #ffdcb4;
+  font-weight: 600;
+}
+.pn-staff-warning .pn-icon { flex: none; margin-top: 1px; }
+
+/* Mobile : une seule ligne qui défile */
+@media (max-width: 820px) {
+  .pn-fiche-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .pn-fiche-tab { padding: 8px 11px; font-size: 13px; }
+}

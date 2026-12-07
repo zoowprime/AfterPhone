@@ -249,6 +249,7 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
   const [error, setError] = useState('')
   const [dialog, setDialog] = useState(null)
   const [code, setCode] = useState(null)
+  const [tab, setTab] = useState('identity')
 
   const load = useCallback(() => {
     staffPlayer(playerId)
@@ -260,6 +261,7 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
   }, [playerId])
   useEffect(() => {
     setPlayer(null)
+    setTab('identity')
     load()
   }, [load])
 
@@ -282,6 +284,26 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
   const name = player.rpName || player.displayName || player.username || player.id
   const phone = player.phone
   const inv = player.inventory
+  const rpCompany = player.company
+  const hasDoc = (id) => inv.items.some((i) => i.itemId === id)
+
+  // Ce que le reset du personnage fera à son entreprise RP
+  const companyWarning = !rpCompany
+    ? ''
+    : rpCompany.role === 'boss'
+      ? ` Son entreprise « ${rpCompany.name} » sera aussi fermée (${rpCompany.employees} employé(s) libéré(s), stock perdu).`
+      : ` Il sera aussi retiré de l’entreprise « ${rpCompany.name} ».`
+
+  const tabs = [
+    { id: 'identity', label: 'Identité', icon: 'idcard' },
+    { id: 'phone', label: 'Téléphone', icon: 'phone' },
+    can.bank && { id: 'bank', label: 'Banque', icon: 'bank' },
+    { id: 'company', label: 'Entreprise', icon: 'briefcase' },
+    { id: 'inventory', label: 'Inventaire', icon: 'bag', count: inv.items.length },
+    can.ban && { id: 'sanctions', label: 'Sanctions', icon: 'gavel', alert: Boolean(player.ban) },
+    { id: 'history', label: 'Historique', icon: 'history', count: player.history.length },
+  ].filter(Boolean)
+  const current = tabs.some((t) => t.id === tab) ? tab : 'identity'
 
   return (
     <div className="pn-staff-fiche">
@@ -311,243 +333,350 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
         </div>
       )}
 
-      <div className="pn-staff-grid">
-        <Section
-          icon="idcard"
-          title="Personnage"
-          actions={
-            can.inventory &&
-            player.character && (
-              <button
-                type="button"
-                className="pn-mini is-danger"
-                onClick={() =>
-                  confirm({
-                    title: 'Réinitialiser le personnage',
-                    icon: 'idcard',
-                    tone: 'danger',
-                    confirmLabel: 'Réinitialiser',
-                    motif: 'required',
-                    text: `${player.character.fullName} sera supprimé avec sa carte d’identité et son permis. Le joueur pourra recréer un personnage. L’inventaire et le téléphone restent.`,
-                    action: 'character/reset',
-                  })
-                }
-              >
-                Réinitialiser
-              </button>
-            )
-          }
-        >
-          {player.character ? (
-            <dl className="pn-staff-facts">
-              <dt>Nom</dt>
-              <dd>{player.character.fullName}</dd>
-              <dt>Sexe · âge</dt>
-              <dd>
-                {player.character.sex} · {player.character.age} ans
-              </dd>
-              <dt>Nationalité</dt>
-              <dd>{player.character.nationality}</dd>
-              <dt>Né(e) à</dt>
-              <dd>{player.character.birthplace}</dd>
-              <dt>Créé le</dt>
-              <dd>{formatWhen(player.character.createdAt)}</dd>
-            </dl>
-          ) : (
-            <p className="pn-muted">Pas encore de personnage.</p>
-          )}
-        </Section>
+      {/* Catégories de la fiche */}
+      <nav className="pn-fiche-tabs" aria-label="Catégories de la fiche">
+        {tabs.map((t) => (
+          <button
+            key={t.id}
+            type="button"
+            className={`pn-fiche-tab ${current === t.id ? 'is-active' : ''} ${t.alert ? 'is-alert' : ''}`}
+            aria-current={current === t.id ? 'page' : undefined}
+            onClick={() => setTab(t.id)}
+          >
+            <Icon name={t.icon} size={18} />
+            <span>{t.label}</span>
+            {t.count > 0 && <em>{t.count}</em>}
+          </button>
+        ))}
+      </nav>
 
-        <Section
-          icon="phone"
-          title="Téléphone"
-          actions={
-            can.phone &&
-            phone && (
-              <button
-                type="button"
-                className="pn-mini is-danger"
-                onClick={() =>
-                  confirm({
-                    title: 'Réinitialiser le téléphone',
-                    icon: 'phone',
-                    tone: 'danger',
-                    confirmLabel: 'Réinitialiser',
-                    motif: 'required',
-                    text: `Comme /reset-telephone : numéro ${phone.number}, compte Buckme, soldes (${formatMoney(
-                      phone.currentBalance + phone.savingsBalance,
-                    )} perdus), historique et place dans l’entreprise sont effacés. Définitif.`,
-                    action: 'phone/reset',
-                  })
-                }
-              >
-                Réinitialiser
-              </button>
-            )
-          }
-        >
-          {phone ? (
-            <dl className="pn-staff-facts">
-              <dt>Numéro</dt>
-              <dd>{phone.number}</dd>
-              <dt>Compte</dt>
-              <dd>{spaced(phone.account)}</dd>
-              <dt>Buckme</dt>
-              <dd>{phone.buckmeUnlocked ? 'Ouvert' : 'Verrouillé'}</dd>
-              <dt>Courant</dt>
-              <dd>{formatMoney(phone.currentBalance)}</dd>
-              <dt>Épargne</dt>
-              <dd>
-                {formatMoney(phone.savingsBalance)} ({phone.savingsUnlocked ? 'ouverte' : 'verrouillée'})
-              </dd>
-              <dt>Liquide</dt>
-              <dd>{formatMoney(inv.cash * 100)}</dd>
-              <dt>Buckme Pro</dt>
-              <dd>
-                {player.buckmePro
-                  ? `${player.buckmePro.name} (${player.buckmePro.role === 'boss' ? 'patron' : 'membre'}) · ${formatMoney(player.buckmePro.balance)}`
-                  : 'Aucun'}
-              </dd>
-              <dt>Entreprise RP</dt>
-              <dd>{player.company ? `${player.company.name} (${player.company.role === 'boss' ? 'patron' : 'employé'})` : 'Aucune'}</dd>
-            </dl>
-          ) : (
-            <p className="pn-muted">Pas encore de téléphone (/telephone). Liquide : {formatMoney(inv.cash * 100)}</p>
-          )}
-        </Section>
-
-        {can.bank && phone && (
-          <Section icon="bank" title="Banque">
-            <div className="pn-staff-buttons">
-              <button
-                type="button"
-                className="pn-mini"
-                onClick={() =>
-                  confirm({
-                    title: phone.buckmeUnlocked ? 'Verrouiller Buckme' : 'Ouvrir Buckme',
-                    icon: 'bank',
-                    tone: phone.buckmeUnlocked ? 'danger' : '',
-                    confirmLabel: phone.buckmeUnlocked ? 'Verrouiller' : 'Ouvrir',
-                    text: phone.buckmeUnlocked
-                      ? `${name} ne pourra plus utiliser Buckme jusqu’à réouverture.`
-                      : `${name} verra apparaître Buckme sur son téléphone.`,
-                    action: 'bank/buckme',
-                    body: { open: !phone.buckmeUnlocked },
-                  })
-                }
-              >
-                {phone.buckmeUnlocked ? 'Verrouiller Buckme' : 'Ouvrir Buckme'}
-              </button>
-              <button
-                type="button"
-                className="pn-mini"
-                disabled={!phone.buckmeUnlocked && !phone.savingsUnlocked}
-                onClick={() =>
-                  confirm({
-                    title: phone.savingsUnlocked ? 'Verrouiller l’épargne' : 'Ouvrir l’épargne',
-                    icon: 'bank',
-                    confirmLabel: phone.savingsUnlocked ? 'Verrouiller' : 'Ouvrir',
-                    text: phone.savingsUnlocked ? 'L’épargne sera verrouillée.' : 'Le joueur pourra mettre de l’argent de côté.',
-                    action: 'bank/savings',
-                    body: { open: !phone.savingsUnlocked },
-                  })
-                }
-              >
-                {phone.savingsUnlocked ? 'Verrouiller l’épargne' : 'Ouvrir l’épargne'}
-              </button>
-              <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'money', credit: true })}>
-                <Icon name="plus" size={16} /> Déposer
-              </button>
-              <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'money', credit: false })}>
-                <Icon name="minus" size={16} /> Retirer
-              </button>
-              {!player.buckmePro && (
-                <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'pro' })}>
-                  Créer un Buckme Pro
-                </button>
-              )}
-              {player.buckmePro?.role === 'boss' && (
-                <button
-                  type="button"
-                  className="pn-mini"
-                  onClick={() =>
-                    confirm({
-                      title: 'Nouveau code Buckme Pro',
-                      icon: 'lock',
-                      confirmLabel: 'Générer',
-                      text: `Un nouveau code pour ${player.buckmePro.name} sera envoyé en MP au patron. L’ancien ne marchera plus.`,
-                      action: 'bank/pro-code',
-                    })
-                  }
-                >
-                  Nouveau code Pro
-                </button>
-              )}
-            </div>
-          </Section>
-        )}
-
-        <Section
-          icon="bag"
-          title={`Inventaire · ${formatKg(inv.weight)} / ${formatKg(inv.maxWeight)} · ${inv.slots}/${inv.maxSlots} cases`}
-          actions={
-            can.inventory && (
-              <>
-                <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'give' })}>
-                  <Icon name="plus" size={16} /> Donner
-                </button>
+      <div className="pn-fiche-panel" key={current}>
+        {current === 'identity' && (
+          <Section
+            icon="idcard"
+            title="Personnage"
+            actions={
+              can.inventory &&
+              player.character && (
                 <button
                   type="button"
                   className="pn-mini is-danger"
-                  disabled={inv.items.every((i) => i.document)}
                   onClick={() =>
                     confirm({
-                      title: 'Vider l’inventaire',
-                      icon: 'trash',
+                      title: 'Réinitialiser le personnage',
+                      icon: 'idcard',
                       tone: 'danger',
-                      confirmLabel: 'Tout vider',
+                      confirmLabel: 'Réinitialiser',
                       motif: 'required',
-                      text: 'Tout est retiré sauf les papiers (carte d’identité, permis). Les objets jetés disparaissent aussi.',
-                      action: 'inventory/clear',
+                      text: `${player.character.fullName} sera supprimé avec sa carte d’identité et son permis. Le joueur pourra recréer un personnage. L’inventaire et le téléphone restent.`,
+                      warning: companyWarning.trim(),
+                      action: 'character/reset',
                     })
                   }
                 >
-                  Vider
+                  Réinitialiser
                 </button>
-              </>
-            )
-          }
-        >
-          {inv.items.length === 0 ? (
-            <p className="pn-muted">Inventaire vide.</p>
-          ) : (
-            <ul className="pn-staff-items">
-              {inv.items.map((item) => (
-                <li key={item.id}>
-                  <ItemThumb item={item} />
-                  <span className="pn-player-names">
-                    <strong>{item.name}</strong>
-                    <small>
-                      {item.cash ? formatMoney(item.quantity * 100) : `x${formatCount(item.quantity)}`} · {formatKg(item.weight)}
-                    </small>
-                  </span>
-                  {can.inventory && !item.document && (
+              )
+            }
+          >
+            {player.character ? (
+              <dl className="pn-staff-facts">
+                <dt>Nom</dt>
+                <dd>{player.character.fullName}</dd>
+                <dt>Sexe · âge</dt>
+                <dd>
+                  {player.character.sex} · {player.character.age} ans
+                </dd>
+                <dt>Nationalité</dt>
+                <dd>{player.character.nationality}</dd>
+                <dt>Né(e) à</dt>
+                <dd>{player.character.birthplace}</dd>
+                <dt>Créé le</dt>
+                <dd>{formatWhen(player.character.createdAt)}</dd>
+                <dt>Papiers</dt>
+                <dd>
+                  {hasDoc('carte_identite') ? 'Carte d’identité' : 'Pas de carte'} · {hasDoc('permis') ? 'Permis' : 'Pas de permis'}
+                </dd>
+              </dl>
+            ) : (
+              <p className="pn-muted">Pas encore de personnage.</p>
+            )}
+          </Section>
+        )}
+
+        {current === 'phone' && (
+          <Section
+            icon="phone"
+            title="Téléphone"
+            actions={
+              can.phone &&
+              phone && (
+                <button
+                  type="button"
+                  className="pn-mini is-danger"
+                  onClick={() =>
+                    confirm({
+                      title: 'Réinitialiser le téléphone',
+                      icon: 'phone',
+                      tone: 'danger',
+                      confirmLabel: 'Réinitialiser',
+                      motif: 'required',
+                      text: `Comme /reset-telephone : numéro ${phone.number}, compte Buckme, soldes (${formatMoney(
+                        phone.currentBalance + phone.savingsBalance,
+                      )} perdus), historique et place dans le Buckme Pro sont effacés. Définitif. Le joueur reste connecté au panel et refera /telephone.`,
+                      action: 'phone/reset',
+                    })
+                  }
+                >
+                  Réinitialiser
+                </button>
+              )
+            }
+          >
+            {phone ? (
+              <dl className="pn-staff-facts">
+                <dt>Numéro</dt>
+                <dd>{phone.number}</dd>
+                <dt>Titulaire</dt>
+                <dd>{phone.holder}</dd>
+                <dt>Activé le</dt>
+                <dd>{formatWhen(phone.createdAt)}</dd>
+              </dl>
+            ) : (
+              <p className="pn-muted">Pas encore de téléphone (/telephone).</p>
+            )}
+          </Section>
+        )}
+
+        {current === 'bank' && (
+          <>
+            <Section icon="bank" title="Comptes">
+              {phone ? (
+                <>
+                  <dl className="pn-staff-facts">
+                    <dt>Compte</dt>
+                    <dd>{spaced(phone.account)}</dd>
+                    <dt>Buckme</dt>
+                    <dd>{phone.buckmeUnlocked ? 'Ouvert' : 'Verrouillé'}</dd>
+                    <dt>Courant</dt>
+                    <dd>{formatMoney(phone.currentBalance)}</dd>
+                    <dt>Épargne</dt>
+                    <dd>
+                      {formatMoney(phone.savingsBalance)} ({phone.savingsUnlocked ? 'ouverte' : 'verrouillée'})
+                    </dd>
+                    <dt>Liquide</dt>
+                    <dd>{formatMoney(inv.cash * 100)}</dd>
+                  </dl>
+                  <div className="pn-staff-buttons pn-staff-buttons-top">
                     <button
                       type="button"
-                      className="pn-mini is-danger"
-                      onClick={() => setDialog({ kind: 'remove', item })}
-                      aria-label={`Retirer ${item.name}`}
+                      className="pn-mini"
+                      onClick={() =>
+                        confirm({
+                          title: phone.buckmeUnlocked ? 'Verrouiller Buckme' : 'Ouvrir Buckme',
+                          icon: 'bank',
+                          tone: phone.buckmeUnlocked ? 'danger' : '',
+                          confirmLabel: phone.buckmeUnlocked ? 'Verrouiller' : 'Ouvrir',
+                          text: phone.buckmeUnlocked
+                            ? `${name} ne pourra plus utiliser Buckme jusqu’à réouverture.`
+                            : `${name} verra apparaître Buckme sur son téléphone.`,
+                          action: 'bank/buckme',
+                          body: { open: !phone.buckmeUnlocked },
+                        })
+                      }
                     >
-                      <Icon name="minus" size={16} />
+                      {phone.buckmeUnlocked ? 'Verrouiller Buckme' : 'Ouvrir Buckme'}
                     </button>
-                  )}
-                </li>
-              ))}
-            </ul>
-          )}
-        </Section>
+                    <button
+                      type="button"
+                      className="pn-mini"
+                      disabled={!phone.buckmeUnlocked && !phone.savingsUnlocked}
+                      onClick={() =>
+                        confirm({
+                          title: phone.savingsUnlocked ? 'Verrouiller l’épargne' : 'Ouvrir l’épargne',
+                          icon: 'bank',
+                          confirmLabel: phone.savingsUnlocked ? 'Verrouiller' : 'Ouvrir',
+                          text: phone.savingsUnlocked ? 'L’épargne sera verrouillée.' : 'Le joueur pourra mettre de l’argent de côté.',
+                          action: 'bank/savings',
+                          body: { open: !phone.savingsUnlocked },
+                        })
+                      }
+                    >
+                      {phone.savingsUnlocked ? 'Verrouiller l’épargne' : 'Ouvrir l’épargne'}
+                    </button>
+                    <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'money', credit: true })}>
+                      <Icon name="plus" size={16} /> Déposer
+                    </button>
+                    <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'money', credit: false })}>
+                      <Icon name="minus" size={16} /> Retirer
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <p className="pn-muted">Pas de compte : le joueur n’a pas encore de téléphone. Liquide : {formatMoney(inv.cash * 100)}</p>
+              )}
+            </Section>
 
-        {can.ban && (
+            {phone && (
+              <Section
+                icon="briefcase"
+                title="Buckme Pro"
+                actions={
+                  <>
+                    {!player.buckmePro && (
+                      <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'pro' })}>
+                        <Icon name="plus" size={16} /> Créer
+                      </button>
+                    )}
+                    {player.buckmePro?.role === 'boss' && (
+                      <button
+                        type="button"
+                        className="pn-mini"
+                        onClick={() =>
+                          confirm({
+                            title: 'Nouveau code Buckme Pro',
+                            icon: 'lock',
+                            confirmLabel: 'Générer',
+                            text: `Un nouveau code pour ${player.buckmePro.name} sera envoyé en MP au patron. L’ancien ne marchera plus.`,
+                            action: 'bank/pro-code',
+                          })
+                        }
+                      >
+                        Nouveau code
+                      </button>
+                    )}
+                  </>
+                }
+              >
+                {player.buckmePro ? (
+                  <dl className="pn-staff-facts">
+                    <dt>Nom</dt>
+                    <dd>{player.buckmePro.name}</dd>
+                    <dt>Rôle</dt>
+                    <dd>{player.buckmePro.role === 'boss' ? 'Patron' : 'Membre'}</dd>
+                    <dt>Compte</dt>
+                    <dd>{spaced(player.buckmePro.account)}</dd>
+                    <dt>Solde</dt>
+                    <dd>{formatMoney(player.buckmePro.balance)}</dd>
+                  </dl>
+                ) : (
+                  <p className="pn-muted">Aucun compte Buckme Pro.</p>
+                )}
+              </Section>
+            )}
+          </>
+        )}
+
+        {current === 'company' && (
+          <Section
+            icon="briefcase"
+            title="Entreprise RP"
+            actions={
+              can.company &&
+              !rpCompany && (
+                <button
+                  type="button"
+                  className="pn-mini"
+                  disabled={!player.character}
+                  title={player.character ? undefined : 'Le joueur doit d’abord créer son personnage'}
+                  onClick={() => setDialog({ kind: 'company' })}
+                >
+                  <Icon name="plus" size={16} /> Créer une entreprise
+                </button>
+              )
+            }
+          >
+            {rpCompany ? (
+              <dl className="pn-staff-facts">
+                <dt>Nom</dt>
+                <dd>
+                  {rpCompany.name} <span className="pn-muted">#{rpCompany.id}</span>
+                </dd>
+                <dt>Rôle</dt>
+                <dd>{rpCompany.role === 'boss' ? 'Patron' : 'Employé'}</dd>
+                <dt>Employés</dt>
+                <dd>{rpCompany.employees}</dd>
+                {rpCompany.createdAt && (
+                  <>
+                    <dt>Créée le</dt>
+                    <dd>{formatWhen(rpCompany.createdAt)}</dd>
+                  </>
+                )}
+              </dl>
+            ) : (
+              <p className="pn-muted">
+                {player.character ? 'Ce joueur ne fait partie d’aucune entreprise.' : 'Pas de personnage : pas d’entreprise possible.'}
+              </p>
+            )}
+            <p className="pn-muted pn-staff-hint">
+              Équipe, stockage et fermeture : /entreprise et /mon-entreprise sur Discord.
+            </p>
+          </Section>
+        )}
+
+        {current === 'inventory' && (
+          <Section
+            icon="bag"
+            title={`Inventaire · ${formatKg(inv.weight)} / ${formatKg(inv.maxWeight)} · ${inv.slots}/${inv.maxSlots} cases`}
+            actions={
+              can.inventory && (
+                <>
+                  <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'give' })}>
+                    <Icon name="plus" size={16} /> Donner
+                  </button>
+                  <button
+                    type="button"
+                    className="pn-mini is-danger"
+                    disabled={inv.items.every((i) => i.document)}
+                    onClick={() =>
+                      confirm({
+                        title: 'Vider l’inventaire',
+                        icon: 'trash',
+                        tone: 'danger',
+                        confirmLabel: 'Tout vider',
+                        motif: 'required',
+                        text: 'Tout est retiré sauf les papiers (carte d’identité, permis). Les objets jetés disparaissent aussi.',
+                        action: 'inventory/clear',
+                      })
+                    }
+                  >
+                    Vider
+                  </button>
+                </>
+              )
+            }
+          >
+            {inv.items.length === 0 ? (
+              <p className="pn-muted">Inventaire vide.</p>
+            ) : (
+              <ul className="pn-staff-items">
+                {inv.items.map((item) => (
+                  <li key={item.id}>
+                    <ItemThumb item={item} />
+                    <span className="pn-player-names">
+                      <strong>{item.name}</strong>
+                      <small>
+                        {item.cash ? formatMoney(item.quantity * 100) : `x${formatCount(item.quantity)}`} · {formatKg(item.weight)}
+                      </small>
+                    </span>
+                    {can.inventory && !item.document && (
+                      <button
+                        type="button"
+                        className="pn-mini is-danger"
+                        onClick={() => setDialog({ kind: 'remove', item })}
+                        aria-label={`Retirer ${item.name}`}
+                      >
+                        <Icon name="minus" size={16} />
+                      </button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </Section>
+        )}
+
+        {current === 'sanctions' && (
           <Section icon="gavel" title="Ban Discord">
             {player.ban ? (
               <button
@@ -575,9 +704,11 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
           </Section>
         )}
 
-        <Section icon="history" title="Historique staff">
-          <StaffHistory actions={player.history} showTarget={false} />
-        </Section>
+        {current === 'history' && (
+          <Section icon="history" title="Historique staff">
+            <StaffHistory actions={player.history} showTarget={false} />
+          </Section>
+        )}
       </div>
 
       {/* ---------- Fenêtres ---------- */}
@@ -595,6 +726,12 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
             Joueur : <strong>{name}</strong>
           </p>
           <p className="pn-muted">{dialog.text}</p>
+          {dialog.warning && (
+            <p className="pn-staff-warning">
+              <Icon name="warning" size={18} />
+              <span>{dialog.warning}</span>
+            </p>
+          )}
         </ConfirmDialog>
       )}
       {dialog?.kind === 'give' && <GiveItemDialog player={player} onRun={run} onClose={() => setDialog(null)} />}
@@ -605,6 +742,7 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
         <MoneyDialog credit={dialog.credit} player={player} onRun={run} onClose={() => setDialog(null)} />
       )}
       {dialog?.kind === 'pro' && <ProDialog name={name} onRun={run} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'company' && <CompanyDialog name={name} onRun={run} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'ban' && <BanDialog player={player} onRun={run} onClose={() => setDialog(null)} />}
       {code && (
         <Dialog
@@ -670,6 +808,33 @@ function ProDialog({ name, onRun, onClose }) {
     >
       <p>
         <strong>{name}</strong> en sera le patron. Le code d’accès lui est envoyé en MP.
+      </p>
+    </ConfirmDialog>
+  )
+}
+
+/* ---------- Créer une entreprise RP (comme /entreprise creer) ---------- */
+function CompanyDialog({ name, onRun, onClose }) {
+  const [company, setCompany] = useState('')
+  return (
+    <ConfirmDialog
+      title="Créer une entreprise"
+      icon="briefcase"
+      confirmLabel="Créer"
+      onClose={onClose}
+      onConfirm={() => {
+        if (company.trim().length < 2) throw new Error('Indique le nom de l’entreprise (2 caractères minimum).')
+        return onRun('company/create', { name: company.trim() })
+      }}
+      extra={
+        <label className="pn-input-wrap">
+          <span className="pn-input-label">Nom de l’entreprise</span>
+          <input className="pn-input" maxLength={40} value={company} onChange={(e) => setCompany(e.target.value)} autoFocus />
+        </label>
+      }
+    >
+      <p>
+        <strong>{name}</strong> en sera le patron : stockage de 4 t, recrutement et gestion avec /mon-entreprise. Il est prévenu en MP.
       </p>
     </ConfirmDialog>
   )
