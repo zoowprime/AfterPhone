@@ -12,6 +12,7 @@ import InventoryPage from './pages/InventoryPage'
 import SoonPage from './pages/SoonPage'
 import StaffPage from './staff/StaffPage'
 import JobsPage from './jobs/JobsPage'
+import ActionsPage from './actions/ActionsPage'
 import ShownDocuments from './viewer/ShownDocuments'
 import './Panel.css'
 import AfterLogo from './AfterLogo'
@@ -214,7 +215,8 @@ function Panel() {
           {page === 'character' && <CharacterPage me={me} onCreated={setMe} onOpen={goTo} />}
           {page === 'staff' && me.staff && <StaffPage staff={me.staff} />}
           {page === 'jobs' && <JobsPage key={me.company?.id || 'none'} bankAccess={me.bank} />}
-          {current && !['home', 'inventory', 'staff', 'jobs'].includes(page) && <SoonPage page={current} />}
+          {page === 'actions' && <ActionsPage onCashChange={refresh} />}
+          {current && !['home', 'inventory', 'staff', 'jobs', 'actions'].includes(page) && <SoonPage page={current} />}
         </PanelErrorBoundary>
       </main>
 

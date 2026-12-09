@@ -1,0 +1,207 @@
+/* =========================================
+   ACTIONS → ATM BUCKME
+   Écran de distributeur : bandeau clair en haut et en bas,
+   fond violet Buckme (rouge pour Pro, or pour Imperial)
+   ========================================= */
+
+.pn-atm {
+  --atm-bg: #6a2bb8;
+  --atm-bg-2: #8a3fe0;
+  --atm-ink: #5a1fa3;
+  --atm-bar: #f3efe9;
+  --atm-btn: #f4efe8;
+  max-width: 760px;
+  margin: 0 auto;
+}
+.pn-atm.is-pro { --atm-bg: #8e1222; --atm-bg-2: #c0182b; --atm-ink: #8e1222; }
+.pn-atm.is-imperial { --atm-bg: #4b3a17; --atm-bg-2: #8a6d2e; --atm-ink: #5c4718; --atm-bar: #f6efdf; }
+
+/* Cadre du distributeur */
+.pn-atm-bezel {
+  padding: 18px;
+  border-radius: 26px;
+  background: linear-gradient(160deg, #2b2a2c, #121113 70%);
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.08), 0 20px 50px rgba(0, 0, 0, 0.6);
+}
+.pn-atm-screen {
+  display: flex;
+  flex-direction: column;
+  min-height: 460px;
+  overflow: hidden;
+  border: 3px solid #0b0a0c;
+  border-radius: 10px;
+  background: var(--atm-bar);
+  box-shadow: 0 0 30px rgba(138, 63, 224, 0.25);
+}
+
+.pn-atm-head {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 18px;
+  color: var(--atm-ink);
+}
+.pn-atm-head img { width: 26px; height: 26px; object-fit: contain; }
+.pn-atm-head strong { font-size: 17px; text-align: center; }
+.pn-atm-head span { font-weight: 800; font-size: 16px; text-align: right; font-variant-numeric: tabular-nums; }
+
+.pn-atm-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 24px 18px;
+  color: #f4ecff;
+  /* Motif discret de petits « b » comme sur l'écran de la vidéo */
+  background:
+    radial-gradient(circle at 50% 40%, var(--atm-bg-2), var(--atm-bg) 75%);
+  position: relative;
+}
+.pn-atm-body::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.07;
+  background-image: radial-gradient(circle, #fff 1.2px, transparent 1.6px);
+  background-size: 26px 26px;
+  pointer-events: none;
+}
+.pn-atm-body > * { position: relative; }
+
+.pn-atm-foot {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  padding: 12px 18px;
+}
+
+.pn-atm-lead { margin: 0; font-size: 15px; text-align: center; opacity: 0.92; }
+.pn-atm-sub { margin: -4px 0 4px; font-size: 13.5px; opacity: 0.85; }
+.pn-atm-note { margin: 4px 0 0; font-size: 12.5px; text-align: center; opacity: 0.75; }
+.pn-atm-msg {
+  margin: 0;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: rgba(126, 226, 168, 0.18);
+  color: #d8ffe8;
+  font-size: 13.5px;
+  text-align: center;
+}
+.pn-atm-msg.is-error { background: rgba(255, 77, 109, 0.22); color: #ffd6df; }
+
+/* Boutons crème au texte violet */
+.pn-atm-btn {
+  min-width: 220px;
+  padding: 10px 18px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: var(--atm-btn);
+  color: var(--atm-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.12s, transform 0.12s;
+}
+.pn-atm-btn:hover:not(:disabled) { border-color: var(--atm-ink); box-shadow: 0 0 0 2px var(--atm-btn); }
+.pn-atm-btn:active:not(:disabled) { transform: translateY(1px); }
+.pn-atm-btn:disabled { opacity: 0.5; cursor: default; }
+.pn-atm-btn.is-solid { min-width: 180px; background: var(--atm-bg); color: #f4ecff; }
+.pn-atm-btn.is-solid:hover:not(:disabled) { box-shadow: 0 0 0 2px var(--atm-bar), 0 0 0 4px var(--atm-bg); }
+.pn-atm-menu { display: flex; flex-direction: column; gap: 10px; }
+
+/* Listes : comptes et transactions */
+.pn-atm-list { display: flex; flex-direction: column; gap: 8px; width: min(560px, 100%); }
+.pn-atm-list.is-scroll { max-height: 320px; overflow-y: auto; padding-right: 4px; }
+.pn-atm-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 14px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: var(--atm-btn);
+  color: #4a4250;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pn-atm-row.is-static { cursor: default; }
+.pn-atm-row:not(.is-static):hover { border-color: var(--atm-ink); }
+.pn-atm-row > span { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+.pn-atm-row strong { overflow: hidden; color: var(--atm-ink); text-overflow: ellipsis; white-space: nowrap; }
+.pn-atm-row small { color: #7c7383; font-size: 12px; }
+.pn-atm-row b { flex: none; color: #2c2530; font-variant-numeric: tabular-nums; }
+.pn-atm-row b.is-minus { color: #b0213a; }
+.pn-atm-row b.is-plus { color: #1d8a4f; }
+
+/* Code */
+.pn-atm-dots { display: flex; gap: 14px; }
+.pn-atm-dots span { width: 16px; height: 16px; border: 2px solid #f4ecff; border-radius: 50%; }
+.pn-atm-dots span.is-on { background: #f4ecff; box-shadow: 0 0 10px rgba(255, 255, 255, 0.7); }
+.pn-atm-keypad { display: grid; grid-template-columns: repeat(3, 64px); gap: 8px; }
+.pn-atm-key {
+  display: grid;
+  place-items: center;
+  height: 48px;
+  border: 0;
+  border-radius: 6px;
+  background: var(--atm-btn);
+  color: var(--atm-ink);
+  font: inherit;
+  font-size: 19px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.pn-atm-key:hover:not(:disabled) { box-shadow: 0 0 0 2px var(--atm-ink) inset; }
+.pn-atm-key:disabled { opacity: 0.5; cursor: default; }
+.pn-atm-key.is-clear { background: #f6d9df; color: #b0213a; }
+.pn-atm-key.is-ok { background: #d9f5e5; color: #1d8a4f; }
+
+/* Montant */
+.pn-atm-amount {
+  width: 230px;
+  overflow: hidden;
+  border: 2px solid var(--atm-btn);
+  border-radius: 8px;
+  background: var(--atm-btn);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.18);
+}
+.pn-atm-amount label { display: flex; justify-content: center; align-items: baseline; gap: 6px; padding: 10px 10px 4px; color: var(--atm-ink); }
+.pn-atm-amount input {
+  width: 130px;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--atm-ink);
+  font: inherit;
+  font-size: 28px;
+  font-weight: 800;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.pn-atm-amount label span { font-size: 26px; font-weight: 800; }
+.pn-atm-amount > div { display: flex; justify-content: space-between; border-top: 1px solid rgba(90, 31, 163, 0.25); }
+.pn-atm-amount > div button {
+  display: grid;
+  place-items: center;
+  width: 50%;
+  padding: 6px;
+  border: 0;
+  background: none;
+  color: var(--atm-ink);
+  cursor: pointer;
+}
+.pn-atm-amount > div button:hover { background: rgba(90, 31, 163, 0.08); }
+
+@media (max-width: 620px) {
+  .pn-atm-bezel { padding: 10px; }
+  .pn-atm-btn { min-width: 0; width: 100%; }
+  .pn-atm-foot .pn-atm-btn { width: auto; flex: 1; }
+  .pn-atm-menu { width: 100%; }
+}
+
+/* Icônes de l'écran : couleur unie (pas le dégradé du panel) */
+.pn-atm .pn-icon { stroke: currentColor; }

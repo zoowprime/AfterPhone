@@ -27,7 +27,14 @@ async function panelFetch(path, { method = 'GET', body } = {}) {
   }
   if (!response.ok) {
     const fallback = response.status === 413 ? 'Photo trop lourde.' : 'Erreur du serveur, réessaie.'
-    throw Object.assign(new Error(data.error || fallback), { status: response.status, code: data.code })
+    throw Object.assign(new Error(data.error || fallback), {
+      status: response.status,
+      code: data.code,
+      // ATM : session expirée, essais restants, blocage
+      expired: Boolean(data.expired),
+      left: data.left,
+      lockedMinutes: data.lockedMinutes,
+    })
   }
   return data
 }
@@ -160,3 +167,10 @@ export const jobsBankOpen = (open) => panelFetch('/jobs/bank/open', { method: 'P
 export const jobsApply = (body) => panelFetch('/jobs/apply', { method: 'POST', body })
 export const jobsWithdrawApplication = (id) => panelFetch(`/jobs/applications/${id}/withdraw`, { method: 'POST', body: {} })
 export const jobsDecide = (id, body) => panelFetch(`/jobs/applications/${id}/decide`, { method: 'POST', body })
+
+/* ---------- Actions → ATM Buckme (mêmes règles que /atm) ---------- */
+export const atmState = () => panelFetch('/atm')
+export const atmUnlock = (pin) => panelFetch('/atm/unlock', { method: 'POST', body: { pin } })
+export const atmTransactions = (session, account) => panelFetch(`/atm/${session}/transactions?account=${encodeURIComponent(account)}`)
+export const atmMove = (session, body) => panelFetch(`/atm/${session}/move`, { method: 'POST', body })
+export const atmLogout = (session) => panelFetch(`/atm/${session}/logout`, { method: 'POST', body: {} })
