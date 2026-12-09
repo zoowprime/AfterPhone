@@ -304,3 +304,16 @@
 .pn-ph-theft label { display: grid; grid-template-columns: 1fr 80px 40px; align-items: center; gap: 8px; font-size: 14px; }
 .pn-ph-theft .pn-input { padding: 6px 8px; }
 .pn-ph-theft small { color: var(--pn-muted); }
+
+/* Faim / soif du patient (pointage « En session ») */
+.pn-pt-condition {
+  display: inline-block;
+  margin: 8px 0 0;
+  padding: 5px 10px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  background: rgba(255, 184, 107, 0.12);
+  color: #ffd6a3;
+}
+.pn-pt-condition.is-weak { background: rgba(255, 77, 109, 0.14); color: #ffb3c1; }

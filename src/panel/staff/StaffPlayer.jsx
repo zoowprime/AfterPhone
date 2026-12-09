@@ -398,6 +398,17 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
                 <dd>
                   {hasDoc('carte_identite') ? 'Carte d’identité' : 'Pas de carte'} · {hasDoc('permis') ? 'Permis' : 'Pas de permis'}
                 </dd>
+                {player.session && (
+                  <>
+                    <dt>En jeu</dt>
+                    <dd>{player.session.active ? `Oui, depuis ${formatWhen(player.session.since)}` : 'Non'}</dd>
+                    <dt>Faim · soif</dt>
+                    <dd>
+                      {player.session.needs.hunger} % · {player.session.needs.thirst} %
+                      {player.session.needs.weakened ? ' (affaibli)' : ''}
+                    </dd>
+                  </>
+                )}
               </dl>
             ) : (
               <p className="pn-muted">Pas encore de personnage.</p>

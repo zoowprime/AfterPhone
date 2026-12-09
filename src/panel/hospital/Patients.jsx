@@ -364,6 +364,12 @@ function PatientFile({ companyId, fileId, me, meta, onBack, onToast }) {
             {file.arrivalLabel} · {file.circumstance}
             {file.triageLabel ? ` · triage ${file.triageLabel.toLowerCase()}` : ''}
           </p>
+          {/* Faim et soif du patient (pointage « En session ») : affaibli à 0 % */}
+          {file.condition && (file.condition.weakened || file.condition.low) && (
+            <p className={`pn-pt-condition ${file.condition.weakened ? 'is-weak' : ''}`}>
+              {file.condition.label} · faim {file.condition.hunger} %, soif {file.condition.thirst} %
+            </p>
+          )}
         </div>
         <div className="pn-pt-head-state">
           <span className="pn-pt-state">{open ? file.stateLabel : file.statusLabel}</span>

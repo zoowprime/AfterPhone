@@ -1,6 +1,7 @@
 import { formatMoney } from '../../apps/Buckme/buckmeService'
 import { Icon } from '../icons'
 import { PAGES } from '../panelPages'
+import { SessionCard } from '../session/Session'
 import './HomePage.css'
 
 /* =========================================
@@ -9,7 +10,7 @@ import './HomePage.css'
 
 const ROLE_LABELS = { boss: 'Patron', employee: 'Employé' }
 
-function HomePage({ me, onOpen, onPhone, phoneLock }) {
+function HomePage({ me, onOpen, onPhone, phoneLock, session }) {
   const character = me.character
   const firstName = character?.firstName || ''
 
@@ -55,6 +56,15 @@ function HomePage({ me, onOpen, onPhone, phoneLock }) {
           </p>
         )}
       </header>
+
+      {/* Pointage « En session » : le RP ne s'ouvre qu'en jeu */}
+      <SessionCard
+        session={session.state}
+        hasCharacter={Boolean(character)}
+        onStart={session.start}
+        onStop={session.stop}
+        busy={session.busy}
+      />
 
       {!character && (
         <button type="button" className="pn-create-cta" onClick={() => onOpen('character')}>
@@ -103,6 +113,7 @@ function HomePage({ me, onOpen, onPhone, phoneLock }) {
             <span>
               {phoneLock === 'character' && 'Verrouillé : crée d’abord ton personnage.'}
               {phoneLock === 'telephone' && 'En cours d’activation : recharge la page.'}
+              {phoneLock === 'session' && 'Verrouillé : clique sur « Je suis en jeu ».'}
               {!phoneLock && 'Messages, appels, Snapmatic et tes apps.'}
             </span>
           </span>

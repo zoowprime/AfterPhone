@@ -16,6 +16,7 @@ import {
   useItem,
 } from '../panelApi'
 import FloatingViewer from '../viewer/FloatingViewer'
+import { NeedsGauges } from '../session/Session'
 import './InventoryPage.css'
 
 /* =========================================
@@ -203,6 +204,16 @@ function ItemViewer({ item, onClose, onAction, acting }) {
           {formatKg(item.weight)}
           {!item.cash && item.quantity > 1 && item.unitWeight != null && <small> ({formatKg(item.unitWeight)} l’unité)</small>}
         </li>
+        {item.hunger > 0 && (
+          <li>
+            <Icon name="food" size={16} />+{item.hunger} % de faim
+          </li>
+        )}
+        {item.thirst > 0 && (
+          <li>
+            <Icon name="drop" size={16} />+{item.thirst} % de soif
+          </li>
+        )}
       </ul>
       <p className="pn-viewer-desc">{item.description}</p>
 
@@ -244,18 +255,24 @@ function minutesLeft(expiresAt, now) {
   return min <= 1 ? 'moins d’une minute' : `${min} min`
 }
 
-function InventoryPage() {
+function InventoryPage({ session, onNeeds }) {
   const [selected, setSelected] = useState(null)
   const closeViewer = useCallback(() => setSelected(null), [])
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(true)
 
+  // Faim / soif à jour dans tout le panel (accueil compris)
+  const onNeedsRef = useRef(onNeeds)
+  useEffect(() => {
+    onNeedsRef.current = onNeeds
+  })
   const load = useCallback(() => {
     loadPanelInventory()
       .then((next) => {
         setData(next)
         setError('')
+        if (next.needs) onNeedsRef.current?.(next.needs)
       })
       .catch((e) => setError(e.message))
       .finally(() => setBusy(false))
@@ -283,6 +300,7 @@ function InventoryPage() {
     setDialog(null)
     setSelected(null)
     if (result.inventory) setData(result.inventory)
+    if (result.inventory?.needs) onNeeds?.(result.inventory.needs)
     showToast(result.message)
   }
 
@@ -347,6 +365,9 @@ function InventoryPage() {
 
       {data && (
         <>
+          <div className="pn-inv-needs">
+            <NeedsGauges session={session} />
+          </div>
           <div className="pn-inv-stats">
             <div className="pn-stat pn-stat-weight">
               <span className="pn-stat-label">

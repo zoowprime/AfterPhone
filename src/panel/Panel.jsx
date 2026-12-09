@@ -3,7 +3,8 @@ import App from '../App'
 import { checkSession, logout, onAuthChange } from '../system/api'
 import CharacterPage from './character/CharacterPage'
 import { Icon } from './icons'
-import { loadPanelMe } from './panelApi'
+import { confirmSession, loadPanelMe, loadSession, startSession, stopSession } from './panelApi'
+import { SessionLock, StillThere } from './session/Session'
 import PanelErrorBoundary from './PanelErrorBoundary'
 import PanelLogin from './PanelLogin'
 import { PAGES } from './panelPages'
@@ -28,12 +29,18 @@ import MusicControl from './music/MusicControl'
      verrouillé tant que le personnage n'est pas créé (le numéro est attribué
      automatiquement à la création du personnage). Une fois ouvert, il reste
      chargé quand on le ferme (on retrouve l'app où on l'avait laissée).
+   - Pointage « En session » : hors session, le RP (inventaire, téléphone,
+     Métiers, Actions) est verrouillé, ici ET côté serveur (rpGate.js du bot).
    ========================================= */
 
 const PHONE_LOCK = {
   character: 'Crée ton personnage pour débloquer ton téléphone.',
   telephone: 'Ton téléphone s’active : recharge la page dans un instant.',
+  session: 'Clique sur « Je suis en jeu » dans l’accueil pour débloquer ton téléphone.',
 }
+
+// Onglets RP fermés hors session (le serveur refuse aussi)
+const RP_PAGES = { inventory: ['Inventaire', 'bag'], jobs: ['Métiers', 'briefcase'], actions: ['Actions', 'bolt'] }
 
 function Panel() {
   /* ---------- Connexion et profil ---------- */
@@ -90,7 +97,50 @@ function Panel() {
   const [phoneOpen, setPhoneOpen] = useState(false)
   const [phoneLoaded, setPhoneLoaded] = useState(false)
   const [phoneStarting, setPhoneStarting] = useState(false)
-  const phoneLock = !me?.character ? 'character' : !me?.phone ? 'telephone' : null
+  /* ---------- Pointage « En session » ---------- */
+  const session = me?.session || null
+  const inGame = Boolean(session?.active)
+  const setSession = useCallback((next) => {
+    if (next) setMe((current) => (current ? { ...current, session: next } : current))
+  }, [])
+  const [sessionBusy, setSessionBusy] = useState(false)
+  const sessionAction = async (call) => {
+    setSessionBusy(true)
+    try {
+      setSession((await call()).session)
+    } catch (error) {
+      showToast({ text: error.message })
+    } finally {
+      setSessionBusy(false)
+    }
+  }
+  const startGame = () => sessionAction(startSession)
+  const stopGame = () => sessionAction(stopSession)
+  const confirmGame = () => sessionAction(confirmSession)
+  const syncSession = useCallback(() => {
+    loadSession().then(setSession).catch(() => {})
+  }, [setSession])
+  // En jeu : on revérifie toutes les 30 s (dépointage automatique, faim, soif)
+  useEffect(() => {
+    if (!inGame) return undefined
+    const timer = setInterval(syncSession, 30000)
+    return () => clearInterval(timer)
+  }, [inGame, syncSession])
+  // Le serveur a refusé une action RP (plus en jeu) : on se remet à jour
+  useEffect(() => {
+    window.addEventListener('pn-session-lost', syncSession)
+    return () => window.removeEventListener('pn-session-lost', syncSession)
+  }, [syncSession])
+  // « Toujours en jeu ? » : à l'heure prévue par le serveur
+  const [clock, setClock] = useState(() => Date.now())
+  useEffect(() => {
+    if (!inGame) return undefined
+    const timer = setInterval(() => setClock(Date.now()), 10000)
+    return () => clearInterval(timer)
+  }, [inGame])
+  const asking = inGame && (session.asking || clock >= session.promptAt)
+
+  const phoneLock = !me?.character ? 'character' : !inGame ? 'session' : !me?.phone ? 'telephone' : null
 
   const goTo = (id) => {
     setPage(id)
@@ -103,6 +153,10 @@ function Panel() {
     if (phoneLock === 'character') {
       goTo('character')
       return showToast({ text: PHONE_LOCK.character })
+    }
+    if (phoneLock === 'session') {
+      goTo('home')
+      return showToast({ text: PHONE_LOCK.session })
     }
     if (phoneLock) return showToast({ text: PHONE_LOCK.telephone })
     if (!phoneLoaded) {
@@ -150,6 +204,7 @@ function Panel() {
   // Onglet Banque : Resp. staff, Admin, ou banquier ajouté par le staff
   const pages = PAGES.filter((p) => (p.id !== 'staff' || me.staff))
   const current = pages.find((p) => p.id === page)
+  const rpLock = !inGame && RP_PAGES[page]
 
   return (
     <div className="pn-root">
@@ -210,18 +265,40 @@ function Panel() {
       <main className="pn-main" key={page}>
         {/* Une page qui plante affiche un message (la navigation reste là) */}
         <PanelErrorBoundary onBack={() => goTo('home')}>
-          {page === 'home' && <HomePage me={me} onOpen={goTo} onPhone={togglePhone} phoneLock={phoneLock} />}
-          {page === 'inventory' && <InventoryPage />}
+          {page === 'home' && (
+            <HomePage
+              me={me}
+              onOpen={goTo}
+              onPhone={togglePhone}
+              phoneLock={phoneLock}
+              session={{ state: session, start: startGame, stop: stopGame, busy: sessionBusy }}
+            />
+          )}
+          {rpLock && (
+            <SessionLock
+              title={rpLock[0]}
+              icon={rpLock[1]}
+              hasCharacter={Boolean(me.character)}
+              onStart={startGame}
+              busy={sessionBusy}
+            />
+          )}
+          {page === 'inventory' && !rpLock && (
+            <InventoryPage session={session} onNeeds={(needs) => setSession({ ...session, needs })} />
+          )}
           {page === 'character' && <CharacterPage me={me} onCreated={setMe} onOpen={goTo} />}
           {page === 'staff' && me.staff && <StaffPage staff={me.staff} />}
-          {page === 'jobs' && <JobsPage key={me.company?.id || 'none'} bankAccess={me.bank} />}
-          {page === 'actions' && <ActionsPage onCashChange={refresh} />}
+          {page === 'jobs' && !rpLock && <JobsPage key={me.company?.id || 'none'} bankAccess={me.bank} />}
+          {page === 'actions' && !rpLock && <ActionsPage onCashChange={refresh} />}
           {current && !['home', 'inventory', 'staff', 'jobs', 'actions'].includes(page) && <SoonPage page={current} />}
         </PanelErrorBoundary>
       </main>
 
       {/* Papiers montrés par un autre joueur (pas par-dessus le téléphone ouvert) */}
-      {!phoneOpen && <ShownDocuments />}
+      {!phoneOpen && inGame && <ShownDocuments />}
+
+      {/* « Toujours en jeu ? » (sans réponse : dépointé par le serveur) */}
+      {asking && <StillThere session={session} onConfirm={confirmGame} onStop={stopGame} busy={sessionBusy} />}
 
       {toast && (
         <div className="pn-toast" role="status">

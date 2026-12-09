@@ -25,6 +25,10 @@ async function panelFetch(path, { method = 'GET', body } = {}) {
   if (response.status === 404 && (!data.error || data.error === 'Adresse inconnue.')) {
     throw Object.assign(new Error(OUTDATED_BOT), { status: 404, code: 'outdated_bot' })
   }
+  // Verrou RP : le joueur n'est plus pointé « en jeu » (dépointé automatiquement…)
+  if (response.status === 423 && data.code === 'not_in_session') {
+    window.dispatchEvent(new CustomEvent('pn-session-lost'))
+  }
   if (!response.ok) {
     const fallback = response.status === 413 ? 'Photo trop lourde.' : 'Erreur du serveur, réessaie.'
     throw Object.assign(new Error(data.error || fallback), {
@@ -41,6 +45,12 @@ async function panelFetch(path, { method = 'GET', body } = {}) {
 
 // Personnage, téléphone, compte Buckme, entreprise, liquide
 export const loadPanelMe = () => panelFetch('/me')
+
+/* ---------- Pointage « En session » (faim et soif ne baissent qu'en session) ---------- */
+export const loadSession = () => panelFetch('/session')
+export const startSession = () => panelFetch('/session/start', { method: 'POST', body: {} })
+export const stopSession = () => panelFetch('/session/stop', { method: 'POST', body: {} })
+export const confirmSession = () => panelFetch('/session/confirm', { method: 'POST', body: {} })
 
 // Inventaire : cases, poids (grammes), liquide ($)
 export const loadPanelInventory = () => panelFetch('/inventory')

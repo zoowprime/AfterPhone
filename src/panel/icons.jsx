@@ -311,6 +311,29 @@ const PATHS = {
       <path d="M12 10v4.4M12 17.2v.1" />
     </>
   ),
+  // Faim : fourchette et couteau
+  food: (
+    <>
+      <path d="M7 3.5v5.2a2 2 0 0 0 4 0V3.5" />
+      <path d="M9 3.5v17" />
+      <path d="M16.5 20.5V3.6c-2.2.9-3.3 3.2-3.3 6.4v3.2h3.3" />
+    </>
+  ),
+  // Soif : goutte d'eau
+  drop: (
+    <>
+      <path d="M12 3.5c3.4 4.3 6 7.6 6 10.9a6 6 0 0 1-12 0c0-3.3 2.6-6.6 6-10.9z" />
+      <path d="M9.2 14.6a2.9 2.9 0 0 0 2.6 2.7" />
+    </>
+  ),
+  // En session : manette de jeu
+  gamepad: (
+    <>
+      <path d="M7.5 7.5h9a4.5 4.5 0 0 1 4.4 5.5l-.9 4a2.4 2.4 0 0 1-4.1 1.1L14 16h-4l-1.9 2.1A2.4 2.4 0 0 1 4 17l-.9-4a4.5 4.5 0 0 1 4.4-5.5z" />
+      <path d="M8 10.6v3M6.5 12.1h3" />
+      <path d="M15.6 11h.1M17.2 13h.1" />
+    </>
+  ),
 }
 
 export function Icon({ name, size = 20, className = '', title }) {
