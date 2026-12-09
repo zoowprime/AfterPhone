@@ -393,3 +393,28 @@
 /* Case à cocher dans une fenêtre (aussi définie par la Banque) */
 .pn-check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; cursor: pointer; }
 .pn-check input { margin-top: 3px; accent-color: #d65cff; }
+
+/* ---------- Licences et secteur d'activité ---------- */
+.pn-badge.is-good { border-color: rgba(126, 226, 168, 0.6); color: #b9f5d2; }
+.pn-badge.is-warn { border-color: rgba(255, 196, 92, 0.65); color: #ffe2a8; }
+
+.pn-sector-pick { display: grid; gap: 8px; margin: 6px 0 12px; }
+.pn-sector {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid var(--pn-line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--pn-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, box-shadow 0.15s, background 0.15s;
+}
+.pn-sector > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.pn-sector small { color: var(--pn-muted); }
+.pn-sector:hover { border-color: rgba(214, 92, 255, 0.5); }
+.pn-sector.is-active { border-color: rgba(2, 219, 231, 0.7); background: rgba(2, 219, 231, 0.08); box-shadow: var(--pn-glow); }

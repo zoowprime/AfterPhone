@@ -95,3 +95,7 @@
 .pn-job-apps .pn-badge { flex: none; }
 .pn-job-apps .pn-mini { margin-left: 0; }
 .pn-job-activity .pn-link { margin-left: 6px; }
+
+/* Hôpital : accent vert d'eau */
+.pn-job-card.is-hospital { border-color: rgba(63, 224, 197, 0.45); }
+.pn-job-card.is-hospital > svg:first-child { --pn-icon-a: #7ff5e0; --pn-icon-b: #02dbe7; }

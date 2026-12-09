@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
 import { Avatar, ConfirmDialog, Dialog, QuantityField } from '../common/Dialog'
 import { Icon } from '../icons'
-import { formatCount, formatKg, itemIconUrl, staffAction, staffCatalogue, staffPlayer } from '../panelApi'
+import { formatCount, formatKg, itemIconUrl, staffAction, staffCatalogue, staffPlayer, staffSectors } from '../panelApi'
 import StaffCompany from './StaffCompany'
 import StaffHistory from './StaffHistory'
 import { DELETE_CHOICES, formatWhen } from './staffText'
@@ -524,6 +524,8 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
                 <dd>
                   {rpCompany.name} <span className="pn-muted">#{rpCompany.id}</span>
                 </dd>
+                <dt>Secteur</dt>
+                <dd>{rpCompany.sectorLabel || 'Entreprise classique'}</dd>
                 <dt>Rôle</dt>
                 <dd>{rpCompany.role === 'boss' ? 'Patron' : 'Employé'}</dd>
                 <dt>Employés</dt>
@@ -544,6 +546,9 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
               Entreprise RP du serveur, sans lien avec les comptes Buckme Pro.
             </p>
           </Section>
+        )}
+        {current === 'company' && player.licences && (
+          <LicencesSection licences={player.licences} can={can} confirm={confirm} />
         )}
         {current === 'company' && rpCompany && (
           <StaffCompany
@@ -757,9 +762,89 @@ function ProDialog({ name, onRun, onClose }) {
   )
 }
 
-/* ---------- Créer une entreprise RP (comme /entreprise creer) ---------- */
+/* ---------- Licences médicales (délivrées au nom du gouvernement) ---------- */
+const LICENCE_KINDS = [
+  { id: 'doctor', title: 'Licence d’exercer la médecine', who: 'Médecin · chirurgien' },
+  { id: 'nurse', title: 'Autorisation d’exercer', who: 'Infirmier(e)' },
+]
+const LICENCE_TONE = { active: 'is-good', suspended: 'is-warn', revoked: 'is-danger' }
+
+function LicencesSection({ licences, can, confirm }) {
+  const act = (kind, action, lic) => {
+    const k = LICENCE_KINDS.find((x) => x.id === kind)
+    const texts = {
+      issue: { title: 'Délivrer la licence', confirmLabel: 'Délivrer', motif: 'none', text: `${k.title} : le document officiel est ajouté à ses papiers et il peut exercer comme ${k.who.toLowerCase()}.` },
+      suspend: { title: 'Suspendre la licence', confirmLabel: 'Suspendre', tone: 'danger', motif: 'required', text: 'Le papier reste mais porte le tampon « SUSPENDUE ». Il ne peut plus soigner jusqu’à ce que la licence soit rétablie.' },
+      restore: { title: 'Rétablir la licence', confirmLabel: 'Rétablir', motif: 'optional', text: `La licence n° ${lic?.number} redevient valide.` },
+      revoke: { title: 'Retirer la licence', confirmLabel: 'Retirer', tone: 'danger', motif: 'required', text: 'Le document est confisqué (retiré de l’inventaire). Une nouvelle licence pourra être délivrée plus tard.' },
+    }[action]
+    confirm({ ...texts, icon: 'medical', action: 'licences', body: { kind, action } })
+  }
+  return (
+    <Section icon="medical" title="Licences médicales">
+      <ul className="pn-staff-items">
+        {LICENCE_KINDS.map((k) => {
+          const lic = licences[k.id]
+          const live = lic && lic.status !== 'revoked'
+          return (
+            <li key={k.id}>
+              <span className="pn-staff-thumb">
+                <Icon name="medical" size={18} />
+              </span>
+              <span className="pn-player-names">
+                <strong>{k.title}</strong>
+                <small>
+                  {lic ? `N° ${lic.number} · délivrée le ${formatWhen(lic.issuedAt)}${lic.reason ? ` · ${lic.reason}` : ''}` : `Aucune · ${k.who}`}
+                </small>
+              </span>
+              {lic && <span className={`pn-badge ${LICENCE_TONE[lic.status] || ''}`}>{lic.statusLabel}</span>}
+              {can.company && (
+                <span className="pn-staff-card-actions">
+                  {!live && (
+                    <button type="button" className="pn-mini" onClick={() => act(k.id, 'issue', lic)}>
+                      Délivrer
+                    </button>
+                  )}
+                  {lic?.status === 'active' && (
+                    <button type="button" className="pn-mini" onClick={() => act(k.id, 'suspend', lic)}>
+                      Suspendre
+                    </button>
+                  )}
+                  {lic?.status === 'suspended' && (
+                    <button type="button" className="pn-mini" onClick={() => act(k.id, 'restore', lic)}>
+                      Rétablir
+                    </button>
+                  )}
+                  {live && (
+                    <button type="button" className="pn-mini is-danger" onClick={() => act(k.id, 'revoke', lic)}>
+                      Retirer
+                    </button>
+                  )}
+                </span>
+              )}
+            </li>
+          )
+        })}
+      </ul>
+      <p className="pn-muted pn-staff-hint">
+        Il n’y a pas encore de gouvernement joué : le staff délivre les licences. Soigner sans licence valide est un exercice illégal de la médecine.
+      </p>
+    </Section>
+  )
+}
+
+/* ---------- Créer une entreprise RP, avec son secteur d'activité ---------- */
 function CompanyDialog({ name, onRun, onClose }) {
   const [company, setCompany] = useState('')
+  const [sectors, setSectors] = useState([])
+  const [sector, setSector] = useState('')
+  useEffect(() => {
+    staffSectors()
+      .then((d) => setSectors(d.sectors))
+      .catch(() => setSectors([]))
+  }, [])
+  const chosen = sectors.find((s) => s.id === sector)
+  const choices = [{ id: '', name: 'Classique', description: 'Équipe, stock de 4 t et candidatures. Convient à tout commerce ou service.' }, ...sectors]
   return (
     <ConfirmDialog
       title="Créer une entreprise"
@@ -768,18 +853,40 @@ function CompanyDialog({ name, onRun, onClose }) {
       onClose={onClose}
       onConfirm={() => {
         if (company.trim().length < 2) throw new Error('Indique le nom de l’entreprise (2 caractères minimum).')
-        return onRun('company/create', { name: company.trim() })
+        return onRun('company/create', { name: company.trim(), sector })
       }}
       extra={
-        <label className="pn-input-wrap">
-          <span className="pn-input-label">Nom de l’entreprise</span>
-          <input className="pn-input" maxLength={40} value={company} onChange={(e) => setCompany(e.target.value)} autoFocus />
-        </label>
+        <>
+          <label className="pn-input-wrap">
+            <span className="pn-input-label">Nom de l’entreprise</span>
+            <input className="pn-input" maxLength={40} value={company} onChange={(e) => setCompany(e.target.value)} autoFocus />
+          </label>
+          <span className="pn-input-label">Secteur d’activité</span>
+          <div className="pn-sector-pick" role="radiogroup" aria-label="Secteur d’activité">
+            {choices.map((s) => (
+              <button
+                key={s.id || 'classic'}
+                type="button"
+                role="radio"
+                aria-checked={sector === s.id}
+                className={`pn-sector ${sector === s.id ? 'is-active' : ''}`}
+                onClick={() => setSector(s.id)}
+              >
+                <Icon name={s.id === 'hospital' ? 'medical' : 'briefcase'} size={22} />
+                <span>
+                  <strong>{s.name}</strong>
+                  <small>{s.description}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+        </>
       }
     >
       <p>
         <strong>{name}</strong> en sera le patron : stockage de 4 t, recrutement et gestion dans l’onglet Métiers du panel. Il est prévenu en MP.
       </p>
+      {chosen?.unique && <p className="pn-muted">Un seul {chosen.name.toLowerCase()} peut exister en ville.</p>}
     </ConfirmDialog>
   )
 }

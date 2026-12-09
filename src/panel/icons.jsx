@@ -297,6 +297,13 @@ const PATHS = {
       <path d="m15.5 9.5 5 5M20.5 9.5l-5 5" />
     </>
   ),
+  // Santé : croix médicale arrondie avec battement de cœur
+  medical: (
+    <>
+      <path d="M9.4 3.5h5.2v5.9h5.9v5.2h-5.9v5.9H9.4v-5.9H3.5V9.4h5.9z" />
+      <path d="M6.5 12h2.3l1.4-2.2 2.2 4.4 1.4-2.2h3.7" />
+    </>
+  ),
   // Attention
   warning: (
     <>

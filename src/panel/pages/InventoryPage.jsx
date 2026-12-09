@@ -24,6 +24,14 @@ import './InventoryPage.css'
    (vérifiées par le bot). Les papiers ne se donnent pas et ne se jettent pas.
    ========================================= */
 
+// Nom des papiers dans la phrase « Montrer … à »
+const MY_DOCS = {
+  carte_identite: 'ta carte d’identité',
+  permis: 'ton permis de conduire',
+  licence_medecin: 'ta licence d’exercer la médecine',
+  autorisation_infirmier: 'ton autorisation d’exercer',
+}
+
 // Icône du bot ; sans icône (ou image cassée), le nom de l'objet suffit
 function ItemIcon({ item }) {
   const [broken, setBroken] = useState(false)
@@ -114,7 +122,7 @@ function ShowDialog({ item, onDone, onClose }) {
         onConfirm={async () => onDone(await showDocument(item.id, target.id))}
       >
         <p>
-          Montrer <strong>{item.itemId === 'permis' ? 'ton permis de conduire' : 'ta carte d’identité'}</strong> à <strong>{target.rpName}</strong>
+          Montrer <strong>{MY_DOCS[item.itemId] || item.name}</strong> à <strong>{target.rpName}</strong>
           {target.displayName && <span className="pn-muted"> ({target.displayName})</span>} ?
         </p>
         <p className="pn-muted">Le document s’affiche en grand sur son panel (pendant 10 minutes s’il n’est pas connecté).</p>

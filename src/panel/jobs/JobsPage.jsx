@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
 import BankPage from '../bank/BankPage'
+import HospitalSpace from '../hospital/HospitalSpace'
 import { ConfirmDialog, Dialog } from '../common/Dialog'
 import { Icon } from '../icons'
 import {
@@ -39,6 +40,9 @@ const STATUS = {
   withdrawn: { label: 'Retirée', tone: 'is-dim' },
   closed: { label: 'Close', tone: 'is-dim' },
 }
+
+// Icône d'une entreprise selon son secteur
+const companyIcon = (entry) => (entry.kind === 'bank' ? 'bank' : entry.sector === 'hospital' ? 'medical' : 'briefcase')
 
 function OpenPill({ open }) {
   return <span className={`pn-job-pill ${open ? 'is-open' : 'is-closed'}`}>{open ? 'Ouvert' : 'Fermé'}</span>
@@ -135,8 +139,8 @@ export default function JobsPage({ bankAccess }) {
         {!mine && !data.job.bank && <p className="pn-muted">Tu ne travailles nulle part pour l’instant. Postule dans une entreprise ci-dessous.</p>}
         <div className="pn-job-mine">
           {mine && (
-            <button type="button" className="pn-job-card is-mine" onClick={() => setView({ kind: 'company', id: mine.id })}>
-              <Icon name="briefcase" size={22} />
+            <button type="button" className={`pn-job-card is-mine ${mine.sector === 'hospital' ? 'is-hospital' : ''}`} onClick={() => setView({ kind: 'company', id: mine.id })}>
+              <Icon name={companyIcon(mine)} size={22} />
               <span>
                 <strong>{mine.name}</strong>
                 <small>{mine.role === 'boss' ? 'Patron' : 'Employé'}</small>
@@ -180,8 +184,8 @@ export default function JobsPage({ bankAccess }) {
         </header>
         <div className="pn-job-grid">
           {data.directory.map((d) => (
-            <button key={d.key} type="button" className={`pn-job-card ${d.kind === 'bank' ? 'is-bank' : ''}`} onClick={() => openEntry(d)}>
-              <Icon name={d.kind === 'bank' ? 'bank' : 'briefcase'} size={22} />
+            <button key={d.key} type="button" className={`pn-job-card ${d.kind === 'bank' ? 'is-bank' : ''} ${d.sector === 'hospital' ? 'is-hospital' : ''}`} onClick={() => openEntry(d)}>
+              <Icon name={companyIcon(d)} size={22} />
               <span>
                 <strong>{d.name}</strong>
                 <small>{d.activity || 'Entreprise de la ville'}</small>
@@ -303,7 +307,7 @@ function PublicCard({ entry, myApplication, onBack, onApply, onWithdraw }) {
       <section className="pn-staff-card pn-job-public">
         <header>
           <h3>
-            <Icon name={entry.kind === 'bank' ? 'bank' : 'briefcase'} size={22} /> {entry.name}
+            <Icon name={companyIcon(entry)} size={22} /> {entry.name}
           </h3>
           <OpenPill open={entry.open} />
         </header>
@@ -335,7 +339,7 @@ function PublicCard({ entry, myApplication, onBack, onApply, onWithdraw }) {
 function CompanyView({ companyId, onBack, onToast }) {
   const [c, setC] = useState(null)
   const [error, setError] = useState('')
-  const [tab, setTab] = useState('team')
+  const [tab, setTab] = useState(null)
   const [dialog, setDialog] = useState(null)
 
   const load = useCallback(() => {
@@ -372,19 +376,23 @@ function CompanyView({ companyId, onBack, onToast }) {
   }
 
   const boss = c.role === 'boss'
+  const hospital = c.sector === 'hospital'
   const tabs = [
+    ...(hospital ? [{ id: 'hospital', label: 'Hôpital', icon: 'medical' }] : []),
     { id: 'team', label: 'Équipe', icon: 'user' },
     { id: 'stock', label: 'Stock', icon: 'bag' },
     ...(boss ? [{ id: 'cv', label: `Candidatures${c.applications.length ? ` (${c.applications.length})` : ''}`, icon: 'idcard' }] : []),
     { id: 'logs', label: 'Journal', icon: 'history' },
   ]
+  // Onglet ouvert : l'espace Hôpital d'abord pour un hôpital
+  const current = tabs.some((t) => t.id === tab) ? tab : tabs[0].id
 
   return (
     <>
       <BackButton onBack={onBack} />
       <header className="pn-page-head">
         <h1 className="pn-title pn-title-sm">
-          <Icon name="briefcase" size={28} />
+          <Icon name={companyIcon(c)} size={28} />
           {c.name}
         </h1>
         <span className="pn-badge is-gold">{boss ? 'Patron' : 'Employé'}</span>
@@ -411,14 +419,16 @@ function CompanyView({ companyId, onBack, onToast }) {
 
       <nav className="pn-staff-tabs" aria-label="Sections de l’entreprise">
         {tabs.map((t) => (
-          <button key={t.id} type="button" className={`pn-staff-tab ${tab === t.id ? 'is-active' : ''}`} onClick={() => setTab(t.id)}>
+          <button key={t.id} type="button" className={`pn-staff-tab ${current === t.id ? 'is-active' : ''}`} onClick={() => setTab(t.id)}>
             <Icon name={t.icon} size={18} />
             {t.label}
           </button>
         ))}
       </nav>
 
-      {tab === 'team' && (
+      {current === 'hospital' && <HospitalSpace companyId={c.id} onToast={onToast} />}
+
+      {current === 'team' && (
         <section className="pn-staff-card">
           <header>
             <h3>
@@ -459,7 +469,7 @@ function CompanyView({ companyId, onBack, onToast }) {
         </section>
       )}
 
-      {tab === 'stock' && (
+      {current === 'stock' && (
         <section className="pn-staff-card">
           <header>
             <h3>
@@ -505,7 +515,7 @@ function CompanyView({ companyId, onBack, onToast }) {
         </section>
       )}
 
-      {tab === 'cv' && boss && (
+      {current === 'cv' && boss && (
         <section className="pn-staff-card">
           <header>
             <h3>
@@ -520,7 +530,7 @@ function CompanyView({ companyId, onBack, onToast }) {
         </section>
       )}
 
-      {tab === 'logs' && (
+      {current === 'logs' && (
         <section className="pn-staff-card">
           <header>
             <h3>

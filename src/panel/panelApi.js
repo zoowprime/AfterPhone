@@ -77,6 +77,7 @@ export const staffBans = () => panelFetch('/staff/bans')
 export const staffCompany = (id) => panelFetch(`/staff/companies/${encodeURIComponent(id)}`)
 export const staffCompanyAction = (id, action, body = {}) =>
   panelFetch(`/staff/companies/${encodeURIComponent(id)}/${action}`, { method: 'POST', body })
+export const staffSectors = () => panelFetch('/staff/sectors')
 export const staffAction = (id, action, body = {}) =>
   panelFetch(`/staff/players/${encodeURIComponent(id)}/${action}`, { method: 'POST', body })
 
@@ -167,6 +168,11 @@ export const jobsBankOpen = (open) => panelFetch('/jobs/bank/open', { method: 'P
 export const jobsApply = (body) => panelFetch('/jobs/apply', { method: 'POST', body })
 export const jobsWithdrawApplication = (id) => panelFetch(`/jobs/applications/${id}/withdraw`, { method: 'POST', body: {} })
 export const jobsDecide = (id, body) => panelFetch(`/jobs/applications/${id}/decide`, { method: 'POST', body })
+
+/* ---------- Hôpital (entreprise du secteur « hospital ») ---------- */
+export const hospitalOverview = (companyId) => panelFetch(`/hospital/${Number(companyId)}`)
+export const hospitalSetRole = (companyId, memberId, role) =>
+  panelFetch(`/hospital/${Number(companyId)}/role`, { method: 'POST', body: { memberId, role } })
 
 /* ---------- Actions → ATM Buckme (mêmes règles que l'ancienne commande /atm) ---------- */
 export const atmState = () => panelFetch('/atm')
