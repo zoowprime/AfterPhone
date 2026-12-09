@@ -102,7 +102,7 @@ function HomePage({ me, onOpen, onPhone, phoneLock }) {
             <strong>Téléphone</strong>
             <span>
               {phoneLock === 'character' && 'Verrouillé : crée d’abord ton personnage.'}
-              {phoneLock === 'telephone' && 'Verrouillé : tape /telephone sur Discord pour l’activer.'}
+              {phoneLock === 'telephone' && 'En cours d’activation : recharge la page.'}
               {!phoneLock && 'Messages, appels, Snapmatic et tes apps.'}
             </span>
           </span>

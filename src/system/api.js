@@ -148,10 +148,10 @@ export function readLoginError() {
   if (reason) window.history.replaceState(null, '', window.location.pathname)
   if (reason === 'ok') return ''
   if (reason === 'link_expired') {
-    return 'Ce lien a expiré ou a déjà servi. Retapez /telephone sur Discord pour en recevoir un nouveau.'
+    return 'Ce lien a expiré ou a déjà servi. Connectez-vous avec Discord.'
   }
   if (reason === 'no_phone') {
-    return 'Ce compte Discord n’a pas encore de téléphone. Tapez /telephone sur le Discord After Story.'
+    return 'Ce compte Discord n’a pas encore de téléphone. Créez votre personnage sur le panel After Story : le téléphone est activé tout de suite.'
   }
   if (reason) return 'La connexion avec Discord a échoué. Réessayez.'
   return ''

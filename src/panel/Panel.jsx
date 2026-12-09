@@ -25,14 +25,14 @@ import MusicControl from './music/MusicControl'
    - Accès : connexion Discord + rôle whitelist (vérifié par le serveur)
    - Navigation : barre du bas sur mobile, barre du haut sur ordinateur
    - Le téléphone (App) s'ouvre par-dessus avec « Téléphone ». Il est
-     verrouillé tant que le personnage n'est pas créé, puis tant que le
-     joueur n'a pas fait /telephone sur Discord. Une fois ouvert, il reste
+     verrouillé tant que le personnage n'est pas créé (le numéro est attribué
+     automatiquement à la création du personnage). Une fois ouvert, il reste
      chargé quand on le ferme (on retrouve l'app où on l'avait laissée).
    ========================================= */
 
 const PHONE_LOCK = {
   character: 'Crée ton personnage pour débloquer ton téléphone.',
-  telephone: 'Ton téléphone t’attend : tape /telephone sur le Discord After Story pour l’activer.',
+  telephone: 'Ton téléphone s’active : recharge la page dans un instant.',
 }
 
 function Panel() {

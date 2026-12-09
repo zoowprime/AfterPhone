@@ -104,7 +104,7 @@ const TYPE_ICONS = {
   escrow_refund: '↩',
   credit_line: '🏦',
   credit_line_repay: '↩',
-  // Distributeur /atm sur Discord
+  // ATM Buckme du panel (Actions)
   atm_deposit: '🏧',
   atm_withdrawal: '🏧',
 }

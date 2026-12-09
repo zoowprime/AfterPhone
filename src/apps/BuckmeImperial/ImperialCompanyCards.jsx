@@ -183,7 +183,7 @@ export function CompanyCardsPage({ hidden, notice, onOpenCard, onRequest, onOpen
       )}
 
       {old.length > 0 && <p className="bi-fine">Cartes révoquées : {old.map((k) => `•••• ${k.last4} (${k.holder})`).join(', ')}</p>}
-      <p className="bi-fine">On paie avec la commande /carte sur Discord. L’argent vient du compte de l’entreprise, jamais de celui du titulaire.</p>
+      <p className="bi-fine">On paie depuis le panel After Story (Actions → Carte bancaire). L’argent vient du compte de l’entreprise, jamais de celui du titulaire.</p>
     </div>
   )
 }

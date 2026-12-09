@@ -103,7 +103,7 @@ const TYPE_ICONS = {
   escrow_refund: '↩',
   credit_line: '🏦',
   credit_line_repay: '↩',
-  // Distributeur /atm sur Discord
+  // ATM Buckme du panel (Actions)
   atm_deposit: '🏧',
   atm_withdrawal: '🏧',
   // Entre un compte entreprise Imperial et le compte personnel d'un dirigeant

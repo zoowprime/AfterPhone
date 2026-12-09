@@ -6,7 +6,7 @@ import './AtmPin.css'
 
 /* =========================================
    CODE ATM — le même dans Buckme, Buckme Pro et Buck Me Imperial
-   Sert au distributeur /atm sur Discord.
+   Sert à l'ATM Buckme du panel (onglet Actions).
    - « Afficher » : Face ID puis le code apparaît quelques secondes
    - « Modifier » : nouveau code à 4 chiffres, tapé deux fois
    theme : 'buckme' | 'pro' | 'imperial'
@@ -96,7 +96,7 @@ function AtmPin({ theme = 'buckme' }) {
         <span className="atm-pin-icon" aria-hidden="true">🏧</span>
         <div>
           <strong>Code ATM</strong>
-          <small>Distributeur /atm sur Discord · même code pour tous vos comptes</small>
+          <small>ATM Buckme du panel (Actions) · même code pour tous vos comptes</small>
         </div>
       </div>
 

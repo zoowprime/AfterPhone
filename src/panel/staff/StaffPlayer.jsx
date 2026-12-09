@@ -424,7 +424,7 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
                       motif: 'required',
                       text: `Comme /reset-telephone : numéro ${phone.number}, compte Buckme, soldes (${formatMoney(
                         phone.currentBalance + phone.savingsBalance,
-                      )} perdus), historique et place dans le Buckme Pro sont effacés. Définitif. Le joueur reste connecté au panel et refera /telephone.`,
+                      )} perdus), historique et place dans le Buckme Pro sont effacés. Définitif. Le joueur reste connecté au panel ; un nouveau numéro lui est attribué à sa prochaine connexion.`,
                       action: 'phone/reset',
                     })
                   }
@@ -444,7 +444,7 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
                 <dd>{formatWhen(phone.createdAt)}</dd>
               </dl>
             ) : (
-              <p className="pn-muted">Pas encore de téléphone (/telephone).</p>
+              <p className="pn-muted">Pas encore de téléphone (personnage pas encore créé).</p>
             )}
           </Section>
         )}
@@ -541,7 +541,7 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
               </p>
             )}
             <p className="pn-muted pn-staff-hint">
-              Entreprise RP du serveur (/entreprise), sans lien avec les comptes Buckme Pro.
+              Entreprise RP du serveur, sans lien avec les comptes Buckme Pro.
             </p>
           </Section>
         )}
@@ -778,7 +778,7 @@ function CompanyDialog({ name, onRun, onClose }) {
       }
     >
       <p>
-        <strong>{name}</strong> en sera le patron : stockage de 4 t, recrutement et gestion avec /mon-entreprise. Il est prévenu en MP.
+        <strong>{name}</strong> en sera le patron : stockage de 4 t, recrutement et gestion dans l’onglet Métiers du panel. Il est prévenu en MP.
       </p>
     </ConfirmDialog>
   )

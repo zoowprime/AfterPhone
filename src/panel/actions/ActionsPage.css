@@ -205,3 +205,26 @@
 
 /* Icônes de l'écran : couleur unie (pas le dégradé du panel) */
 .pn-atm .pn-icon { stroke: currentColor; }
+
+/* ---------- Carte bancaire ---------- */
+.pn-cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+.pn-bankcard {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 16px;
+  border: 1px solid rgba(214, 92, 255, 0.45);
+  border-radius: 18px;
+  background: linear-gradient(140deg, rgba(138, 63, 224, 0.35), rgba(24, 8, 32, 0.8));
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+}
+.pn-bankcard.is-noir { border-color: rgba(226, 194, 122, 0.55); background: linear-gradient(140deg, #1b1a1d, #0b0a0c); }
+.pn-bankcard.is-sovereign { border-color: rgba(226, 194, 122, 0.7); background: linear-gradient(140deg, rgba(138, 109, 46, 0.45), #0d0b07); }
+.pn-bankcard.is-off { opacity: 0.6; }
+.pn-bankcard header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pn-bankcard header strong { letter-spacing: 0.08em; }
+.pn-bankcard-number { margin: 4px 0 0; font-size: 18px; font-weight: 700; letter-spacing: 0.12em; font-variant-numeric: tabular-nums; }
+.pn-bankcard p { margin: 0; }
+.pn-bankcard-limit { display: flex; justify-content: space-between; margin-top: 6px; font-size: 13px; }
+.pn-bankcard-limit small { color: var(--pn-muted); font-weight: 500; }
+.pn-bankcard .pn-staff-buttons { margin-top: 10px; }

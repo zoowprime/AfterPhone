@@ -2,7 +2,7 @@
    BUCK ME IMPERIAL — CARTES IMPERIAL NOIR
    Carte principale + cartes secondaires (personnes autorisées),
    plafonds sur 30 jours, blocage, carte perdue, demandes au banquier.
-   Les cartes sont créées par le banquier ; on les utilise avec /carte.
+   Les cartes sont créées par le banquier ; on les utilise depuis le panel (Actions → Carte bancaire).
    ========================================= */
 
 import { useState } from 'react'
@@ -309,7 +309,7 @@ export function CardsPage({ hidden, notice, onOpenCard, onRequest }) {
           Demander une carte secondaire
         </button>
       </div>
-      <p className="bi-fine">Pour payer ou retirer avec une carte : commande /carte sur Discord.</p>
+      <p className="bi-fine">Pour payer ou retirer avec une carte : panel After Story, Actions → Carte bancaire.</p>
 
       {requests.length > 0 && (
         <section className="bi-section">

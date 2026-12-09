@@ -5,7 +5,7 @@ import { Icon } from '../icons'
 import { atmLogout, atmMove, atmState, atmTransactions, atmUnlock } from '../panelApi'
 
 /* =========================================
-   ATM BUCKME (le même distributeur que /atm)
+   ATM BUCKME (remplace l'ancienne commande /atm, mêmes règles)
    Écrans : code → comptes → menu du compte → montant / transactions
    Le code, les comptes et les règles (solde, gel, plafond, liquide)
    sont ceux du bot : rien n'est calculé ici.
@@ -71,7 +71,7 @@ export default function AtmMachine({ onQuit, onCashChange }) {
     const text = state.error
       ? state.error
       : !state.hasPhone
-        ? 'Tu n’as pas encore de compte Buckme : fais d’abord /telephone sur Discord.'
+        ? 'Tu n’as pas encore de compte Buckme : crée d’abord ton personnage.'
         : !state.hasPin
           ? 'Tu n’as pas encore de code ATM. Choisis-le dans ton téléphone : app Buckme, rubrique « Code ATM ».'
           : 'Tu n’as aucun compte ouvert (Buckme, Buckme Pro ou Buck Me Imperial). Va voir un banquier.'
@@ -284,7 +284,7 @@ function PinScreen({ lockedMinutes, message, onQuit, onUnlock }) {
         ))}
       </div>
       {error && <p className="pn-atm-msg is-error">{error}</p>}
-      <p className="pn-atm-note">Le même code que /atm. Tu peux le revoir dans ton téléphone (Face ID).</p>
+      <p className="pn-atm-note">Ton code ATM se choisit et se revoit dans ton téléphone (Face ID).</p>
     </Screen>
   )
 }

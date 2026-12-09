@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { Icon } from '../icons'
 import AtmMachine from './AtmMachine'
+import CardsPanel from './CardsPanel'
 import '../staff/StaffPage.css'
 import '../jobs/JobsPage.css'
 import './ActionsPage.css'
 
 /* =========================================
    ACTIONS RP : une carte par sous-catégorie (comme les entreprises dans Métiers)
-   - ATM Buckme : le distributeur, comme /atm sur Discord
+   - ATM Buckme : le distributeur (code ATM, comptes, retrait, dépôt)
+   - Carte bancaire : payer et retirer avec ses cartes, voir ses plafonds
    ========================================= */
 
 const CATEGORIES = [
@@ -17,12 +19,18 @@ const CATEGORIES = [
     title: 'ATM Buckme',
     text: 'Distributeur : consulte tes comptes, retire ou dépose du liquide avec ton code ATM.',
   },
+  {
+    id: 'card',
+    icon: 'card',
+    title: 'Carte bancaire',
+    text: 'Paie par carte vers un compte, retire du liquide et vois tes plafonds.',
+  },
 ]
 
 export default function ActionsPage({ onCashChange }) {
   const [open, setOpen] = useState(null)
 
-  if (open === 'atm') {
+  if (open) {
     return (
       <section className="pn-page pn-staff pn-jobs pn-actions">
         <button type="button" className="pn-mini pn-job-back" onClick={() => setOpen(null)}>
@@ -31,7 +39,8 @@ export default function ActionsPage({ onCashChange }) {
           </span>{' '}
           Actions
         </button>
-        <AtmMachine onQuit={() => setOpen(null)} onCashChange={onCashChange} />
+        {open === 'atm' && <AtmMachine onQuit={() => setOpen(null)} onCashChange={onCashChange} />}
+        {open === 'card' && <CardsPanel onCashChange={onCashChange} />}
       </section>
     )
   }

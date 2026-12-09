@@ -196,9 +196,23 @@ function StaffCompany({ companyId, can, onToast, onChanged }) {
       </Block>
 
       {can.company && (
+        <Block icon="briefcase" title="Gérer l’entreprise">
+          <p className="pn-muted">Renommer l’entreprise ou confier la direction à un autre joueur (prévenus en MP).</p>
+          <div className="pn-staff-buttons">
+            <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'rename' })}>
+              <Icon name="idcard" size={16} /> Renommer
+            </button>
+            <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'boss' })}>
+              <Icon name="user" size={16} /> Changer de patron
+            </button>
+          </div>
+        </Block>
+      )}
+
+      {can.company && (
         <Block icon="trash" title="Fermer l’entreprise">
           <p className="pn-muted">
-            Comme /entreprise fermer : le stockage est supprimé, tous les employés sont licenciés (prévenus en MP avec le patron).
+            Le stockage est supprimé, tous les employés sont licenciés (prévenus en MP avec le patron).
             Irréversible.
           </p>
           <button type="button" className="pn-mini is-danger" onClick={() => setDialog({ kind: 'close' })}>
@@ -225,6 +239,8 @@ function StaffCompany({ companyId, can, onToast, onChanged }) {
         </ConfirmDialog>
       )}
       {dialog?.kind === 'close' && <CloseDialog company={company} onRun={run} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'rename' && <RenameDialog company={company} onRun={run} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'boss' && <BossDialog company={company} onRun={run} onClose={() => setDialog(null)} />}
     </>
   )
 }
@@ -252,6 +268,70 @@ function HireDialog({ company, onRun, onClose }) {
     <Dialog
       title={`Embaucher chez ${company.name}`}
       icon="plus"
+      onClose={onClose}
+      footer={
+        <button type="button" className="pn-ghost-button" onClick={onClose}>
+          Annuler
+        </button>
+      }
+    >
+      <PlayerPicker load={staffSearch} onPick={setPicked} placeholder="Nom RP, pseudo, @ ou ID…" empty="Aucun joueur." />
+    </Dialog>
+  )
+}
+
+/* ---------- Renommer ---------- */
+function RenameDialog({ company, onRun, onClose }) {
+  const [name, setName] = useState(company.name)
+  return (
+    <ConfirmDialog
+      title="Renommer l’entreprise"
+      icon="idcard"
+      confirmLabel="Renommer"
+      motifAutoFocus={false}
+      onClose={onClose}
+      onConfirm={() => onRun('rename', { name: name.trim() })}
+      extra={
+        <label className="pn-input-wrap">
+          <span className="pn-input-label">Nouveau nom</span>
+          <input className="pn-input" value={name} maxLength={40} autoFocus onChange={(e) => setName(e.target.value)} />
+        </label>
+      }
+    >
+      <p className="pn-muted">Le nouveau nom apparaît tout de suite dans l’onglet Métiers.</p>
+    </ConfirmDialog>
+  )
+}
+
+/* ---------- Changer de patron : choisir un joueur, garder l'ancien ou non ---------- */
+function BossDialog({ company, onRun, onClose }) {
+  const [picked, setPicked] = useState(null)
+  const [keep, setKeep] = useState(true)
+  if (picked) {
+    return (
+      <ConfirmDialog
+        title="Changer de patron"
+        icon="user"
+        confirmLabel="Confirmer"
+        motifAutoFocus={false}
+        onClose={() => setPicked(null)}
+        onConfirm={() => onRun('boss', { bossId: picked.id, keepOldBoss: keep })}
+        extra={
+          <label className="pn-check">
+            <input type="checkbox" checked={keep} onChange={(e) => setKeep(e.target.checked)} /> {company.boss.name} reste employé
+          </label>
+        }
+      >
+        <p>
+          <strong>{picked.rpName || picked.displayName}</strong> dirige maintenant <strong>{company.name}</strong>.
+        </p>
+      </ConfirmDialog>
+    )
+  }
+  return (
+    <Dialog
+      title={`Nouveau patron · ${company.name}`}
+      icon="user"
       onClose={onClose}
       footer={
         <button type="button" className="pn-ghost-button" onClick={onClose}>

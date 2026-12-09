@@ -18,6 +18,8 @@ export const ACTION_LABELS = {
   company_close: 'Entreprise fermée',
   company_hire: 'Embauche (staff)',
   company_fire: 'Licenciement (staff)',
+  company_rename: 'Entreprise renommée',
+  company_boss: 'Nouveau patron',
   ban: 'Ban Discord',
   unban: 'Débannissement',
 }
@@ -33,6 +35,8 @@ export const ACTION_ICONS = {
   company_close: 'trash',
   company_hire: 'plus',
   company_fire: 'minus',
+  company_rename: 'briefcase',
+  company_boss: 'user',
   ban: 'gavel',
   unban: 'check',
 }

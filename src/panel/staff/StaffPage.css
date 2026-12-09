@@ -389,3 +389,7 @@
 .pn-company-logs strong { font-size: 14px; overflow-wrap: anywhere; }
 .pn-company-logs small { color: var(--pn-muted); font-size: 12px; overflow-wrap: anywhere; }
 .pn-company-log-when { flex: none; width: 92px; color: var(--pn-muted); font-size: 12px; padding-top: 2px; }
+
+/* Case à cocher dans une fenêtre (aussi définie par la Banque) */
+.pn-check { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; cursor: pointer; }
+.pn-check input { margin-top: 3px; accent-color: #d65cff; }

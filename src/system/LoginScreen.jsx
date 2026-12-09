@@ -4,7 +4,7 @@ import { loginWithDiscord, readLoginError } from './api'
 /* =========================================
    CONNEXION
    Le joueur se connecte avec son compte Discord. Il doit avoir tapé
-   /telephone sur le Discord (rôle whitelist) pour avoir un téléphone.
+   son personnage sur le panel (rôle whitelist) : le téléphone est activé à ce moment-là.
    ========================================= */
 
 function LoginScreen({ status, onRetry }) {

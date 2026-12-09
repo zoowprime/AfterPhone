@@ -113,7 +113,7 @@ export function CardsPage({ bank, onBack }) {
           </li>
         ))}
       </ul>
-      <p className="buckme-hint">Payer et retirer : commande /carte sur Discord. Une carte perdue se déclare auprès de votre banquier.</p>
+      <p className="buckme-hint">Payer et retirer : panel After Story, Actions → Carte bancaire. Une carte perdue se déclare auprès de votre banquier.</p>
     </>
   )
 }

@@ -168,9 +168,14 @@ export const jobsApply = (body) => panelFetch('/jobs/apply', { method: 'POST', b
 export const jobsWithdrawApplication = (id) => panelFetch(`/jobs/applications/${id}/withdraw`, { method: 'POST', body: {} })
 export const jobsDecide = (id, body) => panelFetch(`/jobs/applications/${id}/decide`, { method: 'POST', body })
 
-/* ---------- Actions → ATM Buckme (mêmes règles que /atm) ---------- */
+/* ---------- Actions → ATM Buckme (mêmes règles que l'ancienne commande /atm) ---------- */
 export const atmState = () => panelFetch('/atm')
 export const atmUnlock = (pin) => panelFetch('/atm/unlock', { method: 'POST', body: { pin } })
 export const atmTransactions = (session, account) => panelFetch(`/atm/${session}/transactions?account=${encodeURIComponent(account)}`)
 export const atmMove = (session, body) => panelFetch(`/atm/${session}/move`, { method: 'POST', body })
 export const atmLogout = (session) => panelFetch(`/atm/${session}/logout`, { method: 'POST', body: {} })
+
+/* ---------- Actions → Carte bancaire (remplace /carte) ---------- */
+export const cardsList = () => panelFetch('/cards')
+export const cardsPay = (body) => panelFetch('/cards/pay', { method: 'POST', body })
+export const cardsWithdraw = (body) => panelFetch('/cards/withdraw', { method: 'POST', body })

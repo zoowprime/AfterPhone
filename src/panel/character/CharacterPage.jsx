@@ -97,8 +97,7 @@ function MyDocuments({ me, onOpen, justCreated }) {
         <div className="pn-char-next">
           <Icon name="phone" size={22} />
           <p>
-            Prochaine étape : tape <code>/telephone</code> sur le Discord After Story pour activer ton téléphone. Il
-            s’ouvrira ensuite depuis le panel.
+            Ton téléphone s’active : recharge la page dans un instant. Il s’ouvrira ensuite depuis le panel.
           </p>
         </div>
       )}
