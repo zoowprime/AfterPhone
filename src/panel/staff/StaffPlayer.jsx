@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
 import { Avatar, ConfirmDialog, Dialog, QuantityField } from '../common/Dialog'
 import { Icon } from '../icons'
-import { formatCount, formatKg, itemIconUrl, staffAction, staffCatalogue, staffPlayer, staffSectors } from '../panelApi'
+import { formatCount, formatKg, itemIconUrl, staffAction, staffCatalogue, staffPlayer } from '../panelApi'
 import StaffCompany from './StaffCompany'
 import StaffHistory from './StaffHistory'
+import SectorPicker from './SectorPicker'
+import { useSectors } from './sectors'
 import { DELETE_CHOICES, formatWhen } from './staffText'
 
 /* =========================================
@@ -873,15 +875,8 @@ function LicencesSection({ licences, official, can, confirm }) {
 /* ---------- Créer une entreprise RP, avec son secteur d'activité ---------- */
 function CompanyDialog({ name, onRun, onClose }) {
   const [company, setCompany] = useState('')
-  const [sectors, setSectors] = useState([])
   const [sector, setSector] = useState('')
-  useEffect(() => {
-    staffSectors()
-      .then((d) => setSectors(d.sectors))
-      .catch(() => setSectors([]))
-  }, [])
-  const chosen = sectors.find((s) => s.id === sector)
-  const choices = [{ id: '', name: 'Classique', description: 'Équipe, stock de 4 t et candidatures. Convient à tout commerce ou service.' }, ...sectors]
+  const sectors = useSectors()
   return (
     <ConfirmDialog
       title="Créer une entreprise"
@@ -898,32 +893,13 @@ function CompanyDialog({ name, onRun, onClose }) {
             <span className="pn-input-label">Nom de l’entreprise</span>
             <input className="pn-input" maxLength={40} value={company} onChange={(e) => setCompany(e.target.value)} autoFocus />
           </label>
-          <span className="pn-input-label">Secteur d’activité</span>
-          <div className="pn-sector-pick" role="radiogroup" aria-label="Secteur d’activité">
-            {choices.map((s) => (
-              <button
-                key={s.id || 'classic'}
-                type="button"
-                role="radio"
-                aria-checked={sector === s.id}
-                className={`pn-sector ${sector === s.id ? 'is-active' : ''}`}
-                onClick={() => setSector(s.id)}
-              >
-                <Icon name={s.id === 'hospital' ? 'medical' : 'briefcase'} size={22} />
-                <span>
-                  <strong>{s.name}</strong>
-                  <small>{s.description}</small>
-                </span>
-              </button>
-            ))}
-          </div>
+          <SectorPicker sectors={sectors} value={sector} onChange={setSector} />
         </>
       }
     >
       <p>
         <strong>{name}</strong> en sera le patron : stockage de 4 t, recrutement et gestion dans l’onglet Métiers du panel. Il est prévenu en MP.
       </p>
-      {chosen?.unique && <p className="pn-muted">Un seul {chosen.name.toLowerCase()} peut exister en ville.</p>}
     </ConfirmDialog>
   )
 }

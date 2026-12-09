@@ -20,6 +20,7 @@ export const ACTION_LABELS = {
   company_fire: 'Licenciement (staff)',
   company_rename: 'Entreprise renommée',
   company_boss: 'Nouveau patron',
+  company_sector: 'Secteur changé',
   ban: 'Ban Discord',
   unban: 'Débannissement',
 }
@@ -37,6 +38,7 @@ export const ACTION_ICONS = {
   company_fire: 'minus',
   company_rename: 'briefcase',
   company_boss: 'user',
+  company_sector: 'briefcase',
   ban: 'gavel',
   unban: 'check',
 }
@@ -73,5 +75,6 @@ export const COMPANY_LOG_LABELS = {
   unlock: 'Retraits ouverts',
   rename: 'Renommée',
   boss: 'Nouveau patron',
+  sector: 'Secteur changé',
   delete: 'Fermeture',
 }

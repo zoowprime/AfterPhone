@@ -418,3 +418,12 @@
 .pn-sector small { color: var(--pn-muted); }
 .pn-sector:hover { border-color: rgba(214, 92, 255, 0.5); }
 .pn-sector.is-active { border-color: rgba(2, 219, 231, 0.7); background: rgba(2, 219, 231, 0.08); box-shadow: var(--pn-glow); }
+/* Liste longue de secteurs : deux colonnes sur grand écran, défilement */
+.pn-sector-pick.is-list {
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  max-height: min(46vh, 420px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.pn-sector-pick.is-list .pn-sector { padding: 10px; }
+.pn-sector-pick.is-list .pn-sector small { font-size: 0.78em; line-height: 1.3; }

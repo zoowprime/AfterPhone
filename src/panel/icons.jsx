@@ -334,6 +334,44 @@ const PATHS = {
       <path d="M15.6 11h.1M17.2 13h.1" />
     </>
   ),
+  // Secteur Liquor : bouteille et étiquette
+  bottle: (
+    <>
+      <path d="M10 3.5h4v3.6l1.6 2.6a3 3 0 0 1 .4 1.5v8.3a1.5 1.5 0 0 1-1.5 1.5h-5a1.5 1.5 0 0 1-1.5-1.5v-8.3a3 3 0 0 1 .4-1.5L10 7.1z" />
+      <path d="M8 13h8v4.2H8z" />
+    </>
+  ),
+  // Secteur Armurerie : viseur
+  target: (
+    <>
+      <circle cx="12" cy="12" r="7.5" />
+      <circle cx="12" cy="12" r="2.6" />
+      <path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4" />
+    </>
+  ),
+  // Secteur Garage : clé plate
+  wrench: (
+    <>
+      <path d="M14.6 3.9a4.6 4.6 0 0 0 5.5 5.5l-2.3 2.3a4.6 4.6 0 0 1-5.4.9L6 19a1.9 1.9 0 0 1-2.7-2.7l6.4-6.4a4.6 4.6 0 0 1 .9-5.4z" />
+    </>
+  ),
+  // Secteur Concessionnaire : voiture de face
+  car: (
+    <>
+      <path d="M5 11.5 6.8 6.6a1.8 1.8 0 0 1 1.7-1.1h7a1.8 1.8 0 0 1 1.7 1.1l1.8 4.9" />
+      <path d="M3.5 13.2a1.7 1.7 0 0 1 1.7-1.7h13.6a1.7 1.7 0 0 1 1.7 1.7v3.8H3.5z" />
+      <path d="M5.5 17v2M18.5 17v2" />
+      <path d="M7 14.3h1.4M15.6 14.3H17" />
+    </>
+  ),
+  // Secteur Agence Immobilière : clé de maison
+  key: (
+    <>
+      <circle cx="8" cy="12" r="4" />
+      <path d="M12 12h8.5M17.5 12v3M20.5 12v2.2" />
+      <path d="M6.8 12h.1" />
+    </>
+  ),
 }
 
 export function Icon({ name, size = 20, className = '', title }) {

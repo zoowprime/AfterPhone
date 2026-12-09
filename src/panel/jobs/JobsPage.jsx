@@ -18,6 +18,7 @@ import {
   jobsWithdrawApplication,
   loadPanelInventory,
 } from '../panelApi'
+import { sectorIcon } from '../staff/sectors'
 import { formatWhen } from '../staff/staffText'
 import '../staff/StaffPage.css'
 import '../bank/BankPage.css'
@@ -43,7 +44,7 @@ const STATUS = {
 }
 
 // Icône d'une entreprise selon son secteur
-const companyIcon = (entry) => (entry.kind === 'bank' ? 'bank' : entry.sector === 'hospital' ? 'medical' : 'briefcase')
+const companyIcon = (entry) => (entry.kind === 'bank' ? 'bank' : sectorIcon(entry.sector))
 
 function OpenPill({ open }) {
   return <span className={`pn-job-pill ${open ? 'is-open' : 'is-closed'}`}>{open ? 'Ouvert' : 'Fermé'}</span>

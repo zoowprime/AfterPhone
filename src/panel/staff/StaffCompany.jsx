@@ -4,6 +4,8 @@ import { ConfirmDialog, Dialog } from '../common/Dialog'
 import PlayerPicker from '../common/PlayerPicker'
 import { Icon } from '../icons'
 import { formatCount, formatKg, itemIconUrl, staffCompany, staffCompanyAction, staffSearch } from '../panelApi'
+import SectorPicker from './SectorPicker'
+import { useSectors } from './sectors'
 import { COMPANY_LOG_LABELS, formatWhen } from './staffText'
 
 /* =========================================
@@ -197,10 +199,16 @@ function StaffCompany({ companyId, can, onToast, onChanged }) {
 
       {can.company && (
         <Block icon="briefcase" title="Gérer l’entreprise">
-          <p className="pn-muted">Renommer l’entreprise ou confier la direction à un autre joueur (prévenus en MP).</p>
+          <p className="pn-muted">
+            Secteur : <strong>{company.sectorLabel || 'Entreprise classique'}</strong>. Renommer l’entreprise, changer son secteur ou
+            confier la direction à un autre joueur (prévenus en MP).
+          </p>
           <div className="pn-staff-buttons">
             <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'rename' })}>
               <Icon name="idcard" size={16} /> Renommer
+            </button>
+            <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'sector' })}>
+              <Icon name="briefcase" size={16} /> Changer de secteur
             </button>
             <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'boss' })}>
               <Icon name="user" size={16} /> Changer de patron
@@ -240,6 +248,7 @@ function StaffCompany({ companyId, can, onToast, onChanged }) {
       )}
       {dialog?.kind === 'close' && <CloseDialog company={company} onRun={run} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'rename' && <RenameDialog company={company} onRun={run} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'sector' && <SectorDialog company={company} onRun={run} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'boss' && <BossDialog company={company} onRun={run} onClose={() => setDialog(null)} />}
     </>
   )
@@ -299,6 +308,30 @@ function RenameDialog({ company, onRun, onClose }) {
       }
     >
       <p className="pn-muted">Le nouveau nom apparaît tout de suite dans l’onglet Métiers.</p>
+    </ConfirmDialog>
+  )
+}
+
+/* ---------- Changer de secteur (ex. entreprise créée avant que son secteur existe) ---------- */
+function SectorDialog({ company, onRun, onClose }) {
+  const [sector, setSector] = useState(company.sector || '')
+  const sectors = useSectors()
+  return (
+    <ConfirmDialog
+      title="Changer de secteur"
+      icon="briefcase"
+      confirmLabel="Changer"
+      motifAutoFocus={false}
+      onClose={onClose}
+      onConfirm={() => {
+        if (sector === (company.sector || '')) throw new Error('Choisis un autre secteur que l’actuel.')
+        return onRun('sector', { sector })
+      }}
+      extra={<SectorPicker sectors={sectors} value={sector} onChange={setSector} />}
+    >
+      <p className="pn-muted">
+        Le patron, l’équipe et le stock ne changent pas. Quitter le secteur Hôpital masque son espace (les données restent).
+      </p>
     </ConfirmDialog>
   )
 }
