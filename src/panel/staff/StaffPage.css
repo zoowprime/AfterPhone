@@ -446,3 +446,4 @@
   color: inherit;
   font: inherit;
 }
+.pn-illegal-test { flex-wrap: wrap; margin-top: 10px; }

@@ -258,8 +258,11 @@ function SoonApp({ app }) {
 }
 
 /* ---------- La tablette ---------- */
-export default function Tablet({ data, onClose, onChanged }) {
+// asPlayer : le staff en mode test voit la tablette comme un joueur (sans les apps du gérant)
+export default function Tablet({ data, onClose, onChanged, asPlayer = false }) {
   const now = useNow()
+  const [playerView, setPlayerView] = useState(asPlayer)
+  const manager = data.manager && !playerView
   const [open, setOpen] = useState(null)
   const [toast, setToast] = useState(null)
   const [busy, setBusy] = useState(false)
@@ -294,7 +297,7 @@ export default function Tablet({ data, onClose, onChanged }) {
     [busy, onChanged],
   )
 
-  const apps = APPS.filter((a) => !a.manager || data.manager).map((a) => ({
+  const apps = APPS.filter((a) => !a.manager || manager).map((a) => ({
     ...a,
     badge:
       a.id === 'import'
@@ -316,7 +319,18 @@ export default function Tablet({ data, onClose, onChanged }) {
               <div className="tb-widget">
                 <strong>{new Date(now).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</strong>
                 <span>{new Date(now).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
-                {data.manager && <em>Gérant · {data.tablets} tablette(s) en main</em>}
+                {manager && <em>Gérant · {data.tablets} tablette(s) en main</em>}
+                {!manager && <em>{data.tablets} tablette(s) sur toi</em>}
+                {data.test && (
+                  <span className="tb-test">
+                    <b>Mode test</b>
+                    {data.manager && (
+                      <button type="button" onClick={() => setPlayerView((v) => !v)}>
+                        {playerView ? 'Voir en gérant' : 'Voir en joueur'}
+                      </button>
+                    )}
+                  </span>
+                )}
                 {data.faction && <em>{data.faction.name} · {data.faction.myRoleLabel}</em>}
               </div>
               <div className="tb-grid">

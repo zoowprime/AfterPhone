@@ -2,11 +2,14 @@ import { useCallback, useEffect, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
 import { Icon } from '../icons'
 import { ConfirmDialog } from '../common/Dialog'
-import { staffIllegal, staffIllegalDissolve, staffIllegalSettings } from '../panelApi'
+import Tablet from '../illegal/Tablet'
+import { illegalOverview, staffIllegal, staffIllegalDissolve, staffIllegalSettings, staffIllegalTest, staffIllegalTestTablet } from '../panelApi'
 import { formatWhen } from './staffText'
 
 /* =========================================
    STAFF → ILLÉGAL
+   - Tester la tablette (Resp. staff et +) : mode test sans attente ni paiement,
+     ouverture en gérant ou en joueur, même hors session
    - Gérants illégaux (nommés depuis la fiche joueur, onglet Entreprise)
    - Factions : membres, business, dissoudre (Resp. staff et +)
    - Réglages : prix et délai des tablettes, plafonds (Resp. staff et +)
@@ -21,6 +24,7 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
   const [values, setValues] = useState({})
   const [busy, setBusy] = useState(false)
   const [dissolving, setDissolving] = useState(null)
+  const [tablet, setTablet] = useState(null) // { data, asPlayer }
 
   const load = useCallback(() => {
     staffIllegal()
@@ -48,8 +52,65 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
   if (error) return <div className="pn-notice"><p>{error}</p></div>
   if (!data) return <p className="pn-loading">Chargement…</p>
 
+  // Action de test : message, puis recharge
+  const test = async (fn) => {
+    setBusy(true)
+    try {
+      const out = await fn()
+      onToast(out.message)
+      load()
+    } catch (e) {
+      onToast(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  const openTablet = async (asPlayer) => {
+    try {
+      setTablet({ data: await illegalOverview(), asPlayer })
+    } catch (e) {
+      onToast(e.message)
+    }
+  }
+
   return (
     <>
+      {can.company && (
+        <section className="pn-staff-card">
+          <header>
+            <h3>
+              <Icon name="phone" size={20} /> Tester la tablette
+            </h3>
+            {data.test && <span className="pn-badge is-staff">Mode test actif</span>}
+          </header>
+          <p className="pn-muted">
+            Mode test pour toi seul : commandes de tablettes gratuites et livrées tout de suite, tablette ouverte même hors session.
+            À l’arrêt, les tablettes créées en test sont retirées de ton inventaire. Tout est noté « [TEST] » au journal.
+            {!data.manager && ' Pour tester le côté gérant, nomme-toi gérant illégal depuis ta fiche (onglet Entreprise).'}
+          </p>
+          <div className="pn-staff-card-actions pn-illegal-test">
+            <button type="button" className={`pn-mini ${data.test ? 'is-danger' : ''}`} disabled={busy} onClick={() => test(() => staffIllegalTest(!data.test))}>
+              {data.test ? 'Arrêter le mode test' : 'Activer le mode test'}
+            </button>
+            {data.test && (
+              <>
+                <button type="button" className="pn-mini" disabled={busy} onClick={() => test(staffIllegalTestTablet)}>
+                  Me donner une tablette
+                </button>
+                {data.manager && (
+                  <button type="button" className="pn-mini" onClick={() => openTablet(false)}>
+                    Ouvrir en gérant
+                  </button>
+                )}
+                <button type="button" className="pn-mini" onClick={() => openTablet(true)}>
+                  Ouvrir en joueur
+                </button>
+              </>
+            )}
+          </div>
+        </section>
+      )}
+
       <section className="pn-staff-card">
         <header>
           <h3>
@@ -166,6 +227,17 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
           ))}
         </ul>
       </section>
+      {tablet && (
+        <Tablet
+          data={tablet.data}
+          asPlayer={tablet.asPlayer}
+          onClose={() => {
+            setTablet(null)
+            load()
+          }}
+          onChanged={(out) => (out?.manager !== undefined ? setTablet((t) => ({ ...t, data: out })) : illegalOverview().then((d) => setTablet((t) => t && { ...t, data: d })))}
+        />
+      )}
       {dissolving && (
         <ConfirmDialog
           title={`Dissoudre « ${dissolving.name} »`}

@@ -213,8 +213,10 @@ function Business({ business }) {
       <p className="tb-sub">
         <strong>{business.name}</strong> · {business.summary}
       </p>
-      {business.recipes.map((r) => (
-        <div key={r.id} className="tb-group tb-recipe">
+      {business.recipes.map((r, i) => (
+        <div key={r.id}>
+        {r.group !== business.recipes[i - 1]?.group && <h2 className="tb-section">{r.group}</h2>}
+        <div className="tb-group tb-recipe">
           <div className="tb-row">
             <strong>{r.name}</strong>
             <span className="tb-tag">{r.place}</span>
@@ -231,8 +233,10 @@ function Business({ business }) {
             </span>
           </div>
           <div className="tb-row is-note">
+            {r.note ? `${r.note} · ` : ''}
             {r.members} membre(s) en jeu minimum · lieu requis : {r.place}
           </div>
+        </div>
         </div>
       ))}
       <p className="tb-sub">La fabrication arrive dans une prochaine mise à jour.</p>

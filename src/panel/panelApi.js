@@ -252,3 +252,6 @@ export const illegalFactionLeave = () => panelFetch('/illegal/faction/leave', { 
 export const illegalFactionDissolve = (confirmName) => panelFetch('/illegal/faction/dissolve', { method: 'POST', body: { confirmName } })
 export const illegalSetBusiness = (factionId, business) => panelFetch(`/illegal/factions/${Number(factionId)}/business`, { method: 'POST', body: { business } })
 export const staffIllegalDissolve = (factionId, motif) => panelFetch(`/staff/illegal/factions/${Number(factionId)}/dissolve`, { method: 'POST', body: { motif } })
+// Mode test du staff : tablette sans attente ni paiement
+export const staffIllegalTest = (on) => panelFetch('/staff/illegal/test', { method: 'POST', body: { on } })
+export const staffIllegalTestTablet = () => panelFetch('/staff/illegal/test/tablet', { method: 'POST', body: {} })
