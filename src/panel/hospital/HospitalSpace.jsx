@@ -4,6 +4,7 @@ import { Icon } from '../icons'
 import { hospitalOverview, hospitalSetRole } from '../panelApi'
 import Patients from './Patients'
 import Pharmacy from './Pharmacy'
+import Finance from './Finance'
 import './Hospital.css'
 
 /* =========================================
@@ -58,8 +59,9 @@ export default function HospitalSpace({ companyId, onToast }) {
       {[
         ['patients', 'Patients', 'medical'],
         ['pharmacy', 'Pharmacie', 'bag'],
+        data.me.can.manage || data.me.can.desk ? ['finance', 'Gestion', 'cash'] : null,
         ['team', 'Mon poste et l’équipe', 'user'],
-      ].map(([id, label, icon]) => (
+      ].filter(Boolean).map(([id, label, icon]) => (
         <button key={id} type="button" className={view === id ? 'is-active' : ''} onClick={() => setView(id)}>
           <Icon name={icon} size={16} /> {label}
         </button>
@@ -77,7 +79,16 @@ export default function HospitalSpace({ companyId, onToast }) {
             <span>Tu n’as pas encore de poste : le patron ou le directeur doit t’en attribuer un pour que tu puisses agir.</span>
           </p>
         )}
-        <Patients companyId={companyId} me={{ role: data.me.role, actions: data.me.actions }} onToast={onToast} />
+        <Patients companyId={companyId} me={{ role: data.me.role, actions: data.me.actions, canBill: Boolean(data.me.can.desk || data.me.can.manage) }} onToast={onToast} />
+      </div>
+    )
+  }
+
+  if (view === 'finance') {
+    return (
+      <div className="pn-hosp">
+        {nav}
+        <Finance companyId={companyId} roles={data.roles} onToast={onToast} />
       </div>
     )
   }

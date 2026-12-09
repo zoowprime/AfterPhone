@@ -98,6 +98,8 @@ const TYPE_ICONS = {
   payroll_out: '💼',
   invoice_in: '🧾',
   invoice_out: '🧾',
+  // Hôpital : caisse, salaire, facture médicale
+  hospital: '🏥',
   escrow_hold: '🔒',
   escrow_release: '🔓',
   escrow_refund: '↩',

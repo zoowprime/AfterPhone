@@ -90,6 +90,7 @@ export default function Pharmacy({ companyId, me, onToast }) {
                 <div key={m.id} className={`pn-ph-med ${m.total ? '' : 'is-empty'}`}>
                   <div className="pn-ph-med-head">
                     <strong>{m.name}</strong>
+                    {m.low && <span className="pn-badge is-warn">Stock bas</span>}
                     {m.narcotic && <span className="pn-badge is-danger">Stupéfiant</span>}
                   </div>
                   <small>{m.category}</small>

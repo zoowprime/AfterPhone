@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Dialog } from '../common/Dialog'
 import { Icon } from '../icons'
-import { hospitalOpenFile, hospitalPatient, hospitalPatientAction, hospitalPatients, hospitalPeople, hospitalPharmacy } from '../panelApi'
+import { hospitalOpenFile, hospitalPatient, hospitalPatientAction, hospitalBill, hospitalPatients, hospitalPeople, hospitalPharmacy } from '../panelApi'
+import { formatMoney } from '../bank/bankText'
 import { formatWhen } from '../staff/staffText'
 import VitalsMonitor from './VitalsMonitor'
 
@@ -472,6 +473,30 @@ function PatientFile({ companyId, fileId, me, meta, onBack, onToast }) {
             )}
           </section>
 
+          {(file.bill || me.canBill) && (
+            <section className="pn-staff-card">
+              <header>
+                <h3>
+                  <Icon name="card" size={18} /> Facture
+                </h3>
+              </header>
+              {file.bill ? (
+                <p className="pn-pt-bill">
+                  <strong>{formatMoney(file.bill.amount)}</strong>
+                  <span className={`pn-badge ${file.bill.status === 'paid' ? 'is-good' : 'is-warn'}`}>{file.bill.statusLabel}</span>
+                  <small className="pn-muted">{file.bill.motif}</small>
+                </p>
+              ) : (
+                <>
+                  <p className="pn-muted">Tarif conseillé d’après les soins : {formatMoney(file.suggestedBill)}.</p>
+                  <button type="button" className="pn-mini" onClick={() => setDialog('bill')}>
+                    Facturer le patient
+                  </button>
+                </>
+              )}
+            </section>
+          )}
+
           <section className="pn-staff-card">
             <header>
               <h3>
@@ -530,6 +555,18 @@ function PatientFile({ companyId, fileId, me, meta, onBack, onToast }) {
           placeholder={dialog === 'note' ? 'Soins donnés, observation, consigne…' : 'Ce que tu as constaté et fait sur place.'}
           onClose={() => setDialog(null)}
           onSave={(text) => run(dialog, { text })}
+        />
+      )}
+      {dialog === 'bill' && (
+        <BillDialog
+          file={file}
+          onClose={() => setDialog(null)}
+          onSave={async (body) => {
+            const out = await hospitalBill(companyId, { fileId: file.id, ...body })
+            setFile((f) => ({ ...f, bill: out.bill }))
+            setDialog(null)
+            onToast?.(out.message)
+          }}
         />
       )}
       {dialog === 'administer' && (
@@ -839,6 +876,52 @@ function AdministerDialog({ companyId, file, role, onClose, onSave }) {
         </div>
       )}
       <p className="pn-muted">Une dose sort de la pharmacie. Un produit médiocre soigne moins bien et peut faire empirer l’état ; un stupéfiant est inscrit au registre.</p>
+      {error && <p className="pn-dialog-error">{error}</p>}
+    </Dialog>
+  )
+}
+
+/* ---------- Facturer un dossier ---------- */
+function BillDialog({ file, onClose, onSave }) {
+  const [amount, setAmount] = useState(Math.round((file.suggestedBill || 0) / 100))
+  const [motif, setMotif] = useState(file.diagnosis ? `Soins : ${file.diagnosis.name}` : 'Consultation')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const save = async () => {
+    setBusy(true)
+    try {
+      await onSave({ amount: Number(amount), motif })
+    } catch (e) {
+      setError(e.message)
+      setBusy(false)
+    }
+  }
+  return (
+    <Dialog
+      title={`Facturer · ${file.name}`}
+      icon="card"
+      onClose={onClose}
+      busy={busy}
+      footer={
+        <>
+          <button type="button" className="pn-ghost-button" onClick={onClose} disabled={busy}>
+            Annuler
+          </button>
+          <button type="button" className="pn-button" onClick={save} disabled={busy || !(Number(amount) > 0)}>
+            {busy ? 'Un instant…' : 'Envoyer la facture'}
+          </button>
+        </>
+      }
+    >
+      <label className="pn-input-wrap">
+        <span className="pn-input-label">Montant ($) · conseillé {formatMoney(file.suggestedBill)}</span>
+        <input className="pn-input" type="number" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} />
+      </label>
+      <label className="pn-input-wrap">
+        <span className="pn-input-label">Motif</span>
+        <input className="pn-input" maxLength={140} value={motif} onChange={(e) => setMotif(e.target.value)} />
+      </label>
+      <p className="pn-muted">Le patient reçoit la facture en message privé et la paie depuis le panel (Actions → Soins et factures). L’argent arrive dans la caisse de l’hôpital.</p>
       {error && <p className="pn-dialog-error">{error}</p>}
     </Dialog>
   )

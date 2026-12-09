@@ -210,3 +210,34 @@
 .pn-pt-cured { margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; background: rgba(63, 224, 197, 0.12); color: #b8fff1; font-weight: 600; }
 .pn-pt-timeline li.is-administer span, .pn-pt-timeline li.is-act span { color: #b8fff1; }
 .pn-pt-timeline li.is-cured span { color: #3fe0c5; font-weight: 600; }
+
+/* ---------- Gestion : caisse, approvisionnement, paie, factures (étape 4) ---------- */
+.pn-fi-cash { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-color: var(--hs-teal-line); }
+.pn-fi-cash small { display: block; color: var(--pn-muted); }
+.pn-fi-cash strong { font-size: 30px; letter-spacing: -0.5px; color: var(--hs-teal); }
+.pn-pt-seg button.is-black.is-active { background: rgba(255, 93, 108, 0.16); color: #ffc0c8; }
+.pn-fi-shop { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 8px; margin-top: 8px; }
+.pn-fi-shop button { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border: 1px solid var(--pn-line); border-radius: 12px; background: rgba(255, 255, 255, 0.02); color: var(--pn-text); font: inherit; text-align: left; cursor: pointer; transition: border-color 0.15s, transform 0.15s; }
+.pn-fi-shop button:hover { border-color: var(--hs-teal-line); transform: translateY(-1px); }
+.pn-fi-shop button span { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.pn-fi-shop button b { color: var(--hs-teal); white-space: nowrap; }
+.pn-fi-shop.is-black button { border-style: dashed; background: rgba(0, 0, 0, 0.25); }
+.pn-fi-shop.is-black button b { color: #ff8a96; }
+.pn-fi-list { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pn-fi-list li { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border: 1px solid var(--pn-line); border-radius: 12px; }
+.pn-fi-list li .pn-player-names { flex: 1; min-width: 0; }
+.pn-fi-list li.is-cancelled { opacity: 0.55; }
+.pn-fi-list b { white-space: nowrap; }
+.pn-fi-list b.is-pos { color: #3fe0c5; }
+.pn-fi-list b.is-neg { color: #ff8a96; }
+.pn-fi-kind { min-width: 84px; padding: 3px 8px; border-radius: 8px; background: rgba(255, 255, 255, 0.06); color: var(--pn-muted); font-size: 11px; font-weight: 700; text-align: center; text-transform: uppercase; }
+.pn-fi-kind.is-black { background: rgba(255, 93, 108, 0.14); color: #ff8a96; }
+.pn-fi-kind.is-bill, .pn-fi-kind.is-fund { background: rgba(63, 224, 197, 0.12); color: #3fe0c5; }
+.pn-pt-bill { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.pn-pt-bill strong { font-size: 20px; }
+.pn-pt-bill small { flex-basis: 100%; }
+.pn-hosp-flags { border-color: rgba(255, 180, 76, 0.45); }
+.pn-care-rx { display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pn-care-rx li { padding: 10px 14px; border-left: 3px solid #3fe0c5; border-radius: 10px; background: rgba(63, 224, 197, 0.06); }
+.pn-care-rx small { color: var(--pn-muted); }
+.pn-care-rx p { margin: 4px 0 0; white-space: pre-wrap; }

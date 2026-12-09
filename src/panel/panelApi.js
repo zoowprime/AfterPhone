@@ -183,11 +183,20 @@ export const hospitalPharmacyMove = (companyId, op, body) =>
   panelFetch(`/hospital/${Number(companyId)}/pharmacy/${op === 'withdraw' ? 'withdraw' : 'deposit'}`, { method: 'POST', body })
 export const hospitalRegistrySign = (companyId, ids) =>
   panelFetch(`/hospital/${Number(companyId)}/registry/sign`, { method: 'POST', body: { ids } })
+export const hospitalFinance = (companyId) => panelFetch(`/hospital/${Number(companyId)}/finance`)
+export const hospitalFinanceOp = (companyId, op, body = {}) =>
+  panelFetch(`/hospital/${Number(companyId)}/finance/${encodeURIComponent(op)}`, { method: 'POST', body })
+export const hospitalBill = (companyId, body) => panelFetch(`/hospital/${Number(companyId)}/bills`, { method: 'POST', body })
+export const hospitalBillCancel = (companyId, billId) =>
+  panelFetch(`/hospital/${Number(companyId)}/bills/${Number(billId)}/cancel`, { method: 'POST', body: {} })
+export const careOverview = () => panelFetch('/care')
+export const carePayBill = (billId) => panelFetch(`/care/bills/${Number(billId)}/pay`, { method: 'POST', body: {} })
 export const hospitalPatientAction = (companyId, fileId, action, body = {}) =>
   panelFetch(`/hospital/${Number(companyId)}/patients/${Number(fileId)}/${action}`, { method: 'POST', body })
 
 // Département de la Santé (agents du gouvernement) : licences médicales
 export const healthList = (q = '') => panelFetch(`/health?q=${encodeURIComponent(q)}`)
+export const healthFlagClose = (id) => panelFetch(`/health/flags/${Number(id)}/close`, { method: 'POST', body: {} })
 export const healthLicence = (id, body) => panelFetch(`/health/players/${encodeURIComponent(id)}/licences`, { method: 'POST', body })
 
 /* ---------- Actions → ATM Buckme (mêmes règles que l'ancienne commande /atm) ---------- */

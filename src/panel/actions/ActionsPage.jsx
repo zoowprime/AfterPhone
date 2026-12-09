@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Icon } from '../icons'
 import AtmMachine from './AtmMachine'
 import CardsPanel from './CardsPanel'
+import CarePanel from './CarePanel'
 import '../staff/StaffPage.css'
 import '../jobs/JobsPage.css'
 import './ActionsPage.css'
@@ -10,6 +11,7 @@ import './ActionsPage.css'
    ACTIONS RP : une carte par sous-catégorie (comme les entreprises dans Métiers)
    - ATM Buckme : le distributeur (code ATM, comptes, retrait, dépôt)
    - Carte bancaire : payer et retirer avec ses cartes, voir ses plafonds
+   - Soins et factures : factures de l'hôpital, ordonnances
    ========================================= */
 
 const CATEGORIES = [
@@ -24,6 +26,12 @@ const CATEGORIES = [
     icon: 'card',
     title: 'Carte bancaire',
     text: 'Paie par carte vers un compte, retire du liquide et vois tes plafonds.',
+  },
+  {
+    id: 'care',
+    icon: 'medical',
+    title: 'Soins et factures',
+    text: 'Paie tes factures d’hôpital et retrouve tes ordonnances.',
   },
 ]
 
@@ -41,6 +49,7 @@ export default function ActionsPage({ onCashChange }) {
         </button>
         {open === 'atm' && <AtmMachine onQuit={() => setOpen(null)} onCashChange={onCashChange} />}
         {open === 'card' && <CardsPanel onCashChange={onCashChange} />}
+        {open === 'care' && <CarePanel />}
       </section>
     )
   }

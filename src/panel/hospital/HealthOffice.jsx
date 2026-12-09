@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { ConfirmDialog } from '../common/Dialog'
 import { Icon } from '../icons'
-import { healthLicence, healthList } from '../panelApi'
+import { healthFlagClose, healthLicence, healthList } from '../panelApi'
 import { formatWhen } from '../staff/staffText'
 import './Hospital.css'
 
@@ -57,6 +57,47 @@ export default function HealthOffice({ onToast }) {
           </p>
         </div>
       </section>
+
+      {data?.flags?.length > 0 && (
+        <section className="pn-staff-card pn-hosp-flags">
+          <header>
+            <h3>
+              <Icon name="warning" size={20} /> Signalements à examiner
+            </h3>
+          </header>
+          <ul className="pn-ph-registry">
+            {data.flags.map((f) => (
+              <li key={f.id} className="is-unsigned">
+                <span className="pn-player-names">
+                  <strong>
+                    {f.kindLabel} · {f.hospital}
+                  </strong>
+                  <small>
+                    {f.note}
+                    {f.actor ? ` · par ${f.actor}` : ''} · {formatWhen(f.at)}
+                  </small>
+                </span>
+                <button
+                  type="button"
+                  className="pn-mini"
+                  onClick={async () => {
+                    try {
+                      const out = await healthFlagClose(f.id)
+                      setData((d) => ({ ...d, flags: out.flags }))
+                      onToast?.(out.message)
+                    } catch (e) {
+                      onToast?.(e.message)
+                    }
+                  }}
+                >
+                  Classer
+                </button>
+              </li>
+            ))}
+          </ul>
+          <p className="pn-muted pn-staff-hint">Une transaction suspecte a laissé une trace. À toi d’enquêter (registre, témoins) avant de suspendre ou retirer une licence.</p>
+        </section>
+      )}
 
       <section className="pn-staff-card">
         <header>
