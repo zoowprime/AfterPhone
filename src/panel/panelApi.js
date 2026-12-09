@@ -208,6 +208,11 @@ export const farmOverview = (companyId) => panelFetch(`/farm/${Number(companyId)
 export const farmCompostStart = (companyId) => panelFetch(`/farm/${Number(companyId)}/compost/start`, { method: 'POST', body: {} })
 export const farmCompostOp = (companyId, id, op, body = {}) =>
   panelFetch(`/farm/${Number(companyId)}/compost/${Number(id)}/${encodeURIComponent(op)}`, { method: 'POST', body })
+export const farmFieldOp = (companyId, slot, op, body = {}) =>
+  panelFetch(`/farm/${Number(companyId)}/fields/${Number(slot)}/${encodeURIComponent(op)}`, { method: 'POST', body })
+export const farmBakeStart = (companyId) => panelFetch(`/farm/${Number(companyId)}/bake/start`, { method: 'POST', body: {} })
+export const farmGameOp = (companyId, id, op, body = {}) =>
+  panelFetch(`/farm/${Number(companyId)}/games/${Number(id)}/${encodeURIComponent(op)}`, { method: 'POST', body })
 export const staffFarm = () => panelFetch('/staff/farm')
 export const staffFarmSettings = (values) => panelFetch('/staff/farm/settings', { method: 'POST', body: { values } })
 export const hospitalLab = (companyId) => panelFetch(`/hospital/${Number(companyId)}/lab`)

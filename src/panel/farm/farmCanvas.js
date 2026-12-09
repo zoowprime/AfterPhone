@@ -229,7 +229,7 @@ export function drawParticles(ctx, list) {
 
 /* ---------- Décor : la cour de la ferme ---------- */
 
-let backdropCache = null
+const backdropCache = {}
 
 function hillPath(ctx, base, amp, seed, { step = 24 } = {}) {
   const r = rng(seed)
@@ -353,7 +353,8 @@ function paintTree(ctx, x, y, s, r) {
 
 export const GROUND = 330
 
-function paintBackdropTo(ctx) {
+function paintBackdropTo(ctx, variant) {
+  const field = variant === 'field'
   // Ciel de fin d'après-midi
   const sky = ctx.createLinearGradient(0, 0, 0, GROUND)
   sky.addColorStop(0, '#6fa6d2')
@@ -402,9 +403,9 @@ function paintBackdropTo(ctx) {
   // Champ et terre battue
   g = ctx.createLinearGradient(0, GROUND - 4, 0, H)
   g.addColorStop(0, '#7f9a4c')
-  g.addColorStop(0.08, '#8d7349')
-  g.addColorStop(0.5, '#7a5d3b')
-  g.addColorStop(1, '#4f3a24')
+  g.addColorStop(0.08, field ? '#6e5132' : '#8d7349')
+  g.addColorStop(0.5, field ? '#5d4229' : '#7a5d3b')
+  g.addColorStop(1, field ? '#3a2716' : '#4f3a24')
   ctx.fillStyle = g
   ctx.fillRect(0, GROUND - 4, W, H - GROUND + 4)
   // Grain de la terre
@@ -428,13 +429,37 @@ function paintBackdropTo(ctx) {
     ctx.quadraticCurveTo(x + (dr() - 0.5) * 6, y - 6, x + (dr() - 0.5) * 10, y - 8 - dr() * 6)
     ctx.stroke()
   }
+  // Champ labouré : sillons en perspective
+  if (field) {
+    for (let k = -16; k <= 16; k++) {
+      const x0 = 480 + k * 34
+      const x1 = 480 + k * 170
+      const ridge = ctx.createLinearGradient(0, GROUND, 0, H)
+      ridge.addColorStop(0, 'rgba(255, 220, 170, 0.06)')
+      ridge.addColorStop(1, 'rgba(255, 220, 170, 0.16)')
+      ctx.strokeStyle = ridge
+      ctx.lineWidth = 3
+      ctx.beginPath()
+      ctx.moveTo(x0 + 6, GROUND)
+      ctx.lineTo(x1 + 30, H)
+      ctx.stroke()
+      ctx.strokeStyle = 'rgba(25, 14, 6, 0.35)'
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      ctx.moveTo(x0, GROUND)
+      ctx.lineTo(x1, H)
+      ctx.stroke()
+    }
+  }
   // Clôture
-  for (let x = -10; x < W + 40; x += 64) {
+  if (!field) for (let x = -10; x < W + 40; x += 64) {
     softShadow(ctx, x + 8, GROUND + 22, 10, 3, 0.25)
     plank(ctx, x, GROUND - 34, 9, 56, { seed: x + 50, base: '#9a7650', dark: '#5f452c' })
   }
-  plank(ctx, -10, GROUND - 26, W + 30, 8, { seed: 2, base: '#a07c55', dark: '#644a30' })
-  plank(ctx, -10, GROUND - 8, W + 30, 8, { seed: 3, base: '#a07c55', dark: '#644a30' })
+  if (!field) {
+    plank(ctx, -10, GROUND - 26, W + 30, 8, { seed: 2, base: '#a07c55', dark: '#644a30' })
+    plank(ctx, -10, GROUND - 8, W + 30, 8, { seed: 3, base: '#a07c55', dark: '#644a30' })
+  }
   // Lumière chaude + vignette
   const warm = ctx.createLinearGradient(W, 0, 0, H)
   warm.addColorStop(0, 'rgba(255, 196, 120, 0.12)')
@@ -443,16 +468,18 @@ function paintBackdropTo(ctx) {
   ctx.fillRect(0, 0, W, H)
 }
 
-export function drawBackdrop(ctx) {
-  if (!backdropCache) {
-    backdropCache = document.createElement('canvas')
-    backdropCache.width = W * 2
-    backdropCache.height = H * 2
-    const c = backdropCache.getContext('2d')
+// variant : 'yard' (cour, clôture) ou 'field' (champ labouré)
+export function drawBackdrop(ctx, variant = 'yard') {
+  if (!backdropCache[variant]) {
+    const cache = document.createElement('canvas')
+    cache.width = W * 2
+    cache.height = H * 2
+    const c = cache.getContext('2d')
     c.scale(2, 2)
-    paintBackdropTo(c)
+    paintBackdropTo(c, variant)
+    backdropCache[variant] = cache
   }
-  ctx.drawImage(backdropCache, 0, 0, W, H)
+  ctx.drawImage(backdropCache[variant], 0, 0, W, H)
 }
 
 export function vignette(ctx) {

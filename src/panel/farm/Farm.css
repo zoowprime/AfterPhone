@@ -76,3 +76,35 @@
   .pn-farm-card h3 { font-size: 20px; }
   .pn-farm-card p { font-size: 13px; }
 }
+
+/* ---------- Cultures ---------- */
+
+.pn-farm-plots { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; margin: 10px 0 0; padding: 0; list-style: none; }
+.pn-farm-plot { display: grid; grid-template-columns: 84px 1fr; grid-template-rows: auto auto; gap: 6px 12px; padding: 10px; border: 1px solid var(--pn-line); border-radius: 14px; background: rgba(255, 255, 255, 0.02); }
+.pn-farm-plot.is-ready { border-color: rgba(143, 207, 106, 0.55); box-shadow: 0 0 18px rgba(143, 207, 106, 0.12); }
+.pn-farm-plot.is-rotten { border-color: rgba(255, 110, 90, 0.4); }
+.pn-farm-soil { position: relative; grid-row: span 2; height: 84px; border-radius: 10px; overflow: hidden; background: repeating-linear-gradient(170deg, #6b4c2e 0 9px, #4e3520 9px 13px), #5b3f26; box-shadow: inset 0 -12px 18px rgba(0, 0, 0, 0.35), inset 0 2px 0 rgba(255, 220, 170, 0.12); }
+.pn-farm-crop { position: absolute; left: 50%; bottom: 10px; font-size: 40px; line-height: 1; transform: translateX(-50%) scale(var(--s, 1)); transform-origin: bottom center; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.45)); transition: transform 0.6s ease; }
+.pn-farm-plot.is-ready .pn-farm-crop { animation: pn-farm-sway 2.6s ease-in-out infinite; }
+.pn-farm-plot.is-rotten .pn-farm-crop { filter: grayscale(0.6) brightness(0.8) drop-shadow(0 4px 4px rgba(0, 0, 0, 0.45)); }
+@keyframes pn-farm-sway { 50% { transform: translateX(-50%) scale(var(--s, 1)) rotate(4deg); } }
+.pn-farm-grow { position: absolute; inset: auto 6px 6px; height: 4px; border-radius: 2px; background: rgba(0, 0, 0, 0.35); }
+.pn-farm-grow::after { content: ''; position: absolute; inset: 0 auto 0 0; width: var(--p); border-radius: 2px; background: linear-gradient(90deg, #8fcf6a, #f2c46b); }
+.pn-farm-plot-info { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; min-width: 0; }
+.pn-farm-plot-info strong { width: 100%; font-size: 14px; }
+.pn-farm-plot-info small { width: 100%; font-size: 12px; }
+.pn-farm-plot-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+
+.pn-farm-seeds { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pn-farm-seeds button { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 10px 12px; border: 1px solid var(--pn-line); border-radius: 12px; background: rgba(255, 255, 255, 0.03); color: var(--pn-text); font: inherit; text-align: left; cursor: pointer; }
+.pn-farm-seeds button:not(:disabled):hover { border-color: rgba(242, 196, 107, 0.6); background: rgba(242, 196, 107, 0.08); }
+.pn-farm-seeds button:disabled { opacity: 0.5; cursor: default; }
+.pn-farm-seeds span { font-size: 26px; }
+.pn-farm-seeds small { color: var(--pn-muted); font-size: 12px; }
+
+/* Petit four à bois (décor de la carte Fournil) */
+.pn-farm-oven { position: relative; width: 120px; height: 84px; }
+.pn-farm-oven::before { content: ''; position: absolute; inset: 0 0 14px; border-radius: 60px 60px 6px 6px; background: radial-gradient(ellipse at 35% 25%, #c9714a, #934328 65%, #5e2a18); box-shadow: 0 10px 18px rgba(0, 0, 0, 0.35); }
+.pn-farm-oven::after { content: ''; position: absolute; inset: auto 0 0; height: 16px; border-radius: 4px; background: linear-gradient(#9c958a, #5e574e); }
+.pn-farm-oven span { position: absolute; left: 34px; right: 34px; bottom: 14px; height: 34px; border-radius: 26px 26px 0 0; background: radial-gradient(ellipse at 50% 90%, #ffd77a, #ff7a2a 45%, #3a160a 80%); animation: pn-farm-fire 1.4s ease-in-out infinite alternate; }
+@keyframes pn-farm-fire { to { filter: brightness(1.25) saturate(1.2); } }
