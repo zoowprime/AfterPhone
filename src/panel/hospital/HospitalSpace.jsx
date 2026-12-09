@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Dialog } from '../common/Dialog'
 import { Icon } from '../icons'
 import { hospitalOverview, hospitalSetRole } from '../panelApi'
+import Patients from './Patients'
 import './Hospital.css'
 
 /* =========================================
@@ -30,6 +31,7 @@ export default function HospitalSpace({ companyId, onToast }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [picking, setPicking] = useState(null)
+  const [view, setView] = useState('patients')
 
   const load = useCallback(() => {
     hospitalOverview(companyId)
@@ -50,8 +52,37 @@ export default function HospitalSpace({ companyId, onToast }) {
   const unlicensed = needs && !data.me.licences[needs]?.valid
   const s = data.staffing
 
+  const nav = (
+    <nav className="pn-hosp-nav" aria-label="Espace hôpital">
+      {[
+        ['patients', 'Patients', 'medical'],
+        ['team', 'Mon poste et l’équipe', 'user'],
+      ].map(([id, label, icon]) => (
+        <button key={id} type="button" className={view === id ? 'is-active' : ''} onClick={() => setView(id)}>
+          <Icon name={icon} size={16} /> {label}
+        </button>
+      ))}
+    </nav>
+  )
+
+  if (view === 'patients') {
+    return (
+      <div className="pn-hosp">
+        {nav}
+        {!data.me.role && (
+          <p className="pn-staff-warning">
+            <Icon name="warning" size={18} />
+            <span>Tu n’as pas encore de poste : le patron ou le directeur doit t’en attribuer un pour que tu puisses agir.</span>
+          </p>
+        )}
+        <Patients companyId={companyId} me={{ role: data.me.role, actions: data.me.actions }} onToast={onToast} />
+      </div>
+    )
+  }
+
   return (
     <div className="pn-hosp">
+      {nav}
       {/* ---------- Mon poste ---------- */}
       <section className="pn-staff-card pn-hosp-me">
         <div className="pn-hosp-me-icon">
@@ -147,7 +178,7 @@ export default function HospitalSpace({ companyId, onToast }) {
       </section>
 
       <p className="pn-muted pn-hosp-soon">
-        <Icon name="hourglass" size={16} /> Bientôt ici : dossiers patients, pharmacie et bloc opératoire.
+        <Icon name="hourglass" size={16} /> Bientôt ici : pharmacie et bloc opératoire.
       </p>
 
       {picking && (

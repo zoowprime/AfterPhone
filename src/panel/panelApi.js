@@ -174,6 +174,13 @@ export const hospitalOverview = (companyId) => panelFetch(`/hospital/${Number(co
 export const hospitalSetRole = (companyId, memberId, role) =>
   panelFetch(`/hospital/${Number(companyId)}/role`, { method: 'POST', body: { memberId, role } })
 
+export const hospitalPatients = (companyId) => panelFetch(`/hospital/${Number(companyId)}/patients`)
+export const hospitalPatient = (companyId, fileId) => panelFetch(`/hospital/${Number(companyId)}/patients/${Number(fileId)}`)
+export const hospitalPeople = (companyId, q) => panelFetch(`/hospital/${Number(companyId)}/people?q=${encodeURIComponent(q)}`)
+export const hospitalOpenFile = (companyId, body) => panelFetch(`/hospital/${Number(companyId)}/patients`, { method: 'POST', body })
+export const hospitalPatientAction = (companyId, fileId, action, body = {}) =>
+  panelFetch(`/hospital/${Number(companyId)}/patients/${Number(fileId)}/${action}`, { method: 'POST', body })
+
 // Département de la Santé (agents du gouvernement) : licences médicales
 export const healthList = (q = '') => panelFetch(`/health?q=${encodeURIComponent(q)}`)
 export const healthLicence = (id, body) => panelFetch(`/health/players/${encodeURIComponent(id)}/licences`, { method: 'POST', body })
