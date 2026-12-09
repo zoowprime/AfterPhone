@@ -261,3 +261,6 @@ export const illegalSupplyOp = (orderId, op, body = {}) => panelFetch(`/illegal/
 export const illegalWallet = (op, amount) => panelFetch(`/illegal/wallet/${encodeURIComponent(op)}`, { method: 'POST', body: { amount } })
 export const staffIllegalPrices = (values) => panelFetch('/staff/illegal/prices', { method: 'POST', body: { values } })
 export const staffIllegalTestKit = (business) => panelFetch('/staff/illegal/test/kit', { method: 'POST', body: { business } })
+// Fabrication (établi de la tablette)
+export const illegalCraftStart = (recipeId) => panelFetch('/illegal/craft', { method: 'POST', body: { recipeId } })
+export const illegalCraftOp = (craftId, op, body = {}) => panelFetch(`/illegal/craft/${Number(craftId)}/${encodeURIComponent(op)}`, { method: 'POST', body })

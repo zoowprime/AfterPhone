@@ -341,3 +341,10 @@
 .tb-status-pill.is-good { background: #e6f7ee; color: #127a3e; }
 .tb-status-pill.is-bad { background: #ffe5e3; color: #d70015; }
 .tb-status-pill.is-dim { background: #f2f2f7; color: #8e8e93; }
+
+/* Fabrication */
+.tb-chip em { font-style: normal; opacity: .6; }
+.tb-chip.is-have { background: #e6f7ee; }
+.tb-chip.is-miss { background: #fff0ef; color: #b3261e; }
+.tb-bench-banner { border: 1px solid #0a7aff33; }
+.tb-pill:disabled { opacity: .4; cursor: not-allowed; }

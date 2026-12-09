@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   illegalFactionCreate,
   illegalFactionDissolve,
@@ -8,8 +9,11 @@ import {
   illegalMemberOp,
   illegalPeople,
   illegalSetBusiness,
+  illegalCraftOp,
+  illegalCraftStart,
 } from '../panelApi'
 import { FactionOrders } from './SupplyApps'
+import Workbench from './Workbench'
 
 /* =========================================
    TABLETTE — apps Faction (tout détenteur de tablette) et Réseau (gérant)
@@ -201,7 +205,41 @@ function Members({ faction, run }) {
 }
 
 /* ---------- Business et recettes ---------- */
-function Business({ business }) {
+/* ---------- Établi : lance le mini-jeu par-dessus l'écran de la tablette ---------- */
+function Bench({ craft, run, onClose }) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const screen = document.querySelector('.tb-screen')
+  const finish = useCallback(
+    async (score) => {
+      setBusy(true)
+      setError('')
+      try {
+        const out = await illegalCraftOp(craft.id, 'finish', { score })
+        await new Promise((r) => setTimeout(r, 1300))
+        onClose()
+        run(async () => out)
+      } catch (e) {
+        setError(e.message)
+      } finally {
+        setBusy(false)
+      }
+    },
+    [craft.id, run, onClose],
+  )
+  const cancel = () => {
+    onClose()
+    run(() => illegalCraftOp(craft.id, 'cancel'))
+  }
+  if (!screen) return null
+  return createPortal(<Workbench craft={craft} busy={busy} error={error} onFinish={finish} onCancel={cancel} />, screen)
+}
+
+function Business({ faction, run }) {
+  const business = faction.business
+  const [open, setOpen] = useState(false)
+  const have = faction.have || {}
+  const close = useCallback(() => setOpen(false), [])
   if (!business) {
     return (
       <div className="tb-group">
@@ -214,6 +252,25 @@ function Business({ business }) {
       <p className="tb-sub">
         <strong>{business.name}</strong> · {business.summary}
       </p>
+      {faction.craft && !open && (
+        <div className="tb-group tb-bench-banner">
+          <div className="tb-row">
+            <span>
+              <strong>Fabrication en cours : {faction.craft.name}</strong>
+              <small>Les matières sont sur l’établi.</small>
+            </span>
+            <span className="tb-actions-row">
+              <button type="button" className="tb-pill" onClick={() => setOpen(true)}>
+                Reprendre
+              </button>
+              <button type="button" className="tb-pill is-danger" onClick={() => run(() => illegalCraftOp(faction.craft.id, 'cancel'))}>
+                Annuler
+              </button>
+            </span>
+          </div>
+        </div>
+      )}
+      {open && faction.craft && <Bench craft={faction.craft} run={run} onClose={close} />}
       {business.recipes.map((r, i) => (
         <div key={r.id}>
         {r.group !== business.recipes[i - 1]?.group && <h2 className="tb-section">{r.group}</h2>}
@@ -225,7 +282,9 @@ function Business({ business }) {
           <div className="tb-row">
             <span className="tb-recipe-io">
               {r.inputs.map((i) => (
-                <span key={i.itemId} className="tb-chip">{i.quantity} × {i.name}</span>
+                <span key={i.itemId} className={`tb-chip ${(have[i.itemId] || 0) >= i.quantity ? 'is-have' : 'is-miss'}`}>
+                  {i.quantity} × {i.name} <em>({have[i.itemId] || 0})</em>
+                </span>
               ))}
               <b>→</b>
               {r.outputs.map((o) => (
@@ -235,12 +294,45 @@ function Business({ business }) {
           </div>
           <div className="tb-row is-note">
             {r.note ? `${r.note} · ` : ''}
-            {r.members} membre(s) en jeu minimum · lieu requis : {r.place}
+            {r.members} membre(s) en jeu minimum ({faction.inGame} en jeu) · lieu : {r.place}
+          </div>
+          <div className="tb-row tb-actions-row">
+            <button
+              type="button"
+              className="tb-pill"
+              disabled={Boolean(faction.craft) || r.inputs.some((i) => (have[i.itemId] || 0) < i.quantity)}
+              onClick={() =>
+                run(async () => {
+                  const out = await illegalCraftStart(r.id)
+                  setOpen(true)
+                  return { ...out, message: 'Matières posées sur l’établi.' }
+                })
+              }
+            >
+              Fabriquer
+            </button>
           </div>
         </div>
         </div>
       ))}
-      <p className="tb-sub">La fabrication arrive dans une prochaine mise à jour.</p>
+      {faction.crafts?.length > 0 && (
+        <>
+          <h2 className="tb-section">Dernières fabrications</h2>
+          <div className="tb-group">
+            {faction.crafts.map((c) => (
+              <div key={c.id} className="tb-row">
+                <span>
+                  {c.outputs.map((o) => `${o.quantity} × ${o.name}`).join(', ')}
+                  <small>
+                    {c.by} · {new Date(c.endedAt).toLocaleString('fr-FR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                  </small>
+                </span>
+                <span className="tb-tag">{c.quality}</span>
+              </div>
+            ))}
+          </div>
+        </>
+      )}
     </>
   )
 }
@@ -279,7 +371,7 @@ export function FactionApp({ data, meId, run }) {
         ))}
       </div>
       {tab === 'members' && <Members faction={faction} run={run} />}
-      {tab === 'business' && <Business business={faction.business} />}
+      {tab === 'business' && <Business faction={faction} run={run} />}
       {tab === 'activity' && <Activity faction={faction} run={run} />}
 
       <div className="tb-group tb-danger-zone">
