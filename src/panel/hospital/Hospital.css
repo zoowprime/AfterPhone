@@ -288,3 +288,19 @@
 .pn-lab-bars b { font-variant-numeric: tabular-nums; }
 .pn-lab-foot { color: #9fbab6; display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px 16px; font-size: 13px; }
 .pn-staff-warning .pn-mini { margin-left: 6px; }
+
+/* ---------- Réserve sécurisée, journal, vols (étape 7) ---------- */
+.pn-ph-med.is-locked { background: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.02) 0 10px, rgba(255, 255, 255, 0.045) 10px 20px); }
+.pn-ph-med-head svg { color: #ffb44c; }
+.pn-ph-locked { margin: 4px 0 0; color: var(--pn-muted); font-size: 12px; }
+.pn-ph-ings > button { display: flex; align-items: baseline; gap: 8px; padding: 8px 10px; border: 1px solid var(--pn-line); border-radius: 10px; background: none; color: var(--pn-text); font: inherit; text-align: left; cursor: pointer; }
+.pn-ph-ings > button:not(:disabled):hover { border-color: var(--hs-teal-line); }
+.pn-ph-ings > button.is-empty { opacity: 0.5; }
+.pn-ph-ings > button.is-locked { opacity: 0.75; cursor: default; }
+.pn-ph-ings > button:disabled { cursor: default; }
+.pn-ph-ings > button strong { font-size: 16px; }
+.pn-ph-ings > button small { margin-left: auto; color: #ffb44c; font-size: 11px; }
+.pn-ph-theft { display: flex; flex-direction: column; gap: 6px; max-height: 34vh; margin-bottom: 10px; overflow: auto; }
+.pn-ph-theft label { display: grid; grid-template-columns: 1fr 80px 40px; align-items: center; gap: 8px; font-size: 14px; }
+.pn-ph-theft .pn-input { padding: 6px 8px; }
+.pn-ph-theft small { color: var(--pn-muted); }

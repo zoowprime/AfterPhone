@@ -108,7 +108,7 @@ export default function HospitalSpace({ companyId, onToast }) {
     return (
       <div className="pn-hosp">
         {nav}
-        <Pharmacy companyId={companyId} me={{ can: data.me.can, canSign: data.me.can.desk || data.me.isBoss }} onToast={onToast} />
+        <Pharmacy companyId={companyId} me={{ can: data.me.can, role: data.me.role, canSign: data.me.can.desk || data.me.isBoss }} onToast={onToast} />
       </div>
     )
   }

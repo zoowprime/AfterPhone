@@ -181,6 +181,8 @@ export const hospitalOpenFile = (companyId, body) => panelFetch(`/hospital/${Num
 export const hospitalPharmacy = (companyId) => panelFetch(`/hospital/${Number(companyId)}/pharmacy`)
 export const hospitalPharmacyMove = (companyId, op, body) =>
   panelFetch(`/hospital/${Number(companyId)}/pharmacy/${op === 'withdraw' ? 'withdraw' : 'deposit'}`, { method: 'POST', body })
+export const hospitalPharmacyOp = (companyId, op, body = {}) =>
+  panelFetch(`/hospital/${Number(companyId)}/pharmacy/${encodeURIComponent(op)}`, { method: 'POST', body })
 export const hospitalRegistrySign = (companyId, ids) =>
   panelFetch(`/hospital/${Number(companyId)}/registry/sign`, { method: 'POST', body: { ids } })
 export const hospitalFinance = (companyId) => panelFetch(`/hospital/${Number(companyId)}/finance`)
