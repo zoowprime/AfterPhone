@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon } from '../icons'
+import { H, W, text, toCanvas, useCanvasLoop } from './canvasKit'
 import { MED_COLORS, QUALITY, doseZone, holdingAt, scoreDose, scoreGrind, scoreMix, unwrap, windowScore } from './labRules'
 
 /* =========================================
@@ -12,48 +13,11 @@ import { MED_COLORS, QUALITY, doseZone, holdingAt, scoreDose, scoreGrind, scoreM
    Les gestes bruts sont envoyés au serveur, qui recalcule le score.
    ========================================= */
 
-const W = 720
-const H = 400
 const PHASES = [
   { id: 'grind', title: 'Broyage', how: 'Appuie sur Espace (ou clique) au moment où l’anneau se referme sur le mortier. Ni trop tôt, ni trop tard.' },
   { id: 'dose', title: 'Dosage', how: 'Maintiens Espace (ou le clic) pour verser. Le niveau doit rester dans la zone verte, qui bouge.' },
   { id: 'mix', title: 'Mélange', how: 'Tourne le pilon dans le bécher avec la souris, dans le sens indiqué, à un rythme régulier.' },
 ]
-
-/* ---------- Canvas : boucle d'animation et repère 720 × 400 ---------- */
-
-function useCanvasLoop(draw) {
-  const ref = useRef(null)
-  const drawRef = useRef(draw)
-  drawRef.current = draw
-  useEffect(() => {
-    const canvas = ref.current
-    const ctx = canvas.getContext('2d')
-    let raf = 0
-    const frame = (now) => {
-      const dpr = window.devicePixelRatio || 1
-      const cssW = canvas.clientWidth || W
-      if (canvas.width !== Math.round(cssW * dpr)) {
-        canvas.width = Math.round(cssW * dpr)
-        canvas.height = Math.round((cssW * H * dpr) / W)
-      }
-      const k = canvas.width / W
-      ctx.setTransform(k, 0, 0, k, 0, 0)
-      ctx.clearRect(0, 0, W, H)
-      drawRef.current(ctx, now)
-      raf = requestAnimationFrame(frame)
-    }
-    raf = requestAnimationFrame(frame)
-    return () => cancelAnimationFrame(raf)
-  }, [])
-  return ref
-}
-
-// Position du pointeur dans le repère du canvas
-function toCanvas(canvas, e) {
-  const r = canvas.getBoundingClientRect()
-  return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H }
-}
 
 function bench(ctx) {
   const g = ctx.createLinearGradient(0, 0, 0, H)
@@ -69,16 +33,6 @@ function bench(ctx) {
   ctx.moveTo(0, H - 56)
   ctx.lineTo(W, H - 56)
   ctx.stroke()
-}
-
-function text(ctx, str, x, y, { size = 16, color = '#e8fffb', align = 'center', weight = 600, alpha = 1 } = {}) {
-  ctx.globalAlpha = alpha
-  ctx.fillStyle = color
-  ctx.font = `${weight} ${size}px Inter, system-ui, sans-serif`
-  ctx.textAlign = align
-  ctx.textBaseline = 'middle'
-  ctx.fillText(str, x, y)
-  ctx.globalAlpha = 1
 }
 
 function mix2(a, b, t) {

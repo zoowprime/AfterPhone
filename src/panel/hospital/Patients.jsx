@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Dialog } from '../common/Dialog'
 import { Icon } from '../icons'
-import { hospitalOpenFile, hospitalPatient, hospitalPatientAction, hospitalBill, hospitalPatients, hospitalPeople, hospitalPharmacy } from '../panelApi'
+import { hospitalOpenFile, hospitalPatient, hospitalPatientAction, hospitalBill, hospitalPatients, hospitalPeople, hospitalPharmacy, hospitalSurgery, hospitalSurgeryOp, hospitalSurgeryStart } from '../panelApi'
+import SurgeryGame from './SurgeryGame'
 import { formatMoney } from '../bank/bankText'
 import { formatWhen } from '../staff/staffText'
 import VitalsMonitor from './VitalsMonitor'
@@ -309,6 +310,7 @@ function PatientFile({ companyId, fileId, me, meta, onBack, onToast }) {
   const [error, setError] = useState('')
   const [dialog, setDialog] = useState(null)
   const [busy, setBusy] = useState('')
+  const [surgery, setSurgery] = useState(null) // { id, operation, params }
   const open = file?.status === 'open'
   const now = useNow(open)
 
@@ -389,6 +391,7 @@ function PatientFile({ companyId, fileId, me, meta, onBack, onToast }) {
               {a.resuscitate && file.state === 'critical' && (
                 <ActionButton icon="bolt" label="Réanimer" busy={busy === 'resuscitate'} onClick={() => quick('resuscitate')} />
               )}
+              {a.operate && <ActionButton icon="spark" label="Opérer" onClick={() => setDialog('operate')} />}
               {a.diagnose && <ActionButton icon="check" label={file.diagnosis ? 'Revoir le diagnostic' : 'Poser le diagnostic'} onClick={() => setDialog('diagnose')} />}
               {a.report && <ActionButton icon="idcard" label="Bilan" onClick={() => setDialog('report')} />}
               {a.note && <ActionButton icon="history" label="Note" onClick={() => setDialog('note')} />}
@@ -555,6 +558,42 @@ function PatientFile({ companyId, fileId, me, meta, onBack, onToast }) {
           placeholder={dialog === 'note' ? 'Soins donnés, observation, consigne…' : 'Ce que tu as constaté et fait sur place.'}
           onClose={() => setDialog(null)}
           onSave={(text) => run(dialog, { text })}
+        />
+      )}
+      {dialog === 'operate' && (
+        <OperateDialog
+          companyId={companyId}
+          file={file}
+          onClose={() => setDialog(null)}
+          onStart={(s) => {
+            setDialog(null)
+            setSurgery(s)
+          }}
+        />
+      )}
+      {surgery && (
+        <SurgeryGame
+          patient={file.name}
+          operation={surgery.operation}
+          params={surgery.params}
+          onFinish={async (inputs) => {
+            const out = await hospitalSurgeryOp(companyId, surgery.id, 'finish', inputs)
+            setFile(out.file)
+            setFetchedAt(Date.now())
+            onToast?.(out.message)
+            return out.result
+          }}
+          onAbandon={() => {
+            hospitalSurgeryOp(companyId, surgery.id, 'abandon')
+              .then((o) => onToast?.(o.message))
+              .catch((e) => onToast?.(e.message))
+              .finally(load)
+            setSurgery(null)
+          }}
+          onClose={() => {
+            setSurgery(null)
+            load()
+          }}
         />
       )}
       {dialog === 'bill' && (
@@ -922,6 +961,77 @@ function BillDialog({ file, onClose, onSave }) {
         <input className="pn-input" maxLength={140} value={motif} onChange={(e) => setMotif(e.target.value)} />
       </label>
       <p className="pn-muted">Le patient reçoit la facture en message privé et la paie depuis le panel (Actions → Soins et factures). L’argent arrive dans la caisse de l’hôpital.</p>
+      {error && <p className="pn-dialog-error">{error}</p>}
+    </Dialog>
+  )
+}
+
+/* ---------- Bloc opératoire : choix du type d'opération ---------- */
+function OperateDialog({ companyId, file, onClose, onStart }) {
+  const [data, setData] = useState(null)
+  const [pick, setPick] = useState(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  useEffect(() => {
+    hospitalSurgery(companyId, file.id)
+      .then(setData)
+      .catch((e) => setError(e.message))
+  }, [companyId, file.id])
+  const anesthetized = file.given.some((g) => g.id === 'anesthesiant')
+  const go = async () => {
+    setBusy(true)
+    try {
+      const out = await hospitalSurgeryStart(companyId, file.id, pick)
+      onStart({ id: out.id, operation: out.operation, params: out.params })
+    } catch (e) {
+      setError(e.message)
+      setBusy(false)
+    }
+  }
+  return (
+    <Dialog
+      title={`Bloc opératoire · ${file.name}`}
+      icon="medical"
+      onClose={onClose}
+      busy={busy}
+      footer={
+        <>
+          <button type="button" className="pn-ghost-button" onClick={onClose} disabled={busy}>
+            Annuler
+          </button>
+          {data?.current ? (
+            <button type="button" className="pn-button" onClick={() => onStart(data.current)}>
+              Reprendre l’opération
+            </button>
+          ) : (
+            <button type="button" className="pn-button" onClick={go} disabled={busy || !pick || !anesthetized}>
+              {busy ? 'Un instant…' : 'Entrer au bloc'}
+            </button>
+          )}
+        </>
+      }
+    >
+      {!anesthetized && (
+        <p className="pn-staff-warning">
+          <Icon name="warning" size={18} />
+          <span>Le patient n’a pas reçu d’anesthésiant : administre-le d’abord.</span>
+        </p>
+      )}
+      {data?.current && <p className="pn-muted">Une opération est en cours ({data.current.operation.name}). Les phases recommencent.</p>}
+      {!data && !error && <p className="pn-loading">Préparation du bloc…</p>}
+      {data && !data.current && (
+        <div className="pn-sector-pick">
+          {data.options.map((o) => (
+            <button key={o.id} type="button" className={`pn-sector ${pick === o.id ? 'is-active' : ''}`} onClick={() => setPick(o.id)}>
+              <span>
+                <strong>{o.name}</strong>
+                <small>{o.text}</small>
+              </span>
+            </button>
+          ))}
+        </div>
+      )}
+      <p className="pn-muted">Choisis l’opération d’après ton diagnostic. Une opération qui ne correspond pas à son mal ne le soigne pas et l’affaiblit.</p>
       {error && <p className="pn-dialog-error">{error}</p>}
     </Dialog>
   )

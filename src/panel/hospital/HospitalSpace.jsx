@@ -211,7 +211,7 @@ export default function HospitalSpace({ companyId, onToast }) {
       </section>
 
       <p className="pn-muted pn-hosp-soon">
-        <Icon name="hourglass" size={16} /> Bientôt ici : bloc opératoire.
+        <Icon name="hourglass" size={16} /> Le bloc opératoire s’ouvre depuis le dossier d’un patient (bouton « Opérer »).
       </p>
 
       {picking && (
