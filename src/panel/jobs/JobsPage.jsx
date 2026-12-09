@@ -3,6 +3,7 @@ import { formatMoney } from '../../apps/Buckme/buckmeService'
 import BankPage from '../bank/BankPage'
 import HealthOffice from '../hospital/HealthOffice'
 import HospitalSpace from '../hospital/HospitalSpace'
+import FarmSpace from '../farm/FarmSpace'
 import IllegalSection from '../illegal/IllegalSection'
 import { ConfirmDialog, Dialog } from '../common/Dialog'
 import { Icon } from '../icons'
@@ -397,8 +398,10 @@ function CompanyView({ companyId, onBack, onToast }) {
 
   const boss = c.role === 'boss'
   const hospital = c.sector === 'hospital'
+  const farm = c.sector === 'farm'
   const tabs = [
     ...(hospital ? [{ id: 'hospital', label: 'Hôpital', icon: 'medical' }] : []),
+    ...(farm ? [{ id: 'farm', label: 'Ferme', icon: 'leaf' }] : []),
     { id: 'team', label: 'Équipe', icon: 'user' },
     { id: 'stock', label: 'Stock', icon: 'bag' },
     ...(boss ? [{ id: 'cv', label: `Candidatures${c.applications.length ? ` (${c.applications.length})` : ''}`, icon: 'idcard' }] : []),
@@ -447,6 +450,7 @@ function CompanyView({ companyId, onBack, onToast }) {
       </nav>
 
       {current === 'hospital' && <HospitalSpace companyId={c.id} onToast={onToast} />}
+      {current === 'farm' && <FarmSpace companyId={c.id} onToast={onToast} onStockChange={load} />}
 
       {current === 'team' && (
         <section className="pn-staff-card">

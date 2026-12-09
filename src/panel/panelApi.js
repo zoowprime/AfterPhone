@@ -203,6 +203,13 @@ export const hospitalBillCancel = (companyId, billId) =>
   panelFetch(`/hospital/${Number(companyId)}/bills/${Number(billId)}/cancel`, { method: 'POST', body: {} })
 export const careOverview = () => panelFetch('/care')
 export const carePayBill = (billId) => panelFetch(`/care/bills/${Number(billId)}/pay`, { method: 'POST', body: {} })
+// Ferme (secteur « farm ») : AfterBot src/api/panelFarmRoutes.js
+export const farmOverview = (companyId) => panelFetch(`/farm/${Number(companyId)}`)
+export const farmCompostStart = (companyId) => panelFetch(`/farm/${Number(companyId)}/compost/start`, { method: 'POST', body: {} })
+export const farmCompostOp = (companyId, id, op, body = {}) =>
+  panelFetch(`/farm/${Number(companyId)}/compost/${Number(id)}/${encodeURIComponent(op)}`, { method: 'POST', body })
+export const staffFarm = () => panelFetch('/staff/farm')
+export const staffFarmSettings = (values) => panelFetch('/staff/farm/settings', { method: 'POST', body: { values } })
 export const hospitalLab = (companyId) => panelFetch(`/hospital/${Number(companyId)}/lab`)
 export const hospitalLabStart = (companyId, medId) => panelFetch(`/hospital/${Number(companyId)}/lab/start`, { method: 'POST', body: { medId } })
 export const hospitalLabOp = (companyId, sessionId, op, body = {}) =>

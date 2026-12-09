@@ -6,6 +6,7 @@ import { staffSectors } from '../panelApi'
 // Icône d'un secteur quand on ne connaît que son id (onglet Métiers)
 export const SECTOR_ICONS = {
   hospital: 'medical',
+  farm: 'leaf',
   government: 'gavel',
   police: 'shield',
   bank: 'bank',

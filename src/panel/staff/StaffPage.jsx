@@ -5,6 +5,7 @@ import { Icon } from '../icons'
 import { staffBans, staffHistory, staffSearch } from '../panelApi'
 import StaffHistory from './StaffHistory'
 import StaffIllegal from './StaffIllegal'
+import StaffFarm from './StaffFarm'
 import StaffPlayer from './StaffPlayer'
 import './StaffPage.css'
 
@@ -42,6 +43,7 @@ function StaffPage({ staff }) {
     { id: 'players', label: 'Joueurs', icon: 'user' },
     { id: 'history', label: 'Historique', icon: 'history' },
     { id: 'illegal', label: 'Illégal', icon: 'ban' },
+    { id: 'farm', label: 'Fermes', icon: 'leaf' },
     can.ban && { id: 'bans', label: 'Bannis', icon: 'gavel' },
   ].filter(Boolean)
 
@@ -107,6 +109,7 @@ function StaffPage({ staff }) {
 
       {tab === 'history' && <HistoryTab onOpen={open} />}
       {tab === 'illegal' && <StaffIllegal can={can} onOpen={open} onToast={onToast} />}
+      {tab === 'farm' && <StaffFarm can={can} onToast={onToast} />}
       {tab === 'bans' && can.ban && <BansTab onOpen={open} />}
 
       {toast && (

@@ -304,6 +304,15 @@ const PATHS = {
       <path d="M6.5 12h2.3l1.4-2.2 2.2 4.4 1.4-2.2h3.7" />
     </>
   ),
+  // Ferme : pousse avec deux feuilles
+  leaf: (
+    <>
+      <path d="M12 20.5v-8.5" />
+      <path d="M12 12c0-4.2 3-7 7.5-7 0 4.4-3 7-7.5 7z" />
+      <path d="M12 14.5c0-3.4-2.4-5.6-6.5-5.6 0 3.5 2.4 5.6 6.5 5.6z" />
+      <path d="M8 20.5h8" />
+    </>
+  ),
   // Attention
   warning: (
     <>
