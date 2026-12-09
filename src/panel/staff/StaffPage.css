@@ -427,3 +427,22 @@
 }
 .pn-sector-pick.is-list .pn-sector { padding: 10px; }
 .pn-sector-pick.is-list .pn-sector small { font-size: 0.78em; line-height: 1.3; }
+
+/* Staff → Illégal : réglages */
+.pn-illegal-settings {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin-bottom: 12px;
+}
+.pn-illegal-settings label { display: flex; flex-direction: column; gap: 4px; }
+.pn-illegal-settings span { font-size: 13px; opacity: 0.85; }
+.pn-illegal-settings small { opacity: 0.55; }
+.pn-illegal-settings input {
+  padding: 8px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+  color: inherit;
+  font: inherit;
+}

@@ -4,6 +4,7 @@ import PlayerPicker from '../common/PlayerPicker'
 import { Icon } from '../icons'
 import { staffBans, staffHistory, staffSearch } from '../panelApi'
 import StaffHistory from './StaffHistory'
+import StaffIllegal from './StaffIllegal'
 import StaffPlayer from './StaffPlayer'
 import './StaffPage.css'
 
@@ -12,6 +13,7 @@ import './StaffPage.css'
    Visible seulement avec un grade (Modérateur, Resp. staff, Admin).
    - Joueurs : recherche + fiche (actions selon le grade)
    - Historique : toutes les actions staff faites depuis le panel
+   - Illégal : gérants illégaux, réglages des tablettes, journal
    - Bannis : bannis du serveur Discord (Resp. staff et Admin)
    ========================================= */
 
@@ -39,6 +41,7 @@ function StaffPage({ staff }) {
   const tabs = [
     { id: 'players', label: 'Joueurs', icon: 'user' },
     { id: 'history', label: 'Historique', icon: 'history' },
+    { id: 'illegal', label: 'Illégal', icon: 'ban' },
     can.ban && { id: 'bans', label: 'Bannis', icon: 'gavel' },
   ].filter(Boolean)
 
@@ -103,6 +106,7 @@ function StaffPage({ staff }) {
       )}
 
       {tab === 'history' && <HistoryTab onOpen={open} />}
+      {tab === 'illegal' && <StaffIllegal can={can} onOpen={open} onToast={onToast} />}
       {tab === 'bans' && can.ban && <BansTab onOpen={open} />}
 
       {toast && (

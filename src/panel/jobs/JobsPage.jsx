@@ -3,6 +3,7 @@ import { formatMoney } from '../../apps/Buckme/buckmeService'
 import BankPage from '../bank/BankPage'
 import HealthOffice from '../hospital/HealthOffice'
 import HospitalSpace from '../hospital/HospitalSpace'
+import IllegalSection from '../illegal/IllegalSection'
 import { ConfirmDialog, Dialog } from '../common/Dialog'
 import { Icon } from '../icons'
 import {
@@ -32,7 +33,7 @@ import './JobsPage.css'
    - Annuaire : toutes les entreprises (ajoutées dès leur création) et la banque.
      Un joueur qui n'y travaille pas voit seulement si elle est ouverte ou fermée,
      et peut envoyer une candidature.
-   - Illégal : catégorie réservée, vide pour l'instant.
+   - Illégal : offres de tablette reçues et la tablette (gérant illégal, factions…).
    ========================================= */
 
 const STATUS = {
@@ -223,16 +224,8 @@ export default function JobsPage({ bankAccess }) {
         </div>
       </section>
 
-      {/* ---------- Illégal (plus tard) ---------- */}
-      <section className="pn-staff-card pn-job-illegal">
-        <header>
-          <h3>
-            <Icon name="ban" size={20} /> Illégal
-          </h3>
-          <span className="pn-badge is-dim">Bientôt</span>
-        </header>
-        <p className="pn-muted">Cette catégorie arrive dans une prochaine mise à jour.</p>
-      </section>
+      {/* ---------- Illégal : la tablette ---------- */}
+      <IllegalSection onToast={setToast} />
 
       {/* ---------- Mes candidatures ---------- */}
       {data.applications.length > 0 && (

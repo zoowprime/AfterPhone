@@ -560,6 +560,38 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
             </p>
           </Section>
         )}
+        {current === 'company' && player.character && (
+          <Section
+            icon="ban"
+            title="Illégal"
+            actions={
+              can.company && (
+                <button
+                  type="button"
+                  className="pn-mini"
+                  onClick={() =>
+                    confirm({
+                      title: player.illegalManager ? 'Retirer le gérant illégal' : 'Nommer gérant illégal',
+                      icon: 'ban',
+                      confirmLabel: player.illegalManager ? 'Retirer' : 'Nommer',
+                      action: 'illegal-manager',
+                      body: { on: !player.illegalManager },
+                      text: player.illegalManager
+                        ? 'Il ne pourra plus commander ni vendre de tablettes. Ses livraisons déjà payées restent récupérables.'
+                        : 'Il commande des tablettes à l’étranger (payées en liquide, livrées après un délai) et les revend aux joueurs depuis Métiers → Illégal.',
+                    })
+                  }
+                >
+                  {player.illegalManager ? 'Retirer le gérant' : 'Nommer gérant illégal'}
+                </button>
+              )
+            }
+          >
+            <p className="pn-muted">
+              {player.illegalManager ? <span className="pn-badge is-staff">Gérant illégal</span> : 'Pas de rôle illégal.'}
+            </p>
+          </Section>
+        )}
         {current === 'company' && player.licences && (
           <LicencesSection licences={player.licences} official={player.healthOfficial} can={can} confirm={confirm} />
         )}

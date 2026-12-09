@@ -231,3 +231,14 @@ export const atmLogout = (session) => panelFetch(`/atm/${session}/logout`, { met
 export const cardsList = () => panelFetch('/cards')
 export const cardsPay = (body) => panelFetch('/cards/pay', { method: 'POST', body })
 export const cardsWithdraw = (body) => panelFetch('/cards/withdraw', { method: 'POST', body })
+
+/* ---------- Métiers → Illégal : la tablette (gérant illégal, tablettes) ---------- */
+export const illegalOverview = () => panelFetch('/illegal')
+export const illegalPeople = (q = '') => panelFetch(`/illegal/people?q=${encodeURIComponent(q)}`)
+export const illegalOrder = (quantity) => panelFetch('/illegal/orders', { method: 'POST', body: { quantity } })
+export const illegalCollect = (orderId, to) => panelFetch(`/illegal/orders/${Number(orderId)}/collect`, { method: 'POST', body: { to } })
+export const illegalOffer = (buyerId, price) => panelFetch('/illegal/offers', { method: 'POST', body: { buyerId, price } })
+export const illegalOfferOp = (offerId, op) => panelFetch(`/illegal/offers/${Number(offerId)}/${encodeURIComponent(op)}`, { method: 'POST', body: {} })
+// Staff : gérants, réglages, journal
+export const staffIllegal = () => panelFetch('/staff/illegal')
+export const staffIllegalSettings = (values) => panelFetch('/staff/illegal/settings', { method: 'POST', body: { values } })
