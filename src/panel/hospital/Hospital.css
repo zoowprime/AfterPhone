@@ -57,3 +57,10 @@
 @media (max-width: 560px) {
   .pn-hosp-me { flex-direction: column; }
 }
+
+/* Département de la Santé */
+.pn-hosp-citizens { display: grid; gap: 10px; margin: 12px 0 0; padding: 0; list-style: none; }
+.pn-hosp-citizens li { padding: 12px 14px; border: 1px solid var(--pn-line); border-radius: 14px; background: rgba(255, 255, 255, 0.03); }
+.pn-hosp-licence { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.pn-hosp-licence > span:first-child { display: flex; flex: 1; min-width: 180px; flex-direction: column; }
+.pn-hosp-licence small { color: var(--pn-muted); }

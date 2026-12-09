@@ -548,7 +548,7 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
           </Section>
         )}
         {current === 'company' && player.licences && (
-          <LicencesSection licences={player.licences} can={can} confirm={confirm} />
+          <LicencesSection licences={player.licences} official={player.healthOfficial} can={can} confirm={confirm} />
         )}
         {current === 'company' && rpCompany && (
           <StaffCompany
@@ -769,7 +769,7 @@ const LICENCE_KINDS = [
 ]
 const LICENCE_TONE = { active: 'is-good', suspended: 'is-warn', revoked: 'is-danger' }
 
-function LicencesSection({ licences, can, confirm }) {
+function LicencesSection({ licences, official, can, confirm }) {
   const act = (kind, action, lic) => {
     const k = LICENCE_KINDS.find((x) => x.id === kind)
     const texts = {
@@ -781,7 +781,33 @@ function LicencesSection({ licences, can, confirm }) {
     confirm({ ...texts, icon: 'medical', action: 'licences', body: { kind, action } })
   }
   return (
-    <Section icon="medical" title="Licences médicales">
+    <Section
+      icon="medical"
+      title="Licences médicales"
+      actions={
+        can.company && (
+          <button
+            type="button"
+            className="pn-mini"
+            onClick={() =>
+              confirm({
+                title: official ? 'Retirer de la Santé' : 'Nommer agent de la Santé',
+                icon: 'medical',
+                confirmLabel: official ? 'Retirer' : 'Nommer',
+                action: 'health-official',
+                body: { on: !official },
+                text: official
+                  ? 'Il ne pourra plus délivrer ni retirer de licences.'
+                  : 'Agent du gouvernement (Département de la Santé) : il délivre, suspend et retire les licences médicales depuis l’onglet Métiers.',
+              })
+            }
+          >
+            {official ? 'Retirer de la Santé' : 'Nommer agent de la Santé'}
+          </button>
+        )
+      }
+    >
+      {official && <p className="pn-muted"><span className="pn-badge is-staff">Agent du gouvernement · Santé</span></p>}
       <ul className="pn-staff-items">
         {LICENCE_KINDS.map((k) => {
           const lic = licences[k.id]
@@ -827,7 +853,7 @@ function LicencesSection({ licences, can, confirm }) {
         })}
       </ul>
       <p className="pn-muted pn-staff-hint">
-        Il n’y a pas encore de gouvernement joué : le staff délivre les licences. Soigner sans licence valide est un exercice illégal de la médecine.
+        Les licences sont délivrées par le staff ou par un agent du gouvernement à la Santé. Soigner sans licence valide est un exercice illégal de la médecine.
       </p>
     </Section>
   )

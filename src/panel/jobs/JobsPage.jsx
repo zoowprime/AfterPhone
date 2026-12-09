@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
 import BankPage from '../bank/BankPage'
+import HealthOffice from '../hospital/HealthOffice'
 import HospitalSpace from '../hospital/HospitalSpace'
 import { ConfirmDialog, Dialog } from '../common/Dialog'
 import { Icon } from '../icons'
@@ -102,6 +103,21 @@ export default function JobsPage({ bankAccess }) {
       </section>
     )
   }
+  if (view.kind === 'health' && data.job.health) {
+    return (
+      <section className="pn-page pn-staff pn-jobs">
+        <BackButton onBack={back} />
+        <header className="pn-page-head">
+          <h1 className="pn-title pn-title-sm">
+            <Icon name="medical" size={28} />
+            Santé publique
+          </h1>
+        </header>
+        <HealthOffice onToast={setToast} />
+        {toast && <Toast text={toast} onClose={() => setToast(null)} />}
+      </section>
+    )
+  }
   if (view.kind === 'bankPublic') {
     const bankEntry = data.directory.find((d) => d.key === 'bank')
     const mine = data.applications.find((a) => a.target === 'bank' && a.status === 'pending')
@@ -136,7 +152,7 @@ export default function JobsPage({ bankAccess }) {
             <Icon name="idcard" size={20} /> Mon métier
           </h3>
         </header>
-        {!mine && !data.job.bank && <p className="pn-muted">Tu ne travailles nulle part pour l’instant. Postule dans une entreprise ci-dessous.</p>}
+        {!mine && !data.job.bank && !data.job.health && <p className="pn-muted">Tu ne travailles nulle part pour l’instant. Postule dans une entreprise ci-dessous.</p>}
         <div className="pn-job-mine">
           {mine && (
             <button type="button" className={`pn-job-card is-mine ${mine.sector === 'hospital' ? 'is-hospital' : ''}`} onClick={() => setView({ kind: 'company', id: mine.id })}>
@@ -144,6 +160,16 @@ export default function JobsPage({ bankAccess }) {
               <span>
                 <strong>{mine.name}</strong>
                 <small>{mine.role === 'boss' ? 'Patron' : 'Employé'}</small>
+              </span>
+              <Icon name="chevron" size={18} />
+            </button>
+          )}
+          {data.job.health && (
+            <button type="button" className="pn-job-card is-mine is-hospital" onClick={() => setView({ kind: 'health' })}>
+              <Icon name="medical" size={22} />
+              <span>
+                <strong>Département de la Santé</strong>
+                <small>Gouvernement · licences médicales</small>
               </span>
               <Icon name="chevron" size={18} />
             </button>

@@ -142,7 +142,7 @@ export default function HospitalSpace({ companyId, onToast }) {
           })}
         </ul>
         <p className="pn-muted pn-staff-hint">
-          Recrutement : les joueurs postulent depuis l’onglet Métiers. Les licences sont délivrées, suspendues ou retirées par le gouvernement.
+          Recrutement : les joueurs postulent depuis l’onglet Métiers. Les licences sont délivrées, suspendues ou retirées par le gouvernement (Département de la Santé).
         </p>
       </section>
 

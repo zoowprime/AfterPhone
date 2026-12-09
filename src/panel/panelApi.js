@@ -174,6 +174,10 @@ export const hospitalOverview = (companyId) => panelFetch(`/hospital/${Number(co
 export const hospitalSetRole = (companyId, memberId, role) =>
   panelFetch(`/hospital/${Number(companyId)}/role`, { method: 'POST', body: { memberId, role } })
 
+// Département de la Santé (agents du gouvernement) : licences médicales
+export const healthList = (q = '') => panelFetch(`/health?q=${encodeURIComponent(q)}`)
+export const healthLicence = (id, body) => panelFetch(`/health/players/${encodeURIComponent(id)}/licences`, { method: 'POST', body })
+
 /* ---------- Actions → ATM Buckme (mêmes règles que l'ancienne commande /atm) ---------- */
 export const atmState = () => panelFetch('/atm')
 export const atmUnlock = (pin) => panelFetch('/atm/unlock', { method: 'POST', body: { pin } })
