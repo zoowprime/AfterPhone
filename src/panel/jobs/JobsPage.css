@@ -1,0 +1,97 @@
+/* =========================================
+   MÉTIERS : annuaire, mon métier, fiche entreprise, candidatures
+   ========================================= */
+
+.pn-jobs .pn-staff-card { margin-bottom: 16px; }
+
+.pn-job-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.pn-job-pill::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pn-job-pill.is-open { color: #9ff0c0; background: rgba(126, 226, 168, 0.12); border: 1px solid rgba(126, 226, 168, 0.5); }
+.pn-job-pill.is-open::before { box-shadow: 0 0 8px rgba(126, 226, 168, 0.9); }
+.pn-job-pill.is-closed { color: var(--pn-muted); background: rgba(255, 255, 255, 0.04); border: 1px solid var(--pn-line); }
+
+.pn-job-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+.pn-job-mine { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+
+.pn-job-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px;
+  border: 1px solid var(--pn-line);
+  border-radius: 16px;
+  background: var(--pn-surface);
+  color: var(--pn-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+.pn-job-card:hover { box-shadow: var(--pn-glow); }
+.pn-job-card > span { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
+.pn-job-card small { overflow: hidden; color: var(--pn-muted); text-overflow: ellipsis; white-space: nowrap; }
+.pn-job-card.is-mine { border-color: rgba(2, 219, 231, 0.45); }
+.pn-job-card.is-bank { border-color: rgba(226, 194, 122, 0.5); }
+.pn-job-card.is-bank > svg:first-child { color: #e2c27a; }
+
+.pn-job-back { margin-bottom: 14px; }
+.pn-job-back-arrow { display: inline-flex; transform: rotate(180deg); }
+.pn-job-bankbar { display: flex; align-items: center; gap: 10px; padding-bottom: 0; }
+.pn-job-bankbar .pn-job-back { margin-bottom: 0; }
+
+.pn-job-service { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0 8px; }
+.pn-job-service .pn-mini { margin-left: auto; }
+.pn-job-activity { margin: 0 0 16px; }
+
+.pn-job-public p { margin: 6px 0; }
+.pn-job-public .pn-staff-buttons { margin-top: 12px; }
+
+.pn-job-cvs { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.pn-job-cvs li { padding: 14px; border: 1px solid var(--pn-line); border-radius: 14px; background: rgba(255, 255, 255, 0.03); }
+.pn-job-cvs header { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+.pn-job-cvs small { color: var(--pn-muted); }
+.pn-job-cvs p { margin: 6px 0; white-space: pre-wrap; }
+.pn-job-cvs .pn-input-label { display: block; margin-bottom: 2px; }
+
+.pn-job-illegal { opacity: 0.75; }
+
+.pn-job-pick { max-height: 280px; }
+.pn-job-pick li { padding: 0; }
+.pn-job-pick-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pn-job-pick-item.is-active { border-color: rgba(2, 219, 231, 0.6); background: rgba(2, 219, 231, 0.08); }
+
+.pn-job-pill { flex: none; }
+.pn-job-card > span strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-job-grid, .pn-job-mine { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.pn-job-apps { grid-template-columns: 1fr; }
+.pn-job-apps .pn-player-names { flex: 1; min-width: 0; }
+.pn-job-apps .pn-badge { flex: none; }
+.pn-job-apps .pn-mini { margin-left: 0; }
+.pn-job-activity .pn-link { margin-left: 6px; }

@@ -151,3 +151,12 @@ export const bankThresholds = (body) => panelFetch('/bank/pilot/thresholds', { m
 export const bankDismissAlert = (body) => panelFetch('/bank/pilot/alerts/dismiss', { method: 'POST', body })
 export const bankSetScore = (id, body) => panelFetch(`/bank/clients/${encodeURIComponent(id)}/score`, { method: 'POST', body })
 export const bankSendStatement = (id) => panelFetch(`/bank/clients/${encodeURIComponent(id)}/statement`, { method: 'POST', body: {} })
+
+/* ---------- Métiers (entreprises, banque, candidatures) ---------- */
+export const jobsList = () => panelFetch('/jobs')
+export const jobsCompany = (id) => panelFetch(`/jobs/companies/${id}`)
+export const jobsAction = (id, action, body = {}) => panelFetch(`/jobs/companies/${id}/${action}`, { method: 'POST', body })
+export const jobsBankOpen = (open) => panelFetch('/jobs/bank/open', { method: 'POST', body: { open } })
+export const jobsApply = (body) => panelFetch('/jobs/apply', { method: 'POST', body })
+export const jobsWithdrawApplication = (id) => panelFetch(`/jobs/applications/${id}/withdraw`, { method: 'POST', body: {} })
+export const jobsDecide = (id, body) => panelFetch(`/jobs/applications/${id}/decide`, { method: 'POST', body })

@@ -31,3 +31,6 @@ dist-ssr
 public/panel-bg/*.png
 public/panel-bg/*.jpg
 public/panel-bg/*.jpeg
+
+# Musique du panel : seule la version allégée (96 kb/s) est publiée, l’original reste en local
+public/panel-music-original.mp3

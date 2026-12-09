@@ -11,7 +11,7 @@ import HomePage from './pages/HomePage'
 import InventoryPage from './pages/InventoryPage'
 import SoonPage from './pages/SoonPage'
 import StaffPage from './staff/StaffPage'
-import BankPage from './bank/BankPage'
+import JobsPage from './jobs/JobsPage'
 import ShownDocuments from './viewer/ShownDocuments'
 import './Panel.css'
 import AfterLogo from './AfterLogo'
@@ -147,7 +147,7 @@ function Panel() {
 
   // Onglet Staff : seulement avec un grade (Modérateur, Resp. staff, Admin)
   // Onglet Banque : Resp. staff, Admin, ou banquier ajouté par le staff
-  const pages = PAGES.filter((p) => (p.id !== 'staff' || me.staff) && (p.id !== 'bank' || me.bank))
+  const pages = PAGES.filter((p) => (p.id !== 'staff' || me.staff))
   const current = pages.find((p) => p.id === page)
 
   return (
@@ -213,8 +213,8 @@ function Panel() {
           {page === 'inventory' && <InventoryPage />}
           {page === 'character' && <CharacterPage me={me} onCreated={setMe} onOpen={goTo} />}
           {page === 'staff' && me.staff && <StaffPage staff={me.staff} />}
-          {page === 'bank' && me.bank && <BankPage access={me.bank} />}
-          {current && !['home', 'inventory', 'staff', 'bank'].includes(page) && <SoonPage page={current} />}
+          {page === 'jobs' && <JobsPage key={me.company?.id || 'none'} bankAccess={me.bank} />}
+          {current && !['home', 'inventory', 'staff', 'jobs'].includes(page) && <SoonPage page={current} />}
         </PanelErrorBoundary>
       </main>
 

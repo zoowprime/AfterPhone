@@ -82,7 +82,7 @@ function HomePage({ me, onOpen, onPhone, phoneLock }) {
             <Icon name="chevron" size={18} className="pn-card-arrow" />
           </button>
         )}
-        {PAGES.filter((p) => p.id !== 'home' && (p.id !== 'staff' || me.staff) && (p.id !== 'bank' || me.bank)).map((p) => (
+        {PAGES.filter((p) => p.id !== 'home' && (p.id !== 'staff' || me.staff)).map((p) => (
           <button key={p.id} type="button" className="pn-card" onClick={() => onOpen(p.id)}>
             <span className="pn-card-icon">
               <Icon name={p.icon} size={26} />
