@@ -5,6 +5,7 @@ import { hospitalOverview, hospitalSetRole } from '../panelApi'
 import Patients from './Patients'
 import Pharmacy from './Pharmacy'
 import Finance from './Finance'
+import Laboratory from './Laboratory'
 import './Hospital.css'
 
 /* =========================================
@@ -59,6 +60,7 @@ export default function HospitalSpace({ companyId, onToast }) {
       {[
         ['patients', 'Patients', 'medical'],
         ['pharmacy', 'Pharmacie', 'bag'],
+        ['lab', 'Labo', 'spark'],
         data.me.can.manage || data.me.can.desk ? ['finance', 'Gestion', 'cash'] : null,
         ['team', 'Mon poste et l’équipe', 'user'],
       ].filter(Boolean).map(([id, label, icon]) => (
@@ -80,6 +82,15 @@ export default function HospitalSpace({ companyId, onToast }) {
           </p>
         )}
         <Patients companyId={companyId} me={{ role: data.me.role, actions: data.me.actions, canBill: Boolean(data.me.can.desk || data.me.can.manage) }} onToast={onToast} />
+      </div>
+    )
+  }
+
+  if (view === 'lab') {
+    return (
+      <div className="pn-hosp">
+        {nav}
+        <Laboratory companyId={companyId} onToast={onToast} />
       </div>
     )
   }
@@ -200,7 +211,7 @@ export default function HospitalSpace({ companyId, onToast }) {
       </section>
 
       <p className="pn-muted pn-hosp-soon">
-        <Icon name="hourglass" size={16} /> Bientôt ici : production des médicaments et bloc opératoire.
+        <Icon name="hourglass" size={16} /> Bientôt ici : bloc opératoire.
       </p>
 
       {picking && (

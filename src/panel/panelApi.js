@@ -191,6 +191,10 @@ export const hospitalBillCancel = (companyId, billId) =>
   panelFetch(`/hospital/${Number(companyId)}/bills/${Number(billId)}/cancel`, { method: 'POST', body: {} })
 export const careOverview = () => panelFetch('/care')
 export const carePayBill = (billId) => panelFetch(`/care/bills/${Number(billId)}/pay`, { method: 'POST', body: {} })
+export const hospitalLab = (companyId) => panelFetch(`/hospital/${Number(companyId)}/lab`)
+export const hospitalLabStart = (companyId, medId) => panelFetch(`/hospital/${Number(companyId)}/lab/start`, { method: 'POST', body: { medId } })
+export const hospitalLabOp = (companyId, sessionId, op, body = {}) =>
+  panelFetch(`/hospital/${Number(companyId)}/lab/${Number(sessionId)}/${encodeURIComponent(op)}`, { method: 'POST', body })
 export const hospitalPatientAction = (companyId, fileId, action, body = {}) =>
   panelFetch(`/hospital/${Number(companyId)}/patients/${Number(fileId)}/${action}`, { method: 'POST', body })
 
