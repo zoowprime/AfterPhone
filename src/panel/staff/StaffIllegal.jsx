@@ -3,7 +3,7 @@ import { formatMoney } from '../../apps/Buckme/buckmeService'
 import { Icon } from '../icons'
 import { ConfirmDialog } from '../common/Dialog'
 import Tablet from '../illegal/Tablet'
-import { illegalOverview, staffIllegal, staffIllegalDissolve, staffIllegalPrices, staffIllegalSettings, staffIllegalTest, staffIllegalTestTablet } from '../panelApi'
+import { illegalOverview, staffIllegal, staffIllegalDissolve, staffIllegalPrices, staffIllegalSettings, staffIllegalTest, staffIllegalTestKit, staffIllegalTestTablet } from '../panelApi'
 import { formatWhen } from './staffText'
 
 /* =========================================
@@ -23,6 +23,7 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
   const [error, setError] = useState('')
   const [values, setValues] = useState({})
   const [prices, setPrices] = useState({})
+  const [kit, setKit] = useState('weapons_light')
   const [busy, setBusy] = useState(false)
   const [dissolving, setDissolving] = useState(null)
   const [tablet, setTablet] = useState(null) // { data, asPlayer }
@@ -99,7 +100,7 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
             {data.test && <span className="pn-badge is-staff">Mode test actif</span>}
           </header>
           <p className="pn-muted">
-            Mode test pour toi seul : commandes de tablettes gratuites et livrées tout de suite, tablette ouverte même hors session.
+            Mode test pour toi seul : commandes de tablettes gratuites et livrées tout de suite, tablette ouverte même hors session, matières de craft à volonté (en jeu, elles viendront de l’armurerie, d’une usine ou de fournisseurs).
             À l’arrêt, les tablettes créées en test sont retirées de ton inventaire. Tout est noté « [TEST] » au journal.
             {!data.manager && ' Pour tester le côté gérant, nomme-toi gérant illégal depuis ta fiche (onglet Entreprise).'}
           </p>
@@ -112,6 +113,18 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
                 <button type="button" className="pn-mini" disabled={busy} onClick={() => test(staffIllegalTestTablet)}>
                   Me donner une tablette
                 </button>
+                <span className="pn-illegal-kit">
+                  <select value={kit} onChange={(e) => setKit(e.target.value)} aria-label="Business">
+                    {(data.businesses || []).map((b) => (
+                      <option key={b.id} value={b.id}>
+                        {b.name}
+                      </option>
+                    ))}
+                  </select>
+                  <button type="button" className="pn-mini" disabled={busy || !kit} onClick={() => test(() => staffIllegalTestKit(kit))}>
+                    Me donner les matières
+                  </button>
+                </span>
                 {data.manager && (
                   <button type="button" className="pn-mini" onClick={() => openTablet(false)}>
                     Ouvrir en gérant

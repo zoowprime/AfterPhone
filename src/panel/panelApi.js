@@ -260,3 +260,4 @@ export const illegalSupplyRequest = (items, note = '') => panelFetch('/illegal/s
 export const illegalSupplyOp = (orderId, op, body = {}) => panelFetch(`/illegal/supply/${Number(orderId)}/${encodeURIComponent(op)}`, { method: 'POST', body })
 export const illegalWallet = (op, amount) => panelFetch(`/illegal/wallet/${encodeURIComponent(op)}`, { method: 'POST', body: { amount } })
 export const staffIllegalPrices = (values) => panelFetch('/staff/illegal/prices', { method: 'POST', body: { values } })
+export const staffIllegalTestKit = (business) => panelFetch('/staff/illegal/test/kit', { method: 'POST', body: { business } })

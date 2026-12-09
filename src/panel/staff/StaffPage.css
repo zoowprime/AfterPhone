@@ -447,3 +447,7 @@
   font: inherit;
 }
 .pn-illegal-test { flex-wrap: wrap; margin-top: 10px; }
+
+.pn-illegal-kit { display: inline-flex; gap: 6px; align-items: center; }
+.pn-illegal-kit select { height: 32px; border-radius: 10px; padding: 0 10px; background: rgba(255,255,255,0.08); color: inherit; border: 1px solid rgba(255,255,255,0.14); }
+.pn-illegal-kit select option { color: #111; }
