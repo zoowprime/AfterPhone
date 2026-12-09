@@ -173,3 +173,40 @@
   .pn-mv strong { font-size: 19px; }
   .pn-pt-head-state { align-items: flex-start; }
 }
+
+/* ---------- Pharmacie (étape 3) ---------- */
+.pn-ph-tabs { display: flex; width: fit-content; }
+.pn-ph-dot { display: inline-grid; place-items: center; min-width: 18px; height: 18px; margin-left: 6px; padding: 0 5px; border-radius: 9px; background: #ff5d6c; color: #fff; font-size: 11px; }
+.pn-ph-meds { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.pn-ph-med { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--pn-line); border-radius: 14px; background: rgba(255, 255, 255, 0.02); }
+.pn-ph-med.is-empty { opacity: 0.6; }
+.pn-ph-med-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.pn-ph-med small { color: var(--pn-muted); }
+.pn-ph-q { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.pn-ph-q button { min-width: 0; padding: 6px 4px; border: 1px solid var(--pn-line); border-radius: 10px; background: none; color: var(--pn-muted); font: inherit; font-size: 12px; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.pn-ph-q button b { display: block; font-size: 16px; color: var(--pn-text); }
+.pn-ph-q button.is-excellent b { color: #3fe0c5; }
+.pn-ph-q button.is-poor b { color: #ffb44c; }
+.pn-ph-q button:disabled { opacity: 0.4; cursor: default; }
+.pn-ph-q button:not(:disabled):hover { border-color: rgba(63, 224, 197, 0.45); }
+.pn-ph-q button.is-active { border-color: #3fe0c5; background: rgba(63, 224, 197, 0.14); }
+.pn-ph-ings { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.pn-ph-ings > div { display: flex; align-items: baseline; gap: 8px; padding: 8px 10px; border: 1px solid var(--pn-line); border-radius: 10px; }
+.pn-ph-ings > div.is-empty { opacity: 0.5; }
+.pn-ph-ings strong { font-size: 16px; }
+.pn-ph-ings small { margin-left: auto; color: #ffb44c; font-size: 11px; }
+.pn-ph-registry { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pn-ph-registry li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 1px solid var(--pn-line); border-radius: 12px; }
+.pn-ph-registry li.is-unsigned { border-color: rgba(255, 180, 76, 0.45); background: rgba(255, 180, 76, 0.05); }
+.pn-ph-registry .pn-player-names { flex: 1; }
+.pn-ph-dir { padding: 3px 8px; border-radius: 8px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+.pn-ph-dir.is-in { background: rgba(63, 224, 197, 0.14); color: #3fe0c5; }
+.pn-ph-dir.is-out { background: rgba(255, 93, 108, 0.14); color: #ff8a96; }
+
+/* Administrer */
+.pn-pt-admin { display: flex; flex-direction: column; gap: 8px; max-height: 52vh; overflow: auto; }
+.pn-pt-admin-row { display: flex; flex-direction: column; gap: 6px; padding: 10px; border: 1px solid var(--pn-line); border-radius: 12px; }
+.pn-pt-admin-row.is-prescribed { border-color: rgba(63, 224, 197, 0.45); }
+.pn-pt-cured { margin: 10px 0 0; padding: 8px 10px; border-radius: 10px; background: rgba(63, 224, 197, 0.12); color: #b8fff1; font-weight: 600; }
+.pn-pt-timeline li.is-administer span, .pn-pt-timeline li.is-act span { color: #b8fff1; }
+.pn-pt-timeline li.is-cured span { color: #3fe0c5; font-weight: 600; }

@@ -3,6 +3,7 @@ import { Dialog } from '../common/Dialog'
 import { Icon } from '../icons'
 import { hospitalOverview, hospitalSetRole } from '../panelApi'
 import Patients from './Patients'
+import Pharmacy from './Pharmacy'
 import './Hospital.css'
 
 /* =========================================
@@ -56,6 +57,7 @@ export default function HospitalSpace({ companyId, onToast }) {
     <nav className="pn-hosp-nav" aria-label="Espace hôpital">
       {[
         ['patients', 'Patients', 'medical'],
+        ['pharmacy', 'Pharmacie', 'bag'],
         ['team', 'Mon poste et l’équipe', 'user'],
       ].map(([id, label, icon]) => (
         <button key={id} type="button" className={view === id ? 'is-active' : ''} onClick={() => setView(id)}>
@@ -76,6 +78,15 @@ export default function HospitalSpace({ companyId, onToast }) {
           </p>
         )}
         <Patients companyId={companyId} me={{ role: data.me.role, actions: data.me.actions }} onToast={onToast} />
+      </div>
+    )
+  }
+
+  if (view === 'pharmacy') {
+    return (
+      <div className="pn-hosp">
+        {nav}
+        <Pharmacy companyId={companyId} me={{ can: data.me.can, canSign: data.me.can.desk || data.me.isBoss }} onToast={onToast} />
       </div>
     )
   }
@@ -178,7 +189,7 @@ export default function HospitalSpace({ companyId, onToast }) {
       </section>
 
       <p className="pn-muted pn-hosp-soon">
-        <Icon name="hourglass" size={16} /> Bientôt ici : pharmacie et bloc opératoire.
+        <Icon name="hourglass" size={16} /> Bientôt ici : production des médicaments et bloc opératoire.
       </p>
 
       {picking && (

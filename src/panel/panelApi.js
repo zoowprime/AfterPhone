@@ -178,6 +178,11 @@ export const hospitalPatients = (companyId) => panelFetch(`/hospital/${Number(co
 export const hospitalPatient = (companyId, fileId) => panelFetch(`/hospital/${Number(companyId)}/patients/${Number(fileId)}`)
 export const hospitalPeople = (companyId, q) => panelFetch(`/hospital/${Number(companyId)}/people?q=${encodeURIComponent(q)}`)
 export const hospitalOpenFile = (companyId, body) => panelFetch(`/hospital/${Number(companyId)}/patients`, { method: 'POST', body })
+export const hospitalPharmacy = (companyId) => panelFetch(`/hospital/${Number(companyId)}/pharmacy`)
+export const hospitalPharmacyMove = (companyId, op, body) =>
+  panelFetch(`/hospital/${Number(companyId)}/pharmacy/${op === 'withdraw' ? 'withdraw' : 'deposit'}`, { method: 'POST', body })
+export const hospitalRegistrySign = (companyId, ids) =>
+  panelFetch(`/hospital/${Number(companyId)}/registry/sign`, { method: 'POST', body: { ids } })
 export const hospitalPatientAction = (companyId, fileId, action, body = {}) =>
   panelFetch(`/hospital/${Number(companyId)}/patients/${Number(fileId)}/${action}`, { method: 'POST', body })
 

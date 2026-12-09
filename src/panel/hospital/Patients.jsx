@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Dialog } from '../common/Dialog'
 import { Icon } from '../icons'
-import { hospitalOpenFile, hospitalPatient, hospitalPatientAction, hospitalPatients, hospitalPeople } from '../panelApi'
+import { hospitalOpenFile, hospitalPatient, hospitalPatientAction, hospitalPatients, hospitalPeople, hospitalPharmacy } from '../panelApi'
 import { formatWhen } from '../staff/staffText'
 import VitalsMonitor from './VitalsMonitor'
 
@@ -384,6 +384,10 @@ function PatientFile({ companyId, fileId, me, meta, onBack, onToast }) {
               {a.triage && <ActionButton icon="grid" label={file.triage ? 'Revoir le triage' : 'Trier'} onClick={() => setDialog('triage')} />}
               {a.scan && <ActionButton icon="search" label="Scanner" busy={busy === 'scan'} onClick={() => quick('scan')} />}
               {a.interview && <ActionButton icon="user" label="Interrogatoire" busy={busy === 'interview'} onClick={() => quick('interview')} />}
+              {a.administer && <ActionButton icon="use" label="Administrer" onClick={() => setDialog('administer')} />}
+              {a.resuscitate && file.state === 'critical' && (
+                <ActionButton icon="bolt" label="Réanimer" busy={busy === 'resuscitate'} onClick={() => quick('resuscitate')} />
+              )}
               {a.diagnose && <ActionButton icon="check" label={file.diagnosis ? 'Revoir le diagnostic' : 'Poser le diagnostic'} onClick={() => setDialog('diagnose')} />}
               {a.report && <ActionButton icon="idcard" label="Bilan" onClick={() => setDialog('report')} />}
               {a.note && <ActionButton icon="history" label="Note" onClick={() => setDialog('note')} />}
@@ -444,7 +448,24 @@ function PatientFile({ companyId, fileId, me, meta, onBack, onToast }) {
                     </li>
                   ))}
                 </ul>
-                <p className="pn-muted pn-staff-hint">Les médicaments s’administrent depuis la pharmacie (prochaine étape).</p>
+                {file.given.length > 0 && (
+                  <>
+                    <span className="pn-input-label">Déjà donné</span>
+                    <div className="pn-hosp-chips">
+                      {file.given.map((g) => (
+                        <span key={g.id} className="pn-badge">
+                          {g.count} × {g.name}
+                        </span>
+                      ))}
+                      {file.actsDone.map((t) => (
+                        <span key={t} className="pn-badge is-good">
+                          {t}
+                        </span>
+                      ))}
+                    </div>
+                  </>
+                )}
+                {file.treated && <p className="pn-pt-cured">Traitement complet : le patient se rétablit. Il peut sortir.</p>}
               </>
             ) : (
               <p className="pn-muted">Pas encore de diagnostic. Le médecin examine le patient puis conclut.</p>
@@ -511,7 +532,16 @@ function PatientFile({ companyId, fileId, me, meta, onBack, onToast }) {
           onSave={(text) => run(dialog, { text })}
         />
       )}
-      {dialog === 'discharge' && <DischargeDialog stable={file.state === 'stable'} onClose={() => setDialog(null)} onSave={(body) => run('discharge', body)} />}
+      {dialog === 'administer' && (
+        <AdministerDialog
+          companyId={companyId}
+          file={file}
+          role={me.role}
+          onClose={() => setDialog(null)}
+          onSave={(body) => run('administer', body)}
+        />
+      )}
+      {dialog === 'discharge' && <DischargeDialog stable={file.state === 'stable'} canPrescribe={Boolean(me.actions.diagnose)} onClose={() => setDialog(null)} onSave={(body) => run('discharge', body)} />}
     </div>
   )
 }
@@ -537,6 +567,12 @@ function eventText(e) {
       return `Diagnostic : ${d.name}`
     case 'note':
       return d.text
+    case 'administer':
+      return `${d.name} (${String(d.quality).toLowerCase()}) : ${String(d.effect).toLowerCase()}`
+    case 'act':
+      return d.text || d.act
+    case 'cured':
+      return d.text || 'Traitement complet'
     case 'state':
       return `État : ${({ stable: 'stable', unstable: 'instable', critical: 'critique', dead: 'décès' })[d.to] || d.to}${d.cause ? ` (${d.cause.toLowerCase()})` : ''}`
     case 'close':
@@ -663,15 +699,16 @@ function TextDialog({ title, placeholder, onClose, onSave }) {
   )
 }
 
-function DischargeDialog({ stable, onClose, onSave }) {
+function DischargeDialog({ stable, canPrescribe, onClose, onSave }) {
   const [against, setAgainst] = useState(!stable)
   const [note, setNote] = useState('')
+  const [prescription, setPrescription] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const save = async () => {
     setBusy(true)
     try {
-      await onSave({ againstAdvice: against, note })
+      await onSave({ againstAdvice: against, note, prescription })
     } catch (e) {
       setError(e.message)
       setBusy(false)
@@ -707,6 +744,101 @@ function DischargeDialog({ stable, onClose, onSave }) {
         <span className="pn-input-label">{against ? 'Pourquoi part-il ?' : 'Consignes de sortie (facultatif)'}</span>
         <textarea className="pn-input" rows={3} maxLength={200} value={note} onChange={(e) => setNote(e.target.value)} />
       </label>
+      {canPrescribe && !against && (
+        <label className="pn-input-wrap">
+          <span className="pn-input-label">Ordonnance (facultatif)</span>
+          <textarea
+            className="pn-input"
+            rows={3}
+            maxLength={400}
+            placeholder="Ex. : antalgique 3 fois par jour pendant 5 jours, repos, revenir si fièvre."
+            value={prescription}
+            onChange={(e) => setPrescription(e.target.value)}
+          />
+        </label>
+      )}
+      {error && <p className="pn-dialog-error">{error}</p>}
+    </Dialog>
+  )
+}
+
+/* ---------- Administrer un médicament (stock de la pharmacie) ---------- */
+const Q_ORDER = [
+  ['excellent', 'Excellent'],
+  ['standard', 'Standard'],
+  ['poor', 'Médiocre'],
+]
+
+function AdministerDialog({ companyId, file, role, onClose, onSave }) {
+  const [stock, setStock] = useState(null)
+  const [error, setError] = useState('')
+  const [pick, setPick] = useState(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => {
+    hospitalPharmacy(companyId)
+      .then((d) => setStock(d.meds))
+      .catch((e) => setError(e.message))
+  }, [companyId])
+
+  const prescribed = new Set((file.protocol || []).map((t) => t.med).filter(Boolean))
+  const meds = (stock || [])
+    .filter((m) => (role === 'paramedic' ? m.id === 'serum' : true))
+    .sort((x, y) => Number(prescribed.has(y.id)) - Number(prescribed.has(x.id)) || y.total - x.total)
+  const save = async () => {
+    setBusy(true)
+    try {
+      await onSave({ itemId: pick.id, quality: pick.quality })
+    } catch (e) {
+      setError(e.message)
+      setBusy(false)
+    }
+  }
+  return (
+    <Dialog
+      title="Administrer un médicament"
+      icon="medical"
+      onClose={onClose}
+      busy={busy}
+      footer={
+        <>
+          <button type="button" className="pn-ghost-button" onClick={onClose} disabled={busy}>
+            Annuler
+          </button>
+          <button type="button" className="pn-button" onClick={save} disabled={busy || !pick}>
+            {busy ? 'Un instant…' : 'Administrer'}
+          </button>
+        </>
+      }
+    >
+      {!stock && !error && <p className="pn-loading">Ouverture de la pharmacie…</p>}
+      {stock && (
+        <div className="pn-pt-admin">
+          {meds.map((m) => (
+            <div key={m.id} className={`pn-pt-admin-row ${prescribed.has(m.id) ? 'is-prescribed' : ''}`}>
+              <span className="pn-player-names">
+                <strong>
+                  {m.name} {m.narcotic && <small className="pn-badge is-danger">Stupéfiant</small>}
+                </strong>
+                <small>{prescribed.has(m.id) ? 'Prescrit par le protocole' : m.category}</small>
+              </span>
+              <div className="pn-ph-q">
+                {Q_ORDER.map(([q, label]) => (
+                  <button
+                    key={q}
+                    type="button"
+                    className={`is-${q} ${pick?.id === m.id && pick.quality === q ? 'is-active' : ''}`}
+                    disabled={!m.byQuality[q]}
+                    onClick={() => setPick({ id: m.id, quality: q })}
+                  >
+                    <b>{m.byQuality[q]}</b> {label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+      <p className="pn-muted">Une dose sort de la pharmacie. Un produit médiocre soigne moins bien et peut faire empirer l’état ; un stupéfiant est inscrit au registre.</p>
       {error && <p className="pn-dialog-error">{error}</p>}
     </Dialog>
   )
