@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
 import { illegalCollect, illegalOffer, illegalOfferOp, illegalOrder } from '../panelApi'
 import { FactionApp, NetworkApp, PlayerSearch } from './FactionApps'
+import { SupplyApp } from './SupplyApps'
 import './Tablet.css'
 
 /* =========================================
@@ -43,6 +44,9 @@ const GLYPHS = {
     <path d="M9 11a3.5 3.5 0 110-7 3.5 3.5 0 010 7zm7 0a3 3 0 110-6 3 3 0 010 6zM2.5 19c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5v1h-13v-1zm14.5 1v-1c0-1.7-.6-3.1-1.6-4.2.4-.1.8-.1 1.1-.1 3 0 5 1.8 5 4.3v1H17z" />
   ),
   faction: <path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5l8-3zm0 4.2L8.6 12h2.4v5h2v-5h2.4L12 6.2z" />,
+  supply: (
+    <path d="M4 5h16v3H4V5zm1 4h14v10a1 1 0 01-1 1H6a1 1 0 01-1-1V9zm4 3v2h6v-2H9z" />
+  ),
   network: (
     <path d="M12 3a2.5 2.5 0 011 4.8V10h4a2 2 0 012 2v1.2a2.5 2.5 0 11-2 0V12h-4v1.2a2.5 2.5 0 11-2 0V12H7v1.2a2.5 2.5 0 11-2 0V12a2 2 0 012-2h4V7.8A2.5 2.5 0 0112 3z" />
   ),
@@ -52,6 +56,7 @@ const GLYPHS = {
 const APPS = [
   { id: 'import', label: 'Import', tone: 'is-amber', manager: true },
   { id: 'clients', label: 'Clients', tone: 'is-teal', manager: true },
+  { id: 'supply', label: 'Commandes', tone: 'is-green', manager: true },
   { id: 'network', label: 'Réseau', tone: 'is-blue', manager: true },
   { id: 'faction', label: 'Faction', tone: 'is-violet' },
   { id: 'market', label: 'Marché', tone: 'is-rose', soon: true },
@@ -303,8 +308,11 @@ export default function Tablet({ data, onClose, onChanged, asPlayer = false }) {
       a.id === 'import'
         ? (data.orders || []).filter((o) => o.status === 'pending' && now >= o.eta).length
         : a.id === 'faction'
-          ? (data.invites || []).length
-          : 0,
+          ? (data.invites || []).length +
+            (data.faction?.can.manage ? (data.faction.orders || []).filter((o) => o.status === 'quoted' || (o.status === 'shipping' && now >= o.eta)).length : 0)
+          : a.id === 'supply'
+            ? (data.supply || []).filter((o) => o.status === 'requested' || o.status === 'paid').length
+            : 0,
   }))
   const current = apps.find((a) => a.id === open)
 
@@ -353,6 +361,7 @@ export default function Tablet({ data, onClose, onChanged, asPlayer = false }) {
                 {current.id === 'import' && <ImportApp data={data} now={now} run={run} />}
                 {current.id === 'clients' && <ClientsApp data={data} run={run} />}
                 {current.id === 'network' && <NetworkApp data={data} run={run} />}
+                {current.id === 'supply' && <SupplyApp data={data} now={now} run={run} />}
                 {current.id === 'faction' && <FactionApp data={data} meId={data.me} run={run} />}
                 {current.soon && <SoonApp app={current} />}
               </div>

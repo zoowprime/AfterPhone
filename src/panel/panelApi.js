@@ -255,3 +255,8 @@ export const staffIllegalDissolve = (factionId, motif) => panelFetch(`/staff/ill
 // Mode test du staff : tablette sans attente ni paiement
 export const staffIllegalTest = (on) => panelFetch('/staff/illegal/test', { method: 'POST', body: { on } })
 export const staffIllegalTestTablet = () => panelFetch('/staff/illegal/test/tablet', { method: 'POST', body: {} })
+// Commandes des factions au gérant + caisse du gérant
+export const illegalSupplyRequest = (items, note = '') => panelFetch('/illegal/supply', { method: 'POST', body: { items, note } })
+export const illegalSupplyOp = (orderId, op, body = {}) => panelFetch(`/illegal/supply/${Number(orderId)}/${encodeURIComponent(op)}`, { method: 'POST', body })
+export const illegalWallet = (op, amount) => panelFetch(`/illegal/wallet/${encodeURIComponent(op)}`, { method: 'POST', body: { amount } })
+export const staffIllegalPrices = (values) => panelFetch('/staff/illegal/prices', { method: 'POST', body: { values } })

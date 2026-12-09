@@ -329,3 +329,15 @@
 .tb-test { display: flex; align-items: center; gap: 8px; margin-top: 10px; }
 .tb-test b { padding: 3px 9px; border-radius: 999px; background: #ffd60a; color: #1c1c1e; font-size: 11px; letter-spacing: 0.3px; text-transform: uppercase; }
 .tb-test button { padding: 4px 10px; border: 0; border-radius: 999px; background: rgba(255, 255, 255, 0.22); color: #fff; font-size: 12px; cursor: pointer; }
+
+/* Commandes */
+.tb-app-icon.is-green { background: linear-gradient(160deg, #5be37d, #12873a); }
+.tb-order + .tb-order { border-top: 6px solid #f2f2f7; }
+.tb-actions-row { justify-content: flex-end; flex-wrap: wrap; }
+.tb-big { font-size: 20px; }
+.tb-status-pill { flex-shrink: 0; padding: 3px 10px; border-radius: 999px; background: #eeeef0; color: #3a3a3c; font-size: 12px; font-weight: 600; }
+.tb-status-pill.is-wait { background: #fff4e5; color: #c25e00; }
+.tb-status-pill.is-info { background: #e5f0ff; color: #0a64d6; }
+.tb-status-pill.is-good { background: #e6f7ee; color: #127a3e; }
+.tb-status-pill.is-bad { background: #ffe5e3; color: #d70015; }
+.tb-status-pill.is-dim { background: #f2f2f7; color: #8e8e93; }

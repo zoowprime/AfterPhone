@@ -3,7 +3,7 @@ import { formatMoney } from '../../apps/Buckme/buckmeService'
 import { Icon } from '../icons'
 import { ConfirmDialog } from '../common/Dialog'
 import Tablet from '../illegal/Tablet'
-import { illegalOverview, staffIllegal, staffIllegalDissolve, staffIllegalSettings, staffIllegalTest, staffIllegalTestTablet } from '../panelApi'
+import { illegalOverview, staffIllegal, staffIllegalDissolve, staffIllegalPrices, staffIllegalSettings, staffIllegalTest, staffIllegalTestTablet } from '../panelApi'
 import { formatWhen } from './staffText'
 
 /* =========================================
@@ -22,6 +22,7 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [values, setValues] = useState({})
+  const [prices, setPrices] = useState({})
   const [busy, setBusy] = useState(false)
   const [dissolving, setDissolving] = useState(null)
   const [tablet, setTablet] = useState(null) // { data, asPlayer }
@@ -31,6 +32,7 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
       .then((d) => {
         setData(d)
         setValues(Object.fromEntries(d.settings.map((s) => [s.key, String(s.value)])))
+        setPrices(Object.fromEntries(d.prices.map((p) => [p.itemId, String(p.price)])))
       })
       .catch((e) => setError(e.message))
   }, [])
@@ -40,6 +42,19 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
     setBusy(true)
     try {
       const out = await staffIllegalSettings(Object.fromEntries(Object.entries(values).map(([k, v]) => [k, Number(v)])))
+      onToast(out.message)
+      load()
+    } catch (e) {
+      onToast(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const savePrices = async () => {
+    setBusy(true)
+    try {
+      const out = await staffIllegalPrices(Object.fromEntries(Object.entries(prices).map(([k, v]) => [k, Number(v)])))
       onToast(out.message)
       load()
     } catch (e) {
@@ -192,6 +207,35 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
           </button>
         ) : (
           <p className="pn-muted pn-staff-hint">Seul un Resp. staff ou un Admin peut changer ces réglages.</p>
+        )}
+      </section>
+
+      <section className="pn-staff-card">
+        <header>
+          <h3>
+            <Icon name="cash" size={20} /> Prix d’import (à l’étranger)
+          </h3>
+        </header>
+        <p className="pn-muted">Ce que paie le gérant pour importer chaque pièce ou matière (par unité). Il revend ensuite aux factions au prix qu’il veut.</p>
+        <div className="pn-illegal-settings">
+          {data.prices.map((p) => (
+            <label key={p.itemId}>
+              <span>{p.name}</span>
+              <input
+                type="number"
+                min={0}
+                value={prices[p.itemId] ?? ''}
+                disabled={!can.company}
+                onChange={(e) => setPrices((v) => ({ ...v, [p.itemId]: e.target.value }))}
+              />
+              <small>Par défaut : {p.default} $</small>
+            </label>
+          ))}
+        </div>
+        {can.company && (
+          <button type="button" className="pn-mini" disabled={busy} onClick={savePrices}>
+            Enregistrer les prix
+          </button>
         )}
       </section>
 

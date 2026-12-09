@@ -9,6 +9,7 @@ import {
   illegalPeople,
   illegalSetBusiness,
 } from '../panelApi'
+import { FactionOrders } from './SupplyApps'
 
 /* =========================================
    TABLETTE — apps Faction (tout détenteur de tablette) et Réseau (gérant)
@@ -113,7 +114,7 @@ function NoFaction({ data, run }) {
 const TABS = [
   { id: 'members', label: 'Membres' },
   { id: 'business', label: 'Business' },
-  { id: 'activity', label: 'Activité' },
+  { id: 'activity', label: 'Commandes' },
 ]
 
 /* ---------- Membres ---------- */
@@ -244,13 +245,10 @@ function Business({ business }) {
   )
 }
 
-function Activity({ faction }) {
+function Activity({ faction, run }) {
   return (
     <>
-      <h2 className="tb-section">Commandes passées</h2>
-      <div className="tb-group">
-        {faction.orders.length === 0 && <div className="tb-row is-note">Aucune commande. Les commandes au gérant arrivent bientôt.</div>}
-      </div>
+      <FactionOrders faction={faction} run={run} />
       <h2 className="tb-section">Ventes</h2>
       <div className="tb-group">
         {faction.sales.length === 0 && <div className="tb-row is-note">Aucune vente. Le marché illégal arrive bientôt.</div>}
@@ -282,7 +280,7 @@ export function FactionApp({ data, meId, run }) {
       </div>
       {tab === 'members' && <Members faction={faction} run={run} />}
       {tab === 'business' && <Business business={faction.business} />}
-      {tab === 'activity' && <Activity faction={faction} />}
+      {tab === 'activity' && <Activity faction={faction} run={run} />}
 
       <div className="tb-group tb-danger-zone">
         {!faction.can.lead && (
