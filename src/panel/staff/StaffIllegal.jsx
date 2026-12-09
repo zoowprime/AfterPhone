@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
 import { Icon } from '../icons'
-import { staffIllegal, staffIllegalSettings } from '../panelApi'
+import { ConfirmDialog } from '../common/Dialog'
+import { staffIllegal, staffIllegalDissolve, staffIllegalSettings } from '../panelApi'
 import { formatWhen } from './staffText'
 
 /* =========================================
    STAFF → ILLÉGAL
    - Gérants illégaux (nommés depuis la fiche joueur, onglet Entreprise)
+   - Factions : membres, business, dissoudre (Resp. staff et +)
    - Réglages : prix et délai des tablettes, plafonds (Resp. staff et +)
    - Journal : commandes, livraisons, ventes, offres, réglages
    ========================================= */
@@ -18,6 +20,7 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
   const [error, setError] = useState('')
   const [values, setValues] = useState({})
   const [busy, setBusy] = useState(false)
+  const [dissolving, setDissolving] = useState(null)
 
   const load = useCallback(() => {
     staffIllegal()
@@ -71,6 +74,33 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
             ))}
           </ul>
         )}
+      </section>
+
+      <section className="pn-staff-card">
+        <header>
+          <h3>
+            <Icon name="user" size={20} /> Factions
+          </h3>
+          <span className="pn-badge is-dim">{data.factions.length}</span>
+        </header>
+        {data.factions.length === 0 && <p className="pn-muted">Aucune faction. Un joueur avec une tablette la crée depuis l’app Faction.</p>}
+        <ul className="pn-staff-items">
+          {data.factions.map((f) => (
+            <li key={f.id}>
+              <span className="pn-player-names">
+                <strong>
+                  {f.name} {f.businessName && <span className="pn-badge is-staff">{f.businessName}</span>}
+                </strong>
+                <small>{f.list.map((m) => `${m.name} (${m.roleLabel})`).join(' · ')}</small>
+              </span>
+              {can.company && (
+                <button type="button" className="pn-mini is-danger" onClick={() => setDissolving(f)}>
+                  Dissoudre
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
       </section>
 
       <section className="pn-staff-card">
@@ -136,6 +166,24 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
           ))}
         </ul>
       </section>
+      {dissolving && (
+        <ConfirmDialog
+          title={`Dissoudre « ${dissolving.name} »`}
+          icon="ban"
+          tone="danger"
+          confirmLabel="Dissoudre"
+          motif="required"
+          onConfirm={async (motif) => {
+            const out = await staffIllegalDissolve(dissolving.id, motif)
+            setDissolving(null)
+            onToast(out.message)
+            load()
+          }}
+          onClose={() => setDissolving(null)}
+        >
+          <p>Les {dissolving.list.length} membre(s) sont libérés et prévenus en MP.</p>
+        </ConfirmDialog>
+      )}
     </>
   )
 }

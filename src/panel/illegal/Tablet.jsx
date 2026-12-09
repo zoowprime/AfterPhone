@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
-import { illegalCollect, illegalOffer, illegalOfferOp, illegalOrder, illegalPeople } from '../panelApi'
+import { illegalCollect, illegalOffer, illegalOfferOp, illegalOrder } from '../panelApi'
+import { FactionApp, NetworkApp, PlayerSearch } from './FactionApps'
 import './Tablet.css'
 
 /* =========================================
    LA TABLETTE ILLÉGALE
    Dessin original façon tablette récente : écran plein, coins arrondis,
    barre d'état, icônes d'apps, listes groupées, barre d'accueil en bas.
-   Étape 1 : apps du gérant illégal (Import = commander des tablettes à
-   l'étranger, Clients = les revendre). Faction et Marché arrivent ensuite.
+   Gérant illégal : Import (commander des tablettes à l'étranger), Clients
+   (les revendre), Réseau (confier un business aux factions).
+   Tout détenteur : Faction (créer, recruter, rôles, recettes). Marché : bientôt.
    Toutes les règles sont côté serveur (AfterBot src/illegal/illegal.js).
    ========================================= */
 
@@ -41,13 +43,17 @@ const GLYPHS = {
     <path d="M9 11a3.5 3.5 0 110-7 3.5 3.5 0 010 7zm7 0a3 3 0 110-6 3 3 0 010 6zM2.5 19c0-3.3 2.9-5.5 6.5-5.5s6.5 2.2 6.5 5.5v1h-13v-1zm14.5 1v-1c0-1.7-.6-3.1-1.6-4.2.4-.1.8-.1 1.1-.1 3 0 5 1.8 5 4.3v1H17z" />
   ),
   faction: <path d="M12 2l8 3v6c0 5-3.4 9.3-8 11-4.6-1.7-8-6-8-11V5l8-3zm0 4.2L8.6 12h2.4v5h2v-5h2.4L12 6.2z" />,
+  network: (
+    <path d="M12 3a2.5 2.5 0 011 4.8V10h4a2 2 0 012 2v1.2a2.5 2.5 0 11-2 0V12h-4v1.2a2.5 2.5 0 11-2 0V12H7v1.2a2.5 2.5 0 11-2 0V12a2 2 0 012-2h4V7.8A2.5 2.5 0 0112 3z" />
+  ),
   market: <path d="M4 4h16l-1.2 5.2A3 3 0 0116 11.5a3 3 0 01-4-1 3 3 0 01-4 1 3 3 0 01-2.8-2.3L4 4zm1.5 9.3c.8.4 1.6.6 2.5.6.7 0 1.4-.1 2-.4.6.3 1.3.4 2 .4s1.4-.1 2-.4c.6.3 1.3.4 2 .4.9 0 1.7-.2 2.5-.6V20h-15v-6.7zM10 15v4h4v-4h-4z" />,
 }
 
 const APPS = [
   { id: 'import', label: 'Import', tone: 'is-amber', manager: true },
   { id: 'clients', label: 'Clients', tone: 'is-teal', manager: true },
-  { id: 'faction', label: 'Faction', tone: 'is-violet', soon: true },
+  { id: 'network', label: 'Réseau', tone: 'is-blue', manager: true },
+  { id: 'faction', label: 'Faction', tone: 'is-violet' },
   { id: 'market', label: 'Marché', tone: 'is-rose', soon: true },
 ]
 
@@ -186,34 +192,14 @@ function ImportApp({ data, now, run }) {
 
 /* ---------- App Clients : revendre une tablette à un joueur ---------- */
 function ClientsApp({ data, run }) {
-  const [q, setQ] = useState('')
-  const [people, setPeople] = useState([])
   const [buyer, setBuyer] = useState(null)
   const [price, setPrice] = useState('')
-
-  useEffect(() => {
-    if (q.trim().length < 2) {
-      setPeople([])
-      return undefined
-    }
-    let alive = true
-    const t = setTimeout(() => {
-      illegalPeople(q.trim())
-        .then((d) => alive && setPeople(d.people))
-        .catch(() => alive && setPeople([]))
-    }, 300)
-    return () => {
-      alive = false
-      clearTimeout(t)
-    }
-  }, [q])
 
   const sendOffer = () =>
     run(async () => {
       const out = await illegalOffer(buyer.id, Number(price) || 0)
       setBuyer(null)
       setPrice('')
-      setQ('')
       return out
     })
 
@@ -225,17 +211,7 @@ function ClientsApp({ data, run }) {
       <p className="tb-sub">Vends une tablette au prix que tu veux. Le joueur paie en liquide quand il accepte. Tu as {data.tablets} tablette(s) sur toi.</p>
 
       <div className="tb-group">
-        <label className="tb-search">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 4a6.5 6.5 0 015.2 10.4l4.4 4.4-1.4 1.4-4.4-4.4A6.5 6.5 0 1110.5 4zm0 2a4.5 4.5 0 100 9 4.5 4.5 0 000-9z" /></svg>
-          <input value={buyer ? buyer.name : q} onChange={(e) => { setBuyer(null); setQ(e.target.value) }} placeholder="Nom du joueur" />
-        </label>
-        {!buyer &&
-          people.map((p) => (
-            <button key={p.id} type="button" className="tb-row tb-pick" onClick={() => setBuyer(p)}>
-              <span className="tb-avatar">{p.name.split(' ').map((w) => w[0]).join('').slice(0, 2)}</span>
-              <span>{p.name}</span>
-            </button>
-          ))}
+        <PlayerSearch picked={buyer} onPick={setBuyer} />
         <div className="tb-row">
           <span>Prix de vente</span>
           <span className="tb-money">
@@ -276,11 +252,7 @@ function SoonApp({ app }) {
         <svg viewBox="0 0 24 24" aria-hidden="true">{GLYPHS[app.id]}</svg>
       </span>
       <h1 className="tb-large">{app.label}</h1>
-      <p className="tb-sub">
-        {app.id === 'faction'
-          ? 'Bientôt : configurer ta faction, recruter tes membres et recevoir un business du gérant.'
-          : 'Bientôt : le marché illégal, où les groupes vendent leurs produits à leurs prix.'}
-      </p>
+      <p className="tb-sub">Bientôt : le marché illégal, où les groupes vendent leurs produits à leurs prix.</p>
     </div>
   )
 }
@@ -324,7 +296,12 @@ export default function Tablet({ data, onClose, onChanged }) {
 
   const apps = APPS.filter((a) => !a.manager || data.manager).map((a) => ({
     ...a,
-    badge: a.id === 'import' ? (data.orders || []).filter((o) => o.status === 'pending' && now >= o.eta).length : 0,
+    badge:
+      a.id === 'import'
+        ? (data.orders || []).filter((o) => o.status === 'pending' && now >= o.eta).length
+        : a.id === 'faction'
+          ? (data.invites || []).length
+          : 0,
   }))
   const current = apps.find((a) => a.id === open)
 
@@ -340,6 +317,7 @@ export default function Tablet({ data, onClose, onChanged }) {
                 <strong>{new Date(now).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}</strong>
                 <span>{new Date(now).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' })}</span>
                 {data.manager && <em>Gérant · {data.tablets} tablette(s) en main</em>}
+                {data.faction && <em>{data.faction.name} · {data.faction.myRoleLabel}</em>}
               </div>
               <div className="tb-grid">
                 {apps.map((a) => (
@@ -360,6 +338,8 @@ export default function Tablet({ data, onClose, onChanged }) {
               <div className={`tb-scroll ${busy ? 'is-busy' : ''}`}>
                 {current.id === 'import' && <ImportApp data={data} now={now} run={run} />}
                 {current.id === 'clients' && <ClientsApp data={data} run={run} />}
+                {current.id === 'network' && <NetworkApp data={data} run={run} />}
+                {current.id === 'faction' && <FactionApp data={data} meId={data.me} run={run} />}
                 {current.soon && <SoonApp app={current} />}
               </div>
             </div>

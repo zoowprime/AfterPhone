@@ -242,3 +242,13 @@ export const illegalOfferOp = (offerId, op) => panelFetch(`/illegal/offers/${Num
 // Staff : gérants, réglages, journal
 export const staffIllegal = () => panelFetch('/staff/illegal')
 export const staffIllegalSettings = (values) => panelFetch('/staff/illegal/settings', { method: 'POST', body: { values } })
+// Factions (tablette) : créer, recruter, rôles, business attribué par le gérant
+export const illegalFactionCreate = (name) => panelFetch('/illegal/faction', { method: 'POST', body: { name } })
+export const illegalFactionInvite = (playerId) => panelFetch('/illegal/faction/invites', { method: 'POST', body: { playerId } })
+export const illegalInviteOp = (inviteId, op) => panelFetch(`/illegal/faction/invites/${Number(inviteId)}/${encodeURIComponent(op)}`, { method: 'POST', body: {} })
+export const illegalMemberOp = (memberId, op, body = {}) =>
+  panelFetch(`/illegal/faction/members/${encodeURIComponent(memberId)}/${encodeURIComponent(op)}`, { method: 'POST', body })
+export const illegalFactionLeave = () => panelFetch('/illegal/faction/leave', { method: 'POST', body: {} })
+export const illegalFactionDissolve = (confirmName) => panelFetch('/illegal/faction/dissolve', { method: 'POST', body: { confirmName } })
+export const illegalSetBusiness = (factionId, business) => panelFetch(`/illegal/factions/${Number(factionId)}/business`, { method: 'POST', body: { business } })
+export const staffIllegalDissolve = (factionId, motif) => panelFetch(`/staff/illegal/factions/${Number(factionId)}/dissolve`, { method: 'POST', body: { motif } })
