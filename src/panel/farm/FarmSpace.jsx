@@ -4,6 +4,7 @@ import { farmCompostOp, farmCompostStart, farmOverview } from '../panelApi'
 import { formatWhen } from '../staff/staffText'
 import CompostGame from './CompostGame'
 import Fields from './Fields'
+import Livestock from './Livestock'
 import Sales from './Sales'
 import './Farm.css'
 
@@ -90,6 +91,8 @@ export default function FarmSpace({ companyId, onToast, onStockChange }) {
       <Sales companyId={companyId} isBoss={data.me.isBoss} onToast={onToast} />
 
       <Fields companyId={companyId} data={data.fields} isBoss={data.me.isBoss} onToast={onToast} onChange={() => { load(); onStockChange?.() }} />
+
+      {data.livestock && <Livestock companyId={companyId} data={data.livestock} onToast={onToast} onChange={() => { load(); onStockChange?.() }} />}
 
       <section className="pn-staff-card pn-farm-compost">
         <header>

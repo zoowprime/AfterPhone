@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Icon } from '../icons'
-import { staffFarm, staffFarmPrices, staffFarmSettings } from '../panelApi'
+import { staffFarm, staffFarmAnimals, staffFarmPrices, staffFarmSettings } from '../panelApi'
 
 /* =========================================
    STAFF → FERMES
@@ -14,6 +14,7 @@ export default function StaffFarm({ can, onToast }) {
   const [error, setError] = useState('')
   const [values, setValues] = useState({})
   const [prices, setPrices] = useState({})
+  const [herd, setHerd] = useState({ companyId: '', species: 'poule', count: '2' })
   const [busy, setBusy] = useState(false)
 
   const load = useCallback(() => {
@@ -44,6 +45,19 @@ export default function StaffFarm({ can, onToast }) {
     setBusy(true)
     try {
       const out = await staffFarmPrices(Object.fromEntries(Object.entries(prices).map(([k, v]) => [k, Number(v)])))
+      onToast(out.message)
+      load()
+    } catch (e) {
+      onToast(e.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const giveAnimals = async (sign) => {
+    setBusy(true)
+    try {
+      const out = await staffFarmAnimals({ companyId: Number(herd.companyId), species: herd.species, count: sign * Number(herd.count) })
       onToast(out.message)
       load()
     } catch (e) {
@@ -87,6 +101,53 @@ export default function StaffFarm({ can, onToast }) {
         </button>
       ) : (
         <p className="pn-muted pn-staff-hint">Seul un Resp. staff ou un Admin peut changer ces réglages.</p>
+      )}
+    </section>
+
+    <section className="pn-staff-card">
+      <header>
+        <h3>
+          <Icon name="leaf" size={20} /> Troupeaux des fermes
+        </h3>
+      </header>
+      <p className="pn-muted">Le staff donne le premier troupeau (bêtes adultes) ; ensuite les fermes font naître leurs petits. Retirer sert à corriger une erreur.</p>
+      {data.farms.length === 0 ? (
+        <p className="pn-muted">Aucune ferme pour l’instant.</p>
+      ) : (
+        <ul className="pn-farm-recent">
+          {data.farms.map((f) => (
+            <li key={f.id}>
+              <span>{f.name}</span>
+              <b>{data.species.map((sp) => `${sp.emoji} ${f.herd[sp.id]}`).join('  ')}</b>
+            </li>
+          ))}
+        </ul>
+      )}
+      {can.company && data.farms.length > 0 && (
+        <div className="pn-farm-herd-form">
+          <select className="pn-input" value={herd.companyId} onChange={(e) => setHerd((h) => ({ ...h, companyId: e.target.value }))} aria-label="Ferme">
+            <option value="">Choisir une ferme…</option>
+            {data.farms.map((f) => (
+              <option key={f.id} value={f.id}>
+                {f.name}
+              </option>
+            ))}
+          </select>
+          <select className="pn-input" value={herd.species} onChange={(e) => setHerd((h) => ({ ...h, species: e.target.value }))} aria-label="Espèce">
+            {data.species.map((sp) => (
+              <option key={sp.id} value={sp.id}>
+                {sp.emoji} {sp.name}
+              </option>
+            ))}
+          </select>
+          <input className="pn-input" type="number" min={1} max={200} value={herd.count} onChange={(e) => setHerd((h) => ({ ...h, count: e.target.value }))} aria-label="Nombre" />
+          <button type="button" className="pn-mini is-primary" disabled={busy || !herd.companyId || !(Number(herd.count) >= 1)} onClick={() => giveAnimals(1)}>
+            Donner
+          </button>
+          <button type="button" className="pn-mini" disabled={busy || !herd.companyId || !(Number(herd.count) >= 1)} onClick={() => giveAnimals(-1)}>
+            Retirer
+          </button>
+        </div>
       )}
     </section>
 
