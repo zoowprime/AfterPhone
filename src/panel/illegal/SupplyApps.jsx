@@ -71,6 +71,13 @@ export function FactionOrders({ faction, run }) {
           </div>
         </>
       )}
+      {faction.business && faction.fromFarm?.length > 0 && (
+        <div className="tb-group">
+          <div className="tb-row is-note">
+            À acheter à une ferme (pas au gérant) : {faction.fromFarm.map((i) => i.name).join(', ')}. Le fermier te remet la marchandise et une facture à payer.
+          </div>
+        </div>
+      )}
       {!faction.business && <div className="tb-group"><div className="tb-row is-note">Pas de business : rien à commander pour l’instant.</div></div>}
 
       <h2 className="tb-section">Commandes de la faction</h2>
