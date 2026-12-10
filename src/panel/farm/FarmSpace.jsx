@@ -4,6 +4,7 @@ import { farmCompostOp, farmCompostStart, farmOverview } from '../panelApi'
 import { formatWhen } from '../staff/staffText'
 import CompostGame from './CompostGame'
 import Fields from './Fields'
+import Sales from './Sales'
 import './Farm.css'
 
 /* =========================================
@@ -82,9 +83,11 @@ export default function FarmSpace({ companyId, onToast, onStockChange }) {
           ))}
         </ul>
         <p className="pn-muted">
-          Tout ce que la ferme produit est rangé dans le stockage de l’entreprise (onglet Stock). Pour vendre, sors la marchandise, donne-la à l’acheteur et présente-lui sa facture.
+          Tout ce que la ferme produit est rangé dans le stockage de l’entreprise (onglet Stock). Pour vendre, voir « Ventes » juste en dessous.
         </p>
       </section>
+
+      <Sales companyId={companyId} isBoss={data.me.isBoss} onToast={onToast} />
 
       <Fields companyId={companyId} data={data.fields} isBoss={data.me.isBoss} onToast={onToast} onChange={() => { load(); onStockChange?.() }} />
 

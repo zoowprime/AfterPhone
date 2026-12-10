@@ -1,0 +1,79 @@
+/* FACTURE PAPIER (ventes des fermes) : feuille crème, encre, tampon */
+
+.pn-invoice-paper {
+  position: relative;
+  width: min(440px, 78vw);
+  padding: 22px 22px 18px;
+  border-radius: 3px;
+  color: #2b2118;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: 13px;
+  text-align: left;
+  background:
+    radial-gradient(120% 80% at 20% 0%, rgba(255, 255, 255, 0.55), transparent 60%),
+    repeating-linear-gradient(0deg, transparent 0 23px, rgba(80, 110, 160, 0.09) 23px 24px),
+    linear-gradient(170deg, #fbf5e6, #f1e6cc 70%, #e8d9b8);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 18px 40px rgba(0, 0, 0, 0.45), 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.pn-invoice-paper::before {
+  /* bord perforé du carnet */
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 7px;
+  background: radial-gradient(circle at 6px -1px, transparent 4px, #f6eedb 4.5px) 0 0 / 12px 7px repeat-x;
+  opacity: 0.9;
+}
+.pn-invoice-paper header { display: flex; justify-content: space-between; gap: 12px; padding-bottom: 10px; border-bottom: 2px solid #3d2f22; }
+.pn-invoice-paper header strong { display: block; font-size: 17px; letter-spacing: 0.01em; }
+.pn-invoice-paper header small { display: block; color: #6e5a44; font-size: 11px; font-style: italic; }
+.pn-invoice-ref { text-align: right; }
+.pn-invoice-ref span { display: block; font-size: 15px; font-weight: 700; letter-spacing: 0.22em; color: #7a2f1d; }
+.pn-invoice-to { margin: 10px 0 8px; }
+.pn-invoice-paper table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+.pn-invoice-paper th { padding: 4px 4px; border-bottom: 1px solid #8a7458; color: #5a4733; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; text-align: right; }
+.pn-invoice-paper th:first-child, .pn-invoice-paper td:first-child { text-align: left; }
+.pn-invoice-paper td { padding: 5px 4px; border-bottom: 1px dotted rgba(90, 71, 51, 0.4); text-align: right; font-family: 'Courier New', monospace; }
+.pn-invoice-paper td:first-child { font-family: Georgia, serif; }
+.pn-invoice-total { display: flex; justify-content: flex-end; align-items: baseline; gap: 14px; margin: 10px 0 0; font-size: 13px; text-transform: uppercase; letter-spacing: 0.1em; }
+.pn-invoice-total b { padding: 2px 8px; border: 2px solid #3d2f22; font-size: 17px; letter-spacing: 0; font-family: 'Courier New', monospace; }
+.pn-invoice-note { margin: 10px 0 0; color: #4a3a2a; font-style: italic; }
+.pn-invoice-paper footer { display: flex; justify-content: space-between; align-items: flex-end; margin-top: 16px; color: #6e5a44; font-size: 11px; }
+.pn-invoice-sign { color: #1f3a78; font-family: 'Brush Script MT', 'Segoe Script', cursive; font-size: 20px; transform: rotate(-4deg); }
+
+.pn-invoice-stamp {
+  position: absolute;
+  right: 26px;
+  top: 46%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px 14px;
+  border: 3px double currentColor;
+  border-radius: 6px;
+  color: rgba(170, 30, 30, 0.78);
+  font: 800 24px/1.1 Impact, 'Arial Black', sans-serif;
+  letter-spacing: 0.12em;
+  transform: rotate(-14deg);
+  mix-blend-mode: multiply;
+  animation: pn-invoice-stamp 0.4s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+}
+.pn-invoice-paper.is-paid .pn-invoice-stamp { color: rgba(30, 120, 60, 0.8); }
+.pn-invoice-stamp small { font-size: 10px; letter-spacing: 0.08em; }
+@keyframes pn-invoice-stamp { from { opacity: 0; transform: rotate(-14deg) scale(2.2); } }
+
+.pn-invoice-pay { display: grid; gap: 8px; width: 100%; margin-top: 6px; }
+.pn-invoice-pay > p { margin: 0; color: var(--pn-muted); font-size: 13px; }
+.pn-invoice-pay button { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--pn-line); border-radius: 14px; background: rgba(255, 255, 255, 0.04); color: var(--pn-text); font: inherit; text-align: left; cursor: pointer; }
+.pn-invoice-pay button:not(:disabled):hover { border-color: rgba(214, 92, 255, 0.6); background: rgba(214, 92, 255, 0.1); }
+.pn-invoice-pay button:disabled { opacity: 0.45; cursor: default; }
+.pn-invoice-pay button span { display: flex; flex-direction: column; }
+.pn-invoice-pay button small { color: var(--pn-muted); font-size: 12px; }
+
+.pn-invoice-icon { font-size: 96px; line-height: 1; filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.4)); }
+.pn-invoice-list { display: grid; gap: 6px; width: 100%; margin: 6px 0 0; padding: 0; list-style: none; max-height: 320px; overflow-y: auto; }
+.pn-invoice-list button { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; width: 100%; padding: 8px 12px; border: 1px solid var(--pn-line); border-radius: 12px; background: rgba(255, 255, 255, 0.03); color: var(--pn-text); font: inherit; text-align: left; cursor: pointer; }
+.pn-invoice-list button:hover { background: rgba(255, 255, 255, 0.07); }
+.pn-invoice-list span { display: flex; flex-direction: column; }
+.pn-invoice-list small { color: var(--pn-muted); font-size: 12px; }
+.pn-invoice-list em { font-style: normal; }

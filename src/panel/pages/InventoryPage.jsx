@@ -229,6 +229,12 @@ function ItemViewer({ item, onClose, onAction, acting }) {
         </>
       ) : (
         <div className="pn-viewer-actions">
+          {item.itemId === 'facture' && (
+            <button type="button" className="pn-action" onClick={() => window.dispatchEvent(new Event('pn-invoices-open'))}>
+              <Icon name="eye" size={20} />
+              Lire mes factures
+            </button>
+          )}
           {item.usable && (
             <button type="button" className="pn-action" onClick={() => onAction('use', item)} disabled={acting}>
               <Icon name="use" size={20} />

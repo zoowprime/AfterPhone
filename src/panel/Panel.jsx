@@ -15,6 +15,7 @@ import StaffPage from './staff/StaffPage'
 import JobsPage from './jobs/JobsPage'
 import ActionsPage from './actions/ActionsPage'
 import ShownDocuments from './viewer/ShownDocuments'
+import Invoices from './viewer/Invoices'
 import './Panel.css'
 import AfterLogo from './AfterLogo'
 import PanelBackdrop from './backdrop/PanelBackdrop'
@@ -296,6 +297,8 @@ function Panel() {
 
       {/* Papiers montrés par un autre joueur (pas par-dessus le téléphone ouvert) */}
       {!phoneOpen && inGame && <ShownDocuments />}
+      {/* Factures papier reçues (ferme) : s'affichent comme un document montré */}
+      {!phoneOpen && inGame && <Invoices />}
 
       {/* « Toujours en jeu ? » (sans réponse : dépointé par le serveur) */}
       {asking && <StillThere session={session} onConfirm={confirmGame} onStop={stopGame} busy={sessionBusy} />}
