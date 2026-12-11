@@ -5,21 +5,25 @@ import { ConfirmDialog, Dialog, QuantityField } from '../common/Dialog'
 import PlayerPicker from '../common/PlayerPicker'
 import {
   dropItem,
+  emptyBag,
   equipItem,
   formatCount,
   formatKg,
   giveItem,
   itemIconUrl,
   loadPanelInventory,
+  putInBag,
   recoverDrop,
   searchPlayers,
   showDocument,
+  takeFromBag,
   unequipItem,
   useItem,
 } from '../panelApi'
 import FloatingViewer from '../viewer/FloatingViewer'
 import { NeedsGauges } from '../session/Session'
 import BodySilhouette from './BodySilhouette'
+import BagPanel from './BagPanel'
 import './InventoryPage.css'
 
 /* =========================================
@@ -187,7 +191,7 @@ function DropDialog({ item, onDone, onClose }) {
 }
 
 // Objet en grand : l'icône (ou la carte dessinée par le bot pour les papiers)
-function ItemViewer({ item, onClose, onAction, acting }) {
+function ItemViewer({ item, onClose, onAction, acting, canBag }) {
   const visual = item.image ? (
     <img src={item.image} alt={item.name} />
   ) : item.icon ? (
@@ -212,10 +216,10 @@ function ItemViewer({ item, onClose, onAction, acting }) {
             <Icon name="food" size={16} />+{item.hunger} % de faim
           </li>
         )}
-        {(item.bonusWeight > 0 || item.bonusSlots > 0) && (
+        {item.bag && (
           <li>
             <Icon name="bag" size={16} />
-            {[item.bonusWeight > 0 && `+${formatKg(item.bonusWeight)}`, item.bonusSlots > 0 && `+${item.bonusSlots} cases`].filter(Boolean).join(' et ')} une fois porté
+            {item.bag.slots} cases et {formatKg(item.bag.maxWeight)} en plus une fois porté (faim et soif plus rapides)
           </li>
         )}
         {item.thirst > 0 && (
@@ -226,7 +230,17 @@ function ItemViewer({ item, onClose, onAction, acting }) {
       </ul>
       <p className="pn-viewer-desc">{item.description}</p>
 
-      {item.worn ? (
+      {item.inBag ? (
+        <>
+          <div className="pn-viewer-actions">
+            <button type="button" className="pn-action" onClick={() => onAction('bagTake', item)} disabled={acting}>
+              <Icon name="undo" size={20} />
+              Sortir du sac
+            </button>
+          </div>
+          <p className="pn-viewer-note">Pour le donner, le jeter ou l’utiliser, sors-le d’abord du sac.</p>
+        </>
+      ) : item.worn ? (
         <>
           <div className="pn-viewer-actions">
             <button type="button" className="pn-action" onClick={() => onAction('unequip', item)} disabled={acting}>
@@ -260,6 +274,12 @@ function ItemViewer({ item, onClose, onAction, acting }) {
               Équiper ({item.wearSlotName.toLowerCase()})
             </button>
           )}
+          {canBag && !item.bag && (
+            <button type="button" className="pn-action" onClick={() => onAction('bagPut', item)} disabled={acting}>
+              <Icon name="bag" size={20} />
+              Ranger dans le sac
+            </button>
+          )}
           {item.usable && (
             <button type="button" className="pn-action" onClick={() => onAction('use', item)} disabled={acting}>
               <Icon name="use" size={20} />
@@ -277,6 +297,32 @@ function ItemViewer({ item, onClose, onAction, acting }) {
         </div>
       )}
     </FloatingViewer>
+  )
+}
+
+/* ---------- Sac : quantité à ranger ou à sortir ---------- */
+function BagMoveDialog({ item, put, onDone, onClose }) {
+  const [quantity, setQuantity] = useState(item.quantity)
+  const qty = Number(quantity) || 1
+  return (
+    <ConfirmDialog
+      title={put ? `Ranger : ${item.name}` : `Sortir : ${item.name}`}
+      icon="bag"
+      confirmLabel={put ? 'Ranger' : 'Sortir'}
+      onClose={onClose}
+      onConfirm={async () => onDone(put ? await putInBag(item.id, qty) : await takeFromBag(item.id, qty))}
+      extra={
+        <QuantityField
+          label={item.cash ? 'Montant ($)' : 'Quantité'}
+          unit={item.cash ? ' $' : ''}
+          value={quantity}
+          max={item.quantity}
+          onChange={setQuantity}
+        />
+      }
+    >
+      <p>{put ? 'Combien en mettre dans ton sac ?' : 'Combien en remettre dans ton inventaire ?'}</p>
+    </ConfirmDialog>
   )
 }
 
@@ -361,7 +407,13 @@ function InventoryPage({ session, onNeeds }) {
   }
 
   const onAction = async (kind, item) => {
-    if (!['use', 'equip', 'unequip'].includes(kind)) {
+    const many = item.stackable && item.quantity > 1
+    if ((kind === 'bagPut' || kind === 'bagTake') && many) {
+      setSelected(null)
+      setDialog({ kind, item })
+      return
+    }
+    if (!['use', 'equip', 'unequip', 'bagPut', 'bagTake'].includes(kind)) {
       setSelected(null)
       setDialog({ kind, item })
       return
@@ -370,6 +422,8 @@ function InventoryPage({ session, onNeeds }) {
     try {
       if (kind === 'equip') applyResult(await equipItem(item.id))
       else if (kind === 'unequip') applyResult(await unequipItem(item.wearSlot))
+      else if (kind === 'bagPut') applyResult(await putInBag(item.id, 1))
+      else if (kind === 'bagTake') applyResult(await takeFromBag(item.id, 1))
       else applyResult(await useItem(item.id))
     } catch (e) {
       showToast(e.message, true)
@@ -384,6 +438,18 @@ function InventoryPage({ session, onNeeds }) {
       setSelected({ ...slot.item, id: `worn-${slot.id}`, worn: true, wearSlot: slot.id, wearSlotName: slot.name, quantity: 1, weight: slot.item.unitWeight })
     } else {
       setDialog({ kind: 'wear', slot })
+    }
+  }
+
+  // Sac : tout déposer dans le stockage de son entreprise
+  const emptyToStorage = async () => {
+    setActing(true)
+    try {
+      applyResult(await emptyBag())
+    } catch (e) {
+      showToast(e.message, true)
+    } finally {
+      setActing(false)
     }
   }
 
@@ -473,35 +539,48 @@ function InventoryPage({ session, onNeeds }) {
             </div>
           </div>
 
-          {data.body && <BodySilhouette body={data.body} onPick={pickBodySlot} />}
+          {/* Inventaire (15 cases) | personnage et ce qu'il porte | sac de sport */}
+          <div className="pn-inv-stage">
+            <section className="pn-inv-pockets" aria-label="Inventaire">
+              <ul className="pn-inv-grid">
+                {Array.from({ length: Math.max(data.maxSlots, data.items.length) }, (_, i) => data.items[i] || null).map((item, i) =>
+                  item ? (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        className={`pn-item ${item.document ? 'is-document' : ''}`}
+                        onClick={() => setSelected(item)}
+                        aria-label={`Voir ${item.name} en grand`}
+                      >
+                        <span className="pn-item-icon">
+                          <ItemIcon item={item} />
+                        </span>
+                        <span className="pn-item-name">{item.name}</span>
+                        <span className="pn-item-meta">
+                          {quantityText(item)}
+                          {item.weight > 0 && <> · {formatKg(item.weight)}</>}
+                        </span>
+                      </button>
+                    </li>
+                  ) : (
+                    <li key={`empty-${i}`}>
+                      <span className="pn-item is-empty" />
+                    </li>
+                  ),
+                )}
+              </ul>
+            </section>
 
-          {data.items.length === 0 ? (
-            <div className="pn-notice">
-              <p>Ton inventaire est vide.</p>
-            </div>
-          ) : (
-            <ul className="pn-inv-grid">
-              {data.items.map((item) => (
-                <li key={item.id}>
-                  <button
-                    type="button"
-                    className={`pn-item ${item.document ? 'is-document' : ''}`}
-                    onClick={() => setSelected(item)}
-                    aria-label={`Voir ${item.name} en grand`}
-                  >
-                    <span className="pn-item-icon">
-                      <ItemIcon item={item} />
-                    </span>
-                    <span className="pn-item-name">{item.name}</span>
-                    <span className="pn-item-meta">
-                      {quantityText(item)}
-                      {item.weight > 0 && <> · {formatKg(item.weight)}</>}
-                    </span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+            {data.body && <BodySilhouette body={data.body} onPick={pickBodySlot} />}
+
+            <BagPanel
+              bag={data.bag}
+              rate={data.needs?.rate || 1}
+              acting={acting}
+              onEmpty={emptyToStorage}
+              onPick={(item) => setSelected({ ...item, inBag: true })}
+            />
+          </div>
 
           {drops.length > 0 && (
             <section className="pn-drops" aria-label="Objets jetés">
@@ -533,7 +612,10 @@ function InventoryPage({ session, onNeeds }) {
         </>
       )}
 
-      {selected && <ItemViewer item={selected} onClose={closeViewer} onAction={onAction} acting={acting} />}
+      {selected && <ItemViewer item={selected} onClose={closeViewer} onAction={onAction} acting={acting} canBag={Boolean(data?.bag)} />}
+      {(dialog?.kind === 'bagPut' || dialog?.kind === 'bagTake') && (
+        <BagMoveDialog item={dialog.item} put={dialog.kind === 'bagPut'} onDone={applyResult} onClose={() => setDialog(null)} />
+      )}
       {dialog?.kind === 'give' && <GiveDialog item={dialog.item} onDone={applyResult} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'show' && <ShowDialog item={dialog.item} onDone={applyResult} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'wear' && (

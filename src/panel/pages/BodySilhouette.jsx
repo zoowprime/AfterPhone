@@ -4,7 +4,7 @@ import './BodySilhouette.css'
 
 /* =========================================
    SILHOUETTE DE L'INVENTAIRE : corps en verre (homme ou femme selon
-   la carte d'identité) et 4 emplacements portés : tête, visage, torse, dos.
+   la carte d'identité) et 4 emplacements portés : sac, gilet, parachute, accessoire.
    Les règles (équiper, retirer, bonus du sac) sont vérifiées par le bot.
    ========================================= */
 
@@ -45,20 +45,33 @@ const BODIES = {
 // Ce qui se voit sur le corps quand un emplacement est occupé
 const WORN_SHAPES = {
   Homme: {
-    tete: <path d="M77 30c2-22 44-22 46 0l18 4c2 4-2 6-6 6H77z" />,
-    visage: <path d="M80 40h17v8c0 4-3 6-8 6s-9-2-9-6zm23 0h17v8c0 4-4 6-9 6s-8-2-8-6zm-6 3h6" />,
-    torse: <path d="M66 96h22l12 10 12-10h22l6 16-4 40 2 70H62l2-70-4-40z" />,
-    dos: <path d="M62 94l20 0-6 120h-14zm76 0h-20l6 120h14z" />,
+    cap: <path d="M77 30c2-22 44-22 46 0l18 4c2 4-2 6-6 6H77z" />,
+    glasses: <path d="M80 40h17v8c0 4-3 6-8 6s-9-2-9-6zm23 0h17v8c0 4-4 6-9 6s-8-2-8-6zm-6 3h6" />,
+    gilet: <path d="M66 96h22l12 10 12-10h22l6 16-4 40 2 70H62l2-70-4-40z" />,
+    parachute: <path d="M60 92h18l-4 112H62zm80 0h-18l4 112h12zM74 150h52v12H74z" />,
+    // Sac de sport tenu à la main droite (poignées + sac)
+    sac: <path d="M150 276c0-14 24-14 24 0h-5c0-8-14-8-14 0zm-14 4h52c8 0 10 6 10 12v20c0 6-2 10-10 10h-52c-8 0-10-4-10-10v-20c0-6 2-12 10-12zm6 14h40" />,
   },
   Femme: {
-    tete: <path d="M79 31c2-21 40-21 42 0l16 4c2 4-2 6-6 6H79z" />,
-    visage: <path d="M82 41h15v7c0 4-3 6-7 6s-8-2-8-6zm21 0h15v7c0 4-4 6-8 6s-7-2-7-6zm-6 3h6" />,
-    torse: <path d="M70 98h20l10 9 10-9h20l6 14-4 32 0 56H70l0-56-4-32z" />,
-    dos: <path d="M68 96h18l-6 112H68zm64 0h-18l6 112h12z" />,
+    cap: <path d="M79 31c2-21 40-21 42 0l16 4c2 4-2 6-6 6H79z" />,
+    glasses: <path d="M82 41h15v7c0 4-3 6-7 6s-8-2-8-6zm21 0h15v7c0 4-4 6-8 6s-7-2-7-6zm-6 3h6" />,
+    gilet: <path d="M70 98h20l10 9 10-9h20l6 14-4 32 0 56H70l0-56-4-32z" />,
+    parachute: <path d="M66 94h16l-4 104H68zm68 0h-16l4 104h10zM78 146h44v11H78z" />,
+    sac: <path d="M144 268c0-13 22-13 22 0h-5c0-7-12-7-12 0zm-13 4h48c7 0 9 5 9 11v18c0 6-2 9-9 9h-48c-7 0-9-3-9-9v-18c0-6 2-11 9-11zm5 13h38" />,
   },
 }
+// Forme de l'accessoire porté (casquette par défaut)
+const ACCESSORY_SHAPE = { lunettes_soleil: 'glasses' }
 
-const SIDES = { left: ['tete', 'torse'], right: ['visage', 'dos'] }
+const SIDES = { left: ['sac', 'gilet'], right: ['parachute', 'accessoire'] }
+
+// Dessin d'un emplacement vide (trait fin, comme les icônes du panel)
+const EMPTY_ICONS = {
+  sac: <path d="M5 9h14l-1 10H6zM9 9V7a3 3 0 0 1 6 0v2M5 13h14" />,
+  gilet: <path d="M8 4l4 3 4-3 3 2v14H5V6zM12 7v13M8 12h2M14 12h2" />,
+  parachute: <path d="M3 11a9 7 0 0 1 18 0c-2-1.5-4-1.5-6 0-2-1.5-4-1.5-6 0-2-1.5-4-1.5-6 0zM3 11l9 9 9-9M9 11l3 9 3-9M10 20h4v2h-4z" />,
+  accessoire: <path d="M4 15c0-6 4-9 8-9s7 3 7 8l3 1c1 .5 0 1.5-1 1.5H4zM12 6v4" />,
+}
 
 function SlotIcon({ item }) {
   const [broken, setBroken] = useState(false)
@@ -74,7 +87,9 @@ function SlotButton({ slot, onPick }) {
       onClick={() => onPick(slot)}
       aria-label={slot.item ? `${slot.name} : ${slot.item.name}` : `${slot.name} : vide`}
     >
-      <span className="pn-body-slot-box">{slot.item ? <SlotIcon item={slot.item} /> : <span className="pn-body-empty" />}</span>
+      <span className="pn-body-slot-box">{slot.item ? <SlotIcon item={slot.item} /> : <svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            {EMPTY_ICONS[slot.id]}
+          </svg>}</span>
       <span className="pn-body-slot-text">
         <small>{slot.name}</small>
         <strong>{slot.item ? slot.item.name : 'Vide'}</strong>
@@ -131,7 +146,16 @@ function BodySilhouette({ body, onPick }) {
 
         {/* Objets portés, dessinés par-dessus le corps */}
         <g className="pn-body-worn">
-          {['dos', 'torse', 'tete', 'visage'].map((id) => bySlot[id]?.item && <g key={id} className={`is-${id}`}>{worn[id]}</g>)}
+          {['parachute', 'gilet', 'accessoire', 'sac'].map((id) => {
+            const item = bySlot[id]?.item
+            if (!item) return null
+            const shape = id === 'accessoire' ? worn[ACCESSORY_SHAPE[item.itemId] || 'cap'] : worn[id]
+            return (
+              <g key={id} className={`is-${id}`}>
+                {shape}
+              </g>
+            )
+          })}
         </g>
       </svg>
 

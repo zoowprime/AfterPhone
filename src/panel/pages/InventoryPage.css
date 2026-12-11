@@ -208,3 +208,39 @@
   mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
   pointer-events: none;
 }
+
+/* ---------- Disposition : inventaire | personnage | sac ---------- */
+.pn-inv-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr) minmax(200px, 0.62fr);
+  align-items: stretch;
+  gap: 16px;
+}
+.pn-inv-pockets {
+  align-self: start;
+  padding: 14px;
+  border: 1px solid var(--pn-line);
+  border-radius: 18px;
+  background: var(--pn-surface);
+}
+.pn-inv-stage .pn-inv-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 9px; }
+.pn-inv-stage .pn-item { box-sizing: border-box; height: auto; aspect-ratio: 1 / 1.1; padding: 8px 5px 7px; gap: 3px; justify-content: center; }
+.pn-inv-stage .pn-item-icon { width: 54px; height: 54px; }
+.pn-inv-stage .pn-item-icon img { width: 48px; height: 48px; }
+.pn-inv-stage .pn-item-name { font-size: 12px; }
+.pn-inv-stage .pn-item-meta { font-size: 11px; }
+.pn-item.is-empty { cursor: default; opacity: 0.45; box-shadow: none; }
+.pn-item.is-empty:hover { transform: none; box-shadow: none; }
+
+@media (max-width: 1180px) {
+  .pn-inv-stage { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .pn-inv-pockets { grid-column: 1 / -1; }
+}
+@media (max-width: 820px) {
+  .pn-inv-stage { grid-template-columns: 1fr; }
+  .pn-inv-stage > .pn-body { order: -1; }
+  .pn-inv-stage .pn-inv-grid { gap: 7px; }
+  .pn-inv-stage .pn-item-icon { width: 44px; height: 44px; }
+  .pn-inv-stage .pn-item-icon img { width: 40px; height: 40px; }
+  .pn-inv-stage .pn-item-name { font-size: 11px; }
+}

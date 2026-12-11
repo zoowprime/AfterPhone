@@ -72,6 +72,10 @@ export const useItem = (slotId) => panelFetch('/inventory/use', { method: 'POST'
 // Silhouette : porter un objet de l'inventaire, ou retirer celui d'un emplacement (tete, visage, torse, dos)
 export const equipItem = (slotId) => panelFetch('/inventory/equip', { method: 'POST', body: { slotId } })
 export const unequipItem = (slot) => panelFetch('/inventory/unequip', { method: 'POST', body: { slot } })
+// Sac de sport porté : ranger, ressortir, tout déposer dans le stockage de son entreprise
+export const putInBag = (slotId, quantity) => panelFetch('/inventory/bag/put', { method: 'POST', body: { slotId, quantity } })
+export const takeFromBag = (bagSlotId, quantity) => panelFetch('/inventory/bag/take', { method: 'POST', body: { bagSlotId, quantity } })
+export const emptyBag = () => panelFetch('/inventory/bag/empty', { method: 'POST', body: {} })
 // Papiers : les montrer à un joueur, et voir ceux qu'on me montre
 export const showDocument = (slotId, toId) => panelFetch('/inventory/show', { method: 'POST', body: { slotId, toId } })
 export const loadShown = () => panelFetch('/shown')
