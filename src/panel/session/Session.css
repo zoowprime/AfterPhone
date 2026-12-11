@@ -1,8 +1,8 @@
 /* POINTAGE « EN SESSION », FAIM ET SOIF */
 
 .pn-session {
-  margin-bottom: 26px;
-  padding: 20px 22px;
+  margin-bottom: 22px;
+  padding: 12px 16px;
   border: 1px solid var(--pn-line);
   border-radius: 20px;
   background: var(--pn-surface);
@@ -39,56 +39,85 @@
   flex-direction: column;
   gap: 3px;
 }
-.pn-session-text strong { font-size: 18px; }
-.pn-session-text span { font-size: 14px; color: var(--pn-muted); }
+.pn-session-text strong { font-size: 15.5px; }
+.pn-session-text span { font-size: 12.5px; color: var(--pn-muted); }
 
-.pn-session-rules {
-  margin: 16px 0 0;
-  font-size: 12.5px;
-  line-height: 1.5;
-  color: var(--pn-muted);
-}
-
-/* Jauges */
+/* Faim et soif : cercles façon FiveM (vert = faim, bleu = soif) */
 .pn-needs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 12px 18px;
-  margin-top: 18px;
 }
-.pn-need-label {
+.pn-rings { display: flex; gap: 14px; }
+
+.pn-ring {
+  --ring: #3ddc6b;
+  --ring-glow: rgba(61, 220, 107, 0.55);
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 7px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.pn-ring.is-thirst { --ring: #2f9bff; --ring-glow: rgba(47, 155, 255, 0.55); }
+.pn-ring svg { width: 62px; height: 62px; flex: none; overflow: visible; }
+.pn-ring:focus-visible { outline: 2px solid var(--ring); outline-offset: 3px; border-radius: 50%; }
+
+.pn-ring-disc { fill: rgba(8, 8, 12, 0.82); }
+.pn-ring-track { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 5; }
+.pn-ring-bar {
+  fill: none;
+  stroke: var(--ring);
+  stroke-width: 5;
+  stroke-linecap: round;
+  transform: rotate(-90deg);
+  transform-origin: 32px 32px;
+  filter: drop-shadow(0 0 4px var(--ring-glow));
+  transition: stroke-dashoffset 0.8s ease, stroke 0.3s;
+}
+.pn-ring-icon { fill: var(--ring); transform-box: view-box; }
+.pn-ring:hover .pn-ring-disc { fill: rgba(20, 20, 28, 0.9); }
+
+/* Bas : l'anneau clignote, à 0 % il passe au rouge */
+.pn-ring.is-low .pn-ring-bar { animation: pn-ring-blink 1.4s ease-in-out infinite; }
+.pn-ring.is-empty { --ring: #ff4d6d; --ring-glow: rgba(255, 77, 109, 0.6); }
+.pn-ring.is-empty .pn-ring-track { stroke: rgba(255, 77, 109, 0.35); }
+@keyframes pn-ring-blink { 50% { opacity: 0.35; } }
+
+/* Pourcentage exact : apparaît au clic à côté du cercle */
+.pn-ring-value {
+  max-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  opacity: 0;
+  margin-left: 0;
+  padding: 6px 0;
   font-size: 13px;
   font-weight: 600;
   color: var(--pn-muted);
+  transition: max-width 0.35s ease, opacity 0.25s, margin-left 0.35s, padding 0.35s;
 }
-.pn-need-label strong { margin-left: auto; color: var(--pn-text); }
-.pn-need-bar {
-  display: block;
-  height: 10px;
-  margin-top: 7px;
-  padding: 2px;
+.pn-ring-value strong { color: var(--ring); font-size: 16px; }
+.pn-ring.is-shown .pn-ring-value {
+  max-width: 140px;
+  opacity: 1;
+  margin-left: 8px;
+  padding: 6px 12px;
   border-radius: 99px;
-  background: rgba(10, 3, 14, 0.85);
-  border: 1px solid var(--pn-line);
+  background: rgba(8, 8, 12, 0.82);
+  box-shadow: inset 0 0 0 1px var(--ring);
 }
-.pn-need-bar > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, var(--pn-violet), var(--pn-cyan));
-  box-shadow: 0 0 10px rgba(2, 219, 231, 0.5);
-  transition: width 0.5s ease;
+
+@media (prefers-reduced-motion: reduce) {
+  .pn-ring.is-low .pn-ring-bar { animation: none; }
 }
-.pn-need.is-low .pn-need-bar > span { background: linear-gradient(90deg, var(--pn-violet), #ffb86b); box-shadow: 0 0 10px rgba(255, 184, 107, 0.55); }
-.pn-need.is-low strong { color: #ffb86b; }
-.pn-need.is-empty strong { color: #ff4d6d; }
-.pn-need.is-empty .pn-need-bar { border-color: rgba(255, 77, 109, 0.6); }
 
 .pn-need-note {
-  grid-column: 1 / -1;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -139,5 +168,4 @@
 
 @media (max-width: 560px) {
   .pn-session { padding: 16px; }
-  .pn-needs { grid-template-columns: 1fr; }
 }

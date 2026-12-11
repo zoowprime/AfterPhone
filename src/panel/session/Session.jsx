@@ -5,8 +5,8 @@ import './Session.css'
 
 /* =========================================
    POINTAGE « EN SESSION » (règles côté bot : src/session/presence.js)
-   - SessionCard   : carte de l'accueil (Je suis en jeu / Je quitte + jauges)
-   - NeedsGauges   : jauges faim et soif (accueil et inventaire)
+   - SessionCard   : bandeau de l'accueil (Je suis en jeu / Je quitte)
+   - NeedsGauges   : cercles faim (vert) et soif (bleu) au-dessus de l'inventaire
    - SessionLock   : écran des onglets RP quand le joueur n'est pas en jeu
    - StillThere    : fenêtre « Toujours en jeu ? »
    ========================================= */
@@ -19,26 +19,57 @@ function since(ms, now) {
   return h ? `${h} h ${String(minutes % 60).padStart(2, '0')}` : `${minutes} min`
 }
 
-function Gauge({ icon, label, value, low }) {
+// Icônes dessinées dans les cercles : pilon de poulet (faim) et goutte d'eau (soif)
+const NEED_ICONS = {
+  hunger: (
+    <path d="M14.6 3.2a6.2 6.2 0 0 1 3.4 11.3c-1.7 1.2-3.8 1.3-5.5.5l-3.3 3.4a2.1 2.1 0 1 1-2.9 2.5 2.1 2.1 0 1 1-2.5-2.9l3.4-3.3c-.8-1.7-.7-3.8.5-5.5a6.2 6.2 0 0 1 6.9-6z" />
+  ),
+  thirst: <path d="M12 2.5c3.6 4.5 6.2 8 6.2 11.2a6.2 6.2 0 0 1-12.4 0c0-3.2 2.6-6.7 6.2-11.2z" />,
+}
+
+// Cercle façon FiveM : l'anneau se vide avec la jauge ; un clic affiche le pourcentage exact
+const RING_R = 26
+const RING_LEN = 2 * Math.PI * RING_R
+
+function NeedRing({ kind, label, value, low }) {
+  const [shown, setShown] = useState(false)
+  useEffect(() => {
+    if (!shown) return undefined
+    const timer = setTimeout(() => setShown(false), 3500)
+    return () => clearTimeout(timer)
+  }, [shown])
   const level = value <= 0 ? 'is-empty' : value < low ? 'is-low' : ''
   return (
-    <div className={`pn-need ${level}`}>
-      <span className="pn-need-label">
-        <Icon name={icon} size={16} />
-        {label}
-        <strong>{value} %</strong>
+    <button
+      type="button"
+      className={`pn-ring is-${kind} ${level} ${shown ? 'is-shown' : ''}`}
+      onClick={() => setShown((s) => !s)}
+      role="meter"
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-valuenow={value}
+      aria-label={`${label} : ${value} %`}
+      title={`${label} : ${value} %`}
+    >
+      <svg viewBox="0 0 64 64" aria-hidden="true">
+        <circle className="pn-ring-disc" cx="32" cy="32" r="22" />
+        <circle className="pn-ring-track" cx="32" cy="32" r={RING_R} />
+        <circle
+          className="pn-ring-bar"
+          cx="32"
+          cy="32"
+          r={RING_R}
+          strokeDasharray={RING_LEN}
+          strokeDashoffset={RING_LEN * (1 - Math.max(0, Math.min(100, value)) / 100)}
+        />
+        <g className="pn-ring-icon" transform="translate(18.2 18.2) scale(1.15)">
+          {NEED_ICONS[kind]}
+        </g>
+      </svg>
+      <span className="pn-ring-value">
+        {label} <strong>{value} %</strong>
       </span>
-      <span
-        className="pn-need-bar"
-        role="meter"
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-valuenow={value}
-        aria-label={label}
-      >
-        <span style={{ width: `${value}%` }} />
-      </span>
-    </div>
+    </button>
   )
 }
 
@@ -47,8 +78,10 @@ export function NeedsGauges({ session }) {
   const { needs, rules } = session
   return (
     <div className="pn-needs">
-      <Gauge icon="food" label="Faim" value={needs.hunger} low={rules.low} />
-      <Gauge icon="drop" label="Soif" value={needs.thirst} low={rules.low} />
+      <div className="pn-rings">
+        <NeedRing kind="hunger" label="Faim" value={needs.hunger} low={rules.low} />
+        <NeedRing kind="thirst" label="Soif" value={needs.thirst} low={rules.low} />
+      </div>
       {needs.weakened ? (
         <p className="pn-need-note is-danger">
           <Icon name="warning" size={16} />
@@ -83,7 +116,7 @@ export function SessionCard({ session, hasCharacter, onStart, onStop, busy }) {
           <span>
             {session.active
               ? `Depuis ${since(session.since, now)} · prochaine vérification vers ${clock(session.promptAt)}`
-              : 'Pointe quand tu arrives sur GTA : l’inventaire, le téléphone, les Métiers et les Actions s’ouvrent.'}
+              : `Pointe en arrivant sur GTA. Toutes les ${rules.promptMinutes} min, on te demande si tu es toujours là.`}
           </span>
         </div>
         {session.active ? (
@@ -98,14 +131,6 @@ export function SessionCard({ session, hasCharacter, onStart, onStop, busy }) {
           </button>
         )}
       </div>
-
-      {hasCharacter && <NeedsGauges session={session} />}
-
-      <p className="pn-session-rules">
-        La faim et la soif baissent seulement quand tu es en jeu (−1 % toutes les {rules.hungerMinutesPerPoint} min pour la faim,
-        toutes les {rules.thirstMinutesPerPoint} min pour la soif). Toutes les {rules.promptMinutes} min, le panel te demande si tu es
-        toujours en jeu : sans réponse sous {rules.answerMinutes} min, tu es dépointé tout seul.
-      </p>
     </section>
   )
 }
