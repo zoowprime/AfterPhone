@@ -69,6 +69,9 @@ export const giveItem = (slotId, quantity, toId) =>
   panelFetch('/inventory/give', { method: 'POST', body: { slotId, quantity, toId } })
 export const dropItem = (slotId, quantity) => panelFetch('/inventory/drop', { method: 'POST', body: { slotId, quantity } })
 export const useItem = (slotId) => panelFetch('/inventory/use', { method: 'POST', body: { slotId } })
+// Silhouette : porter un objet de l'inventaire, ou retirer celui d'un emplacement (tete, visage, torse, dos)
+export const equipItem = (slotId) => panelFetch('/inventory/equip', { method: 'POST', body: { slotId } })
+export const unequipItem = (slot) => panelFetch('/inventory/unequip', { method: 'POST', body: { slot } })
 // Papiers : les montrer à un joueur, et voir ceux qu'on me montre
 export const showDocument = (slotId, toId) => panelFetch('/inventory/show', { method: 'POST', body: { slotId, toId } })
 export const loadShown = () => panelFetch('/shown')

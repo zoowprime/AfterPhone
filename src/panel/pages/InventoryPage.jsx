@@ -5,6 +5,7 @@ import { ConfirmDialog, Dialog, QuantityField } from '../common/Dialog'
 import PlayerPicker from '../common/PlayerPicker'
 import {
   dropItem,
+  equipItem,
   formatCount,
   formatKg,
   giveItem,
@@ -13,10 +14,12 @@ import {
   recoverDrop,
   searchPlayers,
   showDocument,
+  unequipItem,
   useItem,
 } from '../panelApi'
 import FloatingViewer from '../viewer/FloatingViewer'
 import { NeedsGauges } from '../session/Session'
+import BodySilhouette from './BodySilhouette'
 import './InventoryPage.css'
 
 /* =========================================
@@ -209,6 +212,12 @@ function ItemViewer({ item, onClose, onAction, acting }) {
             <Icon name="food" size={16} />+{item.hunger} % de faim
           </li>
         )}
+        {(item.bonusWeight > 0 || item.bonusSlots > 0) && (
+          <li>
+            <Icon name="bag" size={16} />
+            {[item.bonusWeight > 0 && `+${formatKg(item.bonusWeight)}`, item.bonusSlots > 0 && `+${item.bonusSlots} cases`].filter(Boolean).join(' et ')} une fois porté
+          </li>
+        )}
         {item.thirst > 0 && (
           <li>
             <Icon name="drop" size={16} />+{item.thirst} % de soif
@@ -217,7 +226,17 @@ function ItemViewer({ item, onClose, onAction, acting }) {
       </ul>
       <p className="pn-viewer-desc">{item.description}</p>
 
-      {item.document ? (
+      {item.worn ? (
+        <>
+          <div className="pn-viewer-actions">
+            <button type="button" className="pn-action" onClick={() => onAction('unequip', item)} disabled={acting}>
+              <Icon name="undo" size={20} />
+              Retirer
+            </button>
+          </div>
+          <p className="pn-viewer-note">Porté : {item.wearSlotName.toLowerCase()}. Retire-le pour le donner ou le jeter.</p>
+        </>
+      ) : item.document ? (
         <>
           <div className="pn-viewer-actions">
             <button type="button" className="pn-action" onClick={() => onAction('show', item)} disabled={acting}>
@@ -233,6 +252,12 @@ function ItemViewer({ item, onClose, onAction, acting }) {
             <button type="button" className="pn-action" onClick={() => window.dispatchEvent(new Event('pn-invoices-open'))}>
               <Icon name="eye" size={20} />
               Lire mes factures
+            </button>
+          )}
+          {item.wearSlot && (
+            <button type="button" className="pn-action" onClick={() => onAction('equip', item)} disabled={acting}>
+              <Icon name="user" size={20} />
+              Équiper ({item.wearSlotName.toLowerCase()})
             </button>
           )}
           {item.usable && (
@@ -252,6 +277,31 @@ function ItemViewer({ item, onClose, onAction, acting }) {
         </div>
       )}
     </FloatingViewer>
+  )
+}
+
+/* ---------- Emplacement vide : choisir quoi porter ---------- */
+function WearDialog({ slot, items, onPick, onClose }) {
+  const choices = items.filter((i) => i.wearSlot === slot.id)
+  return (
+    <Dialog title={`Porter : ${slot.name.toLowerCase()}`} icon="user" onClose={onClose}>
+      {choices.length === 0 ? (
+        <p className="pn-muted">Tu n’as rien dans ton inventaire qui se porte à cet endroit.</p>
+      ) : (
+        <ul className="pn-wear-list">
+          {choices.map((item) => (
+            <li key={item.id}>
+              <button type="button" className="pn-action" onClick={() => onPick(item)}>
+                <span className="pn-wear-icon">
+                  <ItemIcon item={item} />
+                </span>
+                {item.name}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Dialog>
   )
 }
 
@@ -311,18 +361,29 @@ function InventoryPage({ session, onNeeds }) {
   }
 
   const onAction = async (kind, item) => {
-    if (kind !== 'use') {
+    if (!['use', 'equip', 'unequip'].includes(kind)) {
       setSelected(null)
       setDialog({ kind, item })
       return
     }
     setActing(true)
     try {
-      applyResult(await useItem(item.id))
+      if (kind === 'equip') applyResult(await equipItem(item.id))
+      else if (kind === 'unequip') applyResult(await unequipItem(item.wearSlot))
+      else applyResult(await useItem(item.id))
     } catch (e) {
       showToast(e.message, true)
     } finally {
       setActing(false)
+    }
+  }
+
+  // Clic sur un emplacement de la silhouette : l'objet porté en grand, ou les objets à porter là
+  const pickBodySlot = (slot) => {
+    if (slot.item) {
+      setSelected({ ...slot.item, id: `worn-${slot.id}`, worn: true, wearSlot: slot.id, wearSlotName: slot.name, quantity: 1, weight: slot.item.unitWeight })
+    } else {
+      setDialog({ kind: 'wear', slot })
     }
   }
 
@@ -412,6 +473,8 @@ function InventoryPage({ session, onNeeds }) {
             </div>
           </div>
 
+          {data.body && <BodySilhouette body={data.body} onPick={pickBodySlot} />}
+
           {data.items.length === 0 ? (
             <div className="pn-notice">
               <p>Ton inventaire est vide.</p>
@@ -473,6 +536,17 @@ function InventoryPage({ session, onNeeds }) {
       {selected && <ItemViewer item={selected} onClose={closeViewer} onAction={onAction} acting={acting} />}
       {dialog?.kind === 'give' && <GiveDialog item={dialog.item} onDone={applyResult} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'show' && <ShowDialog item={dialog.item} onDone={applyResult} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'wear' && (
+        <WearDialog
+          slot={dialog.slot}
+          items={data?.items || []}
+          onPick={(item) => {
+            setDialog(null)
+            onAction('equip', item)
+          }}
+          onClose={() => setDialog(null)}
+        />
+      )}
       {dialog?.kind === 'drop' && <DropDialog item={dialog.item} onDone={applyResult} onClose={() => setDialog(null)} />}
 
       {toast && (
