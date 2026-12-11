@@ -24,6 +24,7 @@ import FloatingViewer from '../viewer/FloatingViewer'
 import { NeedsGauges } from '../session/Session'
 import BodySilhouette from './BodySilhouette'
 import BagPanel from './BagPanel'
+import { DragGhost, useItemDrag } from './useItemDrag'
 import './InventoryPage.css'
 
 /* =========================================
@@ -453,6 +454,32 @@ function InventoryPage({ session, onNeeds }) {
     }
   }
 
+  /* ---------- Glisser-déposer : inventaire ↔ personnage ↔ sac ---------- */
+  const run = async (fn) => {
+    setActing(true)
+    try {
+      applyResult(await fn())
+    } catch (e) {
+      showToast(e.message, true)
+    } finally {
+      setActing(false)
+    }
+  }
+  const onDrop = ({ from, item, slot }, zone) => {
+    if (acting) return
+    if (from === 'inv' && zone.startsWith('body:')) {
+      const place = zone.slice(5)
+      if (!item.wearSlot) return showToast(`${item.name} ne se porte pas.`, true)
+      if (item.wearSlot !== place) return showToast(`${item.name} va dans la case « ${item.wearSlotName} ».`, true)
+      return run(() => equipItem(item.id))
+    }
+    if (from === 'inv' && zone === 'bag') return run(() => putInBag(item.id, item.quantity))
+    if (from === 'body' && zone === 'inv') return run(() => unequipItem(slot.id))
+    if (from === 'bag' && zone === 'inv') return run(() => takeFromBag(item.id, item.quantity))
+    return undefined
+  }
+  const { drag, dragProps, dropProps } = useItemDrag(onDrop)
+
   const recover = async (drop) => {
     setActing(true)
     try {
@@ -541,7 +568,7 @@ function InventoryPage({ session, onNeeds }) {
 
           {/* Inventaire (15 cases) | personnage et ce qu'il porte | sac de sport */}
           <div className="pn-inv-stage">
-            <section className="pn-inv-pockets" aria-label="Inventaire">
+            <section className="pn-inv-pockets" aria-label="Inventaire" {...dropProps('inv')}>
               <ul className="pn-inv-grid">
                 {Array.from({ length: Math.max(data.maxSlots, data.items.length) }, (_, i) => data.items[i] || null).map((item, i) =>
                   item ? (
@@ -549,6 +576,7 @@ function InventoryPage({ session, onNeeds }) {
                       <button
                         type="button"
                         className={`pn-item ${item.document ? 'is-document' : ''}`}
+                        {...dragProps({ from: 'inv', item })}
                         onClick={() => setSelected(item)}
                         aria-label={`Voir ${item.name} en grand`}
                       >
@@ -571,7 +599,7 @@ function InventoryPage({ session, onNeeds }) {
               </ul>
             </section>
 
-            {data.body && <BodySilhouette body={data.body} onPick={pickBodySlot} />}
+            {data.body && <BodySilhouette body={data.body} onPick={pickBodySlot} dragProps={dragProps} dropProps={dropProps} />}
 
             <BagPanel
               bag={data.bag}
@@ -579,6 +607,8 @@ function InventoryPage({ session, onNeeds }) {
               acting={acting}
               onEmpty={emptyToStorage}
               onPick={(item) => setSelected({ ...item, inBag: true })}
+              dragProps={dragProps}
+              dropProps={dropProps}
             />
           </div>
 
@@ -608,7 +638,10 @@ function InventoryPage({ session, onNeeds }) {
             </section>
           )}
 
-          <p className="pn-footnote">Touche un objet pour le voir en grand, le donner, le jeter ou l’utiliser.</p>
+          <p className="pn-footnote">
+            Touche un objet pour le voir en grand. Glisse-le (appui long au doigt) vers le personnage pour l’équiper, vers le sac
+            pour le ranger, ou vers tes cases pour le reprendre.
+          </p>
         </>
       )}
 
@@ -630,6 +663,8 @@ function InventoryPage({ session, onNeeds }) {
         />
       )}
       {dialog?.kind === 'drop' && <DropDialog item={dialog.item} onDone={applyResult} onClose={() => setDialog(null)} />}
+
+      <DragGhost drag={drag} />
 
       {toast && (
         <div className={`pn-toast ${toast.error ? 'is-error' : ''}`} role="status">

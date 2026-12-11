@@ -79,11 +79,13 @@ function SlotIcon({ item }) {
   return <img src={itemIconUrl(item.icon)} alt="" loading="lazy" onError={() => setBroken(true)} />
 }
 
-function SlotButton({ slot, onPick }) {
+function SlotButton({ slot, onPick, dragProps, dropProps }) {
   return (
     <button
       type="button"
       className={`pn-body-slot ${slot.item ? 'is-worn' : ''}`}
+      {...dropProps(`body:${slot.id}`)}
+      {...(slot.item ? dragProps({ from: 'body', item: slot.item, slot }) : {})}
       onClick={() => onPick(slot)}
       aria-label={slot.item ? `${slot.name} : ${slot.item.name}` : `${slot.name} : vide`}
     >
@@ -98,7 +100,10 @@ function SlotButton({ slot, onPick }) {
   )
 }
 
-function BodySilhouette({ body, onPick }) {
+// dragProps / dropProps : glisser-déposer (voir useItemDrag.jsx)
+const NO_DRAG = () => ({})
+
+function BodySilhouette({ body, onPick, dragProps = NO_DRAG, dropProps = NO_DRAG }) {
   const uid = useId().replace(/:/g, '')
   const shape = BODIES[body.sex] || BODIES.Homme
   const worn = WORN_SHAPES[body.sex] || WORN_SHAPES.Homme
@@ -107,7 +112,7 @@ function BodySilhouette({ body, onPick }) {
   return (
     <section className="pn-body" aria-label={`Équipement porté (silhouette ${body.sex.toLowerCase()})`}>
       <div className="pn-body-side">
-        {SIDES.left.map((id) => bySlot[id] && <SlotButton key={id} slot={bySlot[id]} onPick={onPick} />)}
+        {SIDES.left.map((id) => bySlot[id] && <SlotButton key={id} slot={bySlot[id]} onPick={onPick} dragProps={dragProps} dropProps={dropProps} />)}
       </div>
 
       <svg className="pn-body-figure" viewBox="0 0 200 440" role="img" aria-hidden="true">
@@ -160,7 +165,7 @@ function BodySilhouette({ body, onPick }) {
       </svg>
 
       <div className="pn-body-side">
-        {SIDES.right.map((id) => bySlot[id] && <SlotButton key={id} slot={bySlot[id]} onPick={onPick} />)}
+        {SIDES.right.map((id) => bySlot[id] && <SlotButton key={id} slot={bySlot[id]} onPick={onPick} dragProps={dragProps} dropProps={dropProps} />)}
       </div>
     </section>
   )

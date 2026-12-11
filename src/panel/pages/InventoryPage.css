@@ -244,3 +244,41 @@
   .pn-inv-stage .pn-item-icon img { width: 40px; height: 40px; }
   .pn-inv-stage .pn-item-name { font-size: 11px; }
 }
+
+/* ---------- Glisser-déposer ---------- */
+.pn-inv-stage .pn-item,
+.pn-body-slot,
+.pn-bag-cell {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.pn-drag-ghost {
+  position: fixed;
+  z-index: 980;
+  display: grid;
+  place-items: center;
+  width: 78px;
+  height: 78px;
+  border-radius: 16px;
+  background: rgba(20, 6, 28, 0.85);
+  box-shadow: 0 0 0 1.5px rgba(214, 92, 255, 0.7), 0 14px 30px rgba(0, 0, 0, 0.55);
+  transform: translate(-50%, -60%) rotate(-4deg) scale(1.05);
+  pointer-events: none;
+  transition: box-shadow 0.15s;
+}
+.pn-drag-ghost img { width: 62px; height: 62px; object-fit: contain; }
+.pn-drag-ghost.is-over { box-shadow: 0 0 0 2px var(--pn-cyan), 0 0 22px rgba(2, 219, 231, 0.6); }
+
+/* Zone survolée pendant le glisser */
+.pn-inv-pockets[data-drop-over='true'],
+.pn-bag[data-drop-over='true'] {
+  border-color: var(--pn-cyan);
+  box-shadow: 0 0 0 1px var(--pn-cyan), 0 0 22px rgba(2, 219, 231, 0.3);
+}
+.pn-body-slot[data-drop-over='true'] .pn-body-slot-box {
+  border-style: solid;
+  border-color: var(--pn-cyan);
+  box-shadow: 0 0 18px rgba(2, 219, 231, 0.6);
+  transform: scale(1.08);
+}

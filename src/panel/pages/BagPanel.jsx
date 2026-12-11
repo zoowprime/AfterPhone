@@ -19,7 +19,10 @@ function BagIcon({ item }) {
 // Vitesse de la faim et de la soif avec le sac : « x1,4 »
 const rateText = (rate) => `x${String(Math.round(rate * 100) / 100).replace('.', ',')}`
 
-function BagPanel({ bag, rate, onPick, onEmpty, acting, defaultOpen = false }) {
+const NO_DRAG = () => ({})
+
+// dragProps / dropProps : glisser-déposer (voir useItemDrag.jsx)
+function BagPanel({ bag, rate, onPick, onEmpty, acting, defaultOpen = false, dragProps = NO_DRAG, dropProps = NO_DRAG }) {
   const [open, setOpen] = useState(defaultOpen)
 
   if (!bag) {
@@ -44,7 +47,7 @@ function BagPanel({ bag, rate, onPick, onEmpty, acting, defaultOpen = false }) {
   const cells = Array.from({ length: bag.maxSlots }, (_, i) => bag.items[i] || null)
 
   return (
-    <section className={`pn-bag ${open ? 'is-open' : ''}`} aria-label={bag.name}>
+    <section className={`pn-bag ${open ? 'is-open' : ''}`} aria-label={bag.name} {...dropProps('bag')}>
       <header className="pn-bag-head">
         <h2>
           <Icon name="bag" size={18} />
@@ -84,7 +87,13 @@ function BagPanel({ bag, rate, onPick, onEmpty, acting, defaultOpen = false }) {
             {cells.map((item, i) => (
               <li key={item ? item.id : `empty-${i}`} style={{ '--i': i }}>
                 {item ? (
-                  <button type="button" className="pn-bag-cell" onClick={() => onPick(item)} aria-label={`Voir ${item.name}`}>
+                  <button
+                    type="button"
+                    className="pn-bag-cell"
+                    {...dragProps({ from: 'bag', item })}
+                    onClick={() => onPick(item)}
+                    aria-label={`Voir ${item.name}`}
+                  >
                     <span className="pn-bag-cell-icon">
                       <BagIcon item={item} />
                     </span>
