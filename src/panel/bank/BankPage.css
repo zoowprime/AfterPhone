@@ -324,3 +324,15 @@
 .pn-plan-pill.is-good { border-color: rgba(126, 226, 168, 0.7); color: #c9f5da; }
 .pn-bank-ops li.is-off { opacity: 0.55; }
 .pn-bank-ops li > span small { display: block; }
+
+/* Tableau : petits titres de groupe (Clients, Formules, Crédits) */
+.pn-bank-group {
+  margin: 18px 0 8px;
+  color: var(--pn-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* Un zéro n'a pas besoin d'attirer l'œil */
+.pn-bank-stat.is-zero strong { opacity: 0.55; }

@@ -150,7 +150,7 @@ export default function Finance({ companyId, roles, onToast }) {
             </h3>
           </header>
           {data.bills.length === 0 ? (
-            <p className="pn-muted">Aucune facture. On facture un patient depuis son dossier.</p>
+            <p className="pn-muted pn-empty-line">Aucune facture. On facture un patient depuis son dossier.</p>
           ) : (
             <ul className="pn-fi-list">
               {data.bills.map((b) => (

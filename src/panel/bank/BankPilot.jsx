@@ -128,7 +128,7 @@ export default function BankPilot({ access, onOpenClient, onToast }) {
           </h3>
           <span className="pn-badge">{data.alerts.open}</span>
         </header>
-        {data.alerts.list.length === 0 && <p className="pn-muted">Rien de suspect sur les 7 derniers jours.</p>}
+        {data.alerts.list.length === 0 && <p className="pn-muted pn-empty-line">Rien de suspect sur les 7 derniers jours.</p>}
         <ul className="pn-bank-ops">
           {data.alerts.list.map((a) => (
             <li key={a.key} className={a.dismissed ? 'is-off' : ''}>

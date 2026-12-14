@@ -112,7 +112,7 @@ export default function StaffFarm({ can, onToast }) {
       </header>
       <p className="pn-muted">Le staff donne le premier troupeau (bêtes adultes) ; ensuite les fermes font naître leurs petits. Retirer sert à corriger une erreur.</p>
       {data.farms.length === 0 ? (
-        <p className="pn-muted">Aucune ferme pour l’instant.</p>
+        <p className="pn-muted pn-empty-line">Aucune ferme pour l’instant.</p>
       ) : (
         <ul className="pn-farm-recent">
           {data.farms.map((f) => (

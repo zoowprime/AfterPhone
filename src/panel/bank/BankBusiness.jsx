@@ -52,7 +52,7 @@ export default function BankServicesTab({ access, onOpenClient, onToast }) {
           <span className="pn-badge">{data.escrows.length}</span>
         </header>
         {data.escrows.length === 0 ? (
-          <p className="pn-muted">Aucun séquestre en cours. Il s’ouvre depuis la fiche de l’acheteur.</p>
+          <p className="pn-muted pn-empty-line">Aucun séquestre en cours. Il s’ouvre depuis la fiche de l’acheteur.</p>
         ) : (
           <EscrowList list={data.escrows} canOperate={canOperate} onOpenClient={onOpenClient} onAction={(e, op) => setDialog({ kind: 'escrow', e, op })} />
         )}
@@ -66,7 +66,7 @@ export default function BankServicesTab({ access, onOpenClient, onToast }) {
           <span className="pn-badge">{formatMoney(data.invoices.reduce((s, i) => s + i.amount, 0))}</span>
         </header>
         {data.invoices.length === 0 ? (
-          <p className="pn-muted">Aucune facture en attente.</p>
+          <p className="pn-muted pn-empty-line">Aucune facture en attente.</p>
         ) : (
           <InvoiceList list={data.invoices} showIssuer canOperate={canOperate} onAction={(i, op) => setDialog({ kind: 'invoice', i, op })} />
         )}
@@ -79,7 +79,7 @@ export default function BankServicesTab({ access, onOpenClient, onToast }) {
           </h3>
         </header>
         {data.lines.length === 0 ? (
-          <p className="pn-muted">Aucune ligne ouverte. Elle s’ouvre depuis la fiche du patron, dans les outils de son entreprise.</p>
+          <p className="pn-muted pn-empty-line">Aucune ligne ouverte. Elle s’ouvre depuis la fiche du patron, dans les outils de son entreprise.</p>
         ) : (
           <ul className="pn-bank-loans">
             {data.lines.map((l) => (
@@ -431,7 +431,7 @@ function BusinessDialog({ businessKey, canOperate, onClose, onToast }) {
       {tab === 'payroll' && (
         <>
           {pay.employees.length === 0 ? (
-            <p className="pn-muted">Aucun employé dans la paie.</p>
+            <p className="pn-muted pn-empty-line">Aucun employé dans la paie.</p>
           ) : (
             <ul className="pn-bank-ops">
               {pay.employees.map((e) => (
@@ -477,7 +477,7 @@ function BusinessDialog({ businessKey, canOperate, onClose, onToast }) {
 
       {tab === 'invoices' && (
         <>
-          {invoices.length === 0 ? <p className="pn-muted">Aucune facture.</p> : <InvoiceList list={invoices} canOperate={canOperate} onAction={(i, op) => setDialog({ kind: 'invoice', i, op })} />}
+          {invoices.length === 0 ? <p className="pn-muted pn-empty-line">Aucune facture.</p> : <InvoiceList list={invoices} canOperate={canOperate} onAction={(i, op) => setDialog({ kind: 'invoice', i, op })} />}
           {canOperate && (
             <div className="pn-staff-buttons">
               <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'invoice-new' })}>
@@ -502,7 +502,7 @@ function BusinessDialog({ businessKey, canOperate, onClose, onToast }) {
               <dd>{String(credit.line.rate).replace('.', ',')} % par semaine sur l’utilisé (prélevé au rituel du dimanche)</dd>
             </dl>
           ) : (
-            <p className="pn-muted">Pas de ligne de trésorerie.</p>
+            <p className="pn-muted pn-empty-line">Pas de ligne de trésorerie.</p>
           )}
           <p className="pn-muted">
             Conseil du bot : plafond de {formatMoney(credit.advice.limit)} (chiffre d’affaires de la semaine {formatMoney(credit.advice.weekRevenue)}, moyenne sur 4

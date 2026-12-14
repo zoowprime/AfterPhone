@@ -3,7 +3,7 @@ import { ACTION_ICONS, ACTION_LABELS, formatWhen } from './staffText'
 
 /* Historique des actions staff faites depuis le panel (le plus récent en haut) */
 function StaffHistory({ actions, showTarget = true, onOpen }) {
-  if (!actions?.length) return <p className="pn-muted">Aucune action pour le moment.</p>
+  if (!actions?.length) return <p className="pn-muted pn-empty-line">Aucune action pour le moment.</p>
   return (
     <ul className="pn-staff-history">
       {actions.map((a) => (

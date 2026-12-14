@@ -64,7 +64,7 @@ function BankBankers({ access, onToast }) {
         </header>
         <p className="pn-muted pn-staff-hint">Les Resp. staff et les Admins ont accès d’office, comme Directeurs.</p>
         {data.bankers.length === 0 ? (
-          <p className="pn-muted">Aucun banquier pour le moment.</p>
+          <p className="pn-muted pn-empty-line">Aucun banquier pour le moment.</p>
         ) : (
           <ul className="pn-bank-bankers">
             {data.bankers.map((b) => (

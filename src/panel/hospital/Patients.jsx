@@ -111,7 +111,7 @@ export default function Patients({ companyId, me, onToast }) {
           </div>
         </header>
         {data.open.length === 0 ? (
-          <p className="pn-muted">Aucun patient pour l’instant. À l’arrivée d’un patient (ambulance ou à pied), ouvre son dossier.</p>
+          <p className="pn-muted pn-empty-line">Aucun patient pour l’instant. À l’arrivée d’un patient (ambulance ou à pied), ouvre son dossier.</p>
         ) : (
           <div className="pn-pt-grid">
             {data.open.map((p) => (

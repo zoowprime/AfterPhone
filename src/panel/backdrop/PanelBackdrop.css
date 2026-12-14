@@ -28,7 +28,7 @@
   transition: opacity 1.8s ease-in-out;
   animation: pn-kenburns var(--pn-slide-ms, 13000ms) linear both;
 }
-.pn-backdrop-slide.is-visible { opacity: 0.22; }
+.pn-backdrop-slide.is-visible { opacity: 0.17; }
 
 /* Zoom lent + léger glissement horizontal (style écran de chargement) */
 @keyframes pn-kenburns {

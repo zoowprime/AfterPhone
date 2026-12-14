@@ -83,7 +83,7 @@ export default function BankRitual({ access, onOpenClient, onToast }) {
         </small>
       </div>
 
-      {data.lines.length === 0 && <p className="pn-muted">Rien à prélever ni à verser cette semaine.</p>}
+      {data.lines.length === 0 && <p className="pn-muted pn-empty-line">Rien à prélever ni à verser cette semaine.</p>}
 
       {KINDS.map((k) => {
         const lines = data.lines.filter((l) => l.kind === k.id)

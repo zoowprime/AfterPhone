@@ -205,6 +205,8 @@ function Panel() {
   // Onglet Banque : Resp. staff, Admin, ou banquier ajouté par le staff
   const pages = PAGES.filter((p) => (p.id !== 'staff' || me.staff))
   const current = pages.find((p) => p.id === page)
+  // « Mes papiers » s'ouvre depuis l'accueil : l'onglet Accueil reste allumé
+  const navPage = page === 'character' ? 'home' : page
   const rpLock = !inGame && RP_PAGES[page]
 
   return (
@@ -222,18 +224,30 @@ function Panel() {
         </span>
 
         <nav className="pn-nav" aria-label="Navigation du panel">
-          {pages.map((p) => (
-            <button
-              key={p.id}
-              type="button"
-              className={`pn-nav-item ${p.id === page && !phoneOpen ? 'is-active' : ''}`}
-              aria-current={p.id === page ? 'page' : undefined}
-              onClick={() => goTo(p.id)}
-            >
-              <Icon name={p.icon} size={22} />
-              <span>{p.label}</span>
-            </button>
-          ))}
+          {pages.map((p) => {
+            // Onglet RP hors session : petit cadenas (comme le téléphone)
+            const locked = !inGame && RP_PAGES[p.id]
+            return (
+              <button
+                key={p.id}
+                type="button"
+                className={`pn-nav-item ${p.id === navPage && !phoneOpen ? 'is-active' : ''} ${locked ? 'is-locked' : ''}`}
+                aria-current={p.id === navPage ? 'page' : undefined}
+                title={locked ? 'Verrouillé : clique sur « Je suis en jeu » dans l’accueil.' : undefined}
+                onClick={() => goTo(p.id)}
+              >
+                <span className="pn-nav-icon">
+                  <Icon name={p.icon} size={22} />
+                  {locked && (
+                    <span className="pn-lock-badge" aria-hidden="true">
+                      <Icon name="lock" size={12} />
+                    </span>
+                  )}
+                </span>
+                <span>{p.label}</span>
+              </button>
+            )
+          })}
           <button
             type="button"
             className={`pn-nav-item pn-nav-phone ${phoneOpen ? 'is-active' : ''} ${phoneLock ? 'is-locked' : ''}`}
@@ -272,6 +286,7 @@ function Panel() {
               onOpen={goTo}
               onPhone={togglePhone}
               phoneLock={phoneLock}
+              rpLocked={!inGame}
               session={{ state: session, start: startGame, stop: stopGame, busy: sessionBusy }}
             />
           )}

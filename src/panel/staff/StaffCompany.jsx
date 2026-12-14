@@ -144,7 +144,7 @@ function StaffCompany({ companyId, can, onToast, onChanged }) {
             </li>
           ))}
         </ul>
-        {company.employees.length === 0 && <p className="pn-muted">Aucun employé pour le moment.</p>}
+        {company.employees.length === 0 && <p className="pn-muted pn-empty-line">Aucun employé pour le moment.</p>}
         <p className="pn-muted pn-staff-hint">
           Retraits du stockage par les employés : {company.withdrawOpen ? 'ouverts' : 'fermés par le patron'}.
         </p>
@@ -178,7 +178,7 @@ function StaffCompany({ companyId, can, onToast, onChanged }) {
 
       <Block icon="history" title="Journal de l’entreprise">
         {company.logs.length === 0 ? (
-          <p className="pn-muted">Rien pour le moment.</p>
+          <p className="pn-muted pn-empty-line">Rien pour le moment.</p>
         ) : (
           <ul className="pn-company-logs">
             {company.logs.map((log) => (

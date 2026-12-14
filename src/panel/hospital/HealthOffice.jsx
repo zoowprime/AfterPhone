@@ -108,7 +108,7 @@ export default function HealthOffice({ onToast }) {
         <input className="pn-input" placeholder="Nom ou prénom du citoyen…" value={q} onChange={(e) => setQ(e.target.value)} />
         {error && <p className="pn-dialog-error">{error}</p>}
         {!data && !error && <p className="pn-loading">Chargement…</p>}
-        {data && data.players.length === 0 && <p className="pn-muted">Personne à afficher.</p>}
+        {data && data.players.length === 0 && <p className="pn-muted pn-empty-line">Personne à afficher.</p>}
         {data && (
           <ul className="pn-hosp-citizens">
             {data.players.map((p) => (

@@ -579,6 +579,7 @@ function InventoryPage({ session, onNeeds }) {
                         {...dragProps({ from: 'inv', item })}
                         onClick={() => setSelected(item)}
                         aria-label={`Voir ${item.name} en grand`}
+                        title={item.name}
                       >
                         <span className="pn-item-icon">
                           <ItemIcon item={item} />

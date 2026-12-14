@@ -45,7 +45,7 @@ export default function CarePanel() {
           </h3>
         </header>
         {data.bills.length === 0 ? (
-          <p className="pn-muted">Aucune facture. Tant mieux pour ta santé.</p>
+          <p className="pn-muted pn-empty-line">Aucune facture. Tant mieux pour ta santé.</p>
         ) : (
           <ul className="pn-fi-list">
             {data.bills.map((b) => (
@@ -80,7 +80,7 @@ export default function CarePanel() {
           </h3>
         </header>
         {data.prescriptions.length === 0 ? (
-          <p className="pn-muted">Aucune ordonnance pour l’instant.</p>
+          <p className="pn-muted pn-empty-line">Aucune ordonnance pour l’instant.</p>
         ) : (
           <ul className="pn-care-rx">
             {data.prescriptions.map((p) => (

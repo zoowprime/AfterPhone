@@ -7,14 +7,15 @@
 .pn-root {
   --pn-bg: #09040D;
   --pn-bg-2: #16041C;
-  --pn-surface: rgba(24, 8, 32, 0.66);
-  --pn-surface-2: rgba(44, 14, 58, 0.55);
+  /* Cartes assez opaques : le texte reste lisible devant les images du fond */
+  --pn-surface: rgba(20, 7, 28, 0.84);
+  --pn-surface-2: rgba(44, 14, 58, 0.7);
   --pn-line: rgba(214, 92, 255, 0.22);
   --pn-violet: #D65CFF;
   --pn-cyan: #02DBE7;
   --pn-pink: #E040C8;
   --pn-text: #F7EEFF;
-  --pn-muted: #BFAED3;
+  --pn-muted: #C7B8DA;
   --pn-glow: 0 0 18px rgba(214, 92, 255, 0.35), 0 0 40px rgba(2, 219, 231, 0.12);
   --pn-nav-h: 68px;
 
@@ -204,6 +205,25 @@ body.pn-phone-open { overflow: hidden; }
 
 .pn-loading { color: var(--pn-muted); }
 
+/* Phrase sous le titre d'une page : à quoi sert la page, en une ligne */
+.pn-page-sub {
+  margin: -12px 0 22px;
+  max-width: 62ch;
+  color: var(--pn-muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+/* Clavier : on voit toujours où on est */
+.pn-root button:focus-visible,
+.pn-root a:focus-visible,
+.pn-root input:focus-visible,
+.pn-root select:focus-visible,
+.pn-root textarea:focus-visible {
+  outline: 2px solid var(--pn-cyan);
+  outline-offset: 2px;
+}
+
 .pn-notice {
   display: flex;
   flex-wrap: wrap;
@@ -392,6 +412,9 @@ body.pn-phone-open { overflow: hidden; }
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  /* Le petit cadenas dépasse de l'icône : on ne le coupe pas */
+  .pn-nav-item .pn-nav-icon,
+  .pn-nav-item .pn-lock-badge { overflow: visible; }
 
   .pn-nav-phone { margin-left: 0; }
   .pn-nav-phone::before { display: none; }
@@ -612,4 +635,32 @@ body.pn-phone-open { overflow: hidden; }
   .pn-music-wrap { margin-left: auto; margin-right: -4px; }
   .pn-music-wrap + .pn-logout { margin-left: 0; }
   .pn-music-pop { width: min(240px, calc(100vw - 32px)); right: -46px; }
+}
+
+/* ---------- État vide : rien à afficher (icône + phrase qui dit quoi faire) ---------- */
+
+.pn-empty {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 14px;
+  border: 1px dashed rgba(214, 92, 255, 0.3);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.025);
+  color: var(--pn-muted);
+  font-size: 14px;
+  line-height: 1.45;
+}
+.pn-empty > .pn-icon { margin-top: 1px; opacity: 0.85; }
+.pn-empty strong { color: var(--pn-text); }
+
+/* Liste vide (« Aucune facture. », « Rien à signaler… ») : petit cadre en pointillés */
+.pn-root .pn-empty-line {
+  padding: 12px 14px;
+  border: 1px dashed rgba(214, 92, 255, 0.28);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 13.5px;
+  text-align: center;
 }

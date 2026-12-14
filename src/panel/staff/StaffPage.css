@@ -19,9 +19,20 @@
 
 .pn-staff-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   margin-bottom: 18px;
-  overflow-x: auto;
+}
+/* Téléphone : une seule ligne qui glisse au doigt, sans grosse barre de défilement */
+@media (max-width: 820px) {
+  .pn-staff-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin-right: -16px;
+    padding-right: 16px;
+  }
+  .pn-staff-tabs::-webkit-scrollbar { display: none; }
 }
 .pn-staff-tab {
   display: inline-flex;
@@ -451,3 +462,17 @@
 .pn-illegal-kit { display: inline-flex; gap: 6px; align-items: center; }
 .pn-illegal-kit select { height: 32px; border-radius: 10px; padding: 0 10px; background: rgba(255,255,255,0.08); color: inherit; border: 1px solid rgba(255,255,255,0.14); }
 .pn-illegal-kit select option { color: #111; }
+
+/* Aucun joueur choisi : invitation à chercher */
+.pn-staff-placeholder {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 36px 24px;
+  text-align: center;
+  border: 1px dashed rgba(214, 92, 255, 0.3);
+  border-radius: 18px;
+  background: var(--pn-surface);
+}
+.pn-staff-placeholder strong { font-size: 16px; }
+.pn-staff-placeholder p { max-width: 46ch; margin: 0; color: var(--pn-muted); font-size: 14px; line-height: 1.5; }

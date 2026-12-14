@@ -11,7 +11,7 @@ import { AUDIT_ICONS, AUDIT_LABELS, ROLE_SHORT, formatMoney } from './bankText'
    ========================================= */
 
 export function AuditList({ entries, onOpen }) {
-  if (!entries.length) return <p className="pn-muted">Aucune action pour le moment.</p>
+  if (!entries.length) return <p className="pn-muted pn-empty-line">Aucune action pour le moment.</p>
   return (
     <ul className="pn-staff-history">
       {entries.map((a) => (

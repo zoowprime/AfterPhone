@@ -11,6 +11,16 @@
   border-color: rgba(2, 219, 231, 0.45);
   box-shadow: 0 0 18px rgba(2, 219, 231, 0.18);
 }
+/* Pas en jeu : c'est LA chose à faire en arrivant, le bandeau ressort */
+.pn-session:not(.is-active) {
+  padding: 16px 18px;
+  border-color: rgba(214, 92, 255, 0.55);
+  background:
+    radial-gradient(60% 140% at 100% 50%, rgba(214, 92, 255, 0.16), transparent 70%),
+    var(--pn-surface);
+  box-shadow: 0 0 22px rgba(214, 92, 255, 0.18);
+}
+.pn-session:not(.is-active) .pn-session-text strong { font-size: 17px; }
 
 .pn-session-head {
   display: flex;

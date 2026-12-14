@@ -147,7 +147,7 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
           <span className="pn-badge is-dim">{data.managers.length}</span>
         </header>
         {data.managers.length === 0 ? (
-          <p className="pn-muted">Aucun gérant. Nomme-le depuis la fiche du joueur, onglet Entreprise.</p>
+          <p className="pn-muted pn-empty-line">Aucun gérant. Nomme-le depuis la fiche du joueur, onglet Entreprise.</p>
         ) : (
           <ul className="pn-staff-items">
             {data.managers.map((m) => (
@@ -172,7 +172,7 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
           </h3>
           <span className="pn-badge is-dim">{data.factions.length}</span>
         </header>
-        {data.factions.length === 0 && <p className="pn-muted">Aucune faction. Un joueur avec une tablette la crée depuis l’app Faction.</p>}
+        {data.factions.length === 0 && <p className="pn-muted pn-empty-line">Aucune faction. Un joueur avec une tablette la crée depuis l’app Faction.</p>}
         <ul className="pn-staff-items">
           {data.factions.map((f) => (
             <li key={f.id}>
@@ -258,7 +258,7 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
             <Icon name="history" size={20} /> Journal de l’illégal
           </h3>
         </header>
-        {data.log.length === 0 && <p className="pn-muted">Rien pour l’instant.</p>}
+        {data.log.length === 0 && <p className="pn-muted pn-empty-line">Rien pour l’instant.</p>}
         <ul className="pn-staff-items">
           {data.log.map((l) => (
             <li key={l.id}>

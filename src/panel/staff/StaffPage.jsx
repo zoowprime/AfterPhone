@@ -56,6 +56,7 @@ function StaffPage({ staff }) {
         </h1>
         <span className="pn-badge is-staff">{staff.label}</span>
       </header>
+      <p className="pn-page-sub">Les outils de l’équipe : fiches des joueurs, historique des actions, illégal, fermes et bannis.</p>
 
       <nav className="pn-staff-tabs" aria-label="Sections staff">
         {tabs.map((t) => (
@@ -80,7 +81,7 @@ function StaffPage({ staff }) {
               load={staffSearch}
               selectedId={selected}
               onPick={(p) => setSelected(p.id)}
-              placeholder="Nom RP, pseudo, @, numéro ou ID…"
+              placeholder="Chercher un joueur…"
               empty="Aucun personnage créé pour le moment."
             />
           </aside>
@@ -99,8 +100,10 @@ function StaffPage({ staff }) {
                 />
               </>
             ) : (
-              <div className="pn-notice">
-                <p>Cherche un joueur pour ouvrir sa fiche : personnage, téléphone, argent, inventaire et historique.</p>
+              <div className="pn-staff-placeholder">
+                <Icon name="user" size={30} />
+                <strong>Choisis un joueur</strong>
+                <p>Cherche-le à gauche par nom RP, pseudo Discord, numéro ou ID pour ouvrir sa fiche : personnage, téléphone, argent, inventaire et historique.</p>
               </div>
             )}
           </div>
@@ -152,7 +155,7 @@ function BansTab({ onOpen }) {
   }, [])
   if (error) return <div className="pn-notice"><p>{error}</p></div>
   if (!bans) return <p className="pn-loading">Chargement…</p>
-  if (!bans.length) return <div className="pn-notice"><p>Personne n’est banni du serveur.</p></div>
+  if (!bans.length) return <p className="pn-muted pn-empty-line">Personne n’est banni du serveur.</p>
   return (
     <ul className="pn-player-list pn-staff-bans">
       {bans.map((b) => (

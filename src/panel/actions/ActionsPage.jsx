@@ -19,13 +19,13 @@ const CATEGORIES = [
     id: 'atm',
     icon: 'cash',
     title: 'ATM Buckme',
-    text: 'Distributeur : consulte tes comptes, retire ou dépose du liquide avec ton code ATM.',
+    text: 'Consulte tes comptes, retire ou dépose du liquide avec ton code ATM.',
   },
   {
     id: 'card',
     icon: 'card',
     title: 'Carte bancaire',
-    text: 'Paie par carte vers un compte, retire du liquide et vois tes plafonds.',
+    text: 'Paie par carte, retire du liquide, vois tes plafonds.',
   },
   {
     id: 'care',
@@ -62,25 +62,21 @@ export default function ActionsPage({ onCashChange }) {
           Actions
         </h1>
       </header>
-      <section className="pn-staff-card">
-        <header>
-          <h3>
-            <Icon name="grid" size={20} /> Actions RP
-          </h3>
-        </header>
-        <div className="pn-job-grid">
-          {CATEGORIES.map((c) => (
-            <button key={c.id} type="button" className="pn-job-card" onClick={() => setOpen(c.id)}>
-              <Icon name={c.icon} size={22} />
-              <span>
-                <strong>{c.title}</strong>
-                <small>{c.text}</small>
-              </span>
-              <Icon name="chevron" size={18} />
-            </button>
-          ))}
-        </div>
-      </section>
+      <p className="pn-page-sub">Ce que ton personnage peut faire en ville. Choisis une action pour l’ouvrir.</p>
+      <div className="pn-job-grid pn-actions-grid">
+        {CATEGORIES.map((c) => (
+          <button key={c.id} type="button" className="pn-job-card" onClick={() => setOpen(c.id)}>
+            <span className="pn-tile-icon">
+              <Icon name={c.icon} size={24} />
+            </span>
+            <span>
+              <strong>{c.title}</strong>
+              <small>{c.text}</small>
+            </span>
+            <Icon name="chevron" size={18} />
+          </button>
+        ))}
+      </div>
     </section>
   )
 }

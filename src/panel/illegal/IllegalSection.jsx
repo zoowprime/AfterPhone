@@ -102,8 +102,11 @@ export default function IllegalSection({ onToast }) {
             </button>
           ) : (
             data.offers.length === 0 && (
-              <p className="pn-muted">
-                Il te faut une tablette pour accéder au monde illégal. Seul le gérant illégal en vend.
+              <p className="pn-empty">
+                <Icon name="lock" size={18} />
+                <span>
+                  <strong>Pas de tablette sur toi.</strong> Il en faut une pour accéder au monde illégal : seul le gérant illégal en vend.
+                </span>
               </p>
             )
           )}

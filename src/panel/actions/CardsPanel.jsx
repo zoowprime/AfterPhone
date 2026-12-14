@@ -65,7 +65,7 @@ export default function CardsPanel({ onCashChange }) {
 
       {data.cards.length === 0 ? (
         <section className="pn-staff-card">
-          <p className="pn-muted">Tu n’as aucune carte. Une carte se demande à un banquier de la Banque Winchester (Métiers).</p>
+          <p className="pn-muted pn-empty-line">Tu n’as aucune carte. Une carte se demande à un banquier de la Banque Winchester (Métiers).</p>
         </section>
       ) : (
         <div className="pn-cards-grid">

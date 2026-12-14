@@ -10,7 +10,10 @@ import './HomePage.css'
 
 const ROLE_LABELS = { boss: 'Patron', employee: 'Employé' }
 
-function HomePage({ me, onOpen, onPhone, phoneLock, session }) {
+// Onglets RP fermés hors session (même liste que RP_PAGES dans Panel.jsx)
+const RP_IDS = ['inventory', 'jobs', 'actions']
+
+function HomePage({ me, onOpen, onPhone, phoneLock, rpLocked, session }) {
   const character = me.character
   const firstName = character?.firstName || ''
 
@@ -92,18 +95,21 @@ function HomePage({ me, onOpen, onPhone, phoneLock, session }) {
             <Icon name="chevron" size={18} className="pn-card-arrow" />
           </button>
         )}
-        {PAGES.filter((p) => p.id !== 'home' && (p.id !== 'staff' || me.staff)).map((p) => (
-          <button key={p.id} type="button" className="pn-card" onClick={() => onOpen(p.id)}>
-            <span className="pn-card-icon">
-              <Icon name={p.icon} size={26} />
-            </span>
-            <span className="pn-card-text">
-              <strong>{p.label}</strong>
-              <span>{p.text}</span>
-            </span>
-            <Icon name="chevron" size={18} className="pn-card-arrow" />
-          </button>
-        ))}
+        {PAGES.filter((p) => p.id !== 'home' && (p.id !== 'staff' || me.staff)).map((p) => {
+          const locked = rpLocked && RP_IDS.includes(p.id)
+          return (
+            <button key={p.id} type="button" className={`pn-card ${locked ? 'is-locked' : ''}`} onClick={() => onOpen(p.id)}>
+              <span className="pn-card-icon">
+                <Icon name={locked ? 'lock' : p.icon} size={26} />
+              </span>
+              <span className="pn-card-text">
+                <strong>{p.label}</strong>
+                <span>{locked ? 'Verrouillé : clique sur « Je suis en jeu ».' : p.text}</span>
+              </span>
+              <Icon name="chevron" size={18} className="pn-card-arrow" />
+            </button>
+          )
+        })}
         <button type="button" className={`pn-card ${phoneLock ? 'is-locked' : ''}`} onClick={onPhone}>
           <span className="pn-card-icon">
             <Icon name={phoneLock ? 'lock' : 'phone'} size={26} />

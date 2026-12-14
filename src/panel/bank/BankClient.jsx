@@ -299,7 +299,7 @@ function BankClient({ clientId, access, onToast, onChanged }) {
             </>
           ) : (
             <>
-              <p className="pn-muted">Aucun compte Pro.</p>
+              <p className="pn-muted pn-empty-line">Aucun compte Pro.</p>
               {canOperate && opened && (
                 <div className="pn-staff-buttons pn-staff-buttons-top">
                   <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'pro' })}>
@@ -498,7 +498,7 @@ function BankClient({ clientId, access, onToast, onChanged }) {
           ))}
         </div>
         {txShown.length === 0 ? (
-          <p className="pn-muted">Aucune opération.</p>
+          <p className="pn-muted pn-empty-line">Aucune opération.</p>
         ) : (
           <ul className="pn-bank-tx">
             {txShown.map((t) => (

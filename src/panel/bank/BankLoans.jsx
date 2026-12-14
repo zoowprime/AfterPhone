@@ -105,7 +105,7 @@ export default function BankLoansTab({ access, onOpenClient, onToast }) {
         !black ? (
           <p className="pn-muted">Chargement…</p>
         ) : black.length === 0 ? (
-          <p className="pn-muted">Personne sur la liste noire.</p>
+          <p className="pn-muted pn-empty-line">Personne sur la liste noire.</p>
         ) : (
           <ul className="pn-bank-loans">
             {black.map((b) => (
@@ -129,7 +129,7 @@ export default function BankLoansTab({ access, onOpenClient, onToast }) {
       ) : !data ? (
         <p className="pn-muted">Chargement…</p>
       ) : data.loans.length === 0 ? (
-        <p className="pn-muted">Aucun crédit ici. Un nouveau contrat se prépare depuis la fiche du client.</p>
+        <p className="pn-muted pn-empty-line">Aucun crédit ici. Un nouveau contrat se prépare depuis la fiche du client.</p>
       ) : (
         <ul className="pn-bank-loans">
           {data.loans.map((l) => (

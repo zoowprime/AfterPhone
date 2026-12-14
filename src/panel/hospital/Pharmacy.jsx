@@ -167,7 +167,7 @@ export default function Pharmacy({ companyId, me, onToast }) {
             )}
           </header>
           {data.registry.length === 0 ? (
-            <p className="pn-muted">Aucun mouvement de stupéfiant pour l’instant.</p>
+            <p className="pn-muted pn-empty-line">Aucun mouvement de stupéfiant pour l’instant.</p>
           ) : (
             <ul className="pn-ph-registry">
               {data.registry.map((r) => (
@@ -340,7 +340,7 @@ function Security({ data, onApply, onToast, onTheft, stock }) {
           </h3>
         </header>
         {data.moves.length === 0 ? (
-          <p className="pn-muted">Aucun mouvement pour l’instant.</p>
+          <p className="pn-muted pn-empty-line">Aucun mouvement pour l’instant.</p>
         ) : (
           <ul className="pn-ph-registry">
             {data.moves.map((m) => (

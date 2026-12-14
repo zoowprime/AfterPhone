@@ -137,7 +137,7 @@ function GiveItemDialog({ player, onRun, onClose }) {
               </button>
             </li>
           ))}
-          {shown.length === 0 && <p className="pn-muted">Aucun objet trouvé.</p>}
+          {shown.length === 0 && <p className="pn-muted pn-empty-line">Aucun objet trouvé.</p>}
         </ul>
       )}
       {item && (
@@ -484,7 +484,7 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
                   <p className="pn-muted pn-staff-hint">Ouvrir, geler, créditer ou débiter : tout se fait dans la catégorie Banque.</p>
                 </>
               ) : (
-                <p className="pn-muted">Pas de compte : le joueur n’a pas encore de téléphone. Liquide : {formatMoney(inv.cash * 100)}</p>
+                <p className="pn-muted pn-empty-line">Pas de compte : le joueur n’a pas encore de téléphone. Liquide : {formatMoney(inv.cash * 100)}</p>
               )}
             </Section>
 
@@ -505,7 +505,7 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
                     <dd>{formatMoney(player.buckmePro.balance)}</dd>
                   </dl>
                 ) : (
-                  <p className="pn-muted">Aucun compte Buckme Pro.</p>
+                  <p className="pn-muted pn-empty-line">Aucun compte Buckme Pro.</p>
                 )}
               </Section>
             )}

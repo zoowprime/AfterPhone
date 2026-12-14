@@ -282,3 +282,16 @@
   box-shadow: 0 0 18px rgba(2, 219, 231, 0.6);
   transform: scale(1.08);
 }
+
+/* Cases de la grille : nom sur une ligne (le nom complet s'affiche au clic),
+   quantité et poids toujours visibles en dessous */
+.pn-inv-stage .pn-item-name,
+.pn-inv-stage .pn-item-meta {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow-wrap: normal;
+}
+.pn-inv-stage .pn-item-icon { flex: none; }

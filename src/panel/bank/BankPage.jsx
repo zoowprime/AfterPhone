@@ -131,27 +131,35 @@ function Overview({ onFilter }) {
           {formatMoney(d.imperial)} · Corporate {formatMoney(d.corporate)}
         </small>
       </div>
+      {/* Les chiffres en 3 groupes : plus facile à lire d'un coup d'œil */}
+      <h4 className="pn-bank-group">Clients</h4>
       <div className="pn-bank-stats">
         <Stat label="Clients ouverts" value={data.clients} />
         <Stat label="En attente d’ouverture" value={data.waiting} />
+        <Stat label="Banquiers" value={data.bankers} />
+        <Stat label="Comptes gelés" value={data.frozen} alert={data.frozen > 0} />
+        <Stat label="Sous le dépôt minimum" value={data.below} alert={data.below > 0} />
+        {data.pilot && <Stat label="Mouvements suspects" value={data.pilot.alerts} alert={data.pilot.alerts > 0} />}
+      </div>
+      <h4 className="pn-bank-group">Formules</h4>
+      <div className="pn-bank-stats">
         <Stat label="Buck Me" value={data.byPlan.buckme} tone="is-buckme" />
         <Stat label="Premium" value={data.byPlan.premium} tone="is-premium" />
         <Stat label="Impérial" value={data.byPlan.imperial} tone="is-imperial" />
         <Stat label="Comptes Pro" value={data.pro} tone="is-pro" />
         <Stat label="Entreprises Corporate" value={data.corporate} tone="is-corporate" />
-        <Stat label="Comptes gelés" value={data.frozen} alert={data.frozen > 0} />
-        <Stat label="Sous le dépôt minimum" value={data.below} alert={data.below > 0} />
-        <Stat label="Banquiers" value={data.bankers} />
-        {data.loans && (
-          <>
+      </div>
+      {data.loans && (
+        <>
+          <h4 className="pn-bank-group">Crédits</h4>
+          <div className="pn-bank-stats">
             <Stat label="Crédits en cours" value={data.loans.active} />
             <Stat label="Reste à encaisser" value={formatMoney(data.loans.outstanding)} />
             <Stat label="Crédits en retard" value={data.loans.late} alert={data.loans.late > 0} />
             <Stat label="Crédits à valider" value={data.loans.drafts} alert={data.loans.drafts > 0} />
-          </>
-        )}
-        {data.pilot && <Stat label="Mouvements suspects" value={data.pilot.alerts} alert={data.pilot.alerts > 0} />}
-      </div>
+          </div>
+        </>
+      )}
       <p className="pn-muted pn-bank-hint">
         Les chiffres sont calculés par le bot à chaque ouverture. « Sous le dépôt minimum » : le client a moins que le dépôt demandé
         par sa formule (à toi de voir s’il garde sa formule).{' '}
@@ -165,7 +173,7 @@ function Overview({ onFilter }) {
 
 function Stat({ label, value, tone = '', alert = false }) {
   return (
-    <div className={`pn-bank-stat ${tone} ${alert ? 'is-alert' : ''}`}>
+    <div className={`pn-bank-stat ${tone} ${alert ? 'is-alert' : ''} ${value === 0 ? 'is-zero' : ''}`}>
       <strong>{value}</strong>
       <span>{label}</span>
     </div>
@@ -219,7 +227,7 @@ function Clients({ access, selected, onSelect, onToast }) {
         </div>
         {error && <p className="pn-dialog-error">{error}</p>}
         {!list && !error && <p className="pn-muted">Chargement…</p>}
-        {list && list.length === 0 && <p className="pn-muted">Aucun client.</p>}
+        {list && list.length === 0 && <p className="pn-muted pn-empty-line">Aucun client.</p>}
         {list && list.length > 0 && (
           <ul className="pn-player-list pn-bank-list">
             {list.map((c) => (

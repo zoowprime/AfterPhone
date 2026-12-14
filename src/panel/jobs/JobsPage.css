@@ -46,11 +46,12 @@
 .pn-job-card small { overflow: hidden; color: var(--pn-muted); text-overflow: ellipsis; white-space: nowrap; }
 .pn-job-card.is-mine { border-color: rgba(2, 219, 231, 0.45); }
 .pn-job-card.is-bank { border-color: rgba(226, 194, 122, 0.5); }
-.pn-job-card.is-bank > svg:first-child { color: #e2c27a; }
+.pn-job-card.is-bank > .pn-tile-icon { color: #e2c27a; }
 
 .pn-job-back { margin-bottom: 14px; }
 .pn-job-back-arrow { display: inline-flex; transform: rotate(180deg); }
-.pn-job-bankbar { display: flex; align-items: center; gap: 10px; padding-bottom: 0; }
+.pn-job-bankbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-bottom: 0; margin-bottom: 14px; }
+.pn-job-bankbar > .pn-job-pill { margin-left: auto; }
 .pn-job-bankbar .pn-job-back { margin-bottom: 0; }
 
 .pn-job-service { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0 8px; }
@@ -118,7 +119,19 @@
 .pn-job-pick-item.is-active { border-color: rgba(2, 219, 231, 0.6); background: rgba(2, 219, 231, 0.08); }
 
 .pn-job-pill { flex: none; }
-.pn-job-card > span strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* La pastille Ouvert / Fermé reste sur une ligne, à droite (pas une colonne de texte) */
+.pn-job-card > .pn-job-pill { flex: none; flex-direction: row; gap: 6px; }
+/* Nom et description sur 2 lignes au plus, sans couper le nom au milieu */
+.pn-job-card > span strong,
+.pn-job-card > span small {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  white-space: normal;
+  line-height: 1.35;
+}
+.pn-job-card > span small { font-size: 13px; }
 .pn-job-grid, .pn-job-mine { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 .pn-job-apps { grid-template-columns: 1fr; }
 .pn-job-apps .pn-player-names { flex: 1; min-width: 0; }
@@ -128,4 +141,28 @@
 
 /* Hôpital : accent vert d'eau */
 .pn-job-card.is-hospital { border-color: rgba(63, 224, 197, 0.45); }
-.pn-job-card.is-hospital > svg:first-child { --pn-icon-a: #7ff5e0; --pn-icon-b: #02dbe7; }
+.pn-job-card.is-hospital > .pn-tile-icon svg { --pn-icon-a: #7ff5e0; --pn-icon-b: #02dbe7; }
+
+/* Icône dans un carré arrondi (cartes d'Actions, de Métiers…) */
+.pn-job-card > .pn-tile-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid rgba(214, 92, 255, 0.35);
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(214, 92, 255, 0.2), rgba(2, 219, 231, 0.1));
+}
+.pn-job-card > svg:last-child { opacity: 0.6; }
+.pn-job-card:hover { border-color: rgba(214, 92, 255, 0.55); }
+.pn-job-card.is-bank > .pn-tile-icon { border-color: rgba(226, 194, 122, 0.5); background: rgba(226, 194, 122, 0.1); }
+.pn-job-card.is-hospital > .pn-tile-icon { border-color: rgba(63, 224, 197, 0.45); background: rgba(63, 224, 197, 0.1); }
+
+/* Fiche entreprise : ouverture du service dans un cadre (état + bouton) */
+.pn-job-service {
+  padding: 10px 12px;
+  border: 1px solid var(--pn-line);
+  border-radius: 14px;
+  background: var(--pn-surface);
+}

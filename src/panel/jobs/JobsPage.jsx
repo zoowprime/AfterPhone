@@ -48,6 +48,9 @@ const STATUS = {
 // Icône d'une entreprise selon son secteur
 const companyIcon = (entry) => (entry.kind === 'bank' ? 'bank' : sectorIcon(entry.sector))
 
+// « Aucune ouverte », « 1 ouverte », « 3 ouvertes »
+const openLabel = (n) => (n === 0 ? 'Aucune ouverte' : `${n} ouverte${n > 1 ? 's' : ''}`)
+
 function OpenPill({ open }) {
   return <span className={`pn-job-pill ${open ? 'is-open' : 'is-closed'}`}>{open ? 'Ouvert' : 'Fermé'}</span>
 }
@@ -147,6 +150,7 @@ export default function JobsPage({ bankAccess }) {
           Métiers
         </h1>
       </header>
+      <p className="pn-page-sub">Ton travail, les entreprises de la ville et leurs horaires. Clique sur une entreprise pour la voir ou y postuler.</p>
 
       {/* ---------- Mon métier ---------- */}
       <section className="pn-staff-card">
@@ -159,7 +163,7 @@ export default function JobsPage({ bankAccess }) {
         <div className="pn-job-mine">
           {mine && (
             <button type="button" className={`pn-job-card is-mine ${mine.sector === 'hospital' ? 'is-hospital' : ''}`} onClick={() => setView({ kind: 'company', id: mine.id })}>
-              <Icon name={companyIcon(mine)} size={22} />
+              <span className="pn-tile-icon"><Icon name={companyIcon(mine)} size={22} /></span>
               <span>
                 <strong>{mine.name}</strong>
                 <small>{mine.role === 'boss' ? 'Patron' : 'Employé'}</small>
@@ -169,7 +173,7 @@ export default function JobsPage({ bankAccess }) {
           )}
           {data.job.health && (
             <button type="button" className="pn-job-card is-mine is-hospital" onClick={() => setView({ kind: 'health' })}>
-              <Icon name="medical" size={22} />
+              <span className="pn-tile-icon"><Icon name="medical" size={22} /></span>
               <span>
                 <strong>Département de la Santé</strong>
                 <small>Gouvernement · licences médicales</small>
@@ -179,7 +183,7 @@ export default function JobsPage({ bankAccess }) {
           )}
           {data.job.bank && (
             <button type="button" className="pn-job-card is-mine is-bank" onClick={() => setView({ kind: 'bank' })}>
-              <Icon name="bank" size={22} />
+              <span className="pn-tile-icon"><Icon name="bank" size={22} /></span>
               <span>
                 <strong>Banque Winchester</strong>
                 <small>{data.job.bank.label}</small>
@@ -209,12 +213,12 @@ export default function JobsPage({ bankAccess }) {
           <h3>
             <Icon name="grid" size={20} /> Entreprises de la ville
           </h3>
-          <span className="pn-badge is-dim">{data.directory.filter((d) => d.open).length} ouverte(s)</span>
+          <span className="pn-badge is-dim">{openLabel(data.directory.filter((d) => d.open).length)}</span>
         </header>
         <div className="pn-job-grid">
           {data.directory.map((d) => (
             <button key={d.key} type="button" className={`pn-job-card ${d.kind === 'bank' ? 'is-bank' : ''} ${d.sector === 'hospital' ? 'is-hospital' : ''}`} onClick={() => openEntry(d)}>
-              <Icon name={companyIcon(d)} size={22} />
+              <span className="pn-tile-icon"><Icon name={companyIcon(d)} size={22} /></span>
               <span>
                 <strong>{d.name}</strong>
                 <small>{d.activity || 'Entreprise de la ville'}</small>
@@ -423,9 +427,11 @@ function CompanyView({ companyId, onBack, onToast }) {
 
       <div className="pn-job-service">
         <OpenPill open={c.open} />
+        {/* La pastille dit déjà Ouvert / Fermé : ici, seulement depuis quand */}
         <span className="pn-muted">
-          {c.open ? 'Service ouvert' : 'Service fermé'}
-          {c.openChangedAt ? ` depuis le ${formatWhen(c.openChangedAt)}${c.openChangedBy ? ` (${c.openChangedBy})` : ''}` : ''}
+          {c.openChangedAt
+            ? `Depuis le ${formatWhen(c.openChangedAt)}${c.openChangedBy ? ` (${c.openChangedBy})` : ''}`
+            : c.open ? 'Visible ouverte dans l’annuaire.' : 'Visible fermée dans l’annuaire.'}
         </span>
         <button type="button" className="pn-mini" onClick={() => run('open', { open: !c.open })}>
           {c.open ? 'Fermer le service' : 'Ouvrir le service'}
@@ -547,7 +553,7 @@ function CompanyView({ companyId, onBack, onToast }) {
             </h3>
           </header>
           {c.applications.length === 0 ? (
-            <p className="pn-muted">Aucune candidature en attente.</p>
+            <p className="pn-muted pn-empty-line">Aucune candidature en attente.</p>
           ) : (
             <ApplicationList list={c.applications} onDecide={(a, accept) => setDialog({ kind: 'decide', a, accept })} />
           )}
@@ -823,7 +829,7 @@ function DepositDialog({ onClose, onSave }) {
       }
     >
       {!items && !error && <p className="pn-loading">Chargement de ton inventaire…</p>}
-      {items?.length === 0 && <p className="pn-muted">Rien à déposer.</p>}
+      {items?.length === 0 && <p className="pn-muted pn-empty-line">Rien à déposer.</p>}
       {items && items.length > 0 && (
         <ul className="pn-staff-items pn-job-pick">
           {items.map((i) => (
