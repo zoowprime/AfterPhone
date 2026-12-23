@@ -1,7 +1,7 @@
 /* =========================================
    TABLETTE — l'établi (mini-jeux de fabrication)
-   Ambiance par atelier (armes, serre, labo), matières SVG réalistes
-   (dégradés et textures définis dans WbDefs), commandes en verre.
+   Ambiance par atelier (armes, serre, labo), scène 3D en plein cadre
+   (src/minigames), commandes en verre par-dessus.
    ========================================= */
 .wb {
   --wb-accent: #3d9bff;
@@ -12,7 +12,6 @@
   touch-action: none; user-select: none;
 }
 @keyframes wb-in { from { opacity: 0; transform: scale(0.97); } }
-.wb-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 /* Atelier d'armes : lampe chaude au-dessus d'un établi, panneau perforé */
 .wb.is-shop {
@@ -43,7 +42,7 @@
 .wb-ambient { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.55)); }
 .wb-ambient::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.35)); }
 
-.wb-head { display: flex; align-items: center; gap: 16px; padding: 18px 22px 10px; }
+.wb-head { position: relative; z-index: 3; display: flex; align-items: center; gap: 16px; padding: 18px 22px 10px; }
 .wb-head > div { display: flex; flex-direction: column; min-width: 0; }
 .wb-head small { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255, 255, 255, 0.5); }
 .wb-head strong { font-size: 21px; letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -56,75 +55,14 @@
 .wb-quit { border: 0; background: rgba(255, 69, 58, 0.14); color: #ff7b72; border-radius: 999px; padding: 7px 15px; font-weight: 600; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255, 69, 58, 0.25); transition: background 0.2s; }
 .wb-quit:hover { background: rgba(255, 69, 58, 0.24); }
 
-.wb-body { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 4px 22px 22px; min-height: 0; animation: wb-step 0.45s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.wb-body { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 14px; min-height: 0; animation: wb-step 0.45s cubic-bezier(0.2, 0.9, 0.3, 1); }
 @keyframes wb-step { from { opacity: 0; transform: translateY(16px); } }
 .wb-hint { margin: 0; padding: 7px 14px; border-radius: 999px; background: rgba(0, 0, 0, 0.28); color: #d9d9e0; font-size: 13.5px; text-align: center; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); backdrop-filter: blur(8px); }
 .wb-error { color: #ff6961; margin: 0; }
 
-/* ---------- Matières (fill → dégradés de WbDefs) ---------- */
-.wb-part { stroke-linejoin: round; }
-.wb-poly { fill: url(#wbg-poly); stroke: #050506; stroke-width: 0.8; filter: url(#wbf-grain); }
-.wb-stipple { fill: url(#wbp-stipple); stroke: rgba(0, 0, 0, 0.6); stroke-width: 0.6; }
-.wb-steel { fill: url(#wbg-steel); stroke: rgba(0, 0, 0, 0.55); stroke-width: 0.6; }
-.wb-gun { fill: url(#wbg-gun); stroke: #08090b; stroke-width: 0.7; }
-.wb-chrome { fill: url(#wbg-chrome); stroke: rgba(0, 0, 0, 0.5); stroke-width: 0.5; }
-.wb-brass { fill: url(#wbg-brass); stroke: rgba(70, 45, 5, 0.7); stroke-width: 0.5; }
-.wb-copper { fill: url(#wbg-copper); stroke: rgba(60, 20, 5, 0.7); stroke-width: 0.5; }
-.wb-red { fill: url(#wbg-red); stroke: #3a0805; stroke-width: 0.6; }
-.wb-wood { fill: url(#wbg-wood); stroke: #2a1408; stroke-width: 0.7; filter: url(#wbf-wood); }
-.wb-rubber { fill: #141416; stroke: #000; stroke-width: 0.6; }
-.wb-lens { fill: url(#wbg-lens); stroke: #05070a; stroke-width: 0.8; }
-.wb-stone { fill: url(#wbg-stone); stroke: rgba(0, 0, 0, 0.5); stroke-width: 0.6; filter: url(#wbf-grain); }
-.wb-stone-rim { fill: #8b9198; stroke: rgba(255, 255, 255, 0.25); stroke-width: 0.8; }
-.wb-stone-in { fill: #2b2f34; }
-.wb-edge { fill: none; stroke: #0c0d0f; stroke-width: 3.2; stroke-linecap: round; }
-.wb-trigger { fill: none; stroke: url(#wbg-steel); stroke-width: 2.4; stroke-linecap: round; }
-.wb-notch { fill: #0b0c0e; }
-.wb-groove { stroke: rgba(0, 0, 0, 0.55); stroke-width: 1.2; }
-.wb-hilite { stroke: rgba(255, 255, 255, 0.22); stroke-width: 0.8; fill: none; stroke-linecap: round; }
-.wb-flute { fill: rgba(0, 0, 0, 0.35); }
-.wb-bore { fill: #050506; }
-.wb-spring { fill: none; stroke: url(#wbg-brass); stroke-width: 1.6; stroke-linejoin: round; }
-.wb-pin { fill: url(#wbg-chrome); stroke: rgba(0, 0, 0, 0.6); stroke-width: 0.5; }
-.wb-cast { fill: #000; opacity: 0.45; filter: url(#wbf-soft); }
-.wb-rod { stroke: url(#wbg-chrome); stroke-width: 3; stroke-linecap: round; fill: none; }
-
-/* ---------- Assemblage ---------- */
-.wb-drag { width: 100%; flex: 1; display: flex; flex-direction: column; align-items: center; gap: 16px; min-height: 0; }
-.wb-blueprint {
-  width: min(100%, 660px); flex: 1; min-height: 0; border-radius: 20px;
-  background: radial-gradient(70% 60% at 50% 30%, rgba(255, 214, 150, 0.10), transparent 70%), linear-gradient(180deg, #1c2a23, #121b16);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07), inset 0 0 80px rgba(0, 0, 0, 0.55), 0 18px 40px rgba(0, 0, 0, 0.45);
-}
-.wb-blueprint.is-done { animation: wb-pulse 0.8s ease; }
-@keyframes wb-pulse { 50% { box-shadow: inset 0 0 0 1px rgba(126, 227, 107, 0.6), inset 0 0 80px rgba(126, 227, 107, 0.25), 0 0 40px rgba(126, 227, 107, 0.35); } }
-.wb-ruler line { stroke: rgba(255, 255, 255, 0.18); stroke-width: 0.6; }
-.wb-ghost * { fill: rgba(255, 255, 255, 0.025) !important; stroke: rgba(230, 240, 255, 0.4) !important; stroke-width: 1.1 !important; stroke-dasharray: 5 4; filter: none !important; animation: wb-dash 1.4s linear infinite; }
-.wb-ghost.is-hint * { fill: rgba(126, 227, 107, 0.12) !important; stroke: #7ee36b !important; }
-.wb-ghost.is-hint { filter: drop-shadow(0 0 6px rgba(126, 227, 107, 0.6)); }
-@keyframes wb-dash { to { stroke-dashoffset: -18; } }
-.wb-slot.is-filled { animation: wb-snap 0.45s cubic-bezier(0.2, 1.6, 0.4, 1); transform-box: fill-box; transform-origin: center; }
-@keyframes wb-snap { from { transform: translateY(-10px) scale(1.12); opacity: 0.3; } }
-.wb-shine { fill: url(#wbg-glass); opacity: 0; animation: wb-shine 0.9s ease; }
-@keyframes wb-shine { 40% { opacity: 0.5; } }
-.wb-tray { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-.wb-tile {
-  width: 128px; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 8px 8px; border-radius: 16px; border: 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.03)); color: #f2f2f7; font-size: 12px; font-weight: 600; cursor: grab;
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 8px 20px rgba(0, 0, 0, 0.35);
-  transition: transform 0.25s cubic-bezier(0.2, 1.4, 0.4, 1), opacity 0.25s, box-shadow 0.25s; touch-action: none; backdrop-filter: blur(10px);
-}
-.wb-tile svg { width: 96px; height: 48px; filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.5)); }
-.wb-tile:hover { transform: translateY(-4px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18), 0 14px 26px rgba(0, 0, 0, 0.45), 0 0 18px var(--wb-glow); }
-.wb-tile.is-lift { opacity: 0.25; transform: scale(0.94); }
-.wb-tile.is-used { opacity: 0; transform: scale(0.6); pointer-events: none; }
-.wb-tile.is-shake { animation: wb-shake 0.4s; box-shadow: inset 0 0 0 1.5px #ff453a, 0 0 20px rgba(255, 69, 58, 0.45); }
 @keyframes wb-shake { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
-.wb-float { position: fixed; z-index: 99; width: 124px; pointer-events: none; transform: translate(-50%, -50%) rotate(-5deg) scale(1.15); filter: drop-shadow(0 18px 18px rgba(0, 0, 0, 0.6)); }
 
 /* ---------- Scène commune ---------- */
-.wb-stage { position: relative; width: min(100%, 580px); flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; min-height: 0; }
-.wb-art { width: 100%; max-height: 52%; overflow: visible; filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45)); }
 .wb-big {
   position: relative; min-width: 210px; padding: 16px 30px; border: 0; border-radius: 20px; color: #121212; font-size: 17px; font-weight: 800; letter-spacing: 0.01em; cursor: pointer; touch-action: none;
   background: linear-gradient(180deg, var(--wb-accent), var(--wb-accent-2));
@@ -141,21 +79,11 @@
 .wb-progress { width: min(100%, 420px); height: 8px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5); overflow: hidden; }
 .wb-progress span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--wb-accent-2), var(--wb-accent)); box-shadow: 0 0 12px var(--wb-glow); transition: width 0.15s; }
 
-/* ---------- Visser / planter ---------- */
-.wb-hold {
-  position: absolute; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 0; cursor: pointer; touch-action: none;
-  background: conic-gradient(#7ee36b calc(var(--p) * 360deg), rgba(255, 255, 255, 0.14) 0);
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.4), 0 6px 16px rgba(0, 0, 0, 0.5); animation: wb-bob 1.6s ease-in-out infinite;
-}
-.wb-hold::before { content: ''; position: absolute; inset: -8px; border-radius: 50%; border: 1.5px solid rgba(255, 255, 255, 0.35); animation: wb-ping 1.6s ease-out infinite; }
-.wb-hold i { position: absolute; inset: 7px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffffff, #b9c1cb 35%, #6b737e 75%, #3a3f47); box-shadow: inset 0 -2px 4px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(0, 0, 0, 0.6); transform: rotate(var(--turn)); }
-.wb-hold.is-screw i::before, .wb-hold.is-screw i::after { content: ''; position: absolute; left: 50%; top: 50%; width: 58%; height: 4px; margin: -2px 0 0 -29%; background: linear-gradient(180deg, #1c1f24, #3a3f48); border-radius: 2px; box-shadow: 0 1px 0 rgba(255, 255, 255, 0.4); }
-.wb-hold.is-screw i::after { transform: rotate(90deg); }
-.wb-hold.is-seed i { inset: 14px 18px; background: radial-gradient(ellipse at 40% 35%, #d9b083, #8a5a2b 55%, #4a2c12); transform: scale(calc(1 - var(--p) * 0.5)) translateY(calc(var(--p) * 8px)); }
-.wb-hold.is-done { animation: none; background: radial-gradient(circle, rgba(126, 227, 107, 0.4), rgba(126, 227, 107, 0.15)); box-shadow: 0 0 0 2px #7ee36b, 0 0 22px rgba(126, 227, 107, 0.7); }
-.wb-hold.is-done::before { display: none; }
-@keyframes wb-bob { 50% { transform: scale(1.06); } }
-@keyframes wb-ping { from { transform: scale(0.85); opacity: 0.9; } to { transform: scale(1.35); opacity: 0; } }
+/* Commandes posées sur la scène */
+.wb-top { position: absolute; top: 12px; left: 50%; z-index: 4; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); background: rgba(8, 12, 15, 0.62); pointer-events: none; }
+.wb-controls { position: absolute; left: 0; right: 0; bottom: 0; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 40px 22px 20px; background: linear-gradient(transparent, rgba(4, 6, 8, 0.72)); pointer-events: none; }
+.wb-controls .wb-big { pointer-events: auto; }
+.wb-body > .wb-gauge { position: absolute; right: 26px; top: 50%; z-index: 4; transform: translateY(-60%); }
 
 /* ---------- Timing ---------- */
 .wb-timing {
@@ -170,7 +98,6 @@
 .wb-cursor::before { content: ''; position: absolute; top: -7px; left: 50%; margin-left: -6px; border: 6px solid transparent; border-top-color: #fff; }
 
 /* ---------- Jauge (arroser, doser) ---------- */
-.wb-gauge-stage { flex-direction: column; }
 .wb-gauge {
   position: relative; width: 58px; height: 150px; border-radius: 18px; overflow: hidden;
   background: linear-gradient(90deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.03) 30%, rgba(255, 255, 255, 0.08) 70%, rgba(255, 255, 255, 0.18));
@@ -180,20 +107,10 @@
 .wb-gauge-fill { position: absolute; left: 5px; right: 5px; bottom: 0; border-radius: 12px 12px 4px 4px; background: linear-gradient(90deg, #0b5fbf, #57c8ff 40%, #1d7fe0); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45); opacity: 0.92; }
 .wb.is-coke_cut .wb-gauge-fill { background: linear-gradient(90deg, #b9bcc6, #ffffff 40%, #d7dae2); }
 .wb-gauge::after { content: ''; position: absolute; top: 8px; bottom: 8px; left: 9px; width: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.35); z-index: 2; }
-.wb-gauge b { position: absolute; inset: auto 0 6px; z-index: 3; text-align: center; font-size: 12px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.7); }
 .wb-gauge.is-good { box-shadow: inset 0 0 0 1px #7ee36b, 0 0 26px rgba(126, 227, 107, 0.7); }
 .wb-gauge.is-bad { box-shadow: inset 0 0 0 1px #ff453a, 0 0 26px rgba(255, 69, 58, 0.6); }
 
 /* ---------- Chauffe ---------- */
-.wb-glass { fill: url(#wbg-glass); stroke: rgba(210, 235, 255, 0.7); stroke-width: 1.2; }
-.wb-glass-lip { fill: rgba(230, 245, 255, 0.35); stroke: rgba(230, 245, 255, 0.7); stroke-width: 0.8; }
-.wb-glint { fill: none; stroke: rgba(255, 255, 255, 0.75); stroke-width: 2.2; stroke-linecap: round; }
-.wb-liquid { --t: 0; fill: color-mix(in srgb, #e9e2c8 calc((1 - var(--t)) * 100%), #d8a24a); opacity: 0.85; }
-.wb-flame { fill: url(#wbg-flame); animation: wb-flicker 0.22s ease-in-out infinite alternate; transform-box: fill-box; transform-origin: bottom; filter: url(#wbf-glow); }
-@keyframes wb-flicker { to { transform: scaleY(1.18) scaleX(0.9); } }
-.wb-heatglow { fill: rgba(120, 180, 255, 0.12); filter: url(#wbf-soft); }
-.wb-steam { fill: rgba(255, 255, 255, 0.35); filter: url(#wbf-soft); animation: wb-steam 1.4s ease-out infinite; }
-@keyframes wb-steam { to { transform: translateY(-34px) scale(1.8); opacity: 0; } }
 .wb-thermo {
   position: relative; width: min(100%, 470px); height: 16px; border-radius: 9px;
   background: linear-gradient(90deg, #2b7bff, #4cd964 52%, #ffb547 76%, #ff453a);
@@ -203,56 +120,6 @@
 .wb-thermo-needle { position: absolute; top: -10px; bottom: -10px; width: 5px; margin-left: -2.5px; border-radius: 3px; background: #fff; box-shadow: 0 0 10px #fff; transition: background 0.2s; }
 .wb-thermo-needle.is-hot { background: #ff453a; box-shadow: 0 0 16px #ff453a; animation: wb-shake 0.3s infinite; }
 
-/* ---------- Mortier, chargeur, presse, balance ---------- */
-.wb-pestle { animation: wb-pound 0.2s cubic-bezier(0.3, 0, 0.3, 1); transform-box: view-box; }
-@keyframes wb-pound { 45% { transform: translate(-4px, 16px); } }
-.wb-powderfill { fill: url(#wbg-powder); filter: url(#wbf-grain); }
-.wb-coca { fill: url(#wbg-leaf); stroke: #1a4a1c; stroke-width: 0.5; }
-.wb-rib { stroke: rgba(220, 255, 200, 0.45); stroke-width: 0.6; fill: none; }
-.wb-mag-in { fill: #0b0c0e; }
-.wb-drop { animation: wb-drop 0.28s cubic-bezier(0.5, 0, 0.9, 0.5) forwards; }
-@keyframes wb-drop { to { transform: translateY(48px); opacity: 0; } }
-.wb-piston { animation: wb-press 1.3s cubic-bezier(0.6, 0, 0.4, 1) infinite; }
-@keyframes wb-press { 50% { transform: translateY(16px); } }
-.wb-brick { fill: url(#wbg-powder); stroke: rgba(150, 155, 170, 0.8); stroke-width: 0.6; filter: url(#wbf-grain); }
-.wb-wrap { fill: none; stroke: rgba(255, 255, 255, 0.7); stroke-width: 1.2; stroke-linecap: round; }
-.wb-gauge-face { fill: #f5f5f0; stroke: #222; stroke-width: 1.2; }
-.wb-gauge-needle { stroke: #d10; stroke-width: 1.2; stroke-linecap: round; }
-.wb-lcd-bg { fill: url(#wbg-lcd); stroke: rgba(0, 0, 0, 0.8); stroke-width: 0.6; }
-.wb-plate-top { fill: rgba(255, 255, 255, 0.2); }
-.wb-lcd { fill: #7dff9a; font-size: 10.5px; font-weight: 700; font-family: ui-monospace, 'SF Mono', Menlo, monospace; filter: url(#wbf-glow); }
-
-/* ---------- Plantes ---------- */
-.wb-pot { fill: url(#wbg-terra-x); stroke: rgba(60, 20, 5, 0.6); stroke-width: 0.6; }
-.wb-pot-rim { fill: url(#wbg-terra); stroke: rgba(60, 20, 5, 0.6); stroke-width: 0.6; }
-.wb-soil { fill: url(#wbg-soil); filter: url(#wbf-grain); }
-.wb-stem { fill: none; stroke: url(#wbg-stem); stroke-width: 3.2; stroke-linecap: round; }
-.wb-leaf { fill: url(#wbg-leaf); stroke: #174a1a; stroke-width: 0.5; }
-.wb-plant { transition: transform 0.6s cubic-bezier(0.2, 1.4, 0.4, 1); filter: drop-shadow(0 4px 4px rgba(0, 0, 0, 0.45)); }
-.wb-budball { fill: #b6e39a; stroke: #6aa24c; stroke-width: 0.5; }
-.wb-pistil { fill: none; stroke: #f0913a; stroke-width: 0.8; stroke-linecap: round; }
-.wb-bud { transition: opacity 0.5s; }
-
-/* ---------- Bol (mélanger) : bol en inox vu de dessus ---------- */
-.wb-bowl {
-  position: relative; width: 230px; height: 230px; border-radius: 50%; cursor: grab; touch-action: none; isolation: isolate;
-  background: conic-gradient(from 210deg, #5d646d, #eef2f5, #7c858f, #d5dbe0, #555c65, #eef2f5, #5d646d);
-  box-shadow: 0 24px 40px rgba(0, 0, 0, 0.6), inset 0 0 0 2px rgba(255, 255, 255, 0.35), inset 0 0 0 9px rgba(0, 0, 0, 0.12);
-}
-.wb-bowl::before { content: ''; position: absolute; inset: 8%; border-radius: 50%; z-index: 0; background: radial-gradient(circle at 50% 50%, #3e444c 30%, #8b939c 72%, #cfd5da 100%); box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.5); }
-.wb-bowl::after {
-  content: ''; position: absolute; inset: 22%; border-radius: 50%; z-index: 1;
-  background:
-    radial-gradient(rgba(120, 120, 130, calc(0.5 - var(--mix) * 0.45)) 1.2px, transparent 1.8px) 0 0 / 11px 13px,
-    radial-gradient(rgba(150, 150, 160, calc(0.4 - var(--mix) * 0.38)) 0.9px, transparent 1.4px) 4px 6px / 7px 9px,
-    radial-gradient(circle at 40% 35%, #ffffff, #eceef2 55%, #b9bdc6);
-  box-shadow: inset 0 -4px 10px rgba(0, 0, 0, 0.25), 0 0 0 3px rgba(255, 255, 255, 0.12);
-}
-.wb-swirl { position: absolute; inset: 22%; z-index: 2; border-radius: 50%; background: conic-gradient(from 0deg, transparent, rgba(150, 150, 160, calc(0.6 - var(--mix) * 0.55)), transparent 35%, rgba(255, 255, 255, 0.5), transparent 55%, rgba(150, 150, 160, calc(0.6 - var(--mix) * 0.55)), transparent 85%); mix-blend-mode: multiply; }
-.wb-spoon { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
-.wb-spoon i { position: absolute; left: 50%; top: 50%; width: 46%; height: 9px; margin-top: -4.5px; border-radius: 5px; background: linear-gradient(180deg, #ffffff, #aeb6c0 45%, #59616b); transform-origin: 0 50%; box-shadow: 0 6px 8px rgba(0, 0, 0, 0.45); }
-.wb-spoon i::after { content: ''; position: absolute; left: -10px; top: 50%; width: 26px; height: 18px; margin-top: -9px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ffffff, #b6bec8 50%, #6a727c); box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4); }
-
 /* ---------- Résultat ---------- */
 .wb-result { justify-content: center; text-align: center; }
 .wb-result strong { font-size: 26px; letter-spacing: -0.01em; }
@@ -260,18 +127,16 @@
 .wb-badge { font-size: 52px; letter-spacing: 6px; color: #ffd60a; text-shadow: 0 0 26px rgba(255, 214, 10, 0.65), 0 4px 0 rgba(120, 80, 0, 0.6); animation: wb-pop 0.7s cubic-bezier(0.2, 1.6, 0.4, 1); }
 @keyframes wb-pop { from { transform: scale(0) rotate(-12deg); } }
 
-.wb-canvas { position: relative; width: min(100%, 620px); }
-.wb-canvas .wb-art { display: block; width: 100%; height: 100%; max-height: none; }
-.wb-bubble { fill: rgba(255, 255, 255, 0.85); animation: wb-bubble 1s ease-in infinite; }
-@keyframes wb-bubble { to { transform: translateY(-18px); opacity: 0; } }
-.wb-kick { width: 100%; display: flex; justify-content: center; }
-.wb-kick .wb-art { max-height: 220px; }
-.wb-kick.is-kick { animation: wb-kick 0.28s cubic-bezier(0.2, 0.9, 0.3, 1); }
-@keyframes wb-kick { 25% { transform: translateX(-16px) rotate(-3deg); filter: brightness(1.4); } }
-
 @media (prefers-reduced-motion: reduce) {
-  .wb, .wb-body, .wb-hold, .wb-hold::before, .wb-piston, .wb-flame, .wb-steam, .wb-bubble { animation: none !important; }
+  .wb, .wb-body { animation: none !important; }
 }
-
-/* Silhouettes à remplir : contour seul, sans les détails */
-.wb-ghost :is(.wb-notch, .wb-groove, .wb-hilite, .wb-flute, .wb-spring, .wb-pin, .wb-stipple, .wb-bore, .wb-trigger, .wb-lens) { display: none; }
+@media (max-width: 640px) {
+  .wb-head { flex-wrap: wrap; gap: 8px; padding: 12px 12px 8px; }
+  .wb-steps { order: 3; margin: 0; width: 100%; justify-content: center; }
+  .wb-steps li { padding: 4px 9px; font-size: 11px; }
+  .wb-quit { margin-left: auto; }
+  .wb-hint { border-radius: 14px; font-size: 12.5px; }
+  .wb-controls { gap: 10px; padding: 30px 14px 14px; }
+  .wb-big { padding: 13px 24px; }
+  .wb-body > .wb-gauge { right: 12px; }
+}

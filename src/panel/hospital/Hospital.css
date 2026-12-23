@@ -278,12 +278,8 @@
 .pn-lab-steps li.is-done { color: #b8fff1; }
 .pn-lab-steps li.is-done span { background: rgba(63, 224, 197, 0.25); color: #3fe0c5; }
 .pn-lab-stage { position: relative; display: grid; place-items: center; min-height: 300px; margin: 0 16px; border-radius: 18px; overflow: hidden; aspect-ratio: 720 / 400; background: radial-gradient(80% 70% at 50% 35%, rgba(63, 224, 197, 0.10), transparent 70%), radial-gradient(60% 60% at 80% 90%, color-mix(in srgb, var(--lab-b) 18%, transparent), transparent 70%), linear-gradient(180deg, #10232a, #071216); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), inset 0 20px 60px rgba(0, 0, 0, 0.35); }
-.pn-lab-stage::before { content: ''; position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px); background-size: 32px 32px; mask-image: radial-gradient(70% 70% at 50% 50%, #000, transparent); }
 .pn-lab-window.is-surgery .pn-lab-stage { background: radial-gradient(70% 60% at 50% 40%, rgba(255, 246, 232, 0.10), transparent 70%), linear-gradient(160deg, #16566a, #0b3140); }
-.pn-lab-stage.is-playing::before { display: none; }
-.pn-lab-canvas { display: block; width: 100%; height: 100%; cursor: pointer; touch-action: none; user-select: none; animation: pn-lab-in 0.4s ease-out; }
-.pn-lab-canvas.is-mix { cursor: none; }
-.pn-lab-card { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 470px; margin: 16px; padding: 26px 28px; text-align: center; border-radius: 22px; background: rgba(8, 20, 24, 0.55); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 20px 50px rgba(0, 0, 0, 0.45); animation: pn-lab-rise 0.35s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.pn-lab-card { position: relative; z-index: 4; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 470px; margin: 16px; padding: 26px 28px; text-align: center; border-radius: 22px; background: rgba(8, 20, 24, 0.55); backdrop-filter: blur(14px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.1), 0 20px 50px rgba(0, 0, 0, 0.45); animation: pn-lab-rise 0.35s cubic-bezier(0.2, 0.9, 0.3, 1); }
 .pn-lab-card small { color: #7fb5ad; text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; font-weight: 700; }
 .pn-lab-card h3 { margin: 0; font-size: 28px; letter-spacing: -0.01em; }
 .pn-lab-card p { margin: 0; color: #c6dcd8; line-height: 1.5; }
@@ -335,3 +331,9 @@
   color: #ffd6a3;
 }
 .pn-pt-condition.is-weak { background: rgba(255, 77, 109, 0.14); color: #ffb3c1; }
+
+/* Téléphone : scène plus haute, la 3D s'adapte à la forme de l'écran */
+@media (max-width: 640px) {
+  .pn-lab-stage { aspect-ratio: 4 / 5; margin: 0 8px; }
+  .pn-lab-card { margin: 10px; padding: 18px; }
+}

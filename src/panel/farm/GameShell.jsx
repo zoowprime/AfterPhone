@@ -1,15 +1,15 @@
-import { useState } from 'react'
+import { Suspense, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { drawBackdrop, motes, rgba, useFarmCanvas, vignette, W, H } from './farmCanvas'
 import './Farm.css'
 
 /* =========================================
    Fenêtre commune des mini-jeux de la ferme à UNE étape (récolte, fournil) :
    carte d'explication → partie → envoi au serveur → résultat vérifié.
-   Phase : composant qui reçoit { p, onDone(gestures, scoreLocal) }.
+   Phase : composant qui reçoit { p, playing, onDone(gestures) }. Il reste affiché
+   derrière les cartes : la partie démarre quand playing passe à vrai.
    ========================================= */
 
-export default function GameShell({ kicker, title, how, Phase, params, variant = 'yard', onFinish, onAbandon, onClose, describe }) {
+export default function GameShell({ kicker, title, how, Phase, params, onFinish, onAbandon, onClose, describe, test }) {
   const [stage, setStage] = useState('intro') // intro | play | sending | result
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
@@ -35,9 +35,16 @@ export default function GameShell({ kicker, title, how, Phase, params, variant =
             <small>{kicker}</small>
             <h2>{title}</h2>
           </div>
+          {stage === 'play' && (
+            <button type="button" className="pn-mini" onClick={onAbandon}>
+              Abandonner
+            </button>
+          )}
         </header>
         <div className="pn-farm-stage">
-          {stage === 'play' ? <Phase p={params} onDone={done} /> : <Idle variant={variant} />}
+          <Suspense fallback={null}>
+            <Phase p={params} playing={stage === 'play'} onDone={done} />
+          </Suspense>
 
           {stage === 'intro' && (
             <div className="pn-farm-card">
@@ -70,12 +77,17 @@ export default function GameShell({ kicker, title, how, Phase, params, variant =
                 </>
               ) : (
                 <>
-                  <small>Résultat vérifié</small>
+                  <small>{test ? 'Résultat du test' : 'Résultat vérifié'}</small>
                   <h3 className="pn-farm-score">
-                    {result.amount} × {result.itemName}
+                    {test ? `${result.score} / 100` : `${result.amount} × ${result.itemName}`}
                   </h3>
                   <p>
-                    Score : <strong>{result.score} / 100</strong>. {describe ? describe(result) : 'Rangé dans le stockage de la ferme.'}
+                    {!test && (
+                      <>
+                        Score : <strong>{result.score} / 100</strong>.{' '}
+                      </>
+                    )}
+                    {describe ? describe(result) : 'Rangé dans le stockage de la ferme.'}
                   </p>
                 </>
               )}
@@ -89,15 +101,4 @@ export default function GameShell({ kicker, title, how, Phase, params, variant =
     </div>,
     document.body,
   )
-}
-
-function Idle({ variant }) {
-  const ref = useFarmCanvas((ctx, now) => {
-    drawBackdrop(ctx, variant)
-    motes(ctx, now)
-    vignette(ctx)
-    ctx.fillStyle = rgba('#140c06', 0.35)
-    ctx.fillRect(0, 0, W, H)
-  })
-  return <canvas ref={ref} className="pn-farm-canvas" aria-hidden="true" />
 }
