@@ -75,7 +75,7 @@ export default function Stage({ build, frame, w = 960, h, onDown, onMove, onUp, 
 
   const handle = (name) => (e) => {
     const fn = calls.current[name]
-    if (!fn || !live.current) return
+    if (!fn || !live.current || !host.current) return
     const r = host.current.getBoundingClientRect()
     const { rig, scene } = live.current
     fn({ x: ((e.clientX - r.left) / r.width) * rig.W, y: ((e.clientY - r.top) / r.height) * rig.H }, scene, rig, e)

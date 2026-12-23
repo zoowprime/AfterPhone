@@ -13,7 +13,7 @@ const mixC = (a, b, t) => new THREE.Color(a).lerp(new THREE.Color(b), t)
 
 function bench(rig) {
   rig.mood('lab', { intensity: 0.75 })
-  rig.add(box(26, 0.4, 9, M.plastic('#2a3136', 0.28), { at: [0, -0.2, -0.8], r: 0.08 }))
+  rig.worktop(box(26, 0.4, 9, M.plastic('#2a3136', 0.28), { at: [0, -0.2, -0.8], r: 0.08 }))
   rig.lamp('#bfe6ff', 14, [5, 4, -3], 16)
 }
 
@@ -24,7 +24,7 @@ export function grindScene(colors, { style = 'lab', name = 'Principe actif' } = 
     const coca = style === 'coca'
     if (coca) {
       rig.mood('clandestin', { intensity: 0.7 })
-      rig.add(box(26, 0.4, 9, M.steelTop(), { at: [0, -0.2, -0.8], r: 0.08 }))
+      rig.worktop(box(26, 0.4, 9, M.steelTop(), { at: [0, -0.2, -0.8], r: 0.08 }))
     } else bench(rig)
     rig.view([0, 5.1, 7.4], [0, 0.95, 0], 31)
     rig.key({ color: coca ? '#e6fbff' : '#fffaf2', power: 3.2, at: [-4, 8, 4.5], span: 5 })
@@ -231,10 +231,10 @@ export function stirScene(colors, { style = 'lab', name = '' } = {}) {
     const shop = style === 'bowl'
     if (shop) {
       rig.mood('clandestin', { intensity: 0.75 })
-      rig.add(box(26, 0.4, 12, M.steelTop(), { at: [0, -0.2, -1], r: 0.08 }))
+      rig.worktop(box(26, 0.4, 12, M.steelTop(), { at: [0, -0.2, -1], r: 0.08 }))
     } else {
       bench(rig)
-      rig.add(box(26, 0.4, 5, M.plastic('#2a3136', 0.28), { at: [0, -0.21, 4], r: 0.08 }))
+      rig.worktop(box(26, 0.4, 5, M.plastic('#2a3136', 0.28), { at: [0, -0.21, 4], r: 0.08 }))
     }
     const X = shop ? 0 : 1.1
     rig.view([X, 7.6, 5.4], [X + 0.05, 0.75, 0.1], 31)

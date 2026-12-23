@@ -118,7 +118,7 @@ const lights = (s, color = '#ffffff', power = 2.4, at = [-4, 9, 8]) => {
 export function labSet(s, { wall = '#8fa4ab', shelf = '#dfe6e8', z = -9 } = {}) {
   s.background = new THREE.Color(wall).multiplyScalar(0.35)
   lights(s, '#eaf6ff', 2)
-  s.add(box(40, 22, 0.4, M.matte(wall), { at: [0, 5, z - 2] }))
+  s.add(box(60, 90, 0.4, M.matte(wall), { at: [0, 5, z - 2] }))
   const r = rng(5)
   const tones = ['#7a3a08', '#2f6f9c', '#d8e6ea', '#3f8f6b', '#b8472e', '#e8d9a8', '#5a4a8c']
   for (let k = 0; k < 4; k++) {
@@ -138,7 +138,7 @@ export function labSet(s, { wall = '#8fa4ab', shelf = '#dfe6e8', z = -9 } = {}) 
 export function shopSet(s, { z = -9 } = {}) {
   s.background = new THREE.Color('#0d0b09')
   lights(s, '#ffcf98', 2.2, [-3, 8, 7])
-  s.add(box(40, 24, 0.4, M.matte('#3b342c'), { at: [0, 5, z - 1] }))
+  s.add(box(60, 90, 0.4, M.matte('#3b342c'), { at: [0, 5, z - 1] }))
   const r = rng(9)
   // Panneau perforé et outils accrochés
   s.add(box(26, 9, 0.2, M.wood('#8d6b45', '#5b4028', 3, 1), { at: [0, 4.4, z - 0.6] }))

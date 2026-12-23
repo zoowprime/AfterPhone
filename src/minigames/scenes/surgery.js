@@ -3,6 +3,7 @@ import { box, cyl, extrude, group, lathe, mesh, pulsing, put, rock, rope, scatte
 import * as M from '../engine/materials'
 import { hold } from '../engine/hand'
 import { grains } from '../engine/fx'
+import { labSet } from '../engine/props'
 import { drawn, repeated, tex } from '../engine/textures'
 import { V, clamp, damp, fbm, lerp, outBack, rng, smooth } from '../engine/util'
 
@@ -219,6 +220,7 @@ function props(rig, open) {
 export function incisionScene(p) {
   return (rig) => {
     theatre(rig)
+    if (rig.tall) rig.backdrop((s) => labSet(s, { wall: '#4d7f88', shelf: '#8fb0b6' }), { blur: 4 })
     drape(rig, 2.75, 1.5)
     const skin = skinPatch(rig)
     props(rig)
@@ -323,6 +325,7 @@ export function interventionScene(p, kind) {
   return (rig) => {
     theatre(rig)
     rig.view([0, 6.3, 3.9], [0, -0.1, 0.12], 26.5)
+    if (rig.tall) rig.backdrop((s) => labSet(s, { wall: '#4d7f88', shelf: '#8fb0b6' }), { blur: 4 })
     drape(rig, 2.75, 1.62)
     // Bord de la plaie : peau percée d'une ouverture ovale
     const ring = (q0, q1, nv, y, mat, color) => {
@@ -537,6 +540,7 @@ export function sutureScene(n) {
   return (rig) => {
     theatre(rig)
     rig.view([0, 5.3, 3.5], [0, 0, 0.42], 26.5)
+    if (rig.tall) rig.backdrop((s) => labSet(s, { wall: '#4d7f88', shelf: '#8fb0b6' }), { blur: 4 })
     drape(rig, 2.75, 1.5)
     const skin = skinPatch(rig)
     const c = skin.ctx

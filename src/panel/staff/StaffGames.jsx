@@ -1,0 +1,211 @@
+import { Suspense, useCallback, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { BakePlay, CutPlay, EggsPlay, HarvestPlay, MilkPlay, ShearPlay, Workbench } from '../../minigames/lazy'
+import CompostGame from '../farm/CompostGame'
+import GameShell from '../farm/GameShell'
+import { ANIMAL_HOW, BAKE_HOW, HARVEST_HOW } from '../farm/gameTexts'
+import LabGame from '../hospital/LabGame'
+import { MED_COLORS } from '../hospital/labRules'
+import SurgeryGame from '../hospital/SurgeryGame'
+import '../hospital/Hospital.css'
+import { Icon } from '../icons'
+import { FARM, makeCompost, makeLab, makeSurgery, rateCompost, rateLab, rateSurgery } from './gameSamples'
+import './StaffGames.css'
+
+/* =========================================
+   STAFF → ANIMATIONS
+   Lance n'importe quel mini-jeu sans métier, sans objets et sans session.
+   Tout se joue dans le navigateur : rien n'est envoyé au serveur.
+   ========================================= */
+
+const NOTE = 'Mode test : rien n’est consommé ni enregistré.'
+const PREVIEWS = import.meta.glob('./games/*.webp', { eager: true, import: 'default' })
+
+const LAB = ['Broyage', 'Dosage', 'Mélange']
+const OR = ['Incision', 'Intervention', 'Suture']
+const GUN = ['Assembler', 'Visser', 'Culasse']
+
+const parts = (list) => list.map(([itemId, name]) => ({ itemId, name }))
+const MECH = ['mecanisme_arme', 'Mécanisme']
+const LONG = ['canon_long', 'Canon long']
+const RIFLE = ['carcasse_fusil', 'Carcasse fusil']
+
+const GROUPS = [
+  {
+    title: 'Hôpital',
+    icon: 'medical',
+    games: [
+      { id: 'lab', name: 'Production d’un médicament', text: 'Mortier, éprouvette et bécher au laboratoire.', type: 'lab', steps: LAB },
+      { id: 'extraction', name: 'Extraction de projectile', text: 'Retirer les éclats de balle à la pince.', type: 'surgery', steps: OR, target: 'fragment', goal: 'Retire les fragments de balle' },
+      { id: 'fracture', name: 'Fracture ouverte', text: 'Poser les vis de fixation sur l’os.', type: 'surgery', steps: OR, target: 'screw', goal: 'Pose les vis de fixation' },
+      { id: 'hemostasis', name: 'Hémostase et drainage', text: 'Clamper les saignements.', type: 'surgery', steps: OR, target: 'bleed', goal: 'Clampe les saignements' },
+    ],
+  },
+  {
+    title: 'Établi illégal',
+    icon: 'wrench',
+    games: [
+      { id: 'pistol', name: 'Pistolet', type: 'bench', steps: GUN, inputs: parts([['carcasse_pistolet', 'Carcasse pistolet'], ['canon_court', 'Canon court'], MECH]) },
+      { id: 'smg', name: 'Mitraillette', type: 'bench', steps: GUN, inputs: parts([['carcasse_smg', 'Carcasse mitraillette'], ['canon_court', 'Canon court'], MECH]) },
+      { id: 'shotgun', name: 'Fusil à pompe', type: 'bench', steps: GUN, inputs: parts([['carcasse_pompe', 'Carcasse fusil à pompe'], ['canon_lisse', 'Canon lisse'], MECH]) },
+      { id: 'rifle', name: 'Fusil d’assaut', type: 'bench', steps: GUN, inputs: parts([RIFLE, LONG, MECH]) },
+      { id: 'sniper', name: 'Fusil de précision', type: 'bench', steps: GUN, inputs: parts([RIFLE, LONG, ['lunette', 'Lunette de visée'], MECH]) },
+      { id: 'ammo', name: 'Munitions', type: 'bench', steps: ['Remplir', 'Sertir'], inputs: [] },
+      { id: 'weed', name: 'Weed', type: 'bench', steps: ['Planter', 'Arroser', 'Ensacher'], inputs: [] },
+      { id: 'coke_pure', name: 'Cocaïne pure', type: 'bench', steps: ['Broyer', 'Extraire', 'Presser'], inputs: [] },
+      { id: 'coke_cut', name: 'Cocaïne coupée', type: 'bench', steps: ['Doser', 'Mélanger', 'Presser'], inputs: [] },
+    ],
+  },
+  {
+    title: 'Ferme',
+    icon: 'leaf',
+    games: [
+      { id: 'compost', name: 'Compostage', type: 'compost', steps: ['Mélanger', 'Retourner', 'Ensacher'] },
+      { id: 'tomate', name: 'Récolte de tomates', type: 'farm', rule: 'harvest', crop: 'tomate' },
+      { id: 'salade', name: 'Récolte de salades', type: 'farm', rule: 'harvest', crop: 'salade' },
+      { id: 'oignon', name: 'Récolte d’oignons', type: 'farm', rule: 'harvest', crop: 'oignon' },
+      { id: 'ble', name: 'Récolte de blé', type: 'farm', rule: 'harvest', crop: 'ble' },
+      { id: 'chanvre', name: 'Récolte de chanvre', type: 'farm', rule: 'harvest', crop: 'chanvre' },
+      { id: 'bake', name: 'Fournée de pain', type: 'farm', rule: 'bake', how: BAKE_HOW },
+      { id: 'eggs', name: 'Ramassage des œufs', type: 'farm', rule: 'eggs', how: ANIMAL_HOW.eggs },
+      { id: 'milk', name: 'Traite', type: 'farm', rule: 'milk', how: ANIMAL_HOW.milk },
+      { id: 'shear', name: 'Tonte', type: 'farm', rule: 'shear', how: ANIMAL_HOW.shear },
+      { id: 'vache', name: 'Découpe : bœuf', type: 'farm', rule: 'butcher', how: ANIMAL_HOW.butcher, species: 'vache' },
+      { id: 'cochon', name: 'Découpe : porc', type: 'farm', rule: 'butcher', how: ANIMAL_HOW.butcher, species: 'cochon' },
+      { id: 'mouton', name: 'Découpe : agneau', type: 'farm', rule: 'butcher', how: ANIMAL_HOW.butcher, species: 'mouton' },
+      { id: 'poule', name: 'Découpe : volaille', type: 'farm', rule: 'butcher', how: ANIMAL_HOW.butcher, species: 'poule' },
+    ],
+  },
+]
+
+export default function StaffGames() {
+  const [play, setPlay] = useState(null) // { game, solo, key }
+  const close = useCallback(() => setPlay(null), [])
+  const start = (game, solo = null) => setPlay({ game, solo, key: Date.now() })
+
+  return (
+    <div className="pn-sg">
+      <p className="pn-sg-note">
+        <Icon name="eye" size={18} />
+        Lance un mini-jeu en entier ou une seule étape. Aucun métier ni objet n’est nécessaire, et rien n’est consommé ni enregistré.
+      </p>
+      {GROUPS.map((g) => (
+        <section key={g.title}>
+          <h3>
+            <Icon name={g.icon} size={18} /> {g.title}
+          </h3>
+          <ul>
+            {g.games.map((game) => (
+              <li key={game.id} className="pn-sg-card">
+                <button type="button" className="pn-sg-main" onClick={() => start(game)}>
+                  <span className="pn-sg-shot">
+                    {PREVIEWS[`./games/${game.id}.webp`] && <img src={PREVIEWS[`./games/${game.id}.webp`]} alt="" loading="lazy" />}
+                    <i>Lancer</i>
+                  </span>
+                  <strong>{game.name}</strong>
+                  {game.text && <small>{game.text}</small>}
+                </button>
+                {game.steps && (
+                  <div className="pn-sg-steps">
+                    {game.steps.map((s, i) => (
+                      <button key={s} type="button" onClick={() => start(game, i)} aria-label={`${game.name} : ${s} seulement`}>
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {play && <TestGame key={play.key} game={play.game} solo={play.solo} onClose={close} onReplay={() => start(play.game, play.solo)} />}
+    </div>
+  )
+}
+
+function TestGame({ game, solo, onClose, onReplay }) {
+  const Game = { lab: TestLab, surgery: TestSurgery, compost: TestCompost, bench: TestBench, farm: TestFarm }[game.type]
+  return <Game game={game} solo={solo} onClose={onClose} onReplay={onReplay} />
+}
+
+function TestLab({ solo, onClose }) {
+  const [params] = useState(makeLab)
+  // Une teinte de médicament au hasard à chaque lancement
+  const [med] = useState(() => {
+    const ids = Object.keys(MED_COLORS)
+    return { id: ids[Math.floor(Math.random() * ids.length)], name: 'Médicament test' }
+  })
+  return <LabGame med={med} params={params} solo={solo} note={NOTE} onFinish={async (inputs) => rateLab(params, inputs)} onAbandon={onClose} onClose={onClose} />
+}
+
+function TestSurgery({ game, solo, onClose }) {
+  const [params] = useState(() => makeSurgery(game.target, game.goal))
+  return <SurgeryGame patient="Patient test" operation={game} params={params} solo={solo} note={NOTE} onFinish={async (inputs) => rateSurgery(params, inputs)} onAbandon={onClose} onClose={onClose} />
+}
+
+function TestCompost({ solo, onClose }) {
+  const [params] = useState(() => makeCompost())
+  return <CompostGame params={params} solo={solo} note={NOTE} onFinish={async (inputs) => rateCompost(params, inputs)} onAbandon={onClose} onClose={onClose} />
+}
+
+const PLAYS = { bake: BakePlay, eggs: EggsPlay, milk: MilkPlay, shear: ShearPlay }
+
+function TestFarm({ game, onClose }) {
+  const [params] = useState(() => FARM[game.rule].make())
+  // Composant stable pendant la partie (sinon le jeu redémarre)
+  const Phase = useMemo(() => {
+    if (game.rule === 'harvest') return function Harvest(props) {
+      return <HarvestPlay {...props} crop={game.crop} />
+    }
+    if (game.rule === 'butcher') return function Cut(props) {
+      return <CutPlay {...props} species={game.species} />
+    }
+    return PLAYS[game.rule]
+  }, [game])
+  return (
+    <GameShell
+      test
+      kicker="Ferme · test"
+      title={game.name}
+      how={game.how || HARVEST_HOW[game.crop]}
+      params={params}
+      Phase={Phase}
+      onFinish={async (gestures) => ({ score: FARM[game.rule].score(params, gestures) })}
+      describe={() => NOTE}
+      onAbandon={onClose}
+      onClose={onClose}
+    />
+  )
+}
+
+function TestBench({ game, solo, onClose, onReplay }) {
+  const craft = useMemo(() => ({ id: 'test', kind: game.id, name: game.name, inputs: game.inputs, outputs: [{ name: game.name, quantity: 1 }] }), [game])
+  const [score, setScore] = useState(null)
+  return createPortal(
+    <div className="pn-sg-overlay" role="dialog" aria-modal="true" aria-label={`Test : ${game.name}`}>
+      <div className="pn-sg-tablet">
+        {score === null ? (
+          <Suspense fallback={null}>
+            <Workbench craft={craft} solo={solo} onFinish={setScore} onCancel={onClose} />
+          </Suspense>
+        ) : (
+          <div className="pn-sg-end">
+            <small>Résultat du test</small>
+            <strong>{score} / 100</strong>
+            <p>{NOTE}</p>
+            <div>
+              <button type="button" className="pn-button" onClick={onReplay} autoFocus>
+                Rejouer
+              </button>
+              <button type="button" className="pn-ghost-button" onClick={onClose}>
+                Fermer
+              </button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>,
+    document.body,
+  )
+}

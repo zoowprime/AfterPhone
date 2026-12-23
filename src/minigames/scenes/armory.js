@@ -15,7 +15,7 @@ export const worker = (o) => ({ glove: M.nitrile('#1c1f24'), sleeve: ['#4a4036',
 // Établi en bois, tapis de coupe gradué, lampe chaude
 function shop(rig, { mat = [8.6, 5.2], matAt = [0, 0, -0.5], cold = false } = {}) {
   rig.mood(cold ? 'clandestin' : 'shop', { intensity: 1.25, exposure: 1.08 })
-  rig.add(box(30, 0.5, 14, cold ? M.steelTop() : M.wood('#8a5f38', '#472a14', 3, 1.6), { at: [0, -0.3, -1], r: 0.06 }))
+  rig.worktop(box(30, 0.5, 14, cold ? M.steelTop() : M.wood('#8a5f38', '#472a14', 3, 1.6), { at: [0, -0.3, -1], r: 0.06 }))
   if (!mat) return
   const t = drawn(1024, 620, (c, w, h) => {
     c.fillStyle = '#1d4038'
@@ -83,7 +83,9 @@ function lay(kind, { fit, at, flat = true }) {
 export function assembleScene(kind, order) {
   return (rig) => {
     shop(rig)
+    if (rig.tall) rig.aspect = 1.42
     rig.view([0, 9.6, 6.3], [0, 0, 0.42], 33)
+    if (rig.tall) rig.backdrop((s) => shopSet(s, {}), { blur: 3 })
     rig.key({ color: '#ffe2ba', power: 3.4, at: [-4, 8, 2.5], span: 6 })
     rig.lamp('#8fb4ff', 16, [6, 4, -3], 18)
     const g = lay(kind, { fit: [6.4, 2.7], at: [0, 0, -0.95] })
@@ -206,6 +208,7 @@ export function screwScene(kind) {
   return (rig) => {
     shop(rig)
     rig.view([0.3, 6.6, 6.6], [0.15, 0.1, -0.15], 31)
+    if (rig.tall) rig.backdrop((s) => shopSet(s, {}), { blur: 3 })
     rig.key({ color: '#ffe2ba', power: 3.4, at: [-4, 7, 2.5], span: 5 })
     rig.lamp('#8fb4ff', 14, [6, 3, -3], 18)
     const g = lay(kind, { fit: [6.6, 3], at: [0, 0, -0.2] })

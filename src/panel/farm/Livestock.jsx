@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { ConfirmDialog } from '../common/Dialog'
 import { Icon } from '../icons'
+import { CutPlay, EggsPlay, MilkPlay, ShearPlay } from '../../minigames/lazy'
 import { farmAnimalOp, farmButcher, farmHerdOp } from '../panelApi'
 import { formatWhen } from '../staff/staffText'
-import { ANIMAL_HOW, CutPlay, EggsPlay, MilkPlay, ShearPlay } from './AnimalGames'
 import GameShell from './GameShell'
+import { ANIMAL_HOW } from './gameTexts'
 
 /* =========================================
    FERME → ÉLEVAGE
@@ -123,8 +124,8 @@ export default function Livestock({ companyId, data, onToast, onChange }) {
     if (game.kind === 'milk') return MilkPlay
     if (game.kind === 'shear') return ShearPlay
     const species = game.species
-    return function Cut({ p, onDone }) {
-      return <CutPlay p={p} species={species} onDone={onDone} />
+    return function Cut(props) {
+      return <CutPlay {...props} species={species} />
     }
   }, [game])
 

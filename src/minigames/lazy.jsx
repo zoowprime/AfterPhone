@@ -1,0 +1,36 @@
+import { lazy } from 'react'
+
+/* =========================================
+   MINI-JEUX chargés à la demande : la 3D (three.js) ne pèse pas sur
+   l'ouverture du panel. À afficher dans un <Suspense>.
+   ========================================= */
+
+const pick = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })))
+
+const lab = () => import('../panel/hospital/LabPhases')
+export const LabGrind = pick(lab, 'GrindPhase')
+export const LabDose = pick(lab, 'DosePhase')
+export const LabMix = pick(lab, 'MixPhase')
+
+const surgery = () => import('../panel/hospital/SurgeryPhases')
+export const SurgeryIncision = pick(surgery, 'IncisionPhase')
+export const SurgeryIntervention = pick(surgery, 'InterventionPhase')
+export const SurgerySuture = pick(surgery, 'SuturePhase')
+
+const compost = () => import('../panel/farm/CompostPhases')
+export const CompostMix = pick(compost, 'MixPhase')
+export const CompostTurn = pick(compost, 'TurnPhase')
+export const CompostBag = pick(compost, 'BagPhase')
+
+const picking = () => import('../panel/farm/PickGame')
+export const HarvestPlay = pick(picking, 'HarvestPlay')
+export const EggsPlay = pick(picking, 'EggsPlay')
+
+export const BakePlay = pick(() => import('../panel/farm/BakeGame'), 'BakePlay')
+
+const animals = () => import('../panel/farm/AnimalGames')
+export const MilkPlay = pick(animals, 'MilkPlay')
+export const ShearPlay = pick(animals, 'ShearPlay')
+export const CutPlay = pick(animals, 'CutPlay')
+
+export const Workbench = pick(() => import('../panel/illegal/Workbench'), 'default')

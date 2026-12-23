@@ -381,7 +381,7 @@ export function shearScene(p) {
             if (q.gone || q.band !== band || q.x > x + 0.1 || q.x < x - 0.75) return
             q.gone = 1
             put(wool, i, [0, -99, 0], [0, 0, 0], 0.0001)
-            if (Math.random() < 0.4) fluff.emit({ at: [q.at[0], q.at[1], q.at[2] + 0.15], vel: [-0.8 - Math.random(), 0.8 + Math.random() * 0.8, 0.9 + Math.random()], size: q.s * 0.75, life: 5, drag: 0.9 })
+            if (Math.random() < 0.4) fluff.emit({ at: [q.at[0], q.at[1], q.at[2] + 0.15], vel: [-0.8 - Math.random(), 0.8 + Math.random() * 0.8, 0.9 + Math.random()], size: q.s * 0.45, life: 5, drag: 0.9 })
           })
         }
         skull.rotation.z = (noise(rig.time * 0.6) - 0.5) * 0.18

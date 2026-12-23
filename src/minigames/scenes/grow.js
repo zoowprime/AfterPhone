@@ -119,7 +119,7 @@ export function potsScene(mode = 'seed') {
     rig.key({ color: '#ffd9f0', power: 2.9, at: [-2.5, 8, 4], look: [0, 1, 0], span: 5.4 })
     rig.lamp('#ff7ad6', 9, [0, 6, -3], 20)
     rig.lamp('#a08bff', 9, [-6, 3, 1], 16)
-    rig.add(box(24, 0.4, 9, M.steelTop('#7d8288'), { at: [0, -0.2, -1], r: 0.06 }))
+    rig.worktop(box(24, 0.4, 9, M.steelTop('#7d8288'), { at: [0, -0.2, -1], r: 0.06 }))
     const soil = M.soil('#5a3d28', '#1c110a', 1)
     const TOP = 1.32
     const grow = POT_X.map((x, i) => {
@@ -225,7 +225,8 @@ export function bagScene() {
     rig.view([0.2, 6.2, 6.8], [0.2, 0.3, 0.1], 31)
     rig.key({ color: '#ffe6f4', power: 3.1, at: [-3.5, 8, 3], span: 5 })
     rig.lamp('#ff7ad6', 8, [2, 5, -4], 18)
-    rig.add(box(24, 0.4, 14, M.wood('#80583a', '#40261a', 2.5, 1.8), { at: [0, -0.2, -1], r: 0.05 }))
+    rig.worktop(box(24, 0.4, 14, M.wood('#80583a', '#40261a', 2.5, 1.8), { at: [0, -0.2, -1], r: 0.05 }))
+    if (rig.tall) rig.backdrop(growSet, { blur: 3 })
     // Plateau de têtes séchées
     rig.add(lathe([[0, 0.03], [1.5, 0.03], [1.62, 0.24], [1.68, 0.24], [1.56, 0], [0, 0]], M.metal('#c3cdd2', 0.35), { at: [3.4, 0.02, -0.9], seg: 64 }))
     const r = rng(6)
@@ -312,7 +313,7 @@ export function flaskScene() {
     rig.key({ color: '#e6fbff', power: 2.9, at: [-4, 8, 5], look: [0, 1.5, 0], span: 5 })
     rig.lamp('#8feaff', 14, [5, 4, -3], 18)
     const fire = rig.lamp('#ff9a4a', 0, [0, 1.4, 0.7], 9)
-    rig.add(box(24, 0.4, 9, M.steelTop(), { at: [0, -0.2, -1], r: 0.06 }))
+    rig.worktop(box(24, 0.4, 9, M.steelTop(), { at: [0, -0.2, -1], r: 0.06 }))
     // Trépied, toile métallique, bec à gaz
     const iron = M.gun('#59616a', 1)
     rig.add(mesh(new THREE.TorusGeometry(0.95, 0.05, 10, 60), iron, { at: [0, 1.72, 0], rot: [Math.PI / 2, 0, 0] }))
@@ -428,7 +429,7 @@ export function scaleScene() {
     rig.view([0.2, 5.3, 8.2], [0.1, 1.05, 0], 31)
     rig.key({ color: '#e6fbff', power: 2.9, at: [-4, 8, 4], look: [0, 0.8, 0], span: 5 })
     rig.lamp('#8feaff', 16, [5, 4, -3], 18)
-    rig.add(box(24, 0.4, 9, M.steelTop(), { at: [0, -0.2, -1], r: 0.06 }))
+    rig.worktop(box(24, 0.4, 9, M.steelTop(), { at: [0, -0.2, -1], r: 0.06 }))
     rig.add(box(3.3, 0.55, 3.2, M.plastic('#23282d', 0.35), { at: [0, 0.28, 0.25], r: 0.14 }), cyl(1.28, 1.28, 0.1, M.metal('#dfe5e9', 0.2), { at: [0, 0.66, -0.1], seg: 80 }), cyl(0.5, 0.6, 0.12, M.matte('#111315'), { at: [0, 0.56, -0.1] }))
     for (const x of [0.95, 1.3]) rig.add(cyl(0.12, 0.12, 0.05, M.plastic('#59636b'), { at: [x, 0.56, 1.52] }))
     const cv = document.createElement('canvas')

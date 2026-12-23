@@ -45,6 +45,7 @@
 .pn-farm-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 22px 12px; }
 .pn-farm-head small { color: #d8b98a; letter-spacing: 0.04em; }
 .pn-farm-head h2 { margin: 2px 0 0; font-size: 22px; }
+.pn-farm-head > div:first-child { flex: 1 1 0; min-width: 150px; }
 .pn-farm-steps { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .pn-farm-steps li { display: flex; align-items: center; gap: 6px; padding: 5px 11px; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 999px; color: #b79f80; font-size: 13px; }
 .pn-farm-steps li span { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); font-size: 11px; font-weight: 800; }
@@ -53,11 +54,8 @@
 .pn-farm-steps li.is-done { color: #f5deb3; }
 
 .pn-farm-stage { position: relative; margin: 0 16px 16px; border-radius: 16px; overflow: hidden; background: #3b2a1a; aspect-ratio: 960 / 540; box-shadow: inset 0 0 0 1px rgba(255, 230, 190, 0.12); }
-.pn-farm-canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; cursor: pointer; touch-action: none; user-select: none; }
-.pn-farm-canvas.is-fork { cursor: grab; }
-.pn-farm-canvas.is-fork:active { cursor: grabbing; }
 
-.pn-farm-card { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(480px, calc(100% - 32px)); padding: 24px 26px; border: 1px solid rgba(255, 236, 200, 0.22); border-radius: 18px; background: rgba(36, 24, 13, 0.82); backdrop-filter: blur(10px); text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); animation: pn-farm-card 0.3s ease-out; }
+.pn-farm-card { position: absolute; z-index: 4; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; gap: 10px; width: min(480px, calc(100% - 32px)); padding: 24px 26px; border: 1px solid rgba(255, 236, 200, 0.22); border-radius: 18px; background: rgba(36, 24, 13, 0.82); backdrop-filter: blur(10px); text-align: center; box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45); animation: pn-farm-card 0.3s ease-out; }
 @keyframes pn-farm-card { from { opacity: 0; transform: translate(-50%, -46%); } }
 .pn-farm-card small { color: #d8b98a; text-transform: uppercase; letter-spacing: 0.08em; font-size: 12px; }
 .pn-farm-card h3 { margin: 0; font-size: 26px; }
@@ -72,6 +70,7 @@
 .pn-farm-bars b { font-variant-numeric: tabular-nums; }
 
 @media (max-width: 640px) {
+  .pn-farm-stage { aspect-ratio: 4 / 5; margin: 0 8px 8px; }
   .pn-farm-card { padding: 16px; gap: 6px; }
   .pn-farm-card h3 { font-size: 20px; }
   .pn-farm-card p { font-size: 13px; }

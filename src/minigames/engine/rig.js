@@ -116,6 +116,17 @@ export function createRig(host, W, H) {
       scene.add(...o.filter(Boolean))
       return o[0]
     },
+    // Écran en hauteur : le plan de travail se prolonge vers le joueur (et au fond si besoin)
+    tall: W / H < 1.2,
+    worktop(m, back = 0) {
+      if (rig.tall) {
+        const d = m.geometry.parameters?.depth || new THREE.Box3().setFromObject(m).getSize(V()).z
+        m.scale.z *= (d + 9 + back) / d
+        m.position.z += (9 - back) / 2
+      }
+      scene.add(m)
+      return m
+    },
     mood(name, { intensity = 0.8, exposure = 1 } = {}) {
       scene.environment = environment(gl, name)
       scene.environmentIntensity = intensity
@@ -164,11 +175,14 @@ export function createRig(host, W, H) {
       build(s)
       if (fog) s.fog = fog
       const cam = camera.clone()
+      // Couvre tout l'écran, même en hauteur sur un téléphone
       const k = 1.22
-      cam.fov = 2 * Math.atan(Math.tan((base.fov * Math.PI) / 360) * k) * (180 / Math.PI)
-      cam.aspect = Math.max(W / H, 1.78)
+      const wide = Math.tan((base.fov * Math.PI) / 360) * k
+      const tall = Math.max(wide, Math.tan((camera.fov * Math.PI) / 360) * k)
+      cam.fov = 2 * Math.atan(tall) * (180 / Math.PI)
+      cam.aspect = Math.max(W / H, (1.78 * wide) / tall)
       cam.updateProjectionMatrix()
-      const h = 540
+      const h = Math.round(540 * Math.min(2.4, tall / wide))
       const rt = new THREE.WebGLRenderTarget(Math.round(h * cam.aspect), h, { type: THREE.HalfFloatType, samples: 4 })
       gl.setRenderTarget(rt)
       gl.clear()

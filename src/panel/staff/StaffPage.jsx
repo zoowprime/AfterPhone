@@ -7,6 +7,7 @@ import { staffBans, staffHistory, staffSearch } from '../panelApi'
 import StaffHistory from './StaffHistory'
 import StaffIllegal from './StaffIllegal'
 import StaffFarm from './StaffFarm'
+import StaffGames from './StaffGames'
 import StaffPlayer from './StaffPlayer'
 import './StaffPage.css'
 
@@ -16,6 +17,7 @@ import './StaffPage.css'
    - Joueurs : recherche + fiche (actions selon le grade)
    - Historique : toutes les actions staff faites depuis le panel
    - Illégal : gérants illégaux, réglages des tablettes, journal
+   - Animations : tester chaque mini-jeu sans métier ni objets
    - Bannis : bannis du serveur Discord (Resp. staff et Admin)
    ========================================= */
 
@@ -45,6 +47,7 @@ function StaffPage({ staff }) {
     { id: 'history', label: 'Historique', icon: 'history' },
     { id: 'illegal', label: 'Illégal', icon: 'ban' },
     { id: 'farm', label: 'Fermes', icon: 'leaf' },
+    { id: 'games', label: 'Animations', icon: 'gamepad' },
     can.ban && { id: 'bans', label: 'Bannis', icon: 'gavel' },
   ].filter(Boolean)
 
@@ -57,7 +60,7 @@ function StaffPage({ staff }) {
         </h1>
         <span className="pn-badge is-staff">{staff.label}</span>
       </header>
-      <p className="pn-page-sub">Les outils de l’équipe : fiches des joueurs, historique des actions, illégal, fermes et bannis.</p>
+      <p className="pn-page-sub">Les outils de l’équipe : fiches des joueurs, historique des actions, illégal, fermes, test des animations et bannis.</p>
 
       <nav className="pn-staff-tabs" aria-label="Sections staff">
         <TabGlider animateBelow />
@@ -115,6 +118,7 @@ function StaffPage({ staff }) {
       {tab === 'history' && <HistoryTab onOpen={open} />}
       {tab === 'illegal' && <StaffIllegal can={can} onOpen={open} onToast={onToast} />}
       {tab === 'farm' && <StaffFarm can={can} onToast={onToast} />}
+      {tab === 'games' && <StaffGames />}
       {tab === 'bans' && can.ban && <BansTab onOpen={open} />}
 
       {toast && (

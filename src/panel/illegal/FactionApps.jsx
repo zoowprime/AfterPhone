@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useState } from 'react'
+import { Suspense, useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { Workbench } from '../../minigames/lazy'
 import {
   illegalFactionCreate,
   illegalFactionDissolve,
@@ -13,7 +14,6 @@ import {
   illegalCraftStart,
 } from '../panelApi'
 import { FactionOrders } from './SupplyApps'
-import Workbench from './Workbench'
 
 /* =========================================
    TABLETTE — apps Faction (tout détenteur de tablette) et Réseau (gérant)
@@ -232,7 +232,12 @@ function Bench({ craft, run, onClose }) {
     run(() => illegalCraftOp(craft.id, 'cancel'))
   }
   if (!screen) return null
-  return createPortal(<Workbench craft={craft} busy={busy} error={error} onFinish={finish} onCancel={cancel} />, screen)
+  return createPortal(
+    <Suspense fallback={null}>
+      <Workbench craft={craft} busy={busy} error={error} onFinish={finish} onCancel={cancel} />
+    </Suspense>,
+    screen,
+  )
 }
 
 function Business({ faction, run }) {

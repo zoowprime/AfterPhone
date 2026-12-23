@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Dialog } from '../common/Dialog'
 import { Icon } from '../icons'
+import { BakePlay, HarvestPlay } from '../../minigames/lazy'
 import { farmBakeStart, farmFieldOp, farmGameOp } from '../panelApi'
 import { formatWhen } from '../staff/staffText'
-import { BAKE_HOW, BakePlay } from './BakeGame'
 import GameShell from './GameShell'
-import { HARVEST_HOW, HarvestPlay } from './HarvestGame'
+import { BAKE_HOW, HARVEST_HOW } from './gameTexts'
 
 /* =========================================
    FERME → CULTURES ET FOURNIL
@@ -88,8 +88,8 @@ export default function Fields({ companyId, data, isBoss, onToast, onChange }) {
   // Composant de la partie : stable tant que la partie ne change pas (sinon le jeu redémarrerait)
   const HarvestPhase = useMemo(() => {
     const crop = game?.crop
-    return function HarvestPhase({ p, onDone }) {
-      return <HarvestPlay p={p} crop={crop} onDone={onDone} />
+    return function HarvestPhase(props) {
+      return <HarvestPlay {...props} crop={crop} />
     }
   }, [game])
 
@@ -217,7 +217,6 @@ export default function Fields({ companyId, data, isBoss, onToast, onChange }) {
           kicker={`Ferme · parcelle ${game.slot + 1}`}
           title={`Récolte : ${cropOf(game.crop)?.name || ''}`}
           how={`${HARVEST_HOW[game.crop] || ''} Clique chaque produit avant que son anneau ne se vide.`}
-          variant="field"
           params={game.params}
           Phase={HarvestPhase}
           onFinish={(gestures) => farmGameOp(companyId, game.id, 'finish', { gestures })}
