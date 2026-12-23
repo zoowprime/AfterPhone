@@ -337,3 +337,16 @@
   .pn-lab-stage { aspect-ratio: 4 / 5; margin: 0 8px; }
   .pn-lab-card { margin: 10px; padding: 18px; }
 }
+
+/* ---------- Opération en direct : spectateurs ---------- */
+.pn-or-guests { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 22px 10px; color: #9fbab6; font-size: 13px; }
+.pn-or-guests span { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.06); }
+.pn-or-guests span::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #7f9a96; }
+.pn-or-guests b { color: #eafffb; font-weight: 700; }
+.pn-or-guests .is-watching::before { background: #3fe0c5; box-shadow: 0 0 8px rgba(63, 224, 197, 0.8); }
+.pn-or-guests .is-pending::before { background: #ffd27a; }
+.pn-or-live { display: inline-flex; align-items: center; gap: 6px; margin-right: 6px; padding: 2px 8px; border-radius: 6px; background: rgba(255, 60, 80, 0.2); color: #ffb3bb; font-weight: 800; }
+.pn-or-live::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #ff4d62; animation: pn-or-pulse 1.4s ease-in-out infinite; }
+@keyframes pn-or-pulse { 50% { opacity: 0.3; } }
+.pn-or-wait { position: absolute; z-index: 4; bottom: 18px; left: 50%; width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 10px 18px; transform: translateX(-50%); border-radius: 14px; background: rgba(6, 20, 26, 0.86); color: #eafffb; font-weight: 600; text-align: center; }
+@media (prefers-reduced-motion: reduce) { .pn-or-live::before { animation: none; } }

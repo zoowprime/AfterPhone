@@ -1,0 +1,46 @@
+/* DEMANDES EN DIRECT : cartes au-dessus de tout (téléphone compris)
+   Ordinateur : en bas à gauche (le chat RP est à droite) · téléphone : en haut */
+
+.pn-live {
+  position: fixed;
+  z-index: 1100;
+  bottom: 24px;
+  left: 24px;
+  display: grid;
+  gap: 10px;
+  width: min(370px, calc(100vw - 24px));
+  pointer-events: none;
+}
+.pn-live-card {
+  --tone: var(--pn-cyan);
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 4px 12px;
+  align-items: start;
+  padding: 14px 16px;
+  border: 1px solid color-mix(in srgb, var(--tone) 60%, transparent);
+  border-radius: 18px;
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tone) 14%, transparent), transparent 60%), rgba(16, 6, 22, 0.97);
+  box-shadow: 0 0 24px color-mix(in srgb, var(--tone) 25%, transparent), 0 16px 40px rgba(0, 0, 0, 0.55);
+  pointer-events: auto;
+  animation: pn-live-in 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.1) both;
+}
+@keyframes pn-live-in { from { opacity: 0; transform: translateX(-24px); } }
+.pn-live-card.is-frisk { --tone: #ff8a5c; }
+.pn-live-card.is-theatre { --tone: #3fe0c5; }
+.pn-live-card.is-me { --tone: var(--pn-rp-me); }
+.pn-live-card.is-do { --tone: var(--pn-rp-do); }
+.pn-live-icon { --pn-icon-a: var(--tone); --pn-icon-b: var(--tone); margin-top: 1px; }
+.pn-live-text { min-width: 0; }
+.pn-live-text strong { font-size: 15px; }
+.pn-live-text p { margin: 3px 0 0; color: var(--pn-muted); font-size: 13.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.pn-live-text .pn-live-quote { color: var(--pn-text); }
+.pn-live-quote b { color: var(--tone); }
+.pn-live-timer { color: var(--tone); font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pn-live-actions { display: flex; grid-column: 1 / -1; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-top: 8px; }
+.pn-live-actions .pn-button, .pn-live-actions .pn-ghost-button { flex: 1; padding: 10px 14px; }
+
+@media (max-width: 820px) {
+  .pn-live { top: calc(66px + env(safe-area-inset-top)); bottom: auto; left: 12px; }
+}
+@media (prefers-reduced-motion: reduce) { .pn-live-card { animation: none; } }

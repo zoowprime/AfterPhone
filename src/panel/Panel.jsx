@@ -17,6 +17,9 @@ import SoonPage from './pages/SoonPage'
 import StaffPage from './staff/StaffPage'
 import JobsPage from './jobs/JobsPage'
 import ActionsPage from './actions/ActionsPage'
+import LiveLayer from './live/LiveLayer'
+import { usePanelLive } from './live/usePanelLive'
+import { OPEN_ACTION } from './panelNav'
 import ShownDocuments from './viewer/ShownDocuments'
 import Invoices from './viewer/Invoices'
 import './Panel.css'
@@ -87,13 +90,13 @@ function Panel() {
   }, [auth, refresh])
 
   /* ---------- Petit message en bas (téléphone verrouillé…) ---------- */
-  const [toast, setToast] = useState(null) // { text, action? }
+  const [toast, setToast] = useState(null) // { text, icon? }
   const toastTimer = useRef(null)
-  const showToast = (next) => {
+  const showToast = useCallback((next) => {
     clearTimeout(toastTimer.current)
     setToast(next)
     toastTimer.current = setTimeout(() => setToast(null), 5000)
-  }
+  }, [])
   useEffect(() => () => clearTimeout(toastTimer.current), [])
 
   /* ---------- Navigation et téléphone ---------- */
@@ -146,11 +149,32 @@ function Panel() {
 
   const phoneLock = !me?.character ? 'character' : !inGame ? 'session' : !me?.phone ? 'telephone' : null
 
+  // Chat des actions RP, demandes de fouille, opérations à regarder
+  const live = usePanelLive(auth === 'in' && inGame && Boolean(me?.character))
+  // On vient de me prendre un objet (peut-être mon téléphone) : état relu tout de suite
+  const stolen = live.frisk?.role === 'target' ? live.frisk.taken.length : 0
+  useEffect(() => {
+    if (stolen) syncSession()
+  }, [stolen, syncSession])
+  const say = useCallback((text) => showToast({ text, icon: 'bolt' }), [showToast])
+
+  // Action ouverte directement (openAction) : { id, params, n }
+  const [action, setAction] = useState(null)
   const goTo = (id) => {
+    setAction(null)
     setPage(id)
     setPhoneOpen(false)
     window.scrollTo({ top: 0 })
   }
+
+  useEffect(() => {
+    const open = (event) => {
+      goTo('actions')
+      setAction({ ...event.detail, n: Date.now() })
+    }
+    window.addEventListener(OPEN_ACTION, open)
+    return () => window.removeEventListener(OPEN_ACTION, open)
+  }, [])
 
   const togglePhone = async () => {
     if (phoneOpen) return setPhoneOpen(false)
@@ -251,6 +275,11 @@ function Panel() {
                       <Icon name="lock" size={12} />
                     </span>
                   )}
+                  {p.id === 'actions' && !locked && live.unseen > 0 && (
+                    <span className="pn-nav-badge" title="Nouvelles actions RP">
+                      {live.unseen}
+                    </span>
+                  )}
                 </span>
                 <span>{p.label}</span>
               </button>
@@ -316,7 +345,7 @@ function Panel() {
           )}
           {page === 'staff' && me.staff && <StaffPage staff={me.staff} />}
           {page === 'jobs' && !rpLock && <JobsPage key={me.company?.id || 'none'} bankAccess={me.bank} />}
-          {page === 'actions' && !rpLock && <ActionsPage onCashChange={refresh} />}
+          {page === 'actions' && !rpLock && <ActionsPage key={action?.n || 0} live={live} target={action} onCashChange={refresh} onToast={say} />}
           {current && !['home', 'inventory', 'staff', 'jobs', 'actions'].includes(page) && <SoonPage page={current} />}
         </PanelErrorBoundary>
       </main>
@@ -326,12 +355,15 @@ function Panel() {
       {/* Factures papier reçues (ferme) : s'affichent comme un document montré */}
       {!phoneOpen && inGame && <Invoices />}
 
+      {/* Demandes en direct : fouille, opération à regarder, mention RP */}
+      {inGame && <LiveLayer live={live} onToast={say} />}
+
       {/* « Toujours en jeu ? » (sans réponse : dépointé par le serveur) */}
       {asking && <StillThere session={session} onConfirm={confirmGame} onStop={stopGame} busy={sessionBusy} />}
 
       {toast && (
         <div className="pn-toast" role="status">
-          <Icon name="lock" size={18} />
+          <Icon name={toast.icon || 'lock'} size={18} />
           <span>{toast.text}</span>
           <button type="button" onClick={() => setToast(null)} aria-label="Fermer le message">
             <Icon name="close" size={16} />

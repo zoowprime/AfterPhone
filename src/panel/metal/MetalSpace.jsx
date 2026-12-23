@@ -14,10 +14,9 @@ import './Metal.css'
    - Assemblage  kits et caisses (Assembly.jsx)
    - Ventes      factures et caisse, comme la ferme (farm/Sales.jsx)
    - Direction   classement, prix, coffre, co-patrons (Lead.jsx)
-   Trois entrées, mêmes props { companyId, onToast, onStockChange } :
-     MetalSpace   tout l'atelier (onglet Atelier dans Métiers)
-     MetalWork    les gestes seulement : production et assemblage
-     MetalManage  la gestion seulement : ventes et direction
+   Deux entrées, mêmes props { companyId, onToast, onStockChange } :
+     MetalWork    les gestes : production et assemblage (onglet Actions)
+     MetalManage  la gestion : ventes et direction (Métiers, onglet Atelier)
    Tout ce qui est produit va dans le stockage de l'entreprise (onglet Stock).
    Les règles sont vérifiées par le bot (src/metal/).
    ========================================= */
@@ -25,9 +24,6 @@ import './Metal.css'
 const WORK = ['work', 'packs']
 const MANAGE = ['sales', 'lead']
 
-export default function MetalSpace(props) {
-  return <Board {...props} views={[...WORK, ...MANAGE]} />
-}
 export function MetalWork(props) {
   return <Board {...props} views={WORK} />
 }

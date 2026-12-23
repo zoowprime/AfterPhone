@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import WorkLinks from '../actions/WorkLinks'
 import { Icon } from '../icons'
 import { farmCompostOp, farmCompostStart, farmOverview } from '../panelApi'
 import { formatWhen } from '../staff/staffText'
@@ -9,9 +10,11 @@ import Sales from './Sales'
 import './Farm.css'
 
 /* =========================================
-   ESPACE FERME (onglet « Ferme » d'une entreprise du secteur Ferme)
-   - Produits agricoles du stockage (engrais, graines…).
-   - Compostage : lancer un lot (mini-jeu), temps d'attente, derniers lots.
+   ESPACE FERME (entreprise du secteur Ferme)
+   view = 'manage'    Métiers, onglet Ferme : produits du stockage et ventes
+          'fields'    Actions : parcelles et fournil
+          'livestock' Actions : animaux
+          'compost'   Actions : lots d'engrais (mini-jeu)
    Tout ce qui est produit va dans le stockage de l'entreprise (onglet Stock).
    Les règles sont vérifiées par le bot (src/farm/).
    ========================================= */
@@ -21,7 +24,7 @@ function minutes(ms) {
   return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`
 }
 
-export default function FarmSpace({ companyId, onToast, onStockChange }) {
+export default function FarmSpace({ companyId, onToast, onStockChange, view = 'manage' }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [game, setGame] = useState(null)
@@ -66,7 +69,8 @@ export default function FarmSpace({ companyId, onToast, onStockChange }) {
 
   return (
     <div className="pn-farm">
-      <section className="pn-staff-card pn-farm-products">
+      {view === 'manage' && <WorkLinks actions={['fields', 'livestock', 'compost']} />}
+      {view === 'manage' && <section className="pn-staff-card pn-farm-products">
         <header>
           <h3>
             <Icon name="leaf" size={20} /> Production de la ferme
@@ -86,15 +90,15 @@ export default function FarmSpace({ companyId, onToast, onStockChange }) {
         <p className="pn-muted">
           Tout ce que la ferme produit est rangé dans le stockage de l’entreprise (onglet Stock). Pour vendre, voir « Ventes » juste en dessous.
         </p>
-      </section>
+      </section>}
 
-      <Sales companyId={companyId} isBoss={data.me.isBoss} onToast={onToast} />
+      {view === 'manage' && <Sales companyId={companyId} isBoss={data.me.isBoss} onToast={onToast} />}
 
-      <Fields companyId={companyId} data={data.fields} isBoss={data.me.isBoss} onToast={onToast} onChange={() => { load(); onStockChange?.() }} />
+      {view === 'fields' && <Fields companyId={companyId} data={data.fields} isBoss={data.me.isBoss} onToast={onToast} onChange={() => { load(); onStockChange?.() }} />}
 
-      {data.livestock && <Livestock companyId={companyId} data={data.livestock} onToast={onToast} onChange={() => { load(); onStockChange?.() }} />}
+      {view === 'livestock' && data.livestock && <Livestock companyId={companyId} data={data.livestock} onToast={onToast} onChange={() => { load(); onStockChange?.() }} />}
 
-      <section className="pn-staff-card pn-farm-compost">
+      {view === 'compost' && <section className="pn-staff-card pn-farm-compost">
         <header>
           <h3>
             <Icon name="spark" size={20} /> Compostage · engrais
@@ -144,7 +148,7 @@ export default function FarmSpace({ companyId, onToast, onStockChange }) {
             ))}
           </ul>
         )}
-      </section>
+      </section>}
 
       {game && (
         <CompostGame

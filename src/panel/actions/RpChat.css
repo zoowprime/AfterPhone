@@ -1,0 +1,66 @@
+/* =========================================
+   ACTIONS → CHAT RP
+   /me (pensée) : violet, italique, bord pointillé comme une bulle de pensée
+   /do (action) : orange, droit, bord plein
+   Les deux couleurs sont dans Panel.css (servent aussi à live/LiveLayer.css).
+   ========================================= */
+
+.pn-rp { display: flex; flex-direction: column; gap: 12px; }
+.pn-rp.is-me { --tone: var(--pn-rp-me); }
+.pn-rp.is-do { --tone: var(--pn-rp-do); }
+.pn-staff-card.pn-rp > header { margin-bottom: 0; }
+.pn-rp-note { font-size: 12.5px; }
+
+.pn-rp-list { display: flex; flex-direction: column; gap: 8px; height: 320px; margin: 0; padding: 2px; overflow-y: auto; list-style: none; }
+.pn-rp-list > :first-child { margin-top: auto; }
+.pn-rp-empty { display: grid; gap: 4px; margin: auto; padding: 0 18px; color: var(--pn-muted); text-align: center; }
+.pn-rp-empty small { font-size: 13px; }
+
+.pn-rp-msg {
+  --tone: var(--pn-rp-do);
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  padding: 9px 12px 12px;
+  border: 1px solid color-mix(in srgb, var(--tone) 45%, transparent);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--tone) 9%, transparent);
+  animation: pn-rp-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.pn-rp-msg.is-me { --tone: var(--pn-rp-me); border-style: dashed; }
+@keyframes pn-rp-in { from { opacity: 0; transform: translateY(10px); } }
+.pn-rp-msg header { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; font-size: 13px; }
+.pn-rp-kind { padding: 1px 7px; border-radius: 6px; background: var(--tone); color: #1a0a22; font-size: 12px; }
+.pn-rp-msg time { margin-left: auto; color: var(--pn-muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.pn-rp-msg p { margin: 5px 0 0; color: var(--tone); font-size: 14.5px; line-height: 1.45; overflow-wrap: anywhere; }
+.pn-rp-msg.is-me p { font-style: italic; font-synthesis: style; }
+.pn-rp-at { color: var(--pn-cyan); font-weight: 700; }
+.pn-rp-msg.is-for-me { box-shadow: 0 0 0 1px var(--pn-cyan), 0 0 16px rgba(2, 219, 231, 0.3); }
+.pn-rp-life { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: var(--tone); transform-origin: left; animation: pn-rp-life linear both; }
+@keyframes pn-rp-life { to { transform: scaleX(0); } }
+
+.pn-rp-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pn-rp-kinds button { --tone: var(--pn-rp-do); padding: 9px 12px; border: 1px solid var(--pn-line); border-radius: 12px; background: none; color: var(--pn-muted); font: inherit; font-weight: 700; text-align: left; cursor: pointer; transition: border-color 0.15s, background 0.15s; }
+.pn-rp-kinds button.is-me { --tone: var(--pn-rp-me); }
+.pn-rp-kinds b { color: var(--tone); }
+.pn-rp-kinds small { display: block; font-size: 12px; font-weight: 500; }
+.pn-rp-kinds button.is-active { border-color: var(--tone); background: color-mix(in srgb, var(--tone) 14%, transparent); color: var(--pn-text); }
+
+.pn-rp-write { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 10px 12px; border: 1px solid color-mix(in srgb, var(--tone) 50%, transparent); border-radius: 14px; background: rgba(8, 2, 12, 0.6); }
+.pn-rp-write:focus-within { border-color: var(--tone); }
+.pn-root .pn-rp-write textarea { width: 100%; padding: 0; border: 0; outline: 0; background: none; color: var(--pn-text); font: inherit; font-size: 16px; line-height: 1.4; resize: none; }
+.pn-root .pn-rp-write textarea:focus-visible { outline: 0; }
+.pn-rp.is-me .pn-rp-write textarea { font-synthesis: style; font-style: italic; }
+.pn-rp-tools { display: flex; align-items: center; gap: 12px; }
+.pn-rp-tools .pn-link { font-size: 13.5px; }
+.pn-rp-send { margin-left: auto; padding: 8px 16px; border: 0; border-radius: 10px; background: var(--tone); color: #1a0a22; font: inherit; font-weight: 800; cursor: pointer; }
+.pn-rp-send:disabled { opacity: 0.5; cursor: default; }
+.pn-rp-target { display: inline-flex; align-items: center; align-self: flex-start; gap: 6px; padding: 3px 6px 3px 10px; border: 1px solid rgba(2, 219, 231, 0.5); border-radius: 999px; background: rgba(2, 219, 231, 0.12); color: #bff6ff; font-size: 13px; font-weight: 700; }
+.pn-rp-target button { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.1); cursor: pointer; }
+
+.pn-rp-people { display: grid; gap: 2px; max-height: 200px; margin: 0; padding: 6px 0 0; overflow-y: auto; border-top: 1px solid var(--pn-line); list-style: none; font-size: 14px; }
+.pn-rp-people button { width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--pn-text); font: inherit; text-align: left; cursor: pointer; }
+.pn-rp-people button.is-active, .pn-rp-people button:hover { background: rgba(2, 219, 231, 0.14); }
+
+@media (max-width: 980px) { .pn-rp-list { height: 210px; } }
+@media (prefers-reduced-motion: reduce) { .pn-rp-msg { animation: none; } }
