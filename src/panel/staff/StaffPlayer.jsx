@@ -1,11 +1,12 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
 import { Avatar, ConfirmDialog, Dialog, QuantityField } from '../common/Dialog'
 import TabGlider from '../common/TabGlider'
 import { Icon } from '../icons'
-import { formatCount, formatKg, itemIconUrl, staffAction, staffCatalogue, staffPlayer } from '../panelApi'
+import { formatCount, formatKg, itemIconUrl, staffAction, staffPlayer } from '../panelApi'
 import StaffCompany from './StaffCompany'
 import StaffHistory from './StaffHistory'
+import GiveItemDialog from './GiveItemDialog'
 import SectorPicker from './SectorPicker'
 import { useSectors } from './sectors'
 import { DELETE_CHOICES, formatWhen } from './staffText'
@@ -18,7 +19,6 @@ import { DELETE_CHOICES, formatWhen } from './staffText'
    ========================================= */
 
 const spaced = (n) => String(n).match(/.{1,2}/g).join(' ')
-const amountText = (item, qty) => (item.cash ? formatMoney(qty * 100) : `${formatCount(qty)} × ${item.name}`)
 
 function ItemThumb({ item }) {
   const [broken, setBroken] = useState(false)
@@ -45,110 +45,6 @@ function Section({ icon, title, children, actions }) {
       </header>
       {children}
     </section>
-  )
-}
-
-/* ---------- Donner un objet (catalogue) ---------- */
-function GiveItemDialog({ player, onRun, onClose }) {
-  const [items, setItems] = useState(null)
-  const [error, setError] = useState('')
-  const [query, setQuery] = useState('')
-  const [item, setItem] = useState(null)
-  const [quantity, setQuantity] = useState(1)
-  const [confirming, setConfirming] = useState(false)
-
-  useEffect(() => {
-    staffCatalogue()
-      .then((data) => setItems(data.items))
-      .catch((e) => setError(e.message))
-  }, [])
-
-  const shown = useMemo(() => {
-    const q = query.trim().toLowerCase()
-    return (items || []).filter((i) => !q || i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q))
-  }, [items, query])
-
-  if (confirming && item) {
-    const qty = Number(quantity) || 1
-    return (
-      <ConfirmDialog
-        title="Donner un objet"
-        icon="plus"
-        confirmLabel="Donner"
-        motif="required"
-        onClose={() => setConfirming(false)}
-        onConfirm={(motif) => onRun('inventory/add', { itemId: item.id, quantity: qty, motif })}
-      >
-        <p>
-          Ajouter <strong>{amountText(item, qty)}</strong> dans l’inventaire de <strong>{player.rpName || player.displayName}</strong> ?
-        </p>
-      </ConfirmDialog>
-    )
-  }
-
-  return (
-    <Dialog
-      title="Donner un objet"
-      icon="plus"
-      onClose={onClose}
-      footer={
-        <>
-          <button type="button" className="pn-ghost-button" onClick={onClose}>
-            Annuler
-          </button>
-          <button type="button" className="pn-button" disabled={!item} onClick={() => setConfirming(true)}>
-            Continuer
-          </button>
-        </>
-      }
-    >
-      <label className="pn-search">
-        <Icon name="search" size={18} />
-        <input
-          className="pn-input"
-          type="search"
-          value={query}
-          placeholder="Chercher un objet ou une catégorie…"
-          onChange={(e) => setQuery(e.target.value)}
-          autoFocus
-        />
-      </label>
-      {error && <p className="pn-dialog-error">{error}</p>}
-      {!items && !error && <p className="pn-muted">Chargement du catalogue…</p>}
-      {items && (
-        <ul className="pn-staff-catalogue">
-          {shown.map((i) => (
-            <li key={i.id}>
-              <button
-                type="button"
-                className={`pn-player-row ${item?.id === i.id ? 'is-selected' : ''}`}
-                onClick={() => {
-                  setItem(i)
-                  setQuantity(1)
-                }}
-              >
-                <ItemThumb item={i} />
-                <span className="pn-player-names">
-                  <strong>{i.name}</strong>
-                  <small>
-                    {i.category}
-                    {!i.cash && ` · ${formatKg(i.weight)}`}
-                  </small>
-                </span>
-              </button>
-            </li>
-          ))}
-          {shown.length === 0 && <p className="pn-muted pn-empty-line">Aucun objet trouvé.</p>}
-        </ul>
-      )}
-      {item && (
-        <QuantityField
-          label={item.cash ? 'Montant ($)' : item.stackable ? 'Quantité' : 'Nombre (une case chacun)'}
-          value={quantity}
-          onChange={setQuantity}
-        />
-      )}
-    </Dialog>
   )
 }
 

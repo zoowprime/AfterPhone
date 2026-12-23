@@ -78,7 +78,7 @@
   background: radial-gradient(110% 60% at 50% 100%, rgba(2, 219, 231, 0.35), transparent 75%), rgba(10, 3, 14, 0.55);
   box-shadow: 0 6px 16px -8px rgba(2, 219, 231, 0.9);
 }
-.pn-body-slot-box img { width: 58px; height: 58px; object-fit: contain; }
+.pn-body-slot-box img { width: 64px; height: 64px; object-fit: contain; }
 .pn-body-slot-box svg { color: rgba(214, 92, 255, 0.55); }
 .pn-body-fallback { font-weight: 800; color: var(--pn-violet); }
 
@@ -113,7 +113,7 @@
   .pn-body { gap: 6px; padding: 10px 4px; }
   .pn-body-slot { width: 70px; }
   .pn-body-slot-box { width: 58px; height: 58px; }
-  .pn-body-slot-box img { width: 46px; height: 46px; }
+  .pn-body-slot-box img { width: 52px; height: 52px; }
   .pn-body-figure { max-height: 320px; }
 }
 
