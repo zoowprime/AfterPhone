@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import Stage from '../../minigames/engine/Stage'
 import { useClock } from '../../minigames/hooks'
+import { NO_TAPE } from './theatreFeed'
 import { AMBER, RED, TEAL, bar, edgeFlash, glass, label, pill, popTexts, rgba, ring, timeBar, useHudWidth } from '../../minigames/hud'
 import { board, incisionScene, interventionScene, sutureScene, world } from '../../minigames/scenes/surgery'
 import { clickResult, nearest, scoreIncision, scoreIntervention, scoreSuture } from './surgeryRules'
@@ -10,6 +11,10 @@ import { clickResult, nearest, scoreIncision, scoreIntervention, scoreSuture } f
    Les règles raisonnent sur un plan de 720 × 400 posé sur le patient : board()
    et world() (scenes/surgery.js) passent de l'un à l'autre, quelle que soit la
    forme de l'écran. Les gestes bruts partent au serveur (surgeryRules.js).
+
+   Opération en direct (theatreFeed.js) :
+     tape   le chirurgien y note chaque geste, pour les spectateurs
+     replay le spectateur n'a pas la main : les gestes reçus sont rejoués ici
    ========================================= */
 
 // Pointeur de l'écran → plan des règles
@@ -17,35 +22,51 @@ const onPatient = (pos, scene, rig) => board(rig.ground(pos.x, pos.y, scene.heig
 
 /* ---------- 1. Incision : suivre le tracé au scalpel ---------- */
 
-export function IncisionPhase({ p, playing, onDone }) {
+export function IncisionPhase({ p, playing, onDone, tape = NO_TAPE, replay }) {
   const w = useHudWidth(720)
-  const clock = useClock()
+  const own = useClock()
+  const clock = replay?.clock || own
   const samples = useRef([])
   const pointer = useRef(null)
   const down = useRef(false)
   const done = useRef(false)
   const build = useMemo(() => incisionScene(p), [p])
 
+  const [ex, ey] = p.line[p.line.length - 1]
+  const finish = (t) => {
+    if (done.current) return
+    done.current = true
+    if (pointer.current) tape.mark(t, pointer.current)
+    down.current = false
+    onDone({ incision: samples.current }, scoreIncision(p, samples.current))
+  }
+  // Le scalpel est posé : note le point, et s'arrête au bout du tracé
+  const cut = (t) => {
+    const at = pointer.current
+    if (!at || !down.current || done.current) return
+    const last = samples.current[samples.current.length - 1]
+    if (!last || t - last[0] >= 30) samples.current.push([Math.round(t), Math.round(at.x), Math.round(at.y)])
+    if (Math.hypot(at.x - ex, at.y - ey) < 12 && samples.current.length > 10) finish(t)
+  }
+
   const frame = (ctx, now, dt, scene, rig) => {
     const t = clock.tick(playing, now)
-    const finish = () => {
-      if (done.current) return
-      done.current = true
-      down.current = false
-      onDone({ incision: samples.current }, scoreIncision(p, samples.current))
-    }
+    replay?.play((e) => {
+      if (e[1] === 'u') down.current = false
+      else {
+        pointer.current = { x: e[2], y: e[3] }
+        if (e[1] === 'd') down.current = true
+        cut(e[0])
+      }
+    })
     const at = pointer.current
-    const [ex, ey] = p.line[p.line.length - 1]
     let off = false
     if (at && t >= 0 && !done.current) {
       off = nearest(p.line, at.x, at.y).d > p.tolerance
-      if (down.current) {
-        const last = samples.current[samples.current.length - 1]
-        if (!last || t - last[0] >= 30) samples.current.push([Math.round(t), Math.round(at.x), Math.round(at.y)])
-        if (Math.hypot(at.x - ex, at.y - ey) < 12 && samples.current.length > 10) finish()
-      }
+      if (!replay) cut(t)
     }
-    if (t > 20000) finish()
+    if (t >= 0) tape.time(t)
+    if (t > 20000) finish(t)
     scene.update({ samples: samples.current, t: Math.max(0, t), pointer: at, down: down.current }, dt)
     if (t < 0) return
 
@@ -76,7 +97,9 @@ export function IncisionPhase({ p, playing, onDone }) {
 
   const move = (pos, scene, rig) => {
     pointer.current = onPatient(pos, scene, rig)
+    if (clock.started) tape.move(clock.ms(), pointer.current)
   }
+  if (replay) return <Stage build={build} frame={frame} w={w} cursor="default" />
   return (
     <Stage
       build={build}
@@ -85,9 +108,12 @@ export function IncisionPhase({ p, playing, onDone }) {
       onMove={move}
       onDown={(pos, scene, rig) => {
         move(pos, scene, rig)
-        if (clock.started && !done.current) down.current = true
+        if (!clock.started || done.current) return
+        down.current = true
+        tape.down(clock.ms(), pointer.current)
       }}
       onUp={() => {
+        if (down.current) tape.up(clock.ms())
         down.current = false
       }}
     />
@@ -98,9 +124,10 @@ export function IncisionPhase({ p, playing, onDone }) {
 
 const DONE_TEXT = { screw: 'Vissé', fragment: 'Retiré', bleed: 'Clampé' }
 
-export function InterventionPhase({ p, kind, playing, onDone }) {
+export function InterventionPhase({ p, kind, playing, onDone, tape = NO_TAPE, replay }) {
   const w = useHudWidth(720)
-  const clock = useClock()
+  const own = useClock()
+  const clock = replay?.clock || own
   const clicks = useRef([])
   const hit = useRef(new Set())
   const hitAt = useRef({})
@@ -110,11 +137,7 @@ export function InterventionPhase({ p, kind, playing, onDone }) {
   const done = useRef(false)
   const build = useMemo(() => interventionScene(p, kind), [p, kind])
 
-  const click = (pos, scene, rig) => {
-    const at = onPatient(pos, scene, rig)
-    pointer.current = at
-    if (!clock.started || done.current) return
-    const t = clock.ms()
+  const act = (t, at, pos, scene) => {
     const now = performance.now()
     clicks.current.push([t, Math.round(at.x), Math.round(at.y)])
     const r = clickResult(p, hit.current, t, at.x, at.y)
@@ -129,9 +152,24 @@ export function InterventionPhase({ p, kind, playing, onDone }) {
     } else pops.current.push({ ...pop, text: 'Dans le vide', color: AMBER })
     scene.act(r.target != null ? 'ok' : r.hazard ? 'hazard' : 'miss', at)
   }
+  const click = (pos, scene, rig) => {
+    const at = onPatient(pos, scene, rig)
+    pointer.current = at
+    if (!clock.started || done.current) return
+    const t = clock.ms()
+    tape.down(t, at)
+    act(t, at, pos, scene)
+  }
 
   const frame = (ctx, now, dt, scene, rig) => {
     const t = clock.tick(playing, now)
+    replay?.play((e) => {
+      if (e[1] === 'u') return
+      const at = { x: e[2], y: e[3] }
+      pointer.current = at
+      if (e[1] === 'd') act(e[0], at, rig.project(world(at.x, at.y, scene.height)), scene)
+    })
+    if (t >= 0) tape.time(t)
     scene.update({ t, now, hit: hit.current, hitAt: hitAt.current, pointer: pointer.current }, dt)
     if (t < 0) return
     // Rayon des règles → rayon à l'écran, à cet endroit
@@ -174,7 +212,9 @@ export function InterventionPhase({ p, kind, playing, onDone }) {
 
   const move = (pos, scene, rig) => {
     pointer.current = onPatient(pos, scene, rig)
+    if (clock.started) tape.move(clock.ms(), pointer.current)
   }
+  if (replay) return <Stage build={build} frame={frame} w={w} cursor="default" />
   return <Stage build={build} frame={frame} w={w} onMove={move} onDown={click} />
 }
 
@@ -205,19 +245,21 @@ function arrowKey(ctx, x, y, size, key, { alpha = 1, color = '#f4fbfa', tint } =
 const PAD = { ArrowUp: [0, -1], ArrowLeft: [-1, 0], ArrowDown: [0, 0], ArrowRight: [1, 0] }
 const padAt = (rig, key) => ({ x: rig.W - 92 + PAD[key][0] * 50, y: rig.H - 46 + PAD[key][1] * 50 })
 
-export function SuturePhase({ p, playing, onDone }) {
+export function SuturePhase({ p, playing, onDone, tape = NO_TAPE, replay }) {
   const w = useHudWidth(720)
-  const clock = useClock()
+  const own = useClock()
+  const clock = replay?.clock || own
   const presses = useRef([])
   const state = useRef({ idx: 0, shakeAt: -1e9, stitchedAt: [], slips: 0, over: false })
   const n = p.sequence.length
   const build = useMemo(() => sutureScene(n), [n])
-  const touch = useRef(window.matchMedia?.('(pointer: coarse)').matches)
+  const touch = useRef(!replay && window.matchMedia?.('(pointer: coarse)').matches)
 
-  const press = (key) => {
+  const press = (key, at) => {
     const s = state.current
     if (!clock.started || s.over) return
-    const t = clock.ms()
+    const t = at ?? clock.ms()
+    tape.key(t, key)
     presses.current.push([t, key])
     if (s.idx >= n || t > (s.idx + 1) * p.slot) return
     if (key === p.sequence[s.idx]) {
@@ -231,6 +273,7 @@ export function SuturePhase({ p, playing, onDone }) {
   const pressRef = useRef(press)
   pressRef.current = press
   useEffect(() => {
+    if (replay) return undefined
     const onKey = (e) => {
       if (!(e.key in ANGLE) || e.repeat) return
       e.preventDefault()
@@ -238,10 +281,12 @@ export function SuturePhase({ p, playing, onDone }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [])
+  }, [replay])
 
   const frame = (ctx, now, dt, scene, rig) => {
     const t = clock.tick(playing, now)
+    replay?.play((e) => e[1] === 'k' && press(e[2], e[0]))
+    if (t >= 0) tape.time(t)
     const s = state.current
     const lost = !(s.idx >= n) && t > (s.idx + 1) * p.slot
     if ((s.idx >= n || lost) && !s.over) {
@@ -281,5 +326,5 @@ export function SuturePhase({ p, playing, onDone }) {
     }
     return undefined
   }
-  return <Stage build={build} frame={frame} w={w} onDown={tap} cursor="default" />
+  return <Stage build={build} frame={frame} w={w} onDown={replay ? undefined : tap} cursor="default" />
 }

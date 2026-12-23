@@ -13,6 +13,7 @@ import {
   illegalCraftOp,
   illegalCraftStart,
 } from '../panelApi'
+import { openAction } from '../panelNav'
 import { FactionOrders } from './SupplyApps'
 
 /* =========================================
@@ -240,7 +241,8 @@ function Bench({ craft, run, onClose }) {
   )
 }
 
-function Business({ faction, run }) {
+// test : le staff en mode test garde l'établi dans la tablette ; les joueurs fabriquent dans Actions
+function Business({ faction, run, test }) {
   const business = faction.business
   const [open, setOpen] = useState(false)
   const have = faction.have || {}
@@ -265,7 +267,7 @@ function Business({ faction, run }) {
               <small>Les matières sont sur l’établi.</small>
             </span>
             <span className="tb-actions-row">
-              <button type="button" className="tb-pill" onClick={() => setOpen(true)}>
+              <button type="button" className="tb-pill" onClick={() => (test ? setOpen(true) : openAction('craft'))}>
                 Reprendre
               </button>
               <button type="button" className="tb-pill is-danger" onClick={() => run(() => illegalCraftOp(faction.craft.id, 'cancel'))}>
@@ -305,8 +307,9 @@ function Business({ faction, run }) {
             <button
               type="button"
               className="tb-pill"
-              disabled={Boolean(faction.craft) || r.inputs.some((i) => (have[i.itemId] || 0) < i.quantity)}
+              disabled={test && (Boolean(faction.craft) || r.inputs.some((i) => (have[i.itemId] || 0) < i.quantity))}
               onClick={() =>
+                !test ? openAction('craft', { recipeId: r.id }) :
                 run(async () => {
                   const out = await illegalCraftStart(r.id)
                   setOpen(true)
@@ -314,7 +317,7 @@ function Business({ faction, run }) {
                 })
               }
             >
-              Fabriquer
+              {test ? 'Fabriquer' : 'Fabriquer dans Actions'}
             </button>
           </div>
         </div>
@@ -376,7 +379,7 @@ export function FactionApp({ data, meId, run }) {
         ))}
       </div>
       {tab === 'members' && <Members faction={faction} run={run} />}
-      {tab === 'business' && <Business faction={faction} run={run} />}
+      {tab === 'business' && <Business faction={faction} run={run} test={data.test} />}
       {tab === 'activity' && <Activity faction={faction} run={run} />}
 
       <div className="tb-group tb-danger-zone">

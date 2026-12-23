@@ -8,7 +8,7 @@ const OUTDATED_BOT =
   'Le bot n’est pas à jour : redémarre-le (Ctrl+C puis npm start dans C:\\AfterBot), puis recharge la page.'
 
 // Appel au serveur. En cas d'échec : Error avec .status (401, 403…) et .code
-async function panelFetch(path, { method = 'GET', body } = {}) {
+async function panelFetch(path, { method = 'GET', body, signal } = {}) {
   let response
   try {
     response = await fetch(`/api/panel${path}`, {
@@ -16,6 +16,7 @@ async function panelFetch(path, { method = 'GET', body } = {}) {
       credentials: 'same-origin',
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
       body: body ? JSON.stringify(body) : undefined,
+      signal,
     })
   } catch {
     throw Object.assign(new Error('Pas de connexion au serveur. Réessaie.'), { status: 0 })
@@ -283,6 +284,21 @@ export const hospitalPatientAction = (companyId, fileId, action, body = {}) =>
 export const healthList = (q = '') => panelFetch(`/health?q=${encodeURIComponent(q)}`)
 export const healthFlagClose = (id) => panelFetch(`/health/flags/${Number(id)}/close`, { method: 'POST', body: {} })
 export const healthLicence = (id, body) => panelFetch(`/health/players/${encodeURIComponent(id)}/licences`, { method: 'POST', body })
+
+/* ---------- Actions : ce que j'ai le droit de voir, chat RP, opération en direct ---------- */
+export const actionsAccess = () => panelFetch('/actions')
+// Répond dès qu'il y a du nouveau (25 s max) : messages /me et /do, invitations au bloc
+export const rpLive = (after, signal) => panelFetch(`/rp/live${after ? `?after=${encodeURIComponent(after)}` : ''}`, { signal })
+export const rpPeople = () => panelFetch('/rp/people')
+export const rpSay = (body) => panelFetch('/rp/messages', { method: 'POST', body })
+// Fouille : demander, voir l'inventaire (après accord), accept | decline | close | take | look
+export const friskAsk = (targetId) => panelFetch('/frisk', { method: 'POST', body: { targetId } })
+export const friskView = (id) => panelFetch(`/frisk/${Number(id)}`)
+export const friskOp = (id, op, body = {}) => panelFetch(`/frisk/${Number(id)}/${op}`, { method: 'POST', body })
+export const hospitalTheatre = (companyId) => panelFetch(`/hospital/${Number(companyId)}/theatre`)
+export const theatreWatch = (id, { after = '', step = -1, from = 0 }, signal) =>
+  panelFetch(`/theatre/${Number(id)}?after=${after}&step=${step}&from=${from}`, { signal })
+export const theatreAnswer = (id, op) => panelFetch(`/theatre/${Number(id)}/${op}`, { method: 'POST', body: {} })
 
 /* ---------- Actions → ATM Buckme (mêmes règles que l'ancienne commande /atm) ---------- */
 export const atmState = () => panelFetch('/atm')

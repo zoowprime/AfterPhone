@@ -4,7 +4,8 @@ import BankPage from '../bank/BankPage'
 import HealthOffice from '../hospital/HealthOffice'
 import HospitalSpace from '../hospital/HospitalSpace'
 import FarmSpace from '../farm/FarmSpace'
-import MetalSpace from '../metal/MetalSpace'
+import WorkLinks from '../actions/WorkLinks'
+import { MetalManage } from '../metal/MetalSpace'
 import IllegalSection from '../illegal/IllegalSection'
 import { ConfirmDialog, Dialog } from '../common/Dialog'
 import TabGlider from '../common/TabGlider'
@@ -462,7 +463,12 @@ function CompanyView({ companyId, onBack, onToast }) {
 
       {current === 'hospital' && <HospitalSpace companyId={c.id} onToast={onToast} />}
       {current === 'farm' && <FarmSpace companyId={c.id} onToast={onToast} onStockChange={load} />}
-      {current === 'metal' && <MetalSpace companyId={c.id} onToast={onToast} onStockChange={load} />}
+      {current === 'metal' && (
+        <>
+          <WorkLinks actions={['metal']} />
+          <MetalManage companyId={c.id} onToast={onToast} onStockChange={load} />
+        </>
+      )}
 
       {current === 'team' && (
         <section className="pn-staff-card">

@@ -1,0 +1,90 @@
+import { useCallback, useEffect, useState } from 'react'
+import { rpLive } from '../panelApi'
+
+/* =========================================
+   EN DIRECT DANS LE PANEL (joueur en jeu)
+   Un seul appel qui attend les nouveautés : messages /me et /do, invitations
+   à regarder une opération, fouille en cours (AfterBot panelActionRoutes.js).
+   - now()        heure du serveur (l'horloge du joueur peut être décalée)
+   - unseen       messages des autres pas encore vus (pastille sur Actions)
+   - seenId       dernier message vu dans le chat
+   - setWatching  le chat est affiché : ses messages comptent comme vus
+   ========================================= */
+
+const EMPTY = { messages: [], invites: [], frisk: null, me: '', lifeMs: 45000 }
+
+export function usePanelLive(enabled) {
+  const [data, setData] = useState(EMPTY)
+  const [offset, setOffset] = useState(0)
+  const [watching, setWatching] = useState(false)
+  const [seenId, setSeenId] = useState(0)
+
+  useEffect(() => {
+    if (!enabled) return undefined
+    const stop = new AbortController()
+    const run = async () => {
+      let after = ''
+      let failures = 0
+      while (!stop.signal.aborted) {
+        try {
+          const d = await rpLive(after, stop.signal)
+          after = d.cursor
+          failures = 0
+          setOffset(d.now - Date.now())
+          setData(d)
+        } catch {
+          if (stop.signal.aborted) return
+          failures += 1
+          await new Promise((r) => setTimeout(r, Math.min(15000, 1000 * 2 ** failures)))
+        }
+      }
+    }
+    run()
+    return () => {
+      stop.abort()
+      setData(EMPTY)
+    }
+  }, [enabled])
+
+  const now = useCallback(() => Date.now() + offset, [offset])
+
+  // Ce qui expire disparaît à l'heure, même sans nouvelle du serveur
+  const [, expire] = useState(0)
+  const { frisk, messages } = data
+  useEffect(() => {
+    const at = now()
+    const next = Math.min(...[frisk, ...messages].filter((x) => x && x.expiresAt > at).map((x) => x.expiresAt))
+    if (!Number.isFinite(next)) return undefined
+    const t = setTimeout(() => expire((n) => n + 1), next - at + 30)
+    return () => clearTimeout(t)
+  })
+
+  const alive = messages.filter((m) => m.expiresAt > now())
+  const last = messages.length ? messages[messages.length - 1].id : 0
+  useEffect(() => {
+    if (watching && last) setSeenId(last)
+  }, [watching, last])
+
+  return {
+    ...data,
+    messages: alive,
+    frisk: frisk && frisk.expiresAt > now() ? frisk : null,
+    now,
+    seenId,
+    watching,
+    setWatching,
+    unseen: watching ? 0 : alive.filter((m) => m.authorId !== data.me && m.id > seenId).length,
+  }
+}
+
+// Secondes restantes avant une date du serveur (se met à jour toute seule)
+export function useSecondsLeft(expiresAt, now) {
+  const [, tick] = useState(0)
+  useEffect(() => {
+    const t = setInterval(() => tick((n) => n + 1), 500)
+    return () => clearInterval(t)
+  }, [])
+  return Math.max(0, Math.ceil((expiresAt - now()) / 1000))
+}
+
+export const clockText = (s) => (s >= 60 ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}` : `${s} s`)

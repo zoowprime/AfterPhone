@@ -1,6 +1,8 @@
 import { Suspense, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon } from '../icons'
+import Spectators from './Spectators'
+import { useTheatreTape } from './theatreFeed'
 import { SurgeryIncision, SurgeryIntervention, SurgerySuture } from '../../minigames/lazy'
 
 /* =========================================
@@ -8,9 +10,10 @@ import { SurgeryIncision, SurgeryIntervention, SurgerySuture } from '../../minig
    Trois phases jouées dans des scènes 3D (SurgeryPhases.jsx) :
    incision au scalpel, intervention, suture. Les gestes bruts partent au
    serveur, qui rejoue tout et décide du résultat.
+   Avec des spectateurs (live), les gestes partent aussi en direct chez eux.
    ========================================= */
 
-const PHASES = [
+export const PHASES = [
   { id: 'incision', icon: '⟋', title: 'Incision', how: 'Maintiens le clic et suis le tracé violet au scalpel, d’un bout à l’autre. Reste sur la ligne et prends ton temps.' },
   { id: 'intervention', icon: '✚', title: 'Intervention', how: '' },
   { id: 'suture', icon: '∿', title: 'Suture', how: 'Appuie sur la flèche affichée (clavier, ou croix à l’écran sur téléphone) pour chaque point, avant que le fil ne lâche. Une erreur coûte cher.' },
@@ -18,7 +21,8 @@ const PHASES = [
 /* ---------- Déroulement ---------- */
 
 // solo : ne jouer qu'une étape · note : phrase affichée au bilan (onglet Animations du staff)
-export default function SurgeryGame({ patient, operation, params, onFinish, onAbandon, onClose, solo, note }) {
+// live : { companyId, surgeryId, guests } si des joueurs sont invités à regarder
+export default function SurgeryGame({ patient, operation, params, onFinish, onAbandon, onClose, solo, note, live = null }) {
   const phases = useMemo(() => (solo == null ? PHASES : [PHASES[solo]]), [solo])
   const [step, setStep] = useState(0)
   const [stage, setStage] = useState('intro')
@@ -27,6 +31,7 @@ export default function SurgeryGame({ patient, operation, params, onFinish, onAb
   const [result, setResult] = useState(null)
   const [error, setError] = useState('')
   const phase = phases[step]
+  const { tape, guests } = useTheatreTape(live, step, stage)
   const how = phase.id === 'intervention' ? `${params.goal} : clique chaque cible avant que son anneau ne se vide. Évite l’artère et le nerf.` : phase.how
 
   const phaseDone = (data, score) => {
@@ -70,9 +75,10 @@ export default function SurgeryGame({ patient, operation, params, onFinish, onAb
           </ol>
         </header>
 
+        <Spectators guests={guests} />
         <div className={`pn-lab-stage ${stage === 'play' ? 'is-playing' : ''}`}>
           <Suspense fallback={null}>
-            <Phase key={phase.id} p={params[phase.id]} kind={params.target} playing={stage === 'play'} onDone={phaseDone} />
+            <Phase key={phase.id} p={params[phase.id]} kind={params.target} playing={stage === 'play'} onDone={phaseDone} tape={tape} />
           </Suspense>
           {stage === 'intro' && (
             <div className="pn-lab-card">
@@ -148,7 +154,7 @@ export default function SurgeryGame({ patient, operation, params, onFinish, onAb
                   </p>
                 </>
               )}
-              <button type="button" className="pn-button" onClick={onClose} autoFocus>
+              <button type="button" className="pn-button" onClick={() => onClose({ failed: Boolean(error) })} autoFocus>
                 Fermer
               </button>
             </div>

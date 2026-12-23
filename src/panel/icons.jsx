@@ -193,6 +193,13 @@ const PATHS = {
       <path d="m8.2 12.3 2.5 2.5 5.1-5.3" />
     </>
   ),
+  // Actions RP : bulle de chat
+  chat: (
+    <>
+      <path d="M5.5 4.5h13a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H11l-4.5 4v-4h-1a2 2 0 0 1-2-2V6.5a2 2 0 0 1 2-2z" />
+      <path d="M8 8.8h8M8 12h5" />
+    </>
+  ),
   // Aperçu (œil)
   eye: (
     <>

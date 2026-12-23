@@ -18,6 +18,9 @@
   --pn-muted: #C7B8DA;
   --pn-glow: 0 0 18px rgba(214, 92, 255, 0.35), 0 0 40px rgba(2, 219, 231, 0.12);
   --pn-nav-h: 68px;
+  /* Actions RP : /me (pensée) et /do (action) */
+  --pn-rp-me: #c9a2ff;
+  --pn-rp-do: #ffc15c;
 
   position: relative;
   min-height: 100vh;
@@ -476,6 +479,22 @@ body.pn-phone-open { overflow: hidden; }
   background: var(--pn-bg);
   border: 1px solid rgba(2, 219, 231, 0.6);
 }
+.pn-nav-badge {
+  position: absolute;
+  top: -7px;
+  right: -9px;
+  display: grid;
+  place-items: center;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: 99px;
+  background: var(--pn-pink);
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+.pn-nav-item .pn-nav-badge { overflow: visible; }
 .pn-nav-item.is-locked { opacity: 0.8; }
 .pn-nav-item:disabled { cursor: progress; }
 
