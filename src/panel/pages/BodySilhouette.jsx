@@ -76,7 +76,7 @@ const EMPTY_ICONS = {
 function SlotIcon({ item }) {
   const [broken, setBroken] = useState(false)
   if (!item.icon || broken) return <span className="pn-body-fallback">{item.name.slice(0, 2).toUpperCase()}</span>
-  return <img src={itemIconUrl(item.icon)} alt="" loading="lazy" onError={() => setBroken(true)} />
+  return <img src={itemIconUrl(item.icon)} alt="" onError={() => setBroken(true)} />
 }
 
 function SlotButton({ slot, onPick, dragProps, dropProps }) {
@@ -110,7 +110,7 @@ function BodySilhouette({ body, onPick, dragProps = NO_DRAG, dropProps = NO_DRAG
   const bySlot = Object.fromEntries(body.slots.map((s) => [s.id, s]))
 
   return (
-    <section className="pn-body" aria-label={`Équipement porté (silhouette ${body.sex.toLowerCase()})`}>
+    <section className="pn-body" data-drop-area="body" aria-label={`Équipement porté (silhouette ${body.sex.toLowerCase()})`}>
       <div className="pn-body-side">
         {SIDES.left.map((id) => bySlot[id] && <SlotButton key={id} slot={bySlot[id]} onPick={onPick} dragProps={dragProps} dropProps={dropProps} />)}
       </div>

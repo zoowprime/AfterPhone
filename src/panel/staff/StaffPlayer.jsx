@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
 import { Avatar, ConfirmDialog, Dialog, QuantityField } from '../common/Dialog'
+import TabGlider from '../common/TabGlider'
 import { Icon } from '../icons'
 import { formatCount, formatKg, itemIconUrl, staffAction, staffCatalogue, staffPlayer } from '../panelApi'
 import StaffCompany from './StaffCompany'
@@ -338,6 +339,7 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
 
       {/* Catégories de la fiche */}
       <nav className="pn-fiche-tabs" aria-label="Catégories de la fiche">
+        <TabGlider animateBelow />
         {tabs.map((t) => (
           <button
             key={t.id}

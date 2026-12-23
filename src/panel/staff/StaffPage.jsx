@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Avatar } from '../common/Dialog'
 import PlayerPicker from '../common/PlayerPicker'
+import TabGlider from '../common/TabGlider'
 import { Icon } from '../icons'
 import { staffBans, staffHistory, staffSearch } from '../panelApi'
 import StaffHistory from './StaffHistory'
@@ -59,6 +60,7 @@ function StaffPage({ staff }) {
       <p className="pn-page-sub">Les outils de l’équipe : fiches des joueurs, historique des actions, illégal, fermes et bannis.</p>
 
       <nav className="pn-staff-tabs" aria-label="Sections staff">
+        <TabGlider animateBelow />
         {tabs.map((t) => (
           <button
             key={t.id}

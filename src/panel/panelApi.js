@@ -76,10 +76,14 @@ export const dropItem = (slotId, quantity) => panelFetch('/inventory/drop', { me
 export const useItem = (slotId) => panelFetch('/inventory/use', { method: 'POST', body: { slotId } })
 // Silhouette : porter un objet de l'inventaire, ou retirer celui d'un emplacement (tete, visage, torse, dos)
 export const equipItem = (slotId) => panelFetch('/inventory/equip', { method: 'POST', body: { slotId } })
-export const unequipItem = (slot) => panelFetch('/inventory/unequip', { method: 'POST', body: { slot } })
+export const unequipItem = (slot, to) => panelFetch('/inventory/unequip', { method: 'POST', body: { slot, to } })
+// Changer un objet de case (to : numéro de la case ; si elle est occupée, les deux objets échangent)
+export const moveItem = (slotId, to) => panelFetch('/inventory/move', { method: 'POST', body: { slotId, to } })
+export const moveBagItem = (bagSlotId, to) => panelFetch('/inventory/bag/move', { method: 'POST', body: { bagSlotId, to } })
 // Sac de sport porté : ranger, ressortir, tout déposer dans le stockage de son entreprise
-export const putInBag = (slotId, quantity) => panelFetch('/inventory/bag/put', { method: 'POST', body: { slotId, quantity } })
-export const takeFromBag = (bagSlotId, quantity) => panelFetch('/inventory/bag/take', { method: 'POST', body: { bagSlotId, quantity } })
+export const putInBag = (slotId, quantity, to) => panelFetch('/inventory/bag/put', { method: 'POST', body: { slotId, quantity, to } })
+export const takeFromBag = (bagSlotId, quantity, to) =>
+  panelFetch('/inventory/bag/take', { method: 'POST', body: { bagSlotId, quantity, to } })
 export const emptyBag = () => panelFetch('/inventory/bag/empty', { method: 'POST', body: {} })
 // Papiers : les montrer à un joueur, et voir ceux qu'on me montre
 export const showDocument = (slotId, toId) => panelFetch('/inventory/show', { method: 'POST', body: { slotId, toId } })

@@ -1,0 +1,149 @@
+/* GLISSER-DÉPOSER DE L'INVENTAIRE (voir useItemDrag.jsx et DragDock.jsx) */
+
+body.pn-dragging,
+body.pn-dragging * { cursor: grabbing !important; }
+body.pn-dragging { -webkit-user-select: none; user-select: none; }
+/* La barre du bas prend la place du dernier message */
+body.pn-dragging .pn-toast { opacity: 0; }
+
+[data-drag-id] {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+[data-drag-id] img { -webkit-user-drag: none; pointer-events: none; }
+
+/* La case d'où vient l'objet : il n'y est plus, on voit sa place en creux */
+[data-lifted] > * { opacity: 0; }
+[data-lifted] { opacity: 0.5; box-shadow: none; }
+.pn-body-slot[data-lifted] { opacity: 1; }
+.pn-body-slot[data-lifted] > * { opacity: 0.35; }
+.pn-body-slot[data-lifted] img { opacity: 0; }
+
+/* ---------- L'objet tenu ---------- */
+
+.pn-drag-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 980;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  pointer-events: none;
+  will-change: transform;
+}
+.pn-drag-ghost img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 14px 12px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 10px rgba(214, 92, 255, 0.5));
+  animation: pn-drag-lift 0.2s cubic-bezier(0.3, 1.35, 0.45, 1) backwards;
+  transition: filter 0.18s;
+}
+.pn-drag-ghost.is-ok img { filter: drop-shadow(0 14px 12px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 12px rgba(2, 219, 231, 0.85)); }
+.pn-drag-ghost.is-bad img { filter: drop-shadow(0 14px 12px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 12px rgba(255, 77, 109, 0.9)) saturate(0.6); }
+.pn-drag-ghost.is-land img,
+.pn-drag-ghost.is-back img { filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 6px rgba(214, 92, 255, 0.35)); }
+@keyframes pn-drag-lift { from { transform: scale(0.7); } }
+
+.pn-drag-qty {
+  position: absolute;
+  right: -8px;
+  bottom: -4px;
+  padding: 1px 8px;
+  border: 1px solid var(--pn-cyan);
+  border-radius: 99px;
+  background: rgba(10, 2, 16, 0.88);
+  font-size: 12px;
+  font-weight: 700;
+}
+.pn-drag-ghost.is-land .pn-drag-qty { opacity: 0; transition: opacity 0.12s; }
+
+/* ---------- Les cases pendant le glisser ---------- */
+
+.pn-item, .pn-bag-cell, .pn-body-slot-box { transition: box-shadow 0.18s, transform 0.18s, opacity 0.18s, border-color 0.18s; }
+
+/* Case visée */
+[data-drop-state='over'] > .pn-item,
+[data-drop-state='over'] > .pn-bag-cell {
+  opacity: 1;
+  box-shadow: inset 0 0 0 2px var(--pn-cyan), inset 0 0 22px rgba(2, 219, 231, 0.35), 0 0 20px rgba(2, 219, 231, 0.45);
+  transform: scale(1.05);
+}
+.pn-bag-closed[data-drop-state='over'] { box-shadow: inset 0 0 0 2px var(--pn-cyan), 0 0 26px rgba(2, 219, 231, 0.45); transform: scale(1.02); }
+.pn-body-slot[data-drop-state='over'] .pn-body-slot-box {
+  border-style: solid;
+  border-color: var(--pn-cyan);
+  box-shadow: 0 0 22px rgba(2, 219, 231, 0.7);
+  transform: scale(1.1);
+}
+
+/* Case visée où l'objet ne va pas */
+[data-drop-state='bad'] > .pn-item,
+[data-drop-state='bad'] > .pn-bag-cell { box-shadow: inset 0 0 0 2px #ff4d6d, 0 0 18px rgba(255, 77, 109, 0.4); }
+.pn-bag-closed[data-drop-state='bad'] { box-shadow: inset 0 0 0 2px #ff4d6d, 0 0 18px rgba(255, 77, 109, 0.4); }
+.pn-body-slot[data-drop-state='bad'] .pn-body-slot-box { border-style: solid; border-color: #ff4d6d; box-shadow: 0 0 18px rgba(255, 77, 109, 0.45); }
+
+/* L'emplacement où l'objet se porte appelle ; les autres s'effacent */
+.pn-body-slot[data-drop-state='ok'] .pn-body-slot-box { border-color: var(--pn-cyan); animation: pn-drop-call 1.1s ease-in-out infinite; }
+.pn-body-slot[data-drop-state='no'],
+.pn-bag-closed[data-drop-state='no'],
+[data-drop-state='no'] > .pn-bag-cell { opacity: 0.4; }
+@keyframes pn-drop-call {
+  0%, 100% { box-shadow: 0 0 6px rgba(2, 219, 231, 0.25); }
+  50% { box-shadow: 0 0 20px rgba(2, 219, 231, 0.75); }
+}
+
+/* ---------- Barre du bas : utiliser, donner, jeter ---------- */
+
+.pn-drag-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  z-index: 970;
+  display: flex;
+  gap: 10px;
+  padding: 10px;
+  border: 1px solid var(--pn-line);
+  border-radius: 22px;
+  background: rgba(14, 5, 20, 0.98);
+  box-shadow: 0 0 30px rgba(214, 92, 255, 0.25), 0 18px 40px rgba(0, 0, 0, 0.55);
+  transform: translateX(-50%);
+  animation: pn-dock-in 0.28s cubic-bezier(0.3, 1.25, 0.4, 1) backwards;
+}
+@keyframes pn-dock-in { from { opacity: 0; transform: translate(-50%, 24px); } }
+
+.pn-drag-action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  min-width: 92px;
+  padding: 10px 12px;
+  border: 1.5px dashed rgba(214, 92, 255, 0.45);
+  border-radius: 15px;
+  color: var(--pn-text);
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform 0.18s, background 0.18s, border-color 0.18s, box-shadow 0.18s;
+}
+.pn-drag-action.is-drop { border-color: rgba(255, 99, 140, 0.55); }
+.pn-drag-action[data-drop-state='over'] {
+  border-style: solid;
+  border-color: var(--pn-cyan);
+  background: rgba(2, 219, 231, 0.16);
+  box-shadow: 0 0 20px rgba(2, 219, 231, 0.4);
+  transform: translateY(-4px) scale(1.05);
+}
+.pn-drag-action.is-drop[data-drop-state='over'] { border-color: #ff4d6d; background: rgba(255, 77, 109, 0.18); box-shadow: 0 0 20px rgba(255, 77, 109, 0.45); }
+
+@media (max-width: 820px) {
+  .pn-drag-dock { bottom: calc(10px + env(safe-area-inset-bottom)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pn-drag-ghost img, .pn-drag-dock, .pn-body-slot[data-drop-state='ok'] .pn-body-slot-box { animation: none; }
+}

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import App from '../App'
 import { checkSession, logout, onAuthChange } from '../system/api'
 import CharacterPage from './character/CharacterPage'
+import { useSlideDirection } from './common/motion'
+import TabGlider from './common/TabGlider'
 import { Icon } from './icons'
 import { confirmSession, loadPanelMe, loadSession, startSession, stopSession } from './panelApi'
 import { SessionLock, StillThere } from './session/Session'
@@ -197,6 +199,10 @@ function Panel() {
     setAuth('out')
   }
 
+  // Pages : elles arrivent du côté de l'onglet choisi (Mes papiers et Memoji : à droite de l'accueil)
+  const pageIndex = PAGES.findIndex((p) => p.id === page)
+  const direction = useSlideDirection(page, pageIndex === -1 ? 0.5 : pageIndex)
+
   // Musique de fond (coupée tant que le téléphone est ouvert)
   const music = usePanelMusic({ paused: phoneOpen || auth !== 'in' || !me })
 
@@ -225,6 +231,7 @@ function Panel() {
         </span>
 
         <nav className="pn-nav" aria-label="Navigation du panel">
+          <TabGlider />
           {pages.map((p) => {
             // Onglet RP hors session : petit cadenas (comme le téléphone)
             const locked = !inGame && RP_PAGES[p.id]
@@ -278,7 +285,7 @@ function Panel() {
         </button>
       </header>
 
-      <main className="pn-main" key={page}>
+      <main className="pn-main" key={page} style={{ '--pn-from': `${direction * 28}px` }}>
         {/* Une page qui plante affiche un message (la navigation reste là) */}
         <PanelErrorBoundary onBack={() => goTo('home')}>
           {page === 'home' && (

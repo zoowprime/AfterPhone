@@ -121,15 +121,16 @@
 
 .pn-bag-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin: 0;
   padding: 0;
   list-style: none;
   transform-origin: top center;
-  animation: pn-bag-unfold 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.3s both;
 }
-.pn-bag-grid > li { animation: pn-bag-pop 0.35s ease-out both; animation-delay: calc(0.45s + var(--i) * 0.06s); }
+/* Seulement à l'ouverture : un objet rangé ensuite se pose sans attendre */
+.is-opening > .pn-bag-grid { animation: pn-bag-unfold 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.2) 0.3s both; }
+.is-opening > .pn-bag-grid > li { animation: pn-bag-pop 0.35s ease-out both; animation-delay: calc(0.45s + var(--i) * 0.06s); }
 @keyframes pn-bag-unfold {
   from { transform: scaleY(0.2); opacity: 0; }
   to { transform: scaleY(1); opacity: 1; }
@@ -162,9 +163,10 @@
 }
 button.pn-bag-cell:hover { box-shadow: inset 0 0 0 1.5px rgba(214, 92, 255, 0.9), 0 0 14px rgba(214, 63, 208, 0.35); transform: translateY(-2px); }
 .pn-bag-cell.is-empty { display: block; cursor: default; background: rgba(10, 3, 14, 0.4); box-shadow: inset 0 0 0 1px rgba(214, 92, 255, 0.35); }
-.pn-bag-cell-icon img { width: 48px; height: 48px; object-fit: contain; }
+.pn-bag-cell-icon img { display: block; width: 44px; height: 44px; object-fit: contain; }
 .pn-bag-cell-icon .pn-item-fallback { width: 42px; height: 42px; font-size: 14px; }
-.pn-bag-cell-name { font-size: 12px; font-weight: 700; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+/* Une seule ligne : la case garde sa taille quand un objet s'y pose (nom complet au clic) */
+.pn-bag-cell-name { flex: none; max-width: 100%; overflow: hidden; font-size: 12px; font-weight: 700; line-height: 1.2; text-overflow: ellipsis; white-space: nowrap; }
 .pn-bag-cell-qty {
   position: absolute;
   top: 6px;
@@ -181,6 +183,6 @@ button.pn-bag-cell:hover { box-shadow: inset 0 0 0 1.5px rgba(214, 92, 255, 0.9)
 .pn-bag-actions .pn-action { justify-content: center; }
 
 @media (prefers-reduced-motion: reduce) {
-  .pn-bag-grid, .pn-bag-grid > li, .pn-bag-zip.is-opening, .pn-bag-zip.is-opening::after { animation: none; }
+  .is-opening > .pn-bag-grid, .is-opening > .pn-bag-grid > li, .pn-bag-zip.is-opening, .pn-bag-zip.is-opening::after { animation: none; }
   .pn-bag-zip.is-opening { display: none; }
 }

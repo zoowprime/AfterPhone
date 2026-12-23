@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Icon } from '../icons'
 import { formatCount, formatKg, itemIconUrl } from '../panelApi'
+import { toCells } from './inventoryCells'
 import './BagPanel.css'
 
 /* =========================================
@@ -13,7 +14,7 @@ import './BagPanel.css'
 function BagIcon({ item }) {
   const [broken, setBroken] = useState(false)
   if (!item.icon || broken) return <span className="pn-item-fallback">{item.name.slice(0, 2).toUpperCase()}</span>
-  return <img src={itemIconUrl(item.icon)} alt="" loading="lazy" onError={() => setBroken(true)} />
+  return <img src={itemIconUrl(item.icon)} alt="" onError={() => setBroken(true)} />
 }
 
 // Vitesse de la faim et de la soif avec le sac : « x1,4 »
@@ -21,13 +22,32 @@ const rateText = (rate) => `x${String(Math.round(rate * 100) / 100).replace('.',
 
 const NO_DRAG = () => ({})
 
+const OPENING_MS = 1200 // fermeture éclair, puis les cases qui sortent une à une
+const HOVER_MS = 450 // objet tenu au-dessus du sac fermé : il s'ouvre tout seul
+
 // dragProps / dropProps : glisser-déposer (voir useItemDrag.jsx)
-function BagPanel({ bag, rate, onPick, onEmpty, acting, defaultOpen = false, dragProps = NO_DRAG, dropProps = NO_DRAG }) {
+// hovered : on tient au-dessus du sac fermé un objet qui peut y aller
+function BagPanel({ bag, rate, onPick, onEmpty, acting, hovered = false, defaultOpen = false, dragProps = NO_DRAG, dropProps = NO_DRAG }) {
   const [open, setOpen] = useState(defaultOpen)
+  const [opening, setOpening] = useState(false)
+  const openBag = () => {
+    setOpen(true)
+    setOpening(true)
+  }
+  useEffect(() => {
+    if (!opening) return undefined
+    const timer = setTimeout(() => setOpening(false), OPENING_MS)
+    return () => clearTimeout(timer)
+  }, [opening])
+  useEffect(() => {
+    if (!hovered || open) return undefined
+    const timer = setTimeout(openBag, HOVER_MS)
+    return () => clearTimeout(timer)
+  }, [hovered, open])
 
   if (!bag) {
     return (
-      <section className="pn-bag is-none" aria-label="Sac">
+      <section className="pn-bag is-none" aria-label="Sac" data-drop-area="body">
         <header className="pn-bag-head">
           <h2>
             <Icon name="bag" size={18} />
@@ -44,10 +64,10 @@ function BagPanel({ bag, rate, onPick, onEmpty, acting, defaultOpen = false, dra
   }
 
   const ratio = Math.min(1, bag.weight / bag.maxWeight)
-  const cells = Array.from({ length: bag.maxSlots }, (_, i) => bag.items[i] || null)
+  const cells = toCells(bag.items, bag.maxSlots)
 
   return (
-    <section className={`pn-bag ${open ? 'is-open' : ''}`} aria-label={bag.name} {...dropProps('bag')}>
+    <section className={`pn-bag ${open ? 'is-open' : ''}`} aria-label={bag.name} data-drop-area="bag">
       <header className="pn-bag-head">
         <h2>
           <Icon name="bag" size={18} />
@@ -74,18 +94,18 @@ function BagPanel({ bag, rate, onPick, onEmpty, acting, defaultOpen = false, dra
       )}
 
       {!open ? (
-        <button type="button" className="pn-bag-closed" onClick={() => setOpen(true)}>
+        <button type="button" className="pn-bag-closed" onClick={openBag} {...dropProps('bag')}>
           <span className="pn-bag-zip" aria-hidden="true" />
           <Icon name="bag" size={46} />
           <strong>Ouvrir le sac</strong>
           <small>{bag.items.length ? `${bag.items.length} objet${bag.items.length > 1 ? 's' : ''} dedans` : 'Vide'}</small>
         </button>
       ) : (
-        <div className="pn-bag-inside">
-          <span className="pn-bag-zip is-opening" aria-hidden="true" />
+        <div className={`pn-bag-inside ${opening ? 'is-opening' : ''}`} data-flip-quiet={opening ? '' : undefined}>
+          {opening && <span className="pn-bag-zip is-opening" aria-hidden="true" />}
           <ul className="pn-bag-grid">
             {cells.map((item, i) => (
-              <li key={item ? item.id : `empty-${i}`} style={{ '--i': i }}>
+              <li key={item ? item.id : `empty-${i}`} style={{ '--i': i }} data-flip={item ? `bag:${item.id}` : undefined} {...dropProps(`bag:${i}`)}>
                 {item ? (
                   <button
                     type="button"
