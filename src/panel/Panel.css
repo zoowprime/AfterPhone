@@ -166,11 +166,11 @@ body.pn-phone-open { overflow: hidden; }
   max-width: 1080px;
   margin: 0 auto;
   padding: 32px 28px 48px;
-  animation: pn-enter 0.35s ease both;
+  animation: pn-enter 0.34s cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
+/* La page arrive du côté de l'onglet choisi (--pn-from, voir Panel.jsx) */
 @keyframes pn-enter {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
+  from { opacity: 0; transform: translate(var(--pn-from, 0), 6px); }
 }
 
 .pn-page-head {
@@ -284,6 +284,16 @@ body.pn-phone-open { overflow: hidden; }
 .pn-icon-button:hover { border-color: rgba(214, 92, 255, 0.55); box-shadow: var(--pn-glow); }
 .pn-icon-button:disabled { cursor: default; opacity: 0.7; }
 
+/* Un bouton s'enfonce un peu sous le doigt ou la souris */
+.pn-button:active:not(:disabled),
+.pn-ghost-button:active:not(:disabled),
+.pn-action:active:not(:disabled),
+.pn-icon-button:active:not(:disabled),
+.pn-staff-tab:active,
+.pn-fiche-tab:active { transform: scale(0.96); }
+.pn-nav-item .pn-nav-icon { transition: transform 0.2s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.pn-nav-item:active .pn-nav-icon { transform: scale(0.84); }
+
 /* ---------- Téléphone par-dessus le panel ---------- */
 
 .pn-phone-layer {
@@ -295,14 +305,18 @@ body.pn-phone-open { overflow: hidden; }
   background: rgba(8, 3, 12, 0.82);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
+  opacity: 0;
+  transform: translateY(28px) scale(0.97);
+  transition: opacity 0.24s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), display 0.3s allow-discrete;
 }
+/* Il monte à l'ouverture et redescend à la fermeture */
 .pn-phone-layer.is-open {
   display: block;
-  animation: pn-phone-in 0.28s ease both;
+  opacity: 1;
+  transform: none;
 }
-@keyframes pn-phone-in {
-  from { opacity: 0; transform: scale(0.97); }
-  to { opacity: 1; transform: none; }
+@starting-style {
+  .pn-phone-layer.is-open { opacity: 0; transform: translateY(28px) scale(0.97); }
 }
 
 .pn-phone-close {
@@ -434,8 +448,8 @@ body.pn-phone-open { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
   .pn-main,
-  .pn-phone-layer.is-open,
   .pn-spin { animation: none; }
+  .pn-phone-layer { transition: none; }
 }
 
 /* ---------- Téléphone verrouillé (pas de personnage / pas de /telephone) ---------- */

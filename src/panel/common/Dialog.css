@@ -29,6 +29,13 @@
   animation: pn-dialog-pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
 }
 .pn-dialog.is-danger { border-color: rgba(255, 99, 140, 0.55); box-shadow: 0 0 36px rgba(255, 77, 109, 0.22), 0 30px 70px rgba(0, 0, 0, 0.55); }
+/* Fermeture (voir useExitFade dans motion.js) */
+.pn-dialog-layer.is-leaving,
+.pn-viewer.is-leaving { pointer-events: none; animation: pn-layer-out 0.18s ease forwards; }
+.is-leaving > .pn-dialog,
+.is-leaving > .pn-viewer-box { animation: pn-box-out 0.18s ease forwards; }
+@keyframes pn-layer-out { to { opacity: 0; } }
+@keyframes pn-box-out { to { transform: scale(0.96) translateY(8px); } }
 @keyframes pn-dialog-pop { from { opacity: 0; transform: scale(0.94) translateY(10px); } }
 
 .pn-dialog-head {
