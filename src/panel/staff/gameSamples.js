@@ -2,6 +2,7 @@ import { makeCut, makeEggs, makeMilk, makeShear, scoreCut, scoreEggs, scoreMilk,
 import { makeParams as makeCompost, scoreBag, scoreMix as scoreCompostMix, scoreTurn } from '../farm/compostRules'
 import { makeBake, makeHarvest, scoreBake, scoreHarvest } from '../farm/fieldRules'
 import { scoreDose, scoreGrind, scoreMix } from '../hospital/labRules'
+import { makeLoad, makeSmelt, scoreLoad, scoreSmelt } from '../metal/metalRules'
 import { scoreIncision, scoreIntervention, scoreSuture } from '../hospital/surgeryRules'
 
 /* =========================================
@@ -76,6 +77,15 @@ export function rateCompost(params, inputs) {
 }
 
 export { makeCompost }
+
+// Métallurgie : la note d'une seule étape de la fonte est la sienne
+export const makeMetal = (kind) => (kind === 'smelt' ? makeSmelt() : makeLoad(15))
+export function rateMetal(kind, params, inputs) {
+  if (kind !== 'smelt') return { score: scoreLoad(params, inputs) }
+  const out = scoreSmelt(params, inputs)
+  const played = Object.keys(inputs)
+  return played.length === 1 ? { score: out.detail[played[0]] } : out
+}
 
 // Mini-jeux de la ferme à une seule étape
 export const FARM = {

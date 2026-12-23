@@ -4,12 +4,13 @@ import { BakePlay, CutPlay, EggsPlay, HarvestPlay, MilkPlay, ShearPlay, Workbenc
 import CompostGame from '../farm/CompostGame'
 import GameShell from '../farm/GameShell'
 import { ANIMAL_HOW, BAKE_HOW, HARVEST_HOW } from '../farm/gameTexts'
+import MetalGame from '../metal/MetalGame'
 import LabGame from '../hospital/LabGame'
 import { MED_COLORS } from '../hospital/labRules'
 import SurgeryGame from '../hospital/SurgeryGame'
 import '../hospital/Hospital.css'
 import { Icon } from '../icons'
-import { FARM, makeCompost, makeLab, makeSurgery, rateCompost, rateLab, rateSurgery } from './gameSamples'
+import { FARM, makeCompost, makeLab, makeMetal, makeSurgery, rateCompost, rateLab, rateMetal, rateSurgery } from './gameSamples'
 import './StaffGames.css'
 
 /* =========================================
@@ -54,6 +55,15 @@ const GROUPS = [
       { id: 'weed', name: 'Weed', type: 'bench', steps: ['Planter', 'Arroser', 'Ensacher'], inputs: [] },
       { id: 'coke_pure', name: 'Cocaïne pure', type: 'bench', steps: ['Broyer', 'Extraire', 'Presser'], inputs: [] },
       { id: 'coke_cut', name: 'Cocaïne coupée', type: 'bench', steps: ['Doser', 'Mélanger', 'Presser'], inputs: [] },
+    ],
+  },
+  {
+    title: 'Métallurgie',
+    icon: 'anvil',
+    games: [
+      { id: 'mine', name: 'Récolte de minerai', text: 'Chargement et éclats à cliquer dans la mine.', type: 'metal', kind: 'harvest', target: 'fer', item: ['minerai_fer', 'Minerai de fer'] },
+      { id: 'bath', name: 'Traitement du minerai', text: 'Chargement et scories à retirer du bain.', type: 'metal', kind: 'refine', target: 'fer', item: ['fer_traite', 'Fer traité'] },
+      { id: 'smelt', name: 'Fonte d’une pièce', text: 'Ici un jeu de clés ; en jeu, l’objet est au choix.', type: 'metal', kind: 'smelt', target: 'jeu_cles', item: ['jeu_cles', 'Jeu de clés'], steps: ['Chauffer', 'Couler', 'Frapper'] },
     ],
   },
   {
@@ -125,7 +135,7 @@ export default function StaffGames() {
 }
 
 function TestGame({ game, solo, onClose, onReplay }) {
-  const Game = { lab: TestLab, surgery: TestSurgery, compost: TestCompost, bench: TestBench, farm: TestFarm }[game.type]
+  const Game = { lab: TestLab, surgery: TestSurgery, compost: TestCompost, bench: TestBench, farm: TestFarm, metal: TestMetal }[game.type]
   return <Game game={game} solo={solo} onClose={onClose} onReplay={onReplay} />
 }
 
@@ -147,6 +157,11 @@ function TestSurgery({ game, solo, onClose }) {
 function TestCompost({ solo, onClose }) {
   const [params] = useState(() => makeCompost())
   return <CompostGame params={params} solo={solo} note={NOTE} onFinish={async (inputs) => rateCompost(params, inputs)} onAbandon={onClose} onClose={onClose} />
+}
+
+function TestMetal({ game, solo, onClose }) {
+  const [job] = useState(() => ({ kind: game.kind, target: game.target, quantity: 1, params: makeMetal(game.kind), itemId: game.item[0], itemName: game.item[1] }))
+  return <MetalGame job={job} solo={solo} note={NOTE} onFinish={async (inputs) => rateMetal(game.kind, job.params, inputs)} onAbandon={onClose} onClose={onClose} />
 }
 
 const PLAYS = { bake: BakePlay, eggs: EggsPlay, milk: MilkPlay, shear: ShearPlay }

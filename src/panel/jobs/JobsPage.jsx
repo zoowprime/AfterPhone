@@ -4,6 +4,7 @@ import BankPage from '../bank/BankPage'
 import HealthOffice from '../hospital/HealthOffice'
 import HospitalSpace from '../hospital/HospitalSpace'
 import FarmSpace from '../farm/FarmSpace'
+import MetalSpace from '../metal/MetalSpace'
 import IllegalSection from '../illegal/IllegalSection'
 import { ConfirmDialog, Dialog } from '../common/Dialog'
 import TabGlider from '../common/TabGlider'
@@ -404,9 +405,11 @@ function CompanyView({ companyId, onBack, onToast }) {
   const boss = c.role === 'boss'
   const hospital = c.sector === 'hospital'
   const farm = c.sector === 'farm'
+  const metal = c.sector === 'metallurgy'
   const tabs = [
     ...(hospital ? [{ id: 'hospital', label: 'Hôpital', icon: 'medical' }] : []),
     ...(farm ? [{ id: 'farm', label: 'Ferme', icon: 'leaf' }] : []),
+    ...(metal ? [{ id: 'metal', label: 'Atelier', icon: 'anvil' }] : []),
     { id: 'team', label: 'Équipe', icon: 'user' },
     { id: 'stock', label: 'Stock', icon: 'bag' },
     ...(boss ? [{ id: 'cv', label: `Candidatures${c.applications.length ? ` (${c.applications.length})` : ''}`, icon: 'idcard' }] : []),
@@ -459,6 +462,7 @@ function CompanyView({ companyId, onBack, onToast }) {
 
       {current === 'hospital' && <HospitalSpace companyId={c.id} onToast={onToast} />}
       {current === 'farm' && <FarmSpace companyId={c.id} onToast={onToast} onStockChange={load} />}
+      {current === 'metal' && <MetalSpace companyId={c.id} onToast={onToast} onStockChange={load} />}
 
       {current === 'team' && (
         <section className="pn-staff-card">

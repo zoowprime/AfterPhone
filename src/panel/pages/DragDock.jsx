@@ -7,7 +7,7 @@ function DragDock({ item, dropProps }) {
   const actions = item.document
     ? [{ id: 'show', label: 'Montrer', icon: 'eye' }]
     : [
-        item.usable && { id: 'use', label: 'Utiliser', icon: 'use' },
+        item.usable && { id: 'use', label: item.opens ? 'Ouvrir' : 'Utiliser', icon: 'use' },
         { id: 'give', label: 'Donner', icon: 'give' },
         { id: 'drop', label: 'Jeter', icon: 'trash' },
       ].filter(Boolean)

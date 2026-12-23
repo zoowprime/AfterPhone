@@ -118,6 +118,11 @@
 .pn-farm-ledger summary { cursor: pointer; color: var(--pn-muted); font-size: 13px; }
 .pn-farm-lines { display: grid; gap: 8px; margin: 0 0 10px; padding: 0; list-style: none; }
 .pn-farm-lines li { display: grid; grid-template-columns: 1fr 80px 96px auto; align-items: end; gap: 8px; }
+@media (max-width: 560px) {
+  /* Téléphone : le nom du produit prend toute la première ligne */
+  .pn-farm-lines li { grid-template-columns: 1fr 1fr auto; padding-bottom: 8px; border-bottom: 1px solid var(--pn-line); }
+  .pn-farm-lines select { grid-column: 1 / -1; }
+}
 .pn-farm-lines label { display: flex; flex-direction: column; gap: 2px; }
 .pn-farm-lines small { color: var(--pn-muted); font-size: 11px; }
 .pn-farm-invoice-preview { display: flex; justify-content: center; margin-top: 12px; transform: scale(0.86); transform-origin: top center; }
