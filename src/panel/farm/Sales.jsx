@@ -3,20 +3,25 @@ import { formatMoney } from '../../apps/Buckme/buckmeService'
 import { Dialog } from '../common/Dialog'
 import PlayerPicker from '../common/PlayerPicker'
 import { Icon } from '../icons'
-import { farmInvoiceCancel, farmInvoiceCreate, farmPayout, farmSales, searchPlayers } from '../panelApi'
+import { farmInvoiceCancel, farmInvoiceCreate, farmPayout, farmSales, metalInvoiceCancel, metalInvoiceCreate, metalPayout, metalSales, searchPlayers } from '../panelApi'
 import { formatWhen } from '../staff/staffText'
 import { InvoicePaper } from '../viewer/Invoices'
 
 /* =========================================
-   FERME → VENTES
+   VENTES (ferme et métallurgie : prop « trade »)
    La marchandise passe de main en main (stockage → inventaire → Donner),
    puis le vendeur fait la facture papier : elle s'affiche sur l'écran de
    l'acheteur qui paie en liquide ou par Buckme. L'argent entre dans la
-   caisse de la ferme ; le patron le reprend sur son Buckme.
-   Prix conseillés : réglés par le staff (provisoires).
+   caisse de l'entreprise ; le patron le reprend sur son Buckme.
+   Prix pré-remplis : conseillés par le staff, ou fixés par la direction (métallurgie).
    ========================================= */
 
-function NewInvoice({ companyId, prices, maxTotal, onClose, onDone }) {
+const TRADES = {
+  farm: { load: farmSales, create: farmInvoiceCreate, cancel: farmInvoiceCancel, payout: farmPayout, name: 'Ta ferme', job: 'Exploitation agricole', till: 'la caisse de la ferme', note: 'Ex. livraison du restaurant', hint: 'Les prix sont pré-remplis avec les prix conseillés ; tu peux les changer.' },
+  metal: { load: metalSales, create: metalInvoiceCreate, cancel: metalInvoiceCancel, payout: metalPayout, name: 'Ta métallurgie', job: 'Métallurgie', till: 'la caisse de l’entreprise', note: 'Ex. commande du garage', hint: 'Les prix sont ceux fixés par ta direction ; tu peux les changer pour cette facture.' },
+}
+
+function NewInvoice({ t, companyId, prices, maxTotal, onClose, onDone }) {
   const [step, setStep] = useState('buyer')
   const [buyer, setBuyer] = useState(null)
   const [lines, setLines] = useState([{ itemId: prices[0]?.itemId, quantity: 1, price: prices[0]?.price || 1 }])
@@ -35,7 +40,7 @@ function NewInvoice({ companyId, prices, maxTotal, onClose, onDone }) {
     setBusy(true)
     setError('')
     try {
-      const out = await farmInvoiceCreate(companyId, { buyerId: buyer.id, lines: lines.map((l) => ({ ...l, quantity: Number(l.quantity), price: Number(l.price) })), note })
+      const out = await t.create(companyId, { buyerId: buyer.id, lines: lines.map((l) => ({ ...l, quantity: Number(l.quantity), price: Number(l.price) })), note })
       onDone(out.message)
     } catch (e) {
       setError(e.message)
@@ -45,7 +50,7 @@ function NewInvoice({ companyId, prices, maxTotal, onClose, onDone }) {
 
   // Aperçu de ce que l'acheteur verra
   const preview = buyer && {
-    company: 'Ta ferme', number: 'F-…', createdAt: Date.now(), buyer: buyer.rpName || buyer.displayName, seller: 'Toi', status: 'unpaid', note,
+    company: t.name, trade: t.job, number: 'F-…', createdAt: Date.now(), buyer: buyer.rpName || buyer.displayName, seller: 'Toi', status: 'unpaid', note,
     lines: lines.map((l) => ({ ...l, name: prices.find((p) => p.itemId === l.itemId)?.name || l.itemId, quantity: Number(l.quantity) || 0, price: Number(l.price) || 0 })),
     total: total * 100,
   }
@@ -121,9 +126,9 @@ function NewInvoice({ companyId, prices, maxTotal, onClose, onDone }) {
           )}
           <label className="pn-input-wrap">
             <span className="pn-input-label">Note (facultatif)</span>
-            <input className="pn-input" maxLength={200} value={note} placeholder="Ex. livraison du restaurant" onChange={(e) => setNote(e.target.value)} />
+            <input className="pn-input" maxLength={200} value={note} placeholder={t.note} onChange={(e) => setNote(e.target.value)} />
           </label>
-          <p className="pn-muted">Les prix sont pré-remplis avec les prix conseillés ; tu peux les changer.</p>
+          <p className="pn-muted">{t.hint}</p>
           {preview && (
             <div className="pn-farm-invoice-preview">
               <InvoicePaper invoice={preview} />
@@ -137,14 +142,14 @@ function NewInvoice({ companyId, prices, maxTotal, onClose, onDone }) {
   )
 }
 
-function PayoutDialog({ companyId, balance, onClose, onDone }) {
+function PayoutDialog({ t, companyId, balance, onClose, onDone }) {
   const [amount, setAmount] = useState(Math.floor(balance / 100))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const send = async () => {
     setBusy(true)
     try {
-      onDone((await farmPayout(companyId, Number(amount))).message)
+      onDone((await t.payout(companyId, Number(amount))).message)
     } catch (e) {
       setError(e.message)
       setBusy(false)
@@ -172,19 +177,20 @@ function PayoutDialog({ companyId, balance, onClose, onDone }) {
   )
 }
 
-export default function Sales({ companyId, isBoss, onToast }) {
+export default function Sales({ companyId, isBoss, onToast, trade = 'farm' }) {
+  const t = TRADES[trade]
   const [data, setData] = useState(null)
   const [dialog, setDialog] = useState(null)
   const [error, setError] = useState('')
 
   const load = useCallback(() => {
-    farmSales(companyId)
+    t.load(companyId)
       .then((d) => {
         setData(d)
         setError('')
       })
       .catch((e) => setError(e.message))
-  }, [companyId])
+  }, [companyId, t])
   useEffect(load, [load])
 
   const done = (message) => {
@@ -194,7 +200,7 @@ export default function Sales({ companyId, isBoss, onToast }) {
   }
   const cancel = async (id) => {
     try {
-      done((await farmInvoiceCancel(companyId, id)).message)
+      done((await t.cancel(companyId, id)).message)
     } catch (e) {
       onToast?.(e.message)
     }
@@ -212,7 +218,7 @@ export default function Sales({ companyId, isBoss, onToast }) {
         <span className="pn-badge is-good">Caisse : {formatMoney(data.balance)}</span>
       </header>
       <p className="pn-muted">
-        Sors la marchandise du stockage, donne-la à l’acheteur depuis ton inventaire, puis remets-lui sa facture : elle s’affiche sur son écran et il paie en liquide ou par Buckme. L’argent arrive dans la caisse de la ferme.
+        Sors la marchandise du stockage, donne-la à l’acheteur depuis ton inventaire, puis remets-lui sa facture : elle s’affiche sur son écran et il paie en liquide ou par Buckme. L’argent arrive dans {t.till}.
       </p>
       <div className="pn-farm-sales-actions">
         <button type="button" className="pn-button" onClick={() => setDialog('new')}>
@@ -259,8 +265,8 @@ export default function Sales({ companyId, isBoss, onToast }) {
         </details>
       )}
 
-      {dialog === 'new' && <NewInvoice companyId={companyId} prices={data.prices} maxTotal={data.maxTotal} onClose={() => setDialog(null)} onDone={done} />}
-      {dialog === 'payout' && <PayoutDialog companyId={companyId} balance={data.balance} onClose={() => setDialog(null)} onDone={done} />}
+      {dialog === 'new' && <NewInvoice t={t} companyId={companyId} prices={data.prices} maxTotal={data.maxTotal} onClose={() => setDialog(null)} onDone={done} />}
+      {dialog === 'payout' && <PayoutDialog t={t} companyId={companyId} balance={data.balance} onClose={() => setDialog(null)} onDone={done} />}
     </section>
   )
 }

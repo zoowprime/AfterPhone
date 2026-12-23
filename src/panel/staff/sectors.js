@@ -7,6 +7,7 @@ import { staffSectors } from '../panelApi'
 export const SECTOR_ICONS = {
   hospital: 'medical',
   farm: 'leaf',
+  metallurgy: 'anvil',
   government: 'gavel',
   police: 'shield',
   bank: 'bank',

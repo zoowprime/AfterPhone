@@ -358,6 +358,13 @@ const PATHS = {
       <path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4" />
     </>
   ),
+  // Secteur Métallurgie : enclume
+  anvil: (
+    <>
+      <path d="M8 6h12.5v2.6c-3.4.2-5.4 1.5-5.9 3.9h-4C10 9.9 7 9 3 8.2V6z" />
+      <path d="M10.6 12.5 9.3 15.5h6.9l-1.300-3M7 18.5a3 3 0 0 1 3-3h5.5a3 3 0 0 1 3 3z" />
+    </>
+  ),
   // Secteur Garage : clé plate
   wrench: (
     <>

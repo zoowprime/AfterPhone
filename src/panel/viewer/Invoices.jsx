@@ -6,8 +6,8 @@ import FloatingViewer from './FloatingViewer'
 import './Invoices.css'
 
 /* =========================================
-   FACTURES PAPIER REÇUES (ventes des fermes)
-   Un fermier fait une facture : elle s'affiche ici en grand, comme un papier
+   FACTURES PAPIER REÇUES (ventes des fermes et des métallurgies)
+   Un vendeur fait une facture : elle s'affiche ici en grand, comme un papier
    qu'on montre. « Payer » : liquide ou Buckme (choix du compte s'il y en a
    plusieurs). Fermer sans payer : la facture reste à payer, on la retrouve
    depuis l'objet « Facture » de l'inventaire (« Lire mes factures »).
@@ -28,7 +28,7 @@ export function InvoicePaper({ invoice }) {
       <header>
         <div>
           <strong>{invoice.company}</strong>
-          <small>Exploitation agricole</small>
+          {invoice.trade && <small>{invoice.trade}</small>}
         </div>
         <div className="pn-invoice-ref">
           <span>FACTURE</span>
@@ -194,7 +194,7 @@ function Invoices() {
 
   if (list && data) {
     return (
-      <FloatingViewer visual={<span className="pn-invoice-icon">🧾</span>} title="Mes factures" subtitle="Ventes des fermes" onClose={() => setList(false)}>
+      <FloatingViewer visual={<span className="pn-invoice-icon">🧾</span>} title="Mes factures" subtitle="Achats dans les entreprises" onClose={() => setList(false)}>
         {data.invoices.length === 0 && <p className="pn-viewer-desc">Aucune facture.</p>}
         <ul className="pn-invoice-list">
           {data.invoices.map((i) => (

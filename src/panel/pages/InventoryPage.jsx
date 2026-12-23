@@ -289,7 +289,7 @@ function ItemViewer({ item, onClose, onAction, acting, canBag }) {
           {item.usable && (
             <button type="button" className="pn-action" onClick={() => onAction('use', item)} disabled={acting}>
               <Icon name="use" size={20} />
-              Utiliser
+              {item.opens ? 'Ouvrir' : 'Utiliser'}
             </button>
           )}
           <button type="button" className="pn-action" onClick={() => onAction('give', item)} disabled={acting}>

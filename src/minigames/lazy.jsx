@@ -34,3 +34,9 @@ export const ShearPlay = pick(animals, 'ShearPlay')
 export const CutPlay = pick(animals, 'CutPlay')
 
 export const Workbench = pick(() => import('../panel/illegal/Workbench'), 'default')
+
+const metal = () => import('../panel/metal/MetalPhases')
+export const MetalLoad = pick(metal, 'LoadPhase')
+export const MetalHeat = pick(metal, 'HeatPhase')
+export const MetalPour = pick(metal, 'PourPhase')
+export const MetalStrike = pick(metal, 'StrikePhase')
