@@ -199,6 +199,7 @@ export async function startCall(number) {
       if (r.callId) apiFetch(`/calls/${r.callId}/end`, { method: 'POST' }).catch(() => {})
       return cleanup()
     }
+    set({ picture: r.avatar })
     if (r.status === 'unavailable') return showEnded('Injoignable')
     if (r.status === 'busy') return showEnded('Occupé')
     set({ id: r.callId, status: 'calling' })
@@ -252,21 +253,21 @@ export function toggleHold() {
 
 /* ---------- Évènements du serveur ---------- */
 
-function incoming(callId, from) {
+function incoming(callId, from, picture) {
   if (call && call.status !== 'ended') {
     // Déjà en ligne : l'autre entend « occupé »
     apiFetch(`/calls/${callId}/end`, { method: 'POST' }).catch(() => {})
     return
   }
-  call = { key: Date.now(), id: callId, number: from, direction: 'in', status: 'ringing', muted: false, onHold: false }
+  call = { key: Date.now(), id: callId, number: from, picture, direction: 'in', status: 'ringing', muted: false, onHold: false }
   changed()
   startRinging()
 }
 
 onLive('call', async (data) => {
-  if (data.kind === 'incoming') return incoming(data.callId, data.from)
+  if (data.kind === 'incoming') return incoming(data.callId, data.from, data.avatar)
   if (data.kind === 'missed') {
-    notify({ app: 'phone', title: 'Appel manqué', body: nameOf(data.from) })
+    notify({ app: 'phone', title: 'Appel manqué', body: nameOf(data.from), avatar: data.avatar, from: data.from })
     return
   }
   if (!call || data.callId !== call.id) return
@@ -282,7 +283,7 @@ onLive('call', async (data) => {
     } else if (data.kind === 'ended') {
       const text = { declined: 'Appel refusé', missed: 'Pas de réponse', busy: 'Occupé' }[data.reason]
       if (call.direction === 'in' && call.status === 'ringing') {
-        notify({ app: 'phone', title: 'Appel manqué', body: nameOf(call.number) })
+        notify({ app: 'phone', title: 'Appel manqué', body: nameOf(call.number), avatar: call.picture, from: call.number })
       }
       showEnded(text || 'Appel terminé')
     }
@@ -296,7 +297,7 @@ onLive('reset', async () => {
   try {
     const r = await apiFetch('/calls/config')
     iceServers = r.iceServers
-    if (r.ringing && !call) incoming(r.ringing.callId, r.ringing.from)
+    if (r.ringing && !call) incoming(r.ringing.callId, r.ringing.from, r.ringing.avatar)
   } catch {
     // serveur injoignable : rien à faire
   }

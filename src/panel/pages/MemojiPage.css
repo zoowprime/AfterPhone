@@ -1,0 +1,19 @@
+/* PAGE « MON MEMOJI » DU PANEL */
+
+.pn-memoji-head { margin-bottom: 18px; }
+.pn-memoji-head p { margin: 6px 0 0; font-size: 14.5px; color: var(--pn-muted); }
+
+/* Hauteur fixe : l'aperçu reste visible, seuls les réglages défilent */
+.pn-memoji-box {
+  height: max(560px, calc(100dvh - 240px));
+  padding: 24px;
+  border: 1px solid var(--pn-line);
+  border-radius: 24px;
+  background: var(--pn-surface);
+}
+
+@media (max-width: 820px) {
+  .pn-memoji-head { margin-bottom: 12px; }
+  .pn-memoji-head p { font-size: 13.5px; }
+  .pn-memoji-box { height: max(460px, calc(100dvh - 72px - var(--pn-nav-h) - 110px)); padding: 14px 16px 0; border-radius: 20px; }
+}

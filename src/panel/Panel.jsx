@@ -9,6 +9,7 @@ import PanelErrorBoundary from './PanelErrorBoundary'
 import PanelLogin from './PanelLogin'
 import { PAGES } from './panelPages'
 import HomePage from './pages/HomePage'
+import MemojiPage from './pages/MemojiPage'
 import InventoryPage from './pages/InventoryPage'
 import SoonPage from './pages/SoonPage'
 import StaffPage from './staff/StaffPage'
@@ -205,8 +206,8 @@ function Panel() {
   // Onglet Banque : Resp. staff, Admin, ou banquier ajouté par le staff
   const pages = PAGES.filter((p) => (p.id !== 'staff' || me.staff))
   const current = pages.find((p) => p.id === page)
-  // « Mes papiers » s'ouvre depuis l'accueil : l'onglet Accueil reste allumé
-  const navPage = page === 'character' ? 'home' : page
+  // « Mes papiers » et le Memoji s'ouvrent depuis l'accueil : l'onglet Accueil reste allumé
+  const navPage = ['character', 'memoji'].includes(page) ? 'home' : page
   const rpLock = !inGame && RP_PAGES[page]
 
   return (
@@ -303,6 +304,9 @@ function Panel() {
             <InventoryPage session={session} onNeeds={(needs) => setSession({ ...session, needs })} />
           )}
           {page === 'character' && <CharacterPage me={me} onCreated={setMe} onOpen={goTo} />}
+          {page === 'memoji' && (
+            <MemojiPage onBack={() => goTo('home')} onChange={(url) => setMe((current) => ({ ...current, memoji: url }))} />
+          )}
           {page === 'staff' && me.staff && <StaffPage staff={me.staff} />}
           {page === 'jobs' && !rpLock && <JobsPage key={me.company?.id || 'none'} bankAccess={me.bank} />}
           {page === 'actions' && !rpLock && <ActionsPage onCashChange={refresh} />}

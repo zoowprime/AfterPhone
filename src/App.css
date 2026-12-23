@@ -786,7 +786,11 @@ button { font: inherit; }
   transition: transform .3s cubic-bezier(.2, .9, .25, 1);
 }
 .lock-notif.is-dragging { transition: none; }
-.lock-notif-icon { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; flex: 0 0 auto; pointer-events: none; }
+/* Image d'une notification : icône de l'app, ou photo / Memoji de la personne */
+.notif-app-icon { width: 36px; height: 36px; border-radius: 9px; object-fit: cover; flex: 0 0 auto; pointer-events: none; }
+.notif-person { position: relative; width: 40px; height: 40px; flex: 0 0 auto; pointer-events: none; }
+.notif-person-photo { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.notif-person-app { position: absolute; right: -4px; bottom: -3px; width: 18px; height: 18px; border-radius: 5px; box-shadow: 0 0 0 1.5px var(--sys-card); }
 .lock-notif-text { flex: 1; min-width: 0; }
 .lock-notif-head { display: flex; justify-content: space-between; gap: 8px; font-size: 14px; }
 .lock-notif-head strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -1114,7 +1118,6 @@ button { font: inherit; }
   animation: banner-in .45s cubic-bezier(.2, .9, .25, 1.15) both;
 }
 @keyframes banner-in { from { transform: translateY(-120%); opacity: 0; } to { transform: none; opacity: 1; } }
-.notif-banner img { width: 36px; height: 36px; border-radius: 9px; flex: 0 0 auto; }
 .notif-banner-text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; }
 .notif-banner-text span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .notif-banner small { align-self: flex-start; color: var(--sys-sub); font-size: 12px; }

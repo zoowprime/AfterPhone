@@ -20,6 +20,7 @@ import reglagesIcon from './apps/reglages.png'
 import snapmaticIcon from './apps/snapmatic.png'
 import StatusBar from './system/StatusBar'
 import LockScreen from './system/LockScreen'
+import NotificationIcon from './system/NotificationIcon'
 import ControlCenter from './system/ControlCenter'
 import FaceId from './system/FaceId'
 import Onboarding from './system/Onboarding'
@@ -615,7 +616,7 @@ function App() {
                   }
                 }}
               >
-                <img src={appInfo(banner.app)?.icon} alt="" />
+                <NotificationIcon item={banner} app={appInfo(banner.app)} />
                 <span className="notif-banner-text">
                   <strong>{banner.title}</strong>
                   <span>{banner.body}</span>

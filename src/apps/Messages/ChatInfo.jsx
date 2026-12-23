@@ -1,6 +1,7 @@
 /* Infos d'une discussion : contact ou groupe (nom, participants), suppression */
 
 import { useState } from 'react'
+import { getMyCard } from '../Phone/phoneService'
 import { ChevronLeftIcon, PlusIcon } from '../Phone/PhoneIcons'
 import { TrashIcon } from './MessagesIcons'
 import { MsAvatar, contactFor, convTitle, nameFor } from './MessagesParts'
@@ -93,7 +94,7 @@ export default function ChatInfo({
               </button>
             </li>
             <li className="ms-pick-row is-static">
-              <MsAvatar size={38} />
+              <MsAvatar contact={getMyCard()} size={38} />
               <span className="ms-pick-text">
                 <span>Vous</span>
                 <small>{me}</small>
@@ -101,7 +102,7 @@ export default function ChatInfo({
             </li>
             {conv.members.map((n) => (
               <li key={n} className="ms-pick-row is-static">
-                <MsAvatar contact={contactFor(n, contacts)} size={38} />
+                <MsAvatar contact={contactFor(n, contacts)} picture={conv.pictures?.[n]} size={38} />
                 <span className="ms-pick-text">
                   <span>{nameFor(n, contacts)}</span>
                   {contactFor(n, contacts) && <small>{n}</small>}

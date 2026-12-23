@@ -13,12 +13,14 @@ import {
    AVATAR : photo ou initiales sur fond gris
    ========================================= */
 
-export function Avatar({ contact, size = 40 }) {
+// picture : photo de profil ou Memoji envoyé par le serveur (passe avant celle du contact)
+export function Avatar({ contact, picture, size = 40 }) {
+  const photo = picture || contact?.photo
   const initials = `${contact?.firstName?.[0] || ''}${contact?.lastName?.[0] || ''}`.toUpperCase()
   return (
     <span className="ph-avatar" style={{ width: size, height: size, fontSize: size * 0.4 }}>
-      {contact?.photo ? (
-        <img src={contact.photo} alt="" />
+      {photo ? (
+        <img src={photo} alt="" />
       ) : initials ? (
         initials
       ) : (

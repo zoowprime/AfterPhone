@@ -23,7 +23,9 @@ export const senderColor = (number) => {
   return SENDER_COLORS[hash % SENDER_COLORS.length]
 }
 
-export function MsAvatar({ conv, contact, size = 50 }) {
+// picture : photo de profil ou Memoji envoyé par le serveur (passe avant celle du contact)
+export function MsAvatar({ conv, contact, picture = conv?.pictures?.[conv.number], size = 50 }) {
+  const photo = picture || contact?.photo
   const style = { width: size, height: size, fontSize: size * 0.4 }
   if (conv?.type === 'group') {
     return (
@@ -35,8 +37,8 @@ export function MsAvatar({ conv, contact, size = 50 }) {
   const initials = `${contact?.firstName?.[0] || ''}${contact?.lastName?.[0] || ''}`.toUpperCase()
   return (
     <span className="ms-avatar" style={style}>
-      {contact?.photo ? (
-        <img src={contact.photo} alt="" />
+      {photo ? (
+        <img src={photo} alt="" />
       ) : initials ? (
         initials
       ) : (

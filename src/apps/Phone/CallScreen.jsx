@@ -24,6 +24,7 @@ const formatDuration = (seconds) =>
 
 function CallScreen({ call, onClosed, onNotify }) {
   const contact = findContactByNumber(call.number)
+  const photo = call.picture || contact?.photo
   const [now, setNow] = useState(Date.now())
   const [speaker, setSpeaker] = useState(false)
   const [showKeypad, setShowKeypad] = useState(false)
@@ -61,12 +62,12 @@ function CallScreen({ call, onClosed, onNotify }) {
         if (e.target === e.currentTarget && closing) onClosed()
       }}
     >
-      {contact?.photo && (
-        <div className="ph-call-backdrop" style={{ backgroundImage: `url(${contact.photo})` }} />
+      {photo && (
+        <div className="ph-call-backdrop" style={{ backgroundImage: `url(${photo})` }} />
       )}
 
       <div className="ph-call-top">
-        {contact?.photo && !showKeypad && <Avatar contact={contact} size={72} />}
+        {photo && !showKeypad && <Avatar contact={contact} picture={call.picture} size={72} />}
         <h1 className="ph-call-name">{contact ? contactName(contact) : call.number}</h1>
         <span className="ph-call-status">{showKeypad && tones ? tones : statusText}</span>
       </div>

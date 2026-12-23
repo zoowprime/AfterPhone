@@ -1,11 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useEffect, useRef, useState } from 'react'
 import './Settings.css'
-import { contactName, getMyCard, saveMyCard } from '../Phone/phoneService'
+import { contactName, deleteMemoji, getMyCard, loadMemoji, saveMemoji, subscribe } from '../Phone/phoneService'
 import * as settings from './settingsService'
 import { CUSTOM_ID, WALLPAPERS, customWallpaper, wallpaperById } from './wallpapers'
 import WallpaperCropper from './WallpaperCropper'
 import { RINGTONES, playRingtone } from './ringtones'
-import { DEFAULT_AVATAR, OPTIONS, avatarDataUrl, avatarToPng, randomAvatar } from './avatar'
 
 /* ---------- Petites icônes ---------- */
 
@@ -180,98 +179,34 @@ function WallpaperPage({ choice, onChoose, onChoiceChange, onToast }) {
   )
 }
 
-/* ---------- Page : Avatar ---------- */
+/* ---------- Page : Mon Memoji ---------- */
 
-const AVATAR_TABS = [
-  { key: 'face', label: 'Visage' },
-  { key: 'skin', label: 'Peau', colors: true },
-  { key: 'hair', label: 'Cheveux' },
-  { key: 'hairColor', label: 'Couleur', colors: true },
-  { key: 'eyes', label: 'Yeux' },
-  { key: 'mouth', label: 'Bouche' },
-  { key: 'accessory', label: 'Accessoires' },
-  { key: 'background', label: 'Fond', colors: true },
-]
+// L'éditeur 3D n'est chargé que quand on ouvre la page
+const MemojiEditor = lazy(() => import('../../memoji/MemojiEditor'))
 
-function AvatarPage({ onSaved }) {
-  const [config, setConfig] = useState(() => settings.getAvatarConfig() || DEFAULT_AVATAR)
-  const [tab, setTab] = useState('face')
-  const [saving, setSaving] = useState(false)
-  const current = AVATAR_TABS.find((t) => t.key === tab)
-  const set = (key, value) => setConfig((c) => ({ ...c, [key]: value }))
-
-  const useAsPhoto = async () => {
-    setSaving(true)
-    try {
-      const photo = await avatarToPng(config)
-      settings.saveAvatarConfig(config)
-      saveMyCard({ photo })
-      onSaved()
-    } finally {
-      setSaving(false)
-    }
+function MemojiPage() {
+  const [memoji, setMemoji] = useState(null) // { config, url, kind }
+  const [error, setError] = useState(null)
+  const load = () => {
+    setError(null)
+    loadMemoji().then(setMemoji).catch((e) => setError(e.message))
   }
+  useEffect(load, [])
 
+  if (error) {
+    return (
+      <div className="st-page-inner">
+        <p className="st-footnote st-center">{error}</p>
+        <button type="button" className="st-primary" onClick={load}>Réessayer</button>
+      </div>
+    )
+  }
+  const waiting = <p className="st-footnote st-center">Chargement…</p>
+  if (!memoji) return waiting
   return (
-    <div className="st-page-inner st-avatar-page">
-      <div className="st-avatar-stage">
-        <img className="st-avatar-big" src={avatarDataUrl(config)} alt="Aperçu de l’avatar" />
-        <button type="button" className="st-dice" onClick={() => setConfig(randomAvatar())}>
-          🎲 Au hasard
-        </button>
-      </div>
-
-      <div className="st-avatar-tabs" role="tablist">
-        {AVATAR_TABS.map((t) => (
-          <button
-            type="button"
-            role="tab"
-            key={t.key}
-            aria-selected={tab === t.key}
-            className={tab === t.key ? 'is-active' : ''}
-            onClick={() => setTab(t.key)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-
-      {current.colors ? (
-        <div className="st-swatches">
-          {OPTIONS[tab].map((color) => (
-            <button
-              type="button"
-              key={color}
-              className={`st-swatch ${config[tab] === color ? 'is-selected' : ''}`}
-              style={{ background: color }}
-              onClick={() => set(tab, color)}
-              aria-label={color}
-            />
-          ))}
-        </div>
-      ) : (
-        <div className="st-choices">
-          {OPTIONS[tab].map((option) => (
-            <button
-              type="button"
-              key={option.id}
-              className={`st-choice ${config[tab] === option.id ? 'is-selected' : ''}`}
-              onClick={() => set(tab, option.id)}
-            >
-              <img src={avatarDataUrl({ ...config, [tab]: option.id })} alt="" />
-              <span>{option.label}</span>
-            </button>
-          ))}
-        </div>
-      )}
-
-      <button type="button" className="st-primary" onClick={useAsPhoto} disabled={saving}>
-        {saving ? 'Enregistrement…' : 'Utiliser comme photo de Ma fiche'}
-      </button>
-      <p className="st-footnote">
-        L’avatar devient ta photo dans Téléphone (Ma fiche) et sera envoyé avec ta fiche par AirDrop.
-      </p>
-    </div>
+    <Suspense fallback={waiting}>
+      <MemojiEditor theme="light" initial={memoji.config} saveLabel="Utiliser" onSave={saveMemoji} onDelete={deleteMemoji} />
+    </Suspense>
   )
 }
 
@@ -310,12 +245,14 @@ function SoundsPage({ ringtone, onChoose }) {
 
 const PAGES = {
   wallpaper: 'Fond d’écran',
-  avatar: 'Avatar',
+  avatar: 'Mon Memoji',
   sounds: 'Sons et sonneries',
 }
 
 function Settings() {
   const [myCard, setMyCard] = useState(getMyCard)
+  // Photo changée ici, dans Téléphone ou depuis le panel
+  useEffect(() => subscribe(() => setMyCard(getMyCard())), [])
   const [choice, setChoice] = useState(settings.getWallpaperChoice)
   const [ringtone, setRingtoneState] = useState(settings.getRingtone)
   const [page, setPage] = useState(null)
@@ -348,7 +285,7 @@ function Settings() {
             </span>
             <span className="st-profile-text">
               <span className="st-profile-name">{name}</span>
-              <span className="st-profile-sub">{myCard.phone} · Créer mon avatar</span>
+              <span className="st-profile-sub">{myCard.phone} · Créer mon Memoji</span>
             </span>
             <Chevron />
           </button>
@@ -356,7 +293,7 @@ function Settings() {
 
         <div className="st-group">
           <Row icon={ICONS.wallpaper} color="#32ade6" label="Fond d’écran" onClick={() => openPage('wallpaper')} />
-          <Row icon={ICONS.avatar} color="#af52de" label="Avatar" onClick={() => openPage('avatar')} />
+          <Row icon={ICONS.avatar} color="#af52de" label="Mon Memoji" onClick={() => openPage('avatar')} />
           <Row icon={ICONS.sounds} color="#ff375f" label="Sons et sonneries" value={ringName} onClick={() => openPage('sounds')} />
         </div>
 
@@ -374,7 +311,7 @@ function Settings() {
             <BackButton onClick={() => setLeaving(true)} />
             <span className="st-nav-title">{PAGES[page]}</span>
           </div>
-          <div className="st-page-scroll">
+          <div className={`st-page-scroll ${page === 'avatar' ? 'is-memoji' : ''}`}>
             {page === 'wallpaper' && (
               <WallpaperPage
                 choice={choice}
@@ -386,14 +323,7 @@ function Settings() {
                 onToast={setToast}
               />
             )}
-            {page === 'avatar' && (
-              <AvatarPage
-                onSaved={() => {
-                  setMyCard(getMyCard())
-                  setToast('Photo de Ma fiche mise à jour')
-                }}
-              />
-            )}
+            {page === 'avatar' && <MemojiPage />}
             {page === 'sounds' && (
               <SoundsPage
                 ringtone={ringtone}

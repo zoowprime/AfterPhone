@@ -378,80 +378,9 @@
 @keyframes st-fade { from { opacity: 0; } to { opacity: 1; } }
 @keyframes st-sheet-up { from { transform: translateY(110%); } to { transform: translateY(0); } }
 
-/* ---------- Avatar ---------- */
+/* ---------- Mon Memoji (l'éditeur gère son propre défilement) ---------- */
 
-.st-avatar-stage {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  margin: 4px 0 18px;
-}
-.st-avatar-big {
-  width: 150px;
-  height: 150px;
-  border-radius: 50%;
-  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.15);
-}
-.st-dice {
-  padding: 6px 14px;
-  border-radius: 20px;
-  font-size: 14px;
-}
-.st-app .st-dice { background: #fff; color: var(--st-blue); }
-
-.st-avatar-tabs {
-  display: flex;
-  gap: 6px;
-  margin: 0 -16px 14px;
-  padding: 0 16px;
-  overflow-x: auto;
-  scrollbar-width: none;
-}
-.st-avatar-tabs::-webkit-scrollbar { display: none; }
-.st-avatar-tabs button {
-  flex: 0 0 auto;
-  padding: 7px 13px;
-  border-radius: 18px;
-  font-size: 14px;
-}
-.st-app .st-avatar-tabs button { background: #e3e3e8; color: #3c3c43; }
-.st-app .st-avatar-tabs button.is-active { background: #000; color: #fff; }
-
-.st-choices {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 10px;
-  margin-bottom: 20px;
-}
-.st-choice { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 0; }
-.st-choice img {
-  width: 100%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06);
-}
-.st-choice.is-selected img { box-shadow: 0 0 0 3px var(--st-blue); }
-.st-choice span { font-size: 11px; color: #3c3c43; }
-
-.st-swatches {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 12px;
-  margin-bottom: 22px;
-  padding: 14px;
-  border-radius: 12px;
-  background: #fff;
-}
-.st-swatch {
-  width: 38px; height: 38px;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.1);
-}
-.st-app .st-swatch { border: 3px solid #fff; }
-.st-swatch.is-selected { box-shadow: 0 0 0 3px var(--st-blue); }
+.st-page-scroll.is-memoji { overflow: hidden; padding-bottom: 0; }
 
 .st-primary {
   width: 100%;
