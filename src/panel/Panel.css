@@ -7,10 +7,10 @@
 .pn-root {
   --pn-bg: #09040D;
   --pn-bg-2: #16041C;
-  /* Cartes assez opaques : le texte reste lisible devant les images du fond */
-  --pn-surface: rgba(20, 7, 28, 0.84);
-  --pn-surface-2: rgba(44, 14, 58, 0.7);
-  --pn-line: rgba(214, 92, 255, 0.22);
+  /* Verre teinté violet : le texte reste lisible devant les images du fond */
+  --pn-surface: rgba(30, 14, 46, 0.62);
+  --pn-surface-2: rgba(58, 30, 86, 0.6);
+  --pn-line: rgba(190, 160, 255, 0.17);
   --pn-violet: #D65CFF;
   --pn-cyan: #02DBE7;
   --pn-pink: #E040C8;

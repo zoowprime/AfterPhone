@@ -187,6 +187,24 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
   const rpCompany = player.company
   const hasDoc = (id) => inv.items.some((i) => i.itemId === id)
 
+  const unban = () =>
+    confirm({
+      title: 'Débannir du serveur Discord',
+      icon: 'check',
+      confirmLabel: 'Débannir',
+      motif: 'required',
+      text: `${name} pourra revenir sur le serveur (avec une nouvelle invitation).`,
+      action: 'unban',
+    })
+
+  // L'essentiel en un coup d'œil, un clic ouvre la bonne catégorie
+  const glance = [
+    player.session && { tab: 'identity', label: 'En jeu', value: player.session.active ? 'Oui' : 'Non', on: player.session.active },
+    { tab: 'inventory', label: 'Liquide', value: formatMoney(inv.cash * 100) },
+    can.bank && phone && { tab: 'bank', label: 'En banque', value: formatMoney(phone.currentBalance + phone.savingsBalance) },
+    { tab: 'company', label: 'Entreprise', value: rpCompany?.name || 'Aucune' },
+  ].filter(Boolean)
+
   // Ce que le reset du personnage fera à son entreprise RP
   const companyWarning = !rpCompany
     ? ''
@@ -222,7 +240,28 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
             <span className="pn-badge is-dim">ID {player.id}</span>
           </div>
         </div>
+        <div className="pn-staff-quick">
+          {can.inventory && (
+            <button type="button" className="pn-button" onClick={() => setDialog({ kind: 'give' })}>
+              <Icon name="plus" size={18} /> Donner un objet
+            </button>
+          )}
+          {can.ban && (
+            <button type="button" className={`pn-mini ${player.ban ? '' : 'is-danger'}`} onClick={() => (player.ban ? unban() : setDialog({ kind: 'ban' }))}>
+              <Icon name="gavel" size={16} /> {player.ban ? 'Débannir' : 'Bannir'}
+            </button>
+          )}
+        </div>
       </header>
+
+      <div className="pn-staff-glance">
+        {glance.map((g) => (
+          <button key={g.label} type="button" className={g.on ? 'is-on' : ''} onClick={() => setTab(g.tab)}>
+            <small>{g.label}</small>
+            <strong>{g.value}</strong>
+          </button>
+        ))}
+      </div>
 
       {player.ban && (
         <div className="pn-staff-ban">
@@ -574,16 +613,7 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
               <button
                 type="button"
                 className="pn-mini"
-                onClick={() =>
-                  confirm({
-                    title: 'Débannir du serveur Discord',
-                    icon: 'check',
-                    confirmLabel: 'Débannir',
-                    motif: 'required',
-                    text: `${name} pourra revenir sur le serveur (avec une nouvelle invitation).`,
-                    action: 'unban',
-                  })
-                }
+                onClick={unban}
               >
                 Débannir
               </button>

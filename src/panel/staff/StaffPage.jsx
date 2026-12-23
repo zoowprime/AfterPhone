@@ -62,7 +62,6 @@ function StaffPage({ staff }) {
         </h1>
         <span className="pn-badge is-staff">{staff.label}</span>
       </header>
-      <p className="pn-page-sub">Les outils de l’équipe : fiches des joueurs, historique des actions, illégal, fermes, test des animations et bannis.</p>
 
       <nav className="pn-staff-tabs" aria-label="Sections staff">
         <TabGlider animateBelow />
@@ -88,7 +87,7 @@ function StaffPage({ staff }) {
               load={staffSearch}
               selectedId={selected}
               onPick={(p) => setSelected(p.id)}
-              placeholder="Chercher un joueur…"
+              placeholder="Nom RP, pseudo, numéro ou ID"
               empty="Aucun personnage créé pour le moment."
             />
           </aside>
@@ -107,11 +106,7 @@ function StaffPage({ staff }) {
                 />
               </>
             ) : (
-              <div className="pn-staff-placeholder">
-                <Icon name="user" size={30} />
-                <strong>Choisis un joueur</strong>
-                <p>Cherche-le à gauche par nom RP, pseudo Discord, numéro ou ID pour ouvrir sa fiche : personnage, téléphone, argent, inventaire et historique.</p>
-              </div>
+              <RecentActions onOpen={open} onAll={() => setTab('history')} />
             )}
           </div>
         </div>
@@ -133,6 +128,32 @@ function StaffPage({ staff }) {
           </button>
         </div>
       )}
+    </section>
+  )
+}
+
+// Aucun joueur choisi : les dernières actions de l'équipe, un clic ouvre la fiche
+const RECENT = 6
+function RecentActions({ onOpen, onAll }) {
+  const [actions, setActions] = useState(null)
+  useEffect(() => {
+    staffHistory()
+      .then((data) => setActions(data.actions))
+      .catch(() => setActions([]))
+  }, [])
+  return (
+    <section className="pn-staff-card pn-staff-recent">
+      <header>
+        <h3>
+          <Icon name="history" size={20} /> Dernières actions
+        </h3>
+        {actions?.length > RECENT && (
+          <button type="button" className="pn-mini" onClick={onAll}>
+            Tout voir
+          </button>
+        )}
+      </header>
+      {actions ? <StaffHistory actions={actions.slice(0, RECENT)} onOpen={onOpen} /> : <p className="pn-loading">Chargement…</p>}
     </section>
   )
 }

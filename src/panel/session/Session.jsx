@@ -105,23 +105,22 @@ export function SessionCard({ session, hasCharacter, onStart, onStop, busy }) {
     return () => clearInterval(timer)
   }, [session?.active])
   if (!session) return null
-  const { rules } = session
 
   return (
     <section className={`pn-session ${session.active ? 'is-active' : ''}`} aria-label="Pointage en jeu">
       <div className="pn-session-head">
         <span className="pn-session-dot" aria-hidden="true" />
         <div className="pn-session-text">
-          <strong>{session.active ? 'Tu es en jeu' : 'Tu n’es pas en jeu'}</strong>
+          <strong>{session.active ? 'En jeu' : 'Pas en jeu'}</strong>
           <span>
             {session.active
-              ? `Depuis ${since(session.since, now)} · prochaine vérification vers ${clock(session.promptAt)}`
-              : `Pointe en arrivant sur GTA. Toutes les ${rules.promptMinutes} min, on te demande si tu es toujours là.`}
+              ? `Depuis ${since(session.since, now)}`
+              : 'Pointe en arrivant sur GTA'}
+            {session.active && <em> · vérification vers {clock(session.promptAt)}</em>}
           </span>
         </div>
         {session.active ? (
           <button type="button" className="pn-ghost-button" onClick={onStop} disabled={busy}>
-            <Icon name="logout" size={18} />
             Je quitte
           </button>
         ) : (

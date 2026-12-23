@@ -451,16 +451,31 @@
 .pn-illegal-kit select { height: 32px; border-radius: 10px; padding: 0 10px; background: rgba(255,255,255,0.08); color: inherit; border: 1px solid rgba(255,255,255,0.14); }
 .pn-illegal-kit select option { color: #111; }
 
-/* Aucun joueur choisi : invitation à chercher */
-.pn-staff-placeholder {
-  display: grid;
-  justify-items: center;
-  gap: 8px;
-  padding: 36px 24px;
-  text-align: center;
-  border: 1px dashed rgba(214, 92, 255, 0.3);
-  border-radius: 18px;
-  background: var(--pn-surface);
+/* Fiche joueur : gestes rapides et résumé */
+.pn-staff-id { flex-wrap: wrap; }
+.pn-staff-id-text { flex: 1 1 200px; }
+.pn-staff-quick { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.pn-staff-glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 18px; }
+.pn-staff-glance button {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  padding: 14px 16px;
+  border: 0;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.07);
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
-.pn-staff-placeholder strong { font-size: 16px; }
-.pn-staff-placeholder p { max-width: 46ch; margin: 0; color: var(--pn-muted); font-size: 14px; line-height: 1.5; }
+.pn-staff-glance button:hover { background: rgba(255, 255, 255, 0.12); }
+.pn-staff-glance small { color: var(--pn-muted); font-size: 13px; }
+.pn-staff-glance strong { overflow: hidden; font-size: 17px; text-overflow: ellipsis; white-space: nowrap; }
+.pn-staff-glance .is-on strong { color: #7df0b4; }
+@media (max-width: 820px) {
+  .pn-staff-glance { grid-template-columns: 1fr 1fr; }
+  .pn-staff-quick { width: 100%; }
+  .pn-staff-quick .pn-button { flex: 1; }
+}

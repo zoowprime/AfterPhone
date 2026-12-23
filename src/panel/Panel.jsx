@@ -25,6 +25,7 @@ import { OPEN_ACTION } from './panelNav'
 import ShownDocuments from './viewer/ShownDocuments'
 import Invoices from './viewer/Invoices'
 import './Panel.css'
+import './Glass.css' // en dernier : la matière « verre » passe par-dessus les styles des pages
 import AfterLogo from './AfterLogo'
 import PanelBackdrop from './backdrop/PanelBackdrop'
 import { usePanelMusic } from './music/usePanelMusic'
