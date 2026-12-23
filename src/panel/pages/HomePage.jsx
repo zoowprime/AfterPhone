@@ -140,6 +140,7 @@ function HomePage({ me, onOpen, onPhone, phoneLock, rpLocked, session }) {
               {phoneLock === 'character' && 'Verrouillé : crée d’abord ton personnage.'}
               {phoneLock === 'telephone' && 'En cours d’activation : recharge la page.'}
               {phoneLock === 'session' && 'Verrouillé : clique sur « Je suis en jeu ».'}
+              {phoneLock === 'lost' && 'Tu ne l’as plus sur toi. Touche pour en obtenir un nouveau.'}
               {!phoneLock && 'Messages, appels, Snapmatic et tes apps.'}
             </span>
           </span>

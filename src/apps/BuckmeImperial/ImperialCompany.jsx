@@ -17,6 +17,7 @@ import { useAction } from './imperialShared'
 import { TransferDonePage, TransferPage } from './ImperialTransfer'
 import { ChatThread, ContractInfo, ContractOps, ContractRow } from './ImperialWealth'
 import { getProfile } from '../../system/api'
+import { phoneStorage } from '../../system/phoneStorage'
 
 const HIDDEN_KEY = 'afterphone.imperial.hidden'
 const day = (ms) => new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -539,7 +540,7 @@ export function CompanySpace({ onExit, onLock }) {
   const [transferKey, setTransferKey] = useState(0)
   const [stack, setStack] = useState([])
   const [notice, setNotice] = useState('')
-  const [hidden, setHidden] = useState(() => localStorage.getItem(HIDDEN_KEY) === '1')
+  const [hidden, setHidden] = useState(() => phoneStorage.getItem(HIDDEN_KEY) === '1')
   const scrollRef = useRef(null)
   const data = getCompany()
   const top = stack[stack.length - 1]
@@ -552,7 +553,7 @@ export function CompanySpace({ onExit, onLock }) {
 
   const toggleHidden = () =>
     setHidden((h) => {
-      localStorage.setItem(HIDDEN_KEY, h ? '0' : '1')
+      phoneStorage.setItem(HIDDEN_KEY, h ? '0' : '1')
       return !h
     })
 

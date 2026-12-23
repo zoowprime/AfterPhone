@@ -48,6 +48,8 @@ export function startLive() {
         if (mine !== session) return
         // Déconnecté : on arrête ; coupure réseau : on réessaie
         if (/plus connecté/.test(err.message)) return
+        // Plus de téléphone sur soi : le panel le referme
+        if (err.code === 'phone_lost' || err.code === 'handset_gone') return
         await wait(3000)
       }
     }

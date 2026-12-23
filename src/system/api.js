@@ -8,14 +8,29 @@
    La connexion se fait avec Discord (cookie sécurisé, rien à stocker ici).
    ========================================= */
 
+import { API_BASE, isOtherPhone, reportPhoneGone } from './handset'
+import { isLinked, linkStorage, skipSetup, unlinkStorage } from './phoneStorage'
+
 const listeners = new Set()
 let profile = null // { discordId, firstName, lastName, phone, accountNumber }
 
-// Appel au serveur. Renvoie le JSON, ou lance une Error avec le message du serveur.
+// Réponse du serveur en JSON. Téléphone d'un autre joueur : les images qu'il cite
+// (« /api/pictures/… ») passent aussi par l'adresse de cet appareil.
+async function readJson(response) {
+  try {
+    const text = await response.text()
+    return JSON.parse(isOtherPhone ? text.replaceAll('"/api/', `"${API_BASE}/`) : text)
+  } catch {
+    return {}
+  }
+}
+
+// Appel au serveur. Renvoie le JSON, ou lance une Error avec le message du serveur
+// (.status et .code en plus).
 export async function apiFetch(path, { method = 'GET', body } = {}) {
   let response
   try {
-    response = await fetch(`/api${path}`, {
+    response = await fetch(`${API_BASE}${path}`, {
       method,
       credentials: 'same-origin',
       headers: body ? { 'Content-Type': 'application/json' } : undefined,
@@ -24,16 +39,21 @@ export async function apiFetch(path, { method = 'GET', body } = {}) {
   } catch {
     throw new Error('Pas de connexion au serveur. Réessayez.')
   }
-  const data = await response.json().catch(() => ({}))
+  const data = await readJson(response)
   if (response.status === 401) {
     setProfile(null)
     throw new Error('Vous n’êtes plus connecté.')
   }
-  if (!response.ok) throw new Error(data.error || 'Erreur du serveur, réessayez.')
+  if (!response.ok) {
+    // Le téléphone n'est plus sur le joueur
+    if (data.code === 'phone_lost' || data.code === 'handset_gone') reportPhoneGone(data.error)
+    throw Object.assign(new Error(data.error || 'Erreur du serveur, réessayez.'), { status: response.status, code: data.code })
+  }
   return data
 }
 
 function setProfile(next) {
+  if (!next) unlinkStorage()
   profile = next
   listeners.forEach((listener) => listener(profile))
 }
@@ -51,13 +71,22 @@ export function onAuthChange(listener) {
 
 // Au démarrage : 'in' (connecté) ou 'out'. Lance une Error si serveur injoignable.
 export async function checkSession() {
-  const response = await fetch('/api/me', { credentials: 'same-origin' })
+  const response = await fetch(`${API_BASE}/me`, { credentials: 'same-origin' })
   if (response.status === 401) {
     setProfile(null)
     return 'out'
   }
-  if (!response.ok) throw new Error('Serveur indisponible.')
-  const data = await response.json()
+  const data = await readJson(response)
+  if (!response.ok) {
+    if (data.code === 'phone_lost' || data.code === 'handset_gone') reportPhoneGone(data.error)
+    throw Object.assign(new Error(data.error || 'Serveur indisponible.'), { code: data.code })
+  }
+  if (isOtherPhone) {
+    await loadPhoneData()
+    skipSetup()
+    setProfile(data.player)
+    return 'in'
+  }
   if (await wipeIfNewOwner(data.player)) {
     // Téléphone vidé : on redémarre pour refaire la configuration
     window.location.reload()
@@ -68,9 +97,25 @@ export async function checkSession() {
     window.history.replaceState(null, '', window.location.pathname)
   }
   forgetOldLocalData()
+  await loadPhoneData()
   setProfile(data.player)
   return 'in'
 }
+
+// Contacts, réglages, apps installées… gardés par le serveur (une fois par ouverture).
+// Bot pas encore à jour : le téléphone continue avec ce navigateur seul.
+async function loadPhoneData() {
+  if (isLinked()) return
+  try {
+    const { state } = await apiFetch('/phone/state')
+    linkStorage(state || {}, (key, value) => apiFetch('/phone/state', { method: 'POST', body: { key, value } }))
+  } catch (error) {
+    if (error.status !== 404) throw error
+  }
+}
+
+// Téléphone perdu ou refermé pour de bon : la prochaine ouverture relit le serveur
+export const forgetPhoneData = unlinkStorage
 
 /* ---------- Nouveau joueur / téléphone réinitialisé par le staff ----------
    Le serveur dit si ce joueur a déjà ouvert son téléphone (phoneClaimed).
@@ -99,6 +144,8 @@ async function wipeIfNewOwner(player) {
     return false
   }
 
+  // Déjà relié : effacer ici ne doit rien effacer sur le serveur
+  unlinkStorage()
   keys.forEach((key) => localStorage.removeItem(key))
   await Promise.all(LOCAL_DATABASES.map(deleteDatabase))
   localStorage.setItem(OWNER_KEY, owner)

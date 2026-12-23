@@ -2,7 +2,7 @@
    TÉLÉPHONE — COUCHE DE DONNÉES
    -----------------------------------------
    Tout ce que l'app Téléphone lit ou écrit passe par ce fichier.
-   - Ma fiche et mes contacts : gardés sur ce téléphone (localStorage).
+   - Ma fiche et mes contacts : gardés par phoneStorage (navigateur + serveur).
    - Le numéro du joueur vient du serveur AfterBot (commande /telephone).
    - Appels récents et AirDrop : sur le serveur, entre vrais joueurs.
    - Les appels eux-mêmes : voir callService.js (voix en direct, WebRTC).
@@ -11,6 +11,7 @@
 import { notify } from '../../system/systemService'
 import { apiFetch, getProfile } from '../../system/api'
 import { onLive } from '../../system/live'
+import { phoneStorage } from '../../system/phoneStorage'
 
 const KEYS = {
   myCard: 'afterphone.phone.myCard',
@@ -30,7 +31,7 @@ export function subscribe(callback) {
 
 const read = (key, fallback) => {
   try {
-    const raw = localStorage.getItem(key)
+    const raw = phoneStorage.getItem(key)
     return raw ? JSON.parse(raw) : fallback
   } catch {
     return fallback
@@ -39,7 +40,7 @@ const read = (key, fallback) => {
 
 const write = (key, value) => {
   try {
-    localStorage.setItem(key, JSON.stringify(value))
+    phoneStorage.setItem(key, JSON.stringify(value))
   } catch {
     // Stockage plein (photos trop lourdes) : on ignore plutôt que de planter
     console.warn('After Phone : stockage local plein')

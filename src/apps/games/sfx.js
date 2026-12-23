@@ -4,11 +4,13 @@
    Le son se coupe/remet avec setMuted (mémorisé pour tous les jeux).
    ========================================= */
 
+import { phoneStorage } from '../../system/phoneStorage'
+
 const MUTE_KEY = 'afterphone.games.muted'
 let audioCtx = null
 
-export const isMuted = () => localStorage.getItem(MUTE_KEY) === '1'
-export const setMuted = (muted) => localStorage.setItem(MUTE_KEY, muted ? '1' : '0')
+export const isMuted = () => phoneStorage.getItem(MUTE_KEY) === '1'
+export const setMuted = (muted) => phoneStorage.setItem(MUTE_KEY, muted ? '1' : '0')
 
 function audio() {
   if (isMuted()) return null
