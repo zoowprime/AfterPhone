@@ -115,7 +115,9 @@ export const staffAction = (id, action, body = {}) =>
   panelFetch(`/staff/players/${encodeURIComponent(id)}/${action}`, { method: 'POST', body })
 
 // Icône d'un objet servie par AfterBot (même icône que dans Discord)
-export const itemIconUrl = (iconId) => `/api/panel/icons/${encodeURIComponent(iconId)}.png`
+// Le navigateur garde les icônes en mémoire : augmenter ce numéro quand les images changent
+const ICONS_VERSION = 2
+export const itemIconUrl = (iconId) => `/api/panel/icons/${encodeURIComponent(iconId)}.png?v=${ICONS_VERSION}`
 
 // Carte d'identité / permis du joueur, dessinés par le bot
 export const documentUrl = (kind, version) => `/api/panel/documents/${kind}?v=${version || 0}`

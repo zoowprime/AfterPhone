@@ -28,6 +28,7 @@
   box-shadow: 0 0 36px rgba(214, 92, 255, 0.25), 0 30px 70px rgba(0, 0, 0, 0.55);
   animation: pn-dialog-pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
 }
+.pn-dialog.is-wide { width: min(920px, 100%); }
 .pn-dialog.is-danger { border-color: rgba(255, 99, 140, 0.55); box-shadow: 0 0 36px rgba(255, 77, 109, 0.22), 0 30px 70px rgba(0, 0, 0, 0.55); }
 /* Fermeture (voir useExitFade dans motion.js) */
 .pn-dialog-layer.is-leaving,

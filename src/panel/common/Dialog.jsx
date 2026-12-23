@@ -12,7 +12,7 @@ import './Dialog.css'
    - Avatar : photo Discord (ou initiales)
    ========================================= */
 
-export function Dialog({ title, icon, tone = '', onClose, children, footer, busy = false }) {
+export function Dialog({ title, icon, tone = '', onClose, children, footer, busy = false, wide = false }) {
   const layer = useRef(null)
   useExitFade(layer)
   useEffect(() => {
@@ -27,7 +27,7 @@ export function Dialog({ title, icon, tone = '', onClose, children, footer, busy
   return createPortal(
     <div ref={layer} className="pn-dialog-layer" role="presentation" onClick={() => !busy && onClose()}>
       <div
-        className={`pn-dialog ${tone ? `is-${tone}` : ''}`}
+        className={`pn-dialog ${tone ? `is-${tone}` : ''} ${wide ? 'is-wide' : ''}`}
         role="dialog"
         aria-modal="true"
         aria-label={title}
