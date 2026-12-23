@@ -121,7 +121,7 @@ export default function LiveLayer({ live, onToast }) {
               }
             >
               <p>
-                {i.operation}, {i.hospital}. Veux-tu voir l’opération en temps réel ?
+                {i.operation}, {i.hospital}. {i.watching ? 'Le direct continue.' : 'Veux-tu voir l’opération en temps réel ?'}
               </p>
             </Card>
           ))}

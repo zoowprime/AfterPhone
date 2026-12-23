@@ -75,8 +75,9 @@ export function useTheatreTape(live, step, stage) {
         const out = await hospitalSurgeryOp(companyId, surgeryId, 'live', body)
         if (!stopped) setGuests(out.guests)
       } catch (e) {
-        // Coupure : le paquet repart au prochain passage (refus du serveur : l'opération est finie)
+        // Coupure : le paquet repart au prochain passage. Refus du serveur : l'opération est finie, on arrête.
         if (!e.status || e.status >= 500) queue.current.unshift(body)
+        else stopped = true
       } finally {
         busy = false
       }
