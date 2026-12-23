@@ -11,6 +11,7 @@ import { HomePage } from './ImperialHome'
 import { Icon } from './ImperialParts'
 import { TransferDonePage, TransferPage } from './ImperialTransfer'
 import { ContractPage, MessagesPage, WealthPage } from './ImperialWealth'
+import { phoneStorage } from '../../system/phoneStorage'
 
 const HIDDEN_KEY = 'afterphone.imperial.hidden'
 
@@ -27,7 +28,7 @@ export function ClientSpace({ onBack, onLock, onBanker, companies, onCompany }) 
   const [transferKey, setTransferKey] = useState(0)
   const [stack, setStack] = useState([]) // pages ouvertes par-dessus l'onglet
   const [notice, setNotice] = useState('')
-  const [hidden, setHidden] = useState(() => localStorage.getItem(HIDDEN_KEY) === '1')
+  const [hidden, setHidden] = useState(() => phoneStorage.getItem(HIDDEN_KEY) === '1')
   const scrollRef = useRef(null)
 
   const top = stack[stack.length - 1]
@@ -38,7 +39,7 @@ export function ClientSpace({ onBack, onLock, onBanker, companies, onCompany }) 
 
   const toggleHidden = () => {
     setHidden((h) => {
-      localStorage.setItem(HIDDEN_KEY, h ? '0' : '1')
+      phoneStorage.setItem(HIDDEN_KEY, h ? '0' : '1')
       return !h
     })
   }

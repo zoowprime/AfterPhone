@@ -235,6 +235,11 @@ function ItemViewer({ item, onClose, onAction, acting, canBag }) {
         )}
       </ul>
       <p className="pn-viewer-desc">{item.description}</p>
+      {item.phone && !item.phone.blocked && (
+        <p className="pn-viewer-note">
+          {item.phone.own ? 'C’est ton téléphone.' : 'Ce n’est pas ton téléphone. Son propriétaire peut le bloquer en prenant un nouvel appareil.'}
+        </p>
+      )}
 
       {item.inBag ? (
         <>
@@ -268,6 +273,12 @@ function ItemViewer({ item, onClose, onAction, acting, canBag }) {
         </>
       ) : (
         <div className="pn-viewer-actions">
+          {item.phone && !item.phone.blocked && (
+            <button type="button" className="pn-action" onClick={() => onAction('phone', item)} disabled={acting}>
+              <Icon name="phone" size={20} />
+              {item.phone.own ? 'Ouvrir mon téléphone' : 'Ouvrir ce téléphone'}
+            </button>
+          )}
           {item.itemId === 'facture' && (
             <button type="button" className="pn-action" onClick={() => window.dispatchEvent(new Event('pn-invoices-open'))}>
               <Icon name="eye" size={20} />
@@ -363,7 +374,7 @@ function minutesLeft(expiresAt, now) {
   return min <= 1 ? 'moins d’une minute' : `${min} min`
 }
 
-function InventoryPage({ session, onNeeds }) {
+function InventoryPage({ session, onNeeds, onChange, onOpenPhone }) {
   const [selected, setSelected] = useState(null)
   const closeViewer = useCallback(() => setSelected(null), [])
   const [data, setData] = useState(null)
@@ -409,6 +420,7 @@ function InventoryPage({ session, onNeeds }) {
     setSelected(null)
     if (result.inventory) setData(withCells(result.inventory))
     if (result.inventory?.needs) onNeeds?.(result.inventory.needs)
+    onChange?.() // téléphone donné, jeté ou récupéré : l'onglet Téléphone suit
     if (!quiet) showToast(result.message)
   }
 
@@ -425,6 +437,11 @@ function InventoryPage({ session, onNeeds }) {
   }
 
   const onAction = async (kind, item) => {
+    if (kind === 'phone') {
+      setSelected(null)
+      onOpenPhone(item.phone)
+      return
+    }
     const many = item.stackable && item.quantity > 1
     if ((kind === 'bagPut' || kind === 'bagTake') && many) {
       setSelected(null)

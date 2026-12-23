@@ -48,6 +48,7 @@ import {
   setTheme,
 } from './system/systemService'
 import './App.css'
+import { phoneStorage } from './system/phoneStorage'
 
 // Apps de base (non supprimables) : nom + icône, pour l'accueil et les notifications
 const BASE_APPS = {
@@ -412,7 +413,7 @@ function App() {
     if (!buckmeOpen || !homeVisible) return undefined
     const key = `afterphone.buckme.revealed.${getProfile()?.discordId || 'anon'}`
     try {
-      if (localStorage.getItem(key)) return undefined
+      if (phoneStorage.getItem(key)) return undefined
     } catch {
       return undefined
     }
@@ -421,7 +422,7 @@ function App() {
     const end = setTimeout(() => {
       setBuckmeReveal(false)
       try {
-        localStorage.setItem(key, '1')
+        phoneStorage.setItem(key, '1')
       } catch {
         // stockage indisponible : l'animation pourra rejouer
       }

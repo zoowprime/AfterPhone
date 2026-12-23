@@ -1,12 +1,12 @@
 /* =========================================
    AFTER STORE — COUCHE DE DONNÉES
    -----------------------------------------
-   Retient quelles apps le joueur a installées (dans ce navigateur,
-   localStorage). Plus tard, on pourra les envoyer au serveur en ne
-   changeant que ce fichier.
+   Retient quelles apps le joueur a installées (phoneStorage : ce
+   navigateur et le serveur, voir src/system/phoneStorage.js).
    ========================================= */
 
 import { CATALOG } from './storeCatalog'
+import { phoneStorage } from '../../system/phoneStorage'
 
 const KEY = 'afterphone.store.installed'
 // Prévient l'écran d'accueil (App.jsx) qu'une app a été (dés)installée
@@ -14,7 +14,7 @@ const EVENT = 'afterphone:store'
 
 const read = () => {
   try {
-    const list = JSON.parse(localStorage.getItem(KEY) || '[]')
+    const list = JSON.parse(phoneStorage.getItem(KEY) || '[]')
     return Array.isArray(list) ? list : []
   } catch {
     return []
@@ -23,7 +23,7 @@ const read = () => {
 
 const write = (list) => {
   try {
-    localStorage.setItem(KEY, JSON.stringify(list))
+    phoneStorage.setItem(KEY, JSON.stringify(list))
   } catch {
     console.warn('After Phone : stockage local plein')
   }

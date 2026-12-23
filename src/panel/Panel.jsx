@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import App from '../App'
-import { checkSession, logout, onAuthChange } from '../system/api'
+import { checkSession, forgetPhoneData, logout, onAuthChange } from '../system/api'
+import { PHONE_GONE, otherPhoneUrl } from '../system/handset'
+import LostPhoneDialog from './phone/LostPhoneDialog'
 import CharacterPage from './character/CharacterPage'
 import { useSlideDirection } from './common/motion'
 import TabGlider from './common/TabGlider'
@@ -43,6 +45,7 @@ import MusicControl from './music/MusicControl'
 const PHONE_LOCK = {
   character: 'Crée ton personnage pour débloquer ton téléphone.',
   telephone: 'Ton téléphone s’active : recharge la page dans un instant.',
+  lost: 'Tu n’as plus ton téléphone sur toi.',
   session: 'Clique sur « Je suis en jeu » dans l’accueil pour débloquer ton téléphone.',
 }
 
@@ -147,7 +150,7 @@ function Panel() {
   }, [inGame])
   const asking = inGame && (session.asking || clock >= session.promptAt)
 
-  const phoneLock = !me?.character ? 'character' : !inGame ? 'session' : !me?.phone ? 'telephone' : null
+  const phoneLock = !me?.character ? 'character' : !inGame ? 'session' : !me?.phone ? 'telephone' : session.phone === 'lost' ? 'lost' : null
 
   // Chat des actions RP, demandes de fouille, opérations à regarder
   const live = usePanelLive(auth === 'in' && inGame && Boolean(me?.character))
@@ -186,6 +189,7 @@ function Panel() {
       goTo('home')
       return showToast({ text: PHONE_LOCK.session })
     }
+    if (phoneLock === 'lost') return setLostOpen(true)
     if (phoneLock) return showToast({ text: PHONE_LOCK.telephone })
     if (!phoneLoaded) {
       // Première ouverture : la connexion du téléphone (même cookie) est vérifiée
@@ -209,13 +213,43 @@ function Panel() {
     if (!phoneLock) return
     setPhoneOpen(false)
     setPhoneLoaded(false)
+    forgetPhoneData()
   }, [phoneLock])
+
+  /* ---------- Téléphone volé ou perdu ---------- */
+  const [lostOpen, setLostOpen] = useState(false)
+  // Téléphone d'un autre joueur, ouvert depuis l'inventaire (dans sa propre fenêtre)
+  const [otherPhone, setOtherPhone] = useState(null)
+  const otherFrame = useRef(null)
+  const [bagVersion, setBagVersion] = useState(0) // l'inventaire se relit quand un appareil est bloqué
+  useEffect(() => {
+    // Mon téléphone n'est plus sur moi (le serveur l'a dit)
+    const onMine = () => syncSession()
+    // Celui de l'autre joueur non plus : bloqué, rendu, repris…
+    const onOther = (event) => {
+      if (event.origin !== window.location.origin || event.source !== otherFrame.current?.contentWindow) return
+      if (event.data?.type !== PHONE_GONE) return
+      setOtherPhone(null)
+      setBagVersion((n) => n + 1)
+      showToast({ text: event.data.message || 'Ce téléphone ne s’ouvre plus.' })
+    }
+    window.addEventListener(PHONE_GONE, onMine)
+    window.addEventListener('message', onOther)
+    return () => {
+      window.removeEventListener(PHONE_GONE, onMine)
+      window.removeEventListener('message', onOther)
+    }
+  }, [syncSession])
+  useEffect(() => {
+    if (!inGame) setOtherPhone(null)
+  }, [inGame])
+  const openPhoneItem = (phone) => (phone.own ? togglePhone() : setOtherPhone(phone.id))
 
   // Pas de défilement du panel derrière le téléphone
   useEffect(() => {
-    document.body.classList.toggle('pn-phone-open', phoneOpen)
+    document.body.classList.toggle('pn-phone-open', phoneOpen || Boolean(otherPhone))
     return () => document.body.classList.remove('pn-phone-open')
-  }, [phoneOpen])
+  }, [phoneOpen, otherPhone])
 
   const signOut = async () => {
     setPhoneOpen(false)
@@ -228,7 +262,7 @@ function Panel() {
   const direction = useSlideDirection(page, pageIndex === -1 ? 0.5 : pageIndex)
 
   // Musique de fond (coupée tant que le téléphone est ouvert)
-  const music = usePanelMusic({ paused: phoneOpen || auth !== 'in' || !me })
+  const music = usePanelMusic({ paused: phoneOpen || Boolean(otherPhone) || auth !== 'in' || !me })
 
   if (auth !== 'in' || !me) return <PanelLogin status={auth} onRetry={refresh} onSignOut={signOut} />
 
@@ -289,7 +323,7 @@ function Panel() {
             type="button"
             className={`pn-nav-item pn-nav-phone ${phoneOpen ? 'is-active' : ''} ${phoneLock ? 'is-locked' : ''}`}
             aria-pressed={phoneOpen}
-            aria-disabled={phoneLock ? true : undefined}
+            aria-disabled={phoneLock && phoneLock !== 'lost' ? true : undefined}
             title={phoneLock ? PHONE_LOCK[phoneLock] : undefined}
             onClick={togglePhone}
             disabled={phoneStarting}
@@ -337,7 +371,13 @@ function Panel() {
             />
           )}
           {page === 'inventory' && !rpLock && (
-            <InventoryPage session={session} onNeeds={(needs) => setSession({ ...session, needs })} />
+            <InventoryPage
+              key={bagVersion}
+              session={session}
+              onNeeds={(needs) => setSession({ ...session, needs })}
+              onChange={syncSession}
+              onOpenPhone={openPhoneItem}
+            />
           )}
           {page === 'character' && <CharacterPage me={me} onCreated={setMe} onOpen={goTo} />}
           {page === 'memoji' && (
@@ -367,6 +407,28 @@ function Panel() {
           <span>{toast.text}</span>
           <button type="button" onClick={() => setToast(null)} aria-label="Fermer le message">
             <Icon name="close" size={16} />
+          </button>
+        </div>
+      )}
+
+      {lostOpen && phoneLock === 'lost' && (
+        <LostPhoneDialog
+          onClose={() => setLostOpen(false)}
+          onBought={(result) => {
+            setLostOpen(false)
+            setSession(result.session)
+            refresh()
+            showToast({ text: result.message, icon: 'check' })
+          }}
+        />
+      )}
+
+      {/* Téléphone d'un autre joueur : fenêtre à part, rien ne se mélange avec le mien */}
+      {otherPhone && (
+        <div className="pn-phone-layer pn-other-phone is-open">
+          <iframe ref={otherFrame} src={otherPhoneUrl(otherPhone)} title="Téléphone d’un autre joueur" allow="microphone; autoplay" />
+          <button type="button" className="pn-phone-close" onClick={() => setOtherPhone(null)} aria-label="Fermer le téléphone">
+            <Icon name="close" size={20} />
           </button>
         </div>
       )}

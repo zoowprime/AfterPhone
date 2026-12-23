@@ -1,0 +1,20 @@
+/* Fenêtre « Tu n'as plus ton AfterPhone » */
+.pn-lost-facts {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+  padding: 0;
+  list-style: none;
+}
+.pn-lost-facts li { display: flex; gap: 10px; align-items: flex-start; line-height: 1.4; }
+.pn-lost-price {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin: 16px 0 10px;
+}
+.pn-lost-price strong { font-size: 1.35rem; }
+.pn-lost-pay { display: grid; gap: 10px; }
+.pn-lost-pay .pn-action { justify-content: flex-start; text-align: left; }
+.pn-lost-pay small { display: block; opacity: 0.75; font-weight: 400; }
+.pn-lost-error { color: #ff8fa3; }

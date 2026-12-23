@@ -22,10 +22,11 @@
 import { getMyCard, contactName } from '../Phone/phoneService'
 import { notify } from '../../system/systemService'
 import { apiFetch, getProfile } from '../../system/api'
+import { phoneStorage } from '../../system/phoneStorage'
 
 const read = (key, fallback) => {
   try {
-    const raw = localStorage.getItem(key)
+    const raw = phoneStorage.getItem(key)
     return raw ? JSON.parse(raw) : fallback
   } catch {
     return fallback
@@ -34,7 +35,7 @@ const read = (key, fallback) => {
 
 const write = (key, value) => {
   try {
-    localStorage.setItem(key, JSON.stringify(value))
+    phoneStorage.setItem(key, JSON.stringify(value))
   } catch {
     console.warn('Buckme : stockage local plein')
   }
