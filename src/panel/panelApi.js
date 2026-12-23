@@ -52,6 +52,11 @@ export const startSession = () => panelFetch('/session/start', { method: 'POST',
 export const stopSession = () => panelFetch('/session/stop', { method: 'POST', body: {} })
 export const confirmSession = () => panelFetch('/session/confirm', { method: 'POST', body: {} })
 
+// Memoji : { config, url, kind } ; image = photo JPEG faite par l'éditeur
+export const loadMemoji = () => panelFetch('/memoji')
+export const saveMemoji = (memoji) => panelFetch('/memoji', { method: 'POST', body: memoji })
+export const deleteMemoji = () => panelFetch('/memoji', { method: 'DELETE' })
+
 // Inventaire : cases, poids (grammes), liquide ($)
 export const loadPanelInventory = () => panelFetch('/inventory')
 

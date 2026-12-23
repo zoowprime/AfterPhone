@@ -35,13 +35,13 @@ export function ProfileForm({ onDone, onCancel, notify }) {
     }
   }
 
-  // Avatar dessiné dans Réglages (ou photo de « Ma fiche » dans Téléphone)
+  // Memoji ou photo de « Ma fiche », sinon l'ancien avatar dessiné dans Réglages
   const useSettingsAvatar = async () => {
     setPhotoMenu(false)
     const config = getAvatarConfig()
-    if (config) setAvatar(await avatarToPng(config))
-    else if (card.photo) setAvatar(card.photo)
-    else notify('Crée d’abord ton avatar dans Réglages')
+    if (card.photo) setAvatar(card.photo)
+    else if (config) setAvatar(await avatarToPng(config))
+    else notify('Crée d’abord ton Memoji dans Réglages')
   }
 
   const save = async (e) => {
@@ -83,7 +83,7 @@ export function ProfileForm({ onDone, onCancel, notify }) {
             <button type="button" onClick={() => { setPhotoMenu(false); fileRef.current?.click() }}>
               Photo de la galerie / appareil
             </button>
-            <button type="button" onClick={useSettingsAvatar}>Mon avatar (Réglages)</button>
+            <button type="button" onClick={useSettingsAvatar}>Mon Memoji ou ma photo de profil</button>
             {avatar && (
               <button type="button" className="is-danger" onClick={() => { setAvatar(null); setPhotoMenu(false) }}>
                 Supprimer la photo

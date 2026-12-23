@@ -91,9 +91,39 @@ export function getMyCard() {
 
 export function saveMyCard(changes) {
   // Le numéro ne se modifie pas depuis le téléphone
-  const card = { ...getMyCard(), ...changes, phone: getMyCard().phone }
+  const before = getMyCard()
+  const card = { ...before, ...changes, phone: before.phone }
+  // Nouvelle photo : les autres joueurs doivent la voir aussi
+  if ((card.photo || null) !== (before.photo || null)) card.photoToSend = true
   write(KEYS.myCard, card)
+  if (card.photoToSend) syncPicture().catch(() => {})
   return card
+}
+
+/* ---------- Mon image de profil (serveur) ----------
+   Le serveur garde la photo de Ma fiche ou le Memoji (le dernier choisi) et la
+   montre aux autres joueurs : notifications, Messages, appels. Ici on garde les
+   deux côtés d'accord, aussi quand le Memoji est créé depuis le panel. */
+export async function syncPicture() {
+  const card = getMyCard()
+  let server = await apiFetch('/picture')
+  // Photo changée ici, ou déjà présente avant que le serveur les garde
+  if (card.photoToSend || (!server.version && card.photo && !card.pictureVersion)) {
+    server = await apiFetch('/picture', { method: 'POST', body: { photo: card.photo || null } })
+  } else if (server.version === (card.pictureVersion || 0)) return
+  write(KEYS.myCard, { ...getMyCard(), photo: server.image, pictureVersion: server.version, photoToSend: false })
+  changed()
+}
+
+// Réglages de mon Memoji (null si je n'en ai pas) et enregistrement
+export const loadMemoji = () => apiFetch('/memoji')
+export async function saveMemoji(memoji) {
+  await apiFetch('/memoji', { method: 'POST', body: memoji })
+  await syncPicture()
+}
+export async function deleteMemoji() {
+  await apiFetch('/memoji', { method: 'DELETE' })
+  await syncPicture()
 }
 
 /* ---------- Contacts ---------- */
@@ -206,13 +236,15 @@ export async function airdropDismiss(id) {
 /* ---------- Évènements en direct ---------- */
 
 onLive('reset', () => {
+  syncPicture().catch(() => {})
   loadRecents().catch(() => {})
   loadAirdrops().catch(() => {})
 })
+onLive('picture', () => syncPicture().catch(() => {}))
 onLive('recents', () => loadRecents().catch(() => {}))
 onLive('airdrop', (data) => {
   loadAirdrops().catch(() => {})
-  notify({ app: 'phone', title: 'AirDrop', body: `${data.fromName} vous partage une fiche contact.` })
+  notify({ app: 'phone', title: 'AirDrop', body: `${data.fromName} vous partage une fiche contact.`, avatar: data.avatar })
 })
 
 /* ---------- Photos ---------- */

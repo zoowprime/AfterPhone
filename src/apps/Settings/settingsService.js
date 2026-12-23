@@ -105,12 +105,8 @@ export function setRingtone(id) {
   write(KEYS.ringtone, id)
 }
 
-/* ---------- Avatar ---------- */
+/* ---------- Ancien avatar dessiné (remplacé par le Memoji, voir src/memoji/) ---------- */
 
 export function getAvatarConfig() {
   return read(KEYS.avatar, null)
-}
-
-export function saveAvatarConfig(config) {
-  write(KEYS.avatar, config)
 }

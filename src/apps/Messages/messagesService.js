@@ -88,9 +88,11 @@ onLive('messages', (data) => {
       app: 'messages',
       title: data.group || sender,
       body: data.group ? `${sender} : ${data.text}` : data.text,
+      avatar: data.avatar,
+      from: data.from,
     })
   } else if (data.kind === 'group_added') {
-    notify({ app: 'messages', title: data.group, body: `${sender} vous a ajouté au groupe` })
+    notify({ app: 'messages', title: data.group, body: `${sender} vous a ajouté au groupe`, avatar: data.avatar, from: data.from })
   }
 })
 

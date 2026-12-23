@@ -75,7 +75,10 @@ onLive('reset', () => {
 })
 onLive('snap', (event) => {
   if (loaded) reloadSoon()
-  if (event?.notify) notify({ app: 'snapmatic', title: event.notify.title, body: event.notify.body })
+  if (event?.notify) {
+    const { title, body, avatar, avatarCfg } = event.notify
+    notify({ app: 'snapmatic', title, body, avatar: avatar || (avatarCfg ? avatarDataUrl(avatarCfg) : null) })
+  }
 })
 
 // Modifie la copie en mémoire tout de suite (le serveur confirme ensuite)

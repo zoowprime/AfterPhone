@@ -24,10 +24,30 @@ function HomePage({ me, onOpen, onPhone, phoneLock, rpLocked, session }) {
           <Icon name="spark" size={16} />
           Bienvenue sur After Story
         </p>
-        <h1 className="pn-title">
-          Salut{firstName ? ', ' : ' !'}
-          {firstName && <span className="pn-glow-text">{firstName}</span>}
-        </h1>
+        <div className="pn-hello">
+          {/* Son Memoji : on touche le rond pour le créer ou le modifier */}
+          <button
+            type="button"
+            className={`pn-memoji ${me.memoji ? '' : 'is-empty'}`}
+            onClick={() => onOpen('memoji')}
+            aria-label={me.memoji ? 'Modifier mon Memoji' : 'Créer mon Memoji'}
+            title={me.memoji ? 'Modifier mon Memoji' : 'Créer mon Memoji'}
+          >
+            {me.memoji ? <img src={me.memoji} alt="" /> : <Icon name="user" size={30} />}
+            {!me.memoji && <span className="pn-memoji-add" aria-hidden="true">+</span>}
+          </button>
+          <div>
+            <h1 className="pn-title">
+              Salut{firstName ? ', ' : ' !'}
+              {firstName && <span className="pn-glow-text">{firstName}</span>}
+            </h1>
+            {!me.memoji && (
+              <button type="button" className="pn-memoji-link" onClick={() => onOpen('memoji')}>
+                Crée ton Memoji
+              </button>
+            )}
+          </div>
+        </div>
 
         <div className="pn-chips">
           {me.phone && (

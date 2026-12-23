@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import PasscodePad from './PasscodePad'
+import NotificationIcon from './NotificationIcon'
 import { formatTime, useNow } from './clock'
 import { CLOCK_COLORS, CLOCK_FONTS, getClockStyle, setClockStyle } from './systemService'
 
@@ -73,7 +74,7 @@ function NotificationCard({ item, app, now, onOpen, onDismiss }) {
           if (e.key === 'Delete' || e.key === 'Backspace') onDismiss(item.id)
         }}
       >
-        <img className="lock-notif-icon" src={app.icon} alt="" draggable="false" />
+        <NotificationIcon item={item} app={app} />
         <div className="lock-notif-text">
           <div className="lock-notif-head">
             <strong>{item.title}</strong>

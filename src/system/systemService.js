@@ -95,19 +95,22 @@ export const setSilent = (silent) => write(KEYS.silent, Boolean(silent))
 
 /* ---------- Notifications de toutes les apps ---------- */
 
-// { id, app, title, body, at } — app = id de l'app à ouvrir quand on touche
+// { id, app, title, body, at, avatar, from } — app = id de l'app à ouvrir quand on touche
+// avatar : adresse de la photo ou du Memoji de la personne ; from : son numéro
 export function getNotifications() {
   const list = read(KEYS.notifications, [])
   return Array.isArray(list) ? list : []
 }
 
 // Appelé par les apps quand il se passe quelque chose (message reçu, virement…)
-export function notify({ app, title, body = '' }) {
+export function notify({ app, title, body = '', avatar = null, from = null }) {
   const item = {
     id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
     app,
     title,
     body,
+    avatar,
+    from,
     at: Date.now(),
   }
   write(KEYS.notifications, [item, ...getNotifications()].slice(0, 30))

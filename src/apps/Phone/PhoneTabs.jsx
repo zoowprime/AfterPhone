@@ -164,6 +164,7 @@ export function RecentsTab({ recents, contacts, onCall, onOpenContact, onNewCont
                   <span className="ph-recent-dir">
                     {r.direction === 'out' && <OutgoingIcon />}
                   </span>
+                  <Avatar contact={contact} picture={r.picture} size={40} />
                   <span className="ph-row-text">
                     <span className={`ph-row-title ${r.direction === 'missed' ? 'is-missed' : ''}`}>
                       {contact ? contactName(contact) : r.number}
