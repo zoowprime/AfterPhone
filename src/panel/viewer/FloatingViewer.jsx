@@ -1,5 +1,6 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
+import { useExitFade } from '../common/motion'
 import { Icon } from '../icons'
 import './FloatingViewer.css'
 
@@ -10,6 +11,8 @@ import './FloatingViewer.css'
    ========================================= */
 
 function FloatingViewer({ visual, wide = false, title, subtitle, children, onClose }) {
+  const layer = useRef(null)
+  useExitFade(layer)
   useEffect(() => {
     const onKey = (event) => {
       if (event.key === 'Escape') onClose()
@@ -24,7 +27,7 @@ function FloatingViewer({ visual, wide = false, title, subtitle, children, onClo
 
   // Rendu à la racine du panel : le flou couvre aussi la barre de navigation
   return createPortal(
-    <div className="pn-viewer" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
+    <div ref={layer} className="pn-viewer" role="dialog" aria-modal="true" aria-label={title} onClick={onClose}>
       <div className="pn-viewer-box" onClick={(event) => event.stopPropagation()}>
         <button type="button" className="pn-viewer-close" onClick={onClose} aria-label="Fermer">
           <Icon name="close" size={20} />

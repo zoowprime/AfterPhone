@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon } from '../icons'
+import { useExitFade } from './motion'
 import './Dialog.css'
 
 /* =========================================
@@ -12,6 +13,8 @@ import './Dialog.css'
    ========================================= */
 
 export function Dialog({ title, icon, tone = '', onClose, children, footer, busy = false }) {
+  const layer = useRef(null)
+  useExitFade(layer)
   useEffect(() => {
     const onKey = (event) => {
       if (event.key === 'Escape' && !busy) onClose()
@@ -22,7 +25,7 @@ export function Dialog({ title, icon, tone = '', onClose, children, footer, busy
 
   // Rendu à la racine du panel : toujours au-dessus de la barre de navigation
   return createPortal(
-    <div className="pn-dialog-layer" role="presentation" onClick={() => !busy && onClose()}>
+    <div ref={layer} className="pn-dialog-layer" role="presentation" onClick={() => !busy && onClose()}>
       <div
         className={`pn-dialog ${tone ? `is-${tone}` : ''}`}
         role="dialog"

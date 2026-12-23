@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import TabGlider from '../common/TabGlider'
 import { Icon } from '../icons'
 import { bankClients, bankOverview } from '../panelApi'
 import BankAudit from './BankAudit'
@@ -67,6 +68,7 @@ function BankPage({ access }) {
       </header>
 
       <nav className="pn-staff-tabs" aria-label="Sections de la banque">
+        <TabGlider animateBelow />
         {tabs.map((t) => (
           <button
             key={t.id}

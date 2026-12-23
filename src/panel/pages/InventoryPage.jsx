@@ -12,19 +12,24 @@ import {
   giveItem,
   itemIconUrl,
   loadPanelInventory,
+  moveBagItem,
+  moveItem,
   putInBag,
   recoverDrop,
   searchPlayers,
   showDocument,
   takeFromBag,
   unequipItem,
-  useItem,
+  useItem as consumeItem,
 } from '../panelApi'
 import FloatingViewer from '../viewer/FloatingViewer'
 import { NeedsGauges } from '../session/Session'
 import BodySilhouette from './BodySilhouette'
 import BagPanel from './BagPanel'
+import DragDock from './DragDock'
+import { landingCell, moveTo, toCells, withCells } from './inventoryCells'
 import { DragGhost, useItemDrag } from './useItemDrag'
+import { useCellMotion } from '../common/motion'
 import './InventoryPage.css'
 
 /* =========================================
@@ -47,7 +52,7 @@ function ItemIcon({ item }) {
   if (!item.icon || broken) {
     return <span className="pn-item-fallback">{item.name.slice(0, 2).toUpperCase()}</span>
   }
-  return <img src={itemIconUrl(item.icon)} alt="" loading="lazy" onError={() => setBroken(true)} />
+  return <img src={itemIconUrl(item.icon)} alt="" onError={() => setBroken(true)} />
 }
 
 // Quantité affichée : dollars pour l'argent, xN pour le reste
@@ -373,7 +378,7 @@ function InventoryPage({ session, onNeeds }) {
   const load = useCallback(() => {
     loadPanelInventory()
       .then((next) => {
-        setData(next)
+        setData(withCells(next))
         setError('')
         if (next.needs) onNeedsRef.current?.(next.needs)
       })
@@ -398,13 +403,25 @@ function InventoryPage({ session, onNeeds }) {
   }
   useEffect(() => () => clearTimeout(toastTimer.current), [])
 
-  // Réponse du bot : message + inventaire à jour
-  const applyResult = (result) => {
+  // Réponse du bot : message + inventaire à jour (quiet : le geste suffit, pas de message)
+  const applyResult = (result, { quiet = false } = {}) => {
     setDialog(null)
     setSelected(null)
-    if (result.inventory) setData(result.inventory)
+    if (result.inventory) setData(withCells(result.inventory))
     if (result.inventory?.needs) onNeeds?.(result.inventory.needs)
-    showToast(result.message)
+    if (!quiet) showToast(result.message)
+  }
+
+  // Les appels partent l'un après l'autre : on peut ranger vite sans mélanger les réponses
+  const queue = useRef({ tail: Promise.resolve(), pending: 0 })
+  const enqueue = (call) => {
+    const q = queue.current
+    q.pending += 1
+    const reply = q.tail.then(call).finally(() => {
+      q.pending -= 1
+    })
+    q.tail = reply.catch(() => {})
+    return reply
   }
 
   const onAction = async (kind, item) => {
@@ -421,11 +438,11 @@ function InventoryPage({ session, onNeeds }) {
     }
     setActing(true)
     try {
-      if (kind === 'equip') applyResult(await equipItem(item.id))
-      else if (kind === 'unequip') applyResult(await unequipItem(item.wearSlot))
-      else if (kind === 'bagPut') applyResult(await putInBag(item.id, 1))
-      else if (kind === 'bagTake') applyResult(await takeFromBag(item.id, 1))
-      else applyResult(await useItem(item.id))
+      if (kind === 'equip') applyResult(await enqueue(() => equipItem(item.id)))
+      else if (kind === 'unequip') applyResult(await enqueue(() => unequipItem(item.wearSlot)))
+      else if (kind === 'bagPut') applyResult(await enqueue(() => putInBag(item.id, 1)))
+      else if (kind === 'bagTake') applyResult(await enqueue(() => takeFromBag(item.id, 1)))
+      else applyResult(await enqueue(() => consumeItem(item.id)))
     } catch (e) {
       showToast(e.message, true)
     } finally {
@@ -446,7 +463,7 @@ function InventoryPage({ session, onNeeds }) {
   const emptyToStorage = async () => {
     setActing(true)
     try {
-      applyResult(await emptyBag())
+      applyResult(await enqueue(emptyBag))
     } catch (e) {
       showToast(e.message, true)
     } finally {
@@ -454,36 +471,93 @@ function InventoryPage({ session, onNeeds }) {
     }
   }
 
-  /* ---------- Glisser-déposer : inventaire ↔ personnage ↔ sac ---------- */
-  const run = async (fn) => {
+  /* ---------- Glisser-déposer : cases ↔ personnage ↔ sac ↔ barre du bas ---------- */
+  const stageRef = useRef(null)
+  const landQuietly = useCellMotion(stageRef)
+
+  // Changer de case : visible tout de suite, enregistré derrière
+  const moveCell = (box, item, to) => {
+    setData((d) =>
+      box === 'bag' ? { ...d, bag: { ...d.bag, items: moveTo(d.bag.items, item.id, to) } } : { ...d, items: moveTo(d.items, item.id, to) },
+    )
+    enqueue(() => (box === 'bag' ? moveBagItem : moveItem)(item.id, to))
+      .then((result) => {
+        // D'autres déplacements attendent : seule la dernière réponse compte
+        if (queue.current.pending === 0) setData(withCells(result.inventory))
+      })
+      .catch((e) => {
+        showToast(e.message, true)
+        load()
+      })
+    return { land: `${box}:${to}` }
+  }
+
+  // Action vérifiée par le bot : l'objet attend sur place, puis se pose (ou revient si c'est refusé)
+  const transfer = async (call, options) => {
     setActing(true)
     try {
-      applyResult(await fn())
+      const result = await enqueue(call)
+      landQuietly()
+      applyResult(result, options)
+      return true
     } catch (e) {
       showToast(e.message, true)
+      return false
     } finally {
       setActing(false)
     }
   }
-  const onDrop = ({ from, item, slot }, zone) => {
-    if (acting) return
-    if (from === 'inv' && zone.startsWith('body:')) {
-      const place = zone.slice(5)
-      if (!item.wearSlot) return showToast(`${item.name} ne se porte pas.`, true)
-      if (item.wearSlot !== place) return showToast(`${item.name} va dans la case « ${item.wearSlotName} ».`, true)
-      return run(() => equipItem(item.id))
-    }
-    if (from === 'inv' && zone === 'bag') return run(() => putInBag(item.id, item.quantity))
-    if (from === 'body' && zone === 'inv') return run(() => unequipItem(slot.id))
-    if (from === 'bag' && zone === 'inv') return run(() => takeFromBag(item.id, item.quantity))
-    return undefined
+
+  const accepts = ({ from, item, slot }, zone) => {
+    const [box, place] = zone.split(':')
+    if (box === 'inv') return true
+    if (box === 'body') return from === 'body' ? slot.id === place : from === 'inv' && item.wearSlot === place
+    if (box === 'bag') return from === 'bag' || (from === 'inv' && !item.document && !item.bag)
+    return from === 'inv' // barre du bas
   }
-  const { drag, dragProps, dropProps } = useItemDrag(onDrop)
+  // Lâché n'importe où sur le personnage : l'objet va à l'emplacement où il se porte
+  const zoneOfArea = ({ from, item }, area) => (area === 'body' && from === 'inv' && item.wearSlot ? `body:${item.wearSlot}` : null)
+
+  // Pourquoi l'objet ne va pas là
+  const refusal = ({ from, item }, box) => {
+    if (from === 'bag') return 'Sors-le d’abord du sac, vers tes cases.'
+    if (from === 'body') return 'Remets-le d’abord dans tes cases.'
+    if (box === 'body') return item.wearSlot ? `${item.name} va dans la case « ${item.wearSlotName} ».` : `${item.name} ne se porte pas.`
+    return item.document ? 'Tes papiers restent dans ton inventaire.' : 'Un sac ne se range pas dans un sac.'
+  }
+
+  const onDrop = (payload, zone) => {
+    const { from, item, slot } = payload
+    const [box, place] = zone.split(':')
+    if (!accepts(payload, zone)) {
+      showToast(refusal(payload, box), true)
+      return null
+    }
+    const to = place === undefined ? undefined : Number(place)
+
+    if (box === 'act') {
+      if (place === 'use') return { land: zone, vanish: true, done: transfer(() => consumeItem(item.id)) }
+      setDialog({ kind: place, item })
+      return { land: zone, vanish: true }
+    }
+    if (box === 'body') {
+      return from === 'body' ? null : { land: zone, done: transfer(() => equipItem(item.id)) }
+    }
+    if (box === from) return to === item.cell || to === undefined ? null : moveCell(box, item, to)
+    if (box === 'bag') {
+      const land = to === undefined ? 'bag' : `bag:${landingCell(data.bag.items, item, to)}`
+      return { land, vanish: to === undefined, done: transfer(() => putInBag(item.id, item.quantity, to), { quiet: true }) }
+    }
+    const land = `inv:${landingCell(data.items, item, to)}`
+    const call = from === 'body' ? () => unequipItem(slot.id, to) : () => takeFromBag(item.id, item.quantity, to)
+    return { land, done: transfer(call, { quiet: true }) }
+  }
+  const { drag, dragProps, dropProps, ghostRef } = useItemDrag({ accepts, zoneOfArea, onDrop, disabled: acting })
 
   const recover = async (drop) => {
     setActing(true)
     try {
-      applyResult(await recoverDrop(drop.id))
+      applyResult(await enqueue(() => recoverDrop(drop.id)))
     } catch (e) {
       showToast(e.message, true)
       load()
@@ -567,12 +641,12 @@ function InventoryPage({ session, onNeeds }) {
           </div>
 
           {/* Inventaire (15 cases) | personnage et ce qu'il porte | sac de sport */}
-          <div className="pn-inv-stage">
-            <section className="pn-inv-pockets" aria-label="Inventaire" {...dropProps('inv')}>
+          <div className="pn-inv-stage" ref={stageRef}>
+            <section className="pn-inv-pockets" aria-label="Inventaire" data-drop-area="inv">
               <ul className="pn-inv-grid">
-                {Array.from({ length: Math.max(data.maxSlots, data.items.length) }, (_, i) => data.items[i] || null).map((item, i) =>
+                {toCells(data.items, data.maxSlots).map((item, i) =>
                   item ? (
-                    <li key={item.id}>
+                    <li key={item.id} data-flip={`inv:${item.id}`} {...dropProps(`inv:${i}`)}>
                       <button
                         type="button"
                         className={`pn-item ${item.document ? 'is-document' : ''}`}
@@ -592,7 +666,7 @@ function InventoryPage({ session, onNeeds }) {
                       </button>
                     </li>
                   ) : (
-                    <li key={`empty-${i}`}>
+                    <li key={`empty-${i}`} {...dropProps(`inv:${i}`)}>
                       <span className="pn-item is-empty" />
                     </li>
                   ),
@@ -608,6 +682,7 @@ function InventoryPage({ session, onNeeds }) {
               acting={acting}
               onEmpty={emptyToStorage}
               onPick={(item) => setSelected({ ...item, inBag: true })}
+              hovered={drag?.phase === 'drag' && drag.over === 'bag' && accepts(drag.payload, 'bag')}
               dragProps={dragProps}
               dropProps={dropProps}
             />
@@ -640,8 +715,8 @@ function InventoryPage({ session, onNeeds }) {
           )}
 
           <p className="pn-footnote">
-            Touche un objet pour le voir en grand. Glisse-le (appui long au doigt) vers le personnage pour l’équiper, vers le sac
-            pour le ranger, ou vers tes cases pour le reprendre.
+            Touche un objet pour le voir en grand. Glisse-le (au doigt, garde l’appui un instant) vers une autre case, vers le
+            personnage pour l’équiper, vers le sac pour le ranger, ou vers le bas de l’écran pour l’utiliser, le donner ou le jeter.
           </p>
         </>
       )}
@@ -665,7 +740,8 @@ function InventoryPage({ session, onNeeds }) {
       )}
       {dialog?.kind === 'drop' && <DropDialog item={dialog.item} onDone={applyResult} onClose={() => setDialog(null)} />}
 
-      <DragGhost drag={drag} />
+      {drag?.phase === 'drag' && drag.payload.from === 'inv' && <DragDock item={drag.payload.item} dropProps={dropProps} />}
+      <DragGhost drag={drag} ghostRef={ghostRef} accepted={Boolean(drag?.over) && accepts(drag.payload, drag.over)} />
 
       {toast && (
         <div className={`pn-toast ${toast.error ? 'is-error' : ''}`} role="status">

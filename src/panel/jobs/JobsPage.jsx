@@ -6,6 +6,7 @@ import HospitalSpace from '../hospital/HospitalSpace'
 import FarmSpace from '../farm/FarmSpace'
 import IllegalSection from '../illegal/IllegalSection'
 import { ConfirmDialog, Dialog } from '../common/Dialog'
+import TabGlider from '../common/TabGlider'
 import { Icon } from '../icons'
 import {
   formatCount,
@@ -447,6 +448,7 @@ function CompanyView({ companyId, onBack, onToast }) {
       </p>
 
       <nav className="pn-staff-tabs" aria-label="Sections de l’entreprise">
+        <TabGlider animateBelow />
         {tabs.map((t) => (
           <button key={t.id} type="button" className={`pn-staff-tab ${current === t.id ? 'is-active' : ''}`} onClick={() => setTab(t.id)}>
             <Icon name={t.icon} size={18} />
