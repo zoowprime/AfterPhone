@@ -1,12 +1,13 @@
 /* =========================================
    SYSTÈME DU TÉLÉPHONE — COUCHE DE DONNÉES
    -----------------------------------------
-   Ce que le téléphone lui-même retient (dans ce navigateur, localStorage) :
+   Ce que le téléphone lui-même retient (phoneStorage : navigateur + serveur) :
    premier lancement, thème clair/sombre, code de déverrouillage,
    style de l'horloge de l'écran verrouillé, mode silencieux et
    notifications de toutes les apps.
-   Plus tard, on pourra brancher le serveur en ne changeant que ce fichier.
    ========================================= */
+
+import { phoneStorage } from './phoneStorage'
 
 const KEYS = {
   setup: 'afterphone.system.setup',
@@ -24,7 +25,7 @@ export const PASSCODE_LENGTH = 4
 
 const read = (key, fallback) => {
   try {
-    const raw = localStorage.getItem(key)
+    const raw = phoneStorage.getItem(key)
     return raw ? JSON.parse(raw) : fallback
   } catch {
     return fallback
@@ -33,8 +34,8 @@ const read = (key, fallback) => {
 
 const write = (key, value) => {
   try {
-    if (value === null) localStorage.removeItem(key)
-    else localStorage.setItem(key, JSON.stringify(value))
+    if (value === null) phoneStorage.removeItem(key)
+    else phoneStorage.setItem(key, JSON.stringify(value))
   } catch {
     console.warn('After Phone : stockage local plein')
   }

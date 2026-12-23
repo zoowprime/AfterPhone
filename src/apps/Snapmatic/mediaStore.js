@@ -12,6 +12,8 @@
      elle n'est pas retouchée, l'affichage la recadre (CSS object-fit).
    ========================================= */
 
+import { API_BASE } from '../../system/handset'
+
 export const MAX_VIDEO_SECONDS = 30
 const MAX_VIDEO_BYTES = 60 * 1024 * 1024
 
@@ -19,7 +21,7 @@ const MAX_VIDEO_BYTES = 60 * 1024 * 1024
 export const RATIOS = { post: 4 / 5, story: 9 / 16, snap: 9 / 16, free: null }
 
 // Adresse d'un média rangé sur le serveur
-export const mediaUrl = (id) => (id ? `/api/media/${id}` : null)
+export const mediaUrl = (id) => (id ? `${API_BASE}/media/${id}` : null)
 
 /* ---------- Préparation d'un fichier choisi ---------- */
 
@@ -112,7 +114,7 @@ export async function uploadFile(file, format = 'free') {
   const type = kind === 'image' ? 'image/jpeg' : VIDEO_TYPES.includes(file.type) ? file.type : 'video/mp4'
   let response
   try {
-    response = await fetch('/api/media', {
+    response = await fetch(`${API_BASE}/media`, {
       method: 'POST',
       credentials: 'same-origin',
       headers: { 'Content-Type': type },

@@ -2,9 +2,11 @@
    RÉGLAGES — COUCHE DE DONNÉES
    -----------------------------------------
    Tous les choix du joueur (fonds d'écran, sonnerie, avatar) sont
-   gardés dans ce navigateur (localStorage). Plus tard, on pourra
-   les envoyer au serveur en ne changeant que ce fichier.
+   gardés par phoneStorage : ce navigateur et le serveur
+   (src/system/phoneStorage.js).
    ========================================= */
+
+import { phoneStorage } from '../../system/phoneStorage'
 
 const KEYS = {
   wallpaper: 'afterphone.settings.wallpaper',
@@ -17,7 +19,7 @@ const EVENT = 'afterphone:settings'
 
 const read = (key, fallback) => {
   try {
-    const raw = localStorage.getItem(key)
+    const raw = phoneStorage.getItem(key)
     return raw ? JSON.parse(raw) : fallback
   } catch {
     return fallback
@@ -26,7 +28,7 @@ const read = (key, fallback) => {
 
 const write = (key, value) => {
   try {
-    localStorage.setItem(key, JSON.stringify(value))
+    phoneStorage.setItem(key, JSON.stringify(value))
   } catch {
     console.warn('After Phone : stockage local plein')
   }
@@ -69,7 +71,7 @@ let customCache
 export function getCustomWallpaper() {
   if (customCache === undefined) {
     try {
-      customCache = localStorage.getItem(CUSTOM_KEY) || null
+      customCache = phoneStorage.getItem(CUSTOM_KEY) || null
     } catch {
       customCache = null
     }
@@ -80,8 +82,8 @@ export function getCustomWallpaper() {
 // Renvoie false si le stockage du navigateur est plein
 export function setCustomWallpaper(dataUrl) {
   try {
-    if (dataUrl) localStorage.setItem(CUSTOM_KEY, dataUrl)
-    else localStorage.removeItem(CUSTOM_KEY)
+    if (dataUrl) phoneStorage.setItem(CUSTOM_KEY, dataUrl)
+    else phoneStorage.removeItem(CUSTOM_KEY)
   } catch {
     return false
   }

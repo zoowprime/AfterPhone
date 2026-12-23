@@ -1,4 +1,5 @@
 import { useEffect } from 'react'
+import { phoneStorage } from '../../system/phoneStorage'
 
 /* =========================================
    BOUCLE DE JEU SUR UN CANVAS (commun aux jeux)
@@ -51,10 +52,10 @@ export function useGameCanvas(canvasRef, frameRef) {
 
 /* Meilleur score enregistré sur le téléphone */
 export function loadBest(key) {
-  const value = Number(localStorage.getItem(key))
+  const value = Number(phoneStorage.getItem(key))
   return Number.isFinite(value) ? value : 0
 }
 
 export function saveBest(key, value) {
-  localStorage.setItem(key, String(value))
+  phoneStorage.setItem(key, String(value))
 }

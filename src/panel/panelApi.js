@@ -91,6 +91,12 @@ export const loadShown = () => panelFetch('/shown')
 export const dismissShown = (id) => panelFetch(`/shown/${encodeURIComponent(id)}/dismiss`, { method: 'POST', body: {} })
 export const recoverDrop = (dropId) => panelFetch('/inventory/recover', { method: 'POST', body: { dropId } })
 
+/* ---------- Téléphone perdu ou volé ---------- */
+// { status, price ($), cash ($), buckme (centimes, null = compte fermé) }
+export const loadPhoneOffer = () => panelFetch('/phone')
+// pay : 'cash' | 'buckme'
+export const replacePhone = (pay) => panelFetch('/phone/replace', { method: 'POST', body: { pay } })
+
 /* ---------- Onglet Staff (le serveur revérifie le grade à chaque appel) ---------- */
 
 export const staffSearch = (q = '') => panelFetch(`/staff/players?q=${encodeURIComponent(q)}`)
