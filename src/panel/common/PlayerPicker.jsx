@@ -48,7 +48,8 @@ function PlayerPicker({ load, selectedId, onPick, placeholder = 'Nom RP, pseudo 
           placeholder={placeholder}
           onChange={(e) => setQuery(e.target.value)}
           aria-label="Rechercher un joueur"
-          autoFocus
+          // Sur téléphone, le clavier cacherait la liste : on attend que le joueur touche le champ
+          autoFocus={window.matchMedia('(pointer: fine)').matches}
         />
       </label>
       {error && <p className="pn-dialog-error">{error}</p>}

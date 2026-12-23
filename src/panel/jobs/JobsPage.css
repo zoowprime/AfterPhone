@@ -132,7 +132,8 @@
   line-height: 1.35;
 }
 .pn-job-card > span small { font-size: 13px; }
-.pn-job-grid, .pn-job-mine { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.pn-job-grid, .pn-job-mine { grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); }
+.pn-job-search { margin-bottom: 14px; }
 .pn-job-apps { grid-template-columns: 1fr; }
 .pn-job-apps .pn-player-names { flex: 1; min-width: 0; }
 .pn-job-apps .pn-badge { flex: none; }

@@ -68,12 +68,17 @@ function useToast() {
   return [toast, setToast]
 }
 
+// Recherche : à partir de ce nombre d'entreprises
+const SEARCH_FROM = 7
+const plain = (text) => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
 export default function JobsPage({ bankAccess }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [view, setView] = useState({ kind: 'list' })
   const [toast, setToast] = useToast()
   const [dialog, setDialog] = useState(null)
+  const [query, setQuery] = useState('')
 
   const load = useCallback(() => {
     jobsList()
@@ -140,6 +145,11 @@ export default function JobsPage({ bankAccess }) {
   }
 
   const mine = data.job.company
+  // Ouvertes d'abord : ce sont celles où on peut aller tout de suite
+  const words = plain(query.trim())
+  const directory = data.directory
+    .filter((d) => !words || plain(`${d.name} ${d.activity || ''}`).includes(words))
+    .sort((a, b) => Number(b.open) - Number(a.open))
   const openEntry = (entry) => {
     if (entry.key === 'bank') return setView({ kind: data.job.bank && bankAccess ? 'bank' : 'bankPublic' })
     setView({ kind: 'company', id: entry.id })
@@ -153,7 +163,6 @@ export default function JobsPage({ bankAccess }) {
           Métiers
         </h1>
       </header>
-      <p className="pn-page-sub">Ton travail, les entreprises de la ville et leurs horaires. Clique sur une entreprise pour la voir ou y postuler.</p>
 
       {/* ---------- Mon métier ---------- */}
       <section className="pn-staff-card">
@@ -218,8 +227,15 @@ export default function JobsPage({ bankAccess }) {
           </h3>
           <span className="pn-badge is-dim">{openLabel(data.directory.filter((d) => d.open).length)}</span>
         </header>
+        {data.directory.length >= SEARCH_FROM && (
+          <label className="pn-search pn-job-search">
+            <Icon name="search" size={18} />
+            <input className="pn-input" type="search" value={query} placeholder="Chercher une entreprise" onChange={(e) => setQuery(e.target.value)} />
+          </label>
+        )}
+        {directory.length === 0 && <p className="pn-muted pn-empty-line">Aucune entreprise à ce nom.</p>}
         <div className="pn-job-grid">
-          {data.directory.map((d) => (
+          {directory.map((d) => (
             <button key={d.key} type="button" className={`pn-job-card ${d.kind === 'bank' ? 'is-bank' : ''} ${d.sector === 'hospital' ? 'is-hospital' : ''}`} onClick={() => openEntry(d)}>
               <span className="pn-tile-icon"><Icon name={companyIcon(d)} size={22} /></span>
               <span>
