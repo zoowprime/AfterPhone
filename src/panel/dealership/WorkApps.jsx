@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
-import { formatMoney } from '../../apps/Buckme/buckmeService'
-import { dealerCash, dealerCashMove, dealerManager, dealerOrder, dealerOrderCancel, dealerRegistry, dealerSaleCancel, dealerSell } from '../panelApi'
+import { useEffect, useState } from 'react'
+import { dealerOrder, dealerOrderCancel, dealerRegistry, dealerSaleCancel, dealerSell } from '../panelApi'
 import VehicleImage from '../vehicles/VehicleImage'
-import { BuyerField, Empty, Glyph, Group, Plate, SearchField, Segments, Stepper, Switch, day, left, plain, usd } from './ui'
+import { BuyerField, Empty, Glyph, Group, Plate, SearchField, Segments, Stepper, day, left, plain, usd } from '../tablet/ui'
 
 /* =========================================
    APPS DE L'ÉQUIPE DU CONCESSIONNAIRE
-   Parc, Commandes (direction), Vente, Registre, Caisse (direction), Équipe (patron).
+   Parc, Commandes (direction), Vente, Registre. Caisse et Équipe : ../tablet/OfficeApps.jsx.
    Toutes les règles sont côté serveur (AfterBot src/dealership/).
    ========================================= */
 
@@ -366,117 +365,6 @@ export function RegistryApp({ companyId, sales }) {
           ))}
         </Group>
       )}
-    </>
-  )
-}
-
-/* ---------- Caisse ---------- */
-export function CashApp({ companyId, run }) {
-  const [cash, setCash] = useState(null)
-  const [error, setError] = useState('')
-  const [op, setOp] = useState('in')
-  const [amount, setAmount] = useState('')
-  const [method, setMethod] = useState('cash')
-  const load = useCallback(() => {
-    dealerCash(companyId)
-      .then(setCash)
-      .catch((e) => setError(e.message))
-  }, [companyId])
-  useEffect(load, [load])
-
-  if (error) return <Empty title={error} />
-  if (!cash) return <p className="dt-note">Chargement…</p>
-  const send = async () => {
-    const out = await run(() => dealerCashMove(companyId, op, { amount: Number(amount), method }))
-    if (!out) return
-    setCash(out.cash)
-    setAmount('')
-  }
-  return (
-    <>
-      <header className="dt-head">
-        <div>
-          <h1>Caisse</h1>
-          <p>L’argent des ventes, qui paie les commandes</p>
-        </div>
-      </header>
-      <div className="dt-balance">
-        <small>Solde</small>
-        <strong>{formatMoney(cash.balance)}</strong>
-      </div>
-      {cash.isBoss && (
-        <Group title="Mouvement">
-          <div className="dt-row">
-            <Segments value={op} onChange={setOp} options={[{ id: 'in', label: 'Ajouter' }, { id: 'out', label: 'Reprendre' }]} />
-          </div>
-          <label className="dt-row">
-            <span className="dt-row-text">Montant</span>
-            <span className="dt-money">
-              <input inputMode="numeric" value={amount} placeholder="0" onChange={(e) => setAmount(e.target.value.replace(/\D/g, '').slice(0, 7))} />$
-            </span>
-          </label>
-          {op === 'in' ? (
-            <label className="dt-row">
-              <span className="dt-row-text">Depuis</span>
-              <span className="dt-select">
-                <select value={method} onChange={(e) => setMethod(e.target.value)}>
-                  <option value="cash">Liquide sur moi ({formatMoney(cash.options.cash)})</option>
-                  {cash.options.accounts.map((a) => (
-                    <option key={a.key} value={a.key} disabled={a.frozen}>{a.label} ({formatMoney(a.balance)})</option>
-                  ))}
-                </select>
-              </span>
-            </label>
-          ) : (
-            <p className="dt-note">Versé sur ton compte Buckme courant.</p>
-          )}
-          <div className="dt-row">
-            <button type="button" className="dt-button is-full" disabled={!Number(amount)} onClick={send}>
-              {op === 'in' ? 'Ajouter à la caisse' : 'Reprendre'}
-            </button>
-          </div>
-        </Group>
-      )}
-      <Group title="Derniers mouvements">
-        {!cash.ledger.length && <p className="dt-note">Rien pour l’instant.</p>}
-        {cash.ledger.map((l) => (
-          <div key={l.id} className="dt-row">
-            <span className="dt-row-text">
-              <strong>{l.label}</strong>
-              <small>{day(l.at)}{l.actor ? `, ${l.actor}` : ''}</small>
-            </span>
-            <span className={l.amount > 0 ? 'dt-plus' : 'dt-muted'}>{l.amount > 0 ? '+' : ''}{formatMoney(l.amount)}</span>
-          </div>
-        ))}
-      </Group>
-    </>
-  )
-}
-
-/* ---------- Équipe : le patron choisit ses responsables ---------- */
-export function TeamApp({ data, companyId, run }) {
-  const chosen = data.team.filter((m) => m.manager).length
-  return (
-    <>
-      <header className="dt-head">
-        <div>
-          <h1>Équipe</h1>
-          <p>{chosen} responsable{chosen > 1 ? 's' : ''} sur {data.maxManagers} possibles</p>
-        </div>
-      </header>
-      <Group note="Un responsable modifie le catalogue, commande des véhicules, négocie les prix et voit la caisse. Les autres employés vendent au prix du catalogue.">
-        {!data.team.length && <p className="dt-note">Tu n’as pas encore d’employé.</p>}
-        {data.team.map((m) => (
-          <div key={m.id} className="dt-row">
-            <span className="dt-face">{m.name.slice(0, 1)}</span>
-            <span className="dt-row-text">
-              <strong>{m.name}</strong>
-              <small>{m.manager ? 'Responsable' : 'Vendeur'}</small>
-            </span>
-            <Switch on={m.manager} label={`${m.name} responsable`} onChange={(on) => run(() => dealerManager(companyId, m.id, on))} />
-          </div>
-        ))}
-      </Group>
     </>
   )
 }

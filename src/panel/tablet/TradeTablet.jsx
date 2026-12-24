@@ -1,0 +1,43 @@
+import { useCallback } from 'react'
+import { tradeCash, tradeCashMove, tradeCatalogue, tradeManager, tradeWork } from '../panelApi'
+import { CashApp, TeamApp } from './OfficeApps'
+import TabletShell from './Shell'
+import TradeCatalogue from './TradeCatalogue'
+import { RequestsApp, SaleApp, StockApp, SuppliersApp } from './TradeDesk'
+import { DOCK, appsOf, widgetOf } from './tradeApps'
+
+/* =========================================
+   LA TABLETTE DE TOUTES LES ENTREPRISES (sauf concessionnaire : ../dealership/Tablet.jsx)
+   Client  : le catalogue, sans les quantités.
+   Équipe  : catalogue, stock, fournisseurs, commandes reçues, vente ; caisse pour la
+             direction, équipe pour le patron. Les apps suivent ce que fait le secteur.
+   Qui vend quoi à qui : AfterBot src/trade/market.js. Droits vérifiés par le serveur.
+   ========================================= */
+
+export default function TradeTablet({ companyId, client = false, onClose }) {
+  const load = useCallback(() => (client ? tradeCatalogue : tradeWork)(companyId), [client, companyId])
+  return (
+    <TabletShell label="Tablette de l’entreprise" load={load} apps={appsOf} dock={DOCK} widget={widgetOf} client={client} onClose={onClose}>
+      {({ open, show, ...app }) => {
+        const { data, preset, run } = app
+        const common = { ...app, companyId }
+        return (
+          <>
+            {open === 'catalogue' && <TradeCatalogue {...common} onSell={(id) => show('sale', null, id)} />}
+            {open === 'stock' && <StockApp {...common} />}
+            {open === 'suppliers' && <SuppliersApp {...common} />}
+            {open === 'requests' && <RequestsApp {...common} />}
+            {open === 'sale' && <SaleApp key={preset} {...common} />}
+            {open === 'cash' && data.me.isLead && (
+              <CashApp companyId={companyId} run={run} read={tradeCash} move={tradeCashMove} text="L’argent des ventes, qui paie les fournisseurs" />
+            )}
+            {open === 'team' && data.me.isBoss && (
+              <TeamApp data={data} run={run} set={(id, on) => tradeManager(companyId, id, on)} worker="Employé"
+                note="Un responsable change le catalogue et les prix, commande chez les fournisseurs, répond aux commandes et voit la caisse. Les autres employés vendent au prix du catalogue." />
+            )}
+          </>
+        )
+      }}
+    </TabletShell>
+  )
+}

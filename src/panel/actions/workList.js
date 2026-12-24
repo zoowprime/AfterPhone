@@ -10,5 +10,6 @@ export const WORK = {
   fields: { icon: 'leaf', title: 'Champs et fournil', text: 'Sème, récolte, et fais cuire le pain.' },
   livestock: { icon: 'food', title: 'Élevage', text: 'Occupe-toi des animaux et de ce qu’ils produisent.' },
   compost: { icon: 'spark', title: 'Compostage', text: 'Fabrique les sacs d’engrais de la ferme.' },
+  workshop: { icon: 'wrench', title: 'Atelier de fabrication', text: 'Fabrique ce que ton entreprise vend, avec les matières de son stock.' },
   metal: { icon: 'anvil', title: 'Atelier de métallurgie', text: 'Fonds et forge les pièces, puis assemble les lots.' },
 }
