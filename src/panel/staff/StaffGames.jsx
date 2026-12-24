@@ -44,7 +44,7 @@ const GROUPS = [
     ],
   },
   {
-    title: 'Établi illégal',
+    title: 'Établi (illégal et entreprises)',
     icon: 'wrench',
     games: [
       { id: 'pistol', name: 'Pistolet', type: 'bench', steps: GUN, inputs: parts([['carcasse_pistolet', 'Carcasse pistolet'], ['canon_court', 'Canon court'], MECH]) },
@@ -53,6 +53,8 @@ const GROUPS = [
       { id: 'rifle', name: 'Fusil d’assaut', type: 'bench', steps: GUN, inputs: parts([RIFLE, LONG, MECH]) },
       { id: 'sniper', name: 'Fusil de précision', type: 'bench', steps: GUN, inputs: parts([RIFLE, LONG, ['lunette', 'Lunette de visée'], MECH]) },
       { id: 'ammo', name: 'Munitions', type: 'bench', steps: ['Remplir', 'Sertir'], inputs: [] },
+      { id: 'gear', name: 'Arme blanche', text: 'Aussi pour les gilets, chez l’armurier.', type: 'bench', steps: ['Façonner'], inputs: [], out: 'machette' },
+      { id: 'brew', name: 'Bière', text: 'Atelier de la boutique d’alcool.', type: 'bench', steps: ['Chauffer', 'Brasser'], inputs: [], out: 'biere' },
       { id: 'weed', name: 'Weed', type: 'bench', steps: ['Planter', 'Arroser', 'Ensacher'], inputs: [] },
       { id: 'coke_pure', name: 'Cocaïne pure', type: 'bench', steps: ['Broyer', 'Extraire', 'Presser'], inputs: [] },
       { id: 'coke_cut', name: 'Cocaïne coupée', type: 'bench', steps: ['Doser', 'Mélanger', 'Presser'], inputs: [] },
@@ -217,7 +219,7 @@ function TestFarm({ game, onClose }) {
 }
 
 function TestBench({ game, solo, onClose, onReplay }) {
-  const craft = useMemo(() => ({ id: 'test', kind: game.id, name: game.name, inputs: game.inputs, outputs: [{ name: game.name, quantity: 1 }] }), [game])
+  const craft = useMemo(() => ({ id: 'test', kind: game.id, name: game.name, inputs: game.inputs, outputs: [{ itemId: game.out, name: game.name, quantity: 1 }] }), [game])
   const [score, setScore] = useState(null)
   return createPortal(
     <div className="pn-sg-overlay" role="dialog" aria-modal="true" aria-label={`Test : ${game.name}`}>

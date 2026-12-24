@@ -8,6 +8,7 @@ import WorkLinks from '../actions/WorkLinks'
 import { MetalManage } from '../metal/MetalSpace'
 import DealershipSpace from '../dealership/DealershipSpace'
 import DealershipTablet from '../dealership/Tablet'
+import TradeTablet from '../tablet/TradeTablet'
 import IllegalSection from '../illegal/IllegalSection'
 import { ConfirmDialog, Dialog } from '../common/Dialog'
 import TabGlider from '../common/TabGlider'
@@ -348,6 +349,7 @@ function BankBar({ job, bankOpen, onBack, onToast, onChanged }) {
 /* ---------- Fiche publique (pas employé) ---------- */
 function PublicCard({ entry, myApplication, onBack, onApply, onWithdraw }) {
   const [tablet, setTablet] = useState(false)
+  const Tablet = entry.sector === 'dealership' ? DealershipTablet : TradeTablet
   return (
     <>
       <BackButton onBack={onBack} />
@@ -364,9 +366,9 @@ function PublicCard({ entry, myApplication, onBack, onApply, onWithdraw }) {
           {entry.openChangedAt ? ` Depuis le ${formatWhen(entry.openChangedAt)}.` : ''}
         </p>
         <div className="pn-staff-buttons">
-          {entry.sector === 'dealership' && entry.open && (
+          {(entry.sector === 'dealership' || entry.catalogue) && entry.open && (
             <button type="button" className="pn-button" onClick={() => setTablet(true)}>
-              <Icon name="car" size={18} /> Voir le catalogue
+              <Icon name={entry.sector === 'dealership' ? 'car' : 'bag'} size={18} /> Voir le catalogue
             </button>
           )}
           {myApplication ? (
@@ -383,7 +385,7 @@ function PublicCard({ entry, myApplication, onBack, onApply, onWithdraw }) {
           )}
         </div>
       </section>
-      {tablet && <DealershipTablet client companyId={entry.id} onClose={() => setTablet(false)} />}
+      {tablet && <Tablet client companyId={entry.id} onClose={() => setTablet(false)} />}
     </>
   )
 }
@@ -394,6 +396,7 @@ function CompanyView({ companyId, onBack, onToast }) {
   const [error, setError] = useState('')
   const [tab, setTab] = useState(null)
   const [dialog, setDialog] = useState(null)
+  const [tablet, setTablet] = useState(false)
 
   const load = useCallback(() => {
     jobsCompany(companyId)
@@ -477,6 +480,32 @@ function CompanyView({ companyId, onBack, onToast }) {
           </button>
         )}
       </p>
+
+      {/* Le concessionnaire a la sienne, dans son onglet Concession */}
+      {!dealership && (
+        <section className="pn-staff-card pn-job-tablet">
+          <div>
+            <h3>
+              La tablette de l’entreprise
+              {c.requests > 0 && <span className="pn-badge is-gold">{c.requests} commande{c.requests > 1 ? 's' : ''} à préparer</span>}
+            </h3>
+            <p className="pn-muted">Catalogue, stock, fournisseurs, commandes et ventes.</p>
+          </div>
+          <button type="button" className="pn-button" onClick={() => setTablet(true)}>
+            <Icon name="grid" size={18} /> Prendre la tablette
+          </button>
+        </section>
+      )}
+      {c.makes && <WorkLinks actions={['workshop']} />}
+      {tablet && (
+        <TradeTablet
+          companyId={c.id}
+          onClose={() => {
+            setTablet(false)
+            load()
+          }}
+        />
+      )}
 
       <nav className="pn-staff-tabs" aria-label="Sections de l’entreprise">
         <TabGlider animateBelow />

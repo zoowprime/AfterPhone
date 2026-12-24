@@ -2,6 +2,7 @@ import FarmSpace from '../farm/FarmSpace'
 import Laboratory from '../hospital/Laboratory'
 import { MetalWork } from '../metal/MetalSpace'
 import SurgeryPanel from './SurgeryPanel'
+import WorkshopPanel from './WorkshopPanel'
 import '../hospital/Hospital.css'
 
 /* =========================================
@@ -23,6 +24,7 @@ const SCREENS = {
   livestock: (props) => <FarmSpace {...props} view="livestock" />,
   compost: (props) => <FarmSpace {...props} view="compost" />,
   metal: MetalWork,
+  workshop: WorkshopPanel,
 }
 
 export default function WorkScreen({ id, ...props }) {

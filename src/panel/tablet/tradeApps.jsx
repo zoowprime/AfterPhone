@@ -1,0 +1,41 @@
+/* =========================================
+   APPS DE LA TABLETTE D'ENTREPRISE : icônes, noms, et qui voit quoi
+   Écrans : TradeCatalogue.jsx, TradeDesk.jsx, OfficeApps.jsx.
+   ========================================= */
+
+export const ICONS = {
+  catalogue: <path d="M5 4.5h5.5A2.5 2.5 0 0 1 13 7v13a2.5 2.5 0 0 0-2.5-2H5v-13.5zM21 4.5h-5.5A2.5 2.5 0 0 0 13 7v13a2.5 2.5 0 0 1 2.5-2H21v-13.5z" transform="translate(-1 0)" />,
+  stock: <path d="M12 3.5 20 8v8.5l-8 4.5-8-4.5V8l8-4.5zM4.2 8.2 12 12.5l7.8-4.3M12 12.5V21M8 5.8l8 4.4" />,
+  suppliers: <path d="M3 6.5h11v10H3v-10zM14 10h3.6l3.4 3.4v3.1h-7V10zM7 19.2a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6zM17 19.2a1.8 1.8 0 1 0 0-3.6 1.8 1.8 0 0 0 0 3.6z" />,
+  requests: <path d="M7 5h10v15.5H7V5zM10 3.5h4V6.5h-4v-3zM9.8 11l1.2 1.2 2.2-2.4M9.8 16l1.2 1.2 2.2-2.4M15 11.2h.1M15 16.2h.1" />,
+  sale: <path d="M4 5h2.2l2 10.5h9.3L19.5 8H7M9.8 19.6a1.1 1.1 0 1 0 0-2.2 1.1 1.1 0 0 0 0 2.2zM16.2 19.6a1.1 1.1 0 1 0 0-2.2 1.1 1.1 0 0 0 0 2.2z" />,
+  cash: <path d="M4 7.5h16v10H4v-10zM12 15a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6.5 10v.1M17.5 15v.1" />,
+  team: <path d="M9 11.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM3.5 19c.3-3.2 2.5-5 5.5-5s5.2 1.8 5.5 5M15.5 5.5a3 3 0 0 1 0 5.7M17 14.2c2 .5 3.3 2.2 3.5 4.8" />,
+}
+
+const APPS = [
+  { id: 'catalogue', label: 'Catalogue', tone: 'is-night', when: (d) => d.items.length > 0 },
+  { id: 'stock', label: 'Stock', tone: 'is-green', when: () => true },
+  { id: 'suppliers', label: 'Fournisseurs', tone: 'is-orange', when: () => true },
+  { id: 'requests', label: 'Commandes', tone: 'is-rose', when: (d) => d.items.some((i) => i.pro) || d.requests.length > 0 },
+  { id: 'sale', label: 'Vente', tone: 'is-indigo', when: (d) => d.sells },
+  { id: 'cash', label: 'Caisse', tone: 'is-mint', when: (d) => d.me.isLead },
+  { id: 'team', label: 'Équipe', tone: 'is-blue', when: (d) => d.me.isBoss && d.company.sector !== 'hospital' },
+]
+export const DOCK = ['requests', 'stock', 'suppliers', 'sale', 'catalogue']
+
+const waiting = (list) => list.filter((x) => x.status === 'pending').length
+export function appsOf(data) {
+  const badges = { requests: waiting(data.requests), sale: waiting(data.sales), suppliers: data.orders.filter((o) => o.status === 'shipped').length }
+  return APPS.filter((a) => a.when(data)).map(({ when, ...a }) => ({ ...a, icon: ICONS[a.id], badge: badges[a.id] })) // eslint-disable-line no-unused-vars
+}
+
+// Widget de l'accueil : ce qu'il y a à faire d'abord, sinon la prochaine livraison
+export function widgetOf(data) {
+  const todo = waiting(data.requests)
+  if (todo) return { title: data.company.name, value: todo, text: `commande${todo > 1 ? 's' : ''} à préparer` }
+  const coming = data.orders.filter((o) => o.status === 'shipped').sort((a, b) => a.eta - b.eta)
+  if (!coming.length) return { title: data.company.name, value: 0, text: 'livraison en route' }
+  const at = new Date(coming[0].eta - data.offset).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+  return { title: data.company.name, value: coming.length, text: `livraison${coming.length > 1 ? 's' : ''} en route, prochaine à ${at}` }
+}

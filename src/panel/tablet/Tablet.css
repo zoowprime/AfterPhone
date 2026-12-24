@@ -1,5 +1,5 @@
 /* =========================================
-   TABLETTE DU CONCESSIONNAIRE — façon iPad
+   TABLETTE D'ENTREPRISE — façon iPad (concessionnaire et tous les secteurs)
    Châssis aluminium, écran bord à bord, verre, listes groupées.
    Tout se règle sur la largeur de l'écran de la tablette (container), pas de la fenêtre.
    Sous les papiers et factures (900) : l'acheteur voit sa facture par-dessus.
@@ -105,6 +105,8 @@
 .is-indigo { background: linear-gradient(180deg, #8583ff, #4a3fd6); }
 .is-grey { background: linear-gradient(180deg, #a9adb6, #6b6f79); }
 .is-mint { background: linear-gradient(180deg, #35d6c0, #0a9a8c); }
+.is-rose { background: linear-gradient(180deg, #ff7eb0, #e0316f); }
+.is-brown { background: linear-gradient(180deg, #c79a6b, #8a5a2e); }
 .is-blue { background: linear-gradient(180deg, #4db3ff, #0a68f0); }
 .dt-dock { align-self: center; display: flex; gap: 18px; margin-top: auto; padding: 13px 16px; border-radius: 32px; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(24px) saturate(1.7); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.4), inset 1px 1.5px 1px -0.5px rgba(255, 255, 255, 0.7); }
 
@@ -216,6 +218,34 @@
 .dt-empty strong { font-size: 21px; }
 .dt-empty p { max-width: 380px; color: var(--dim); }
 
+/* ---------- Commerce entre entreprises (TradeTablet) ---------- */
+.dt-stepper input { width: 52px; height: 36px; padding: 0; border: 0; background: none; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dt-thumb .pn-item-img { aspect-ratio: 4 / 3; }
+.dt-row.is-out { opacity: 0.55; }
+.dt-tag { align-self: flex-start; padding: 3px 9px; border-radius: 99px; background: rgba(0, 122, 255, 0.12); color: #0062cc; font-size: 12px; font-weight: 600; }
+.dt-tag.is-warn { background: rgba(255, 149, 0, 0.16); color: #8f4a00; }
+.dt-suppliers { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; margin-bottom: 26px; }
+.dt-screen .dt-supplier { display: flex; flex-direction: column; gap: 4px; padding: 18px; border-radius: 24px; background: var(--card); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05); text-align: left; transition: transform 0.15s; }
+.dt-supplier:active { transform: scale(0.98); }
+.dt-supplier strong { font-size: 18px; }
+.dt-supplier small { color: var(--dim); }
+.dt-supplier em { margin-top: 8px; font-style: normal; font-size: 13.5px; font-weight: 600; color: #0062cc; }
+.dt-shop { display: grid; grid-template-columns: 1.45fr 1fr; gap: 24px; align-items: start; }
+.dt-shop > div { min-width: 0; }
+.dt-shop > .dt-cart { position: sticky; top: 0; }
+.dt-order { padding: 14px 16px; }
+.dt-order + .dt-order { box-shadow: 0 -0.5px 0 var(--line); }
+.dt-order > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.dt-order > header span { display: flex; flex-direction: column; }
+.dt-order > header small, .dt-order > p { color: var(--dim); font-size: 13.5px; }
+.dt-lines { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; padding: 0; list-style: none; }
+.dt-lines li { padding: 7px 12px; border-radius: 12px; background: var(--fill); font-size: 14px; }
+.dt-lines li.is-short { background: rgba(255, 59, 48, 0.13); color: #b3000c; font-weight: 600; }
+.dt-order .dt-buttons { margin: 10px 0 0; }
+.dt-order .dt-button { min-height: 42px; font-size: 15px; }
+.dt-gauge { height: 8px; margin-bottom: 18px; border-radius: 9px; background: var(--fill); overflow: hidden; }
+.dt-gauge i { display: block; height: 100%; border-radius: 9px; background: #34c759; }
+
 /* ---------- Vente ---------- */
 .dt-sale { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: start; }
 .dt-sale > div { min-width: 0; }
@@ -297,7 +327,11 @@
   .dt-car-text { padding: 9px 11px 11px; }
   .dt-car-text strong { font-size: 15px; }
   .dt-car-actions { flex-direction: column; padding: 0 10px 11px; }
-  .dt-sale { grid-template-columns: 1fr; gap: 0; }
+  .dt-sale, .dt-shop { grid-template-columns: 1fr; gap: 0; }
+  .dt-shop > .dt-cart { position: static; }
+  .dt-shop .dt-row:has(.dt-stepper) { flex-wrap: wrap; justify-content: flex-end; }
+  .dt-shop .dt-row:has(.dt-stepper) > .dt-row-text { flex-basis: calc(100% - 80px); }
+  .dt-suppliers { grid-template-columns: 1fr; gap: 10px; }
   .dt-thumb { width: 66px; }
   .dt-row { padding-inline: 12px; gap: 10px; }
   /* Commandes et ventes : le nom d'abord, l'état et « Annuler » dessous */
