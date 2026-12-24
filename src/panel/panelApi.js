@@ -123,7 +123,7 @@ export const staffAction = (id, action, body = {}) =>
 
 // Icône d'un objet servie par AfterBot (même icône que dans Discord)
 // Le navigateur garde les icônes en mémoire : augmenter ce numéro quand les images changent
-const ICONS_VERSION = 2
+const ICONS_VERSION = 3
 export const itemIconUrl = (iconId) => `/api/panel/icons/${encodeURIComponent(iconId)}.png?v=${ICONS_VERSION}`
 
 // Carte d'identité / permis du joueur, dessinés par le bot
@@ -272,6 +272,14 @@ export const metalInvoiceCancel = (companyId, id) => metalPost(companyId, `invoi
 export const metalPayout = (companyId, amount) => metalPost(companyId, 'payout', { amount })
 export const staffMetal = () => panelFetch('/staff/metal')
 export const staffMetalSettings = (values) => panelFetch('/staff/metal/settings', { method: 'POST', body: { values } })
+// Fast-food (secteur « fastfood ») : AfterBot src/api/panelFastfoodRoutes.js
+const kitchenPost = (companyId, path, body = {}) => panelFetch(`/fastfood/${Number(companyId)}/${path}`, { method: 'POST', body })
+export const kitchenOverview = (companyId) => panelFetch(`/fastfood/${Number(companyId)}`)
+export const kitchenStart = (companyId, itemId, quantity) => kitchenPost(companyId, 'jobs', { itemId, quantity })
+export const kitchenJobOp = (companyId, id, op, body) => kitchenPost(companyId, `jobs/${Number(id)}/${encodeURIComponent(op)}`, body)
+export const kitchenPrep = (companyId, itemId, quantity) => kitchenPost(companyId, 'prep', { itemId, quantity })
+export const staffFastfood = () => panelFetch('/staff/fastfood')
+export const staffFastfoodSettings = (values) => panelFetch('/staff/fastfood/settings', { method: 'POST', body: { values } })
 export const staffMetalPrices = (values) => panelFetch('/staff/metal/prices', { method: 'POST', body: { values } })
 // Concessionnaire (secteur « dealership ») : AfterBot src/api/panelDealershipRoutes.js
 const dealerPath = (companyId, path = '') => `/dealership/${Number(companyId)}${path}`

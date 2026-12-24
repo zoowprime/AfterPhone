@@ -4,13 +4,14 @@ import { BakePlay, CutPlay, EggsPlay, HarvestPlay, MilkPlay, ShearPlay, Workbenc
 import CompostGame from '../farm/CompostGame'
 import GameShell from '../farm/GameShell'
 import { ANIMAL_HOW, BAKE_HOW, HARVEST_HOW } from '../farm/gameTexts'
+import KitchenGame from '../fastfood/KitchenGame'
 import MetalGame from '../metal/MetalGame'
 import LabGame from '../hospital/LabGame'
 import { MED_COLORS } from '../hospital/labRules'
 import SurgeryGame from '../hospital/SurgeryGame'
 import '../hospital/Hospital.css'
 import { Icon } from '../icons'
-import { FARM, makeCompost, makeLab, makeMetal, makeSurgery, rateCompost, rateLab, rateMetal, rateSurgery } from './gameSamples'
+import { FARM, makeCompost, makeKitchen, makeLab, makeMetal, makeSurgery, rateCompost, rateKitchen, rateLab, rateMetal, rateSurgery } from './gameSamples'
 import './StaffGames.css'
 
 /* =========================================
@@ -69,6 +70,21 @@ const GROUPS = [
     ],
   },
   {
+    title: 'Fast-food',
+    icon: 'food',
+    games: [
+      { id: 'steak', name: 'Steaks à la plaque', text: 'Retourner puis sortir au bon moment.', type: 'kitchen', kind: 'grill', item: ['steak_grille', 'Steak grillé'] },
+      { id: 'bacon', name: 'Bacon à la plaque', text: 'Le même geste, avec des tranches.', type: 'kitchen', kind: 'grill', item: ['bacon_grille', 'Bacon grillé'] },
+      { id: 'frites', name: 'Frites', text: 'Trois paniers dans l’huile, puis le sel.', type: 'kitchen', kind: 'fryer', item: ['frites', 'Frites'], steps: ['Frire', 'Saler'] },
+      { id: 'nuggets', name: 'Nuggets', type: 'kitchen', kind: 'fryer', item: ['nuggets', 'Nuggets'], steps: ['Frire', 'Saler'] },
+      { id: 'croustillant', name: 'Poulet croustillant', type: 'kitchen', kind: 'fryer', item: ['poulet_croustillant', 'Poulet croustillant'], steps: ['Frire', 'Saler'] },
+      { id: 'cheeseburger', name: 'Assemblage : cheeseburger', text: 'Six couches à empiler selon le ticket.', type: 'kitchen', kind: 'stack', item: ['cheeseburger', 'Cheeseburger'], layers: ['sauce', 'steak', 'cheddar', 'oignon', 'salade', 'chapeau'], extras: ['tomate'] },
+      { id: 'double', name: 'Assemblage : double bacon', text: 'Le plus haut : huit couches.', type: 'kitchen', kind: 'stack', item: ['burger_bacon', 'Double bacon'], layers: ['sauce', 'steak', 'cheddar', 'bacon', 'steak', 'cheddar', 'salade', 'chapeau'], extras: ['tomate'] },
+      { id: 'chicken', name: 'Assemblage : burger poulet', type: 'kitchen', kind: 'stack', item: ['burger_poulet', 'Burger poulet'], layers: ['salade', 'poulet', 'sauce', 'tomate', 'chapeau'], extras: ['cheddar', 'bacon'] },
+      { id: 'oeuf', name: 'Assemblage : burger œuf bacon', type: 'kitchen', kind: 'stack', item: ['burger_oeuf', 'Burger œuf bacon'], layers: ['sauce', 'steak', 'bacon', 'oeuf', 'tomate', 'chapeau'], extras: ['cheddar'] },
+    ],
+  },
+  {
     title: 'Ferme',
     icon: 'leaf',
     games: [
@@ -78,6 +94,7 @@ const GROUPS = [
       { id: 'oignon', name: 'Récolte d’oignons', type: 'farm', rule: 'harvest', crop: 'oignon' },
       { id: 'ble', name: 'Récolte de blé', type: 'farm', rule: 'harvest', crop: 'ble' },
       { id: 'chanvre', name: 'Récolte de chanvre', type: 'farm', rule: 'harvest', crop: 'chanvre' },
+      { id: 'patate', name: 'Récolte de pommes de terre', type: 'farm', rule: 'harvest', crop: 'pomme_de_terre' },
       { id: 'bake', name: 'Fournée de pain', type: 'farm', rule: 'bake', how: BAKE_HOW },
       { id: 'eggs', name: 'Ramassage des œufs', type: 'farm', rule: 'eggs', how: ANIMAL_HOW.eggs },
       { id: 'milk', name: 'Traite', type: 'farm', rule: 'milk', how: ANIMAL_HOW.milk },
@@ -137,7 +154,7 @@ export default function StaffGames() {
 }
 
 function TestGame({ game, solo, onClose, onReplay }) {
-  const Game = { lab: TestLab, surgery: TestSurgery, compost: TestCompost, bench: TestBench, farm: TestFarm, metal: TestMetal }[game.type]
+  const Game = { lab: TestLab, surgery: TestSurgery, compost: TestCompost, bench: TestBench, farm: TestFarm, metal: TestMetal, kitchen: TestKitchen }[game.type]
   return <Game game={game} solo={solo} onClose={onClose} onReplay={onReplay} />
 }
 
@@ -164,6 +181,11 @@ function TestCompost({ solo, onClose }) {
 function TestMetal({ game, solo, onClose }) {
   const [job] = useState(() => ({ kind: game.kind, target: game.target, quantity: 1, params: makeMetal(game.kind), itemId: game.item[0], itemName: game.item[1] }))
   return <MetalGame job={job} solo={solo} note={NOTE} onFinish={async (inputs) => rateMetal(game.kind, job.params, inputs)} onAbandon={onClose} onClose={onClose} />
+}
+
+function TestKitchen({ game, solo, onClose }) {
+  const [job] = useState(() => ({ kind: game.kind, quantity: 1, params: makeKitchen(game), itemId: game.item[0], itemName: game.item[1] }))
+  return <KitchenGame job={job} solo={solo} note={NOTE} onFinish={async (inputs) => rateKitchen(game.kind, job.params, inputs)} onAbandon={onClose} onClose={onClose} />
 }
 
 const PLAYS = { bake: BakePlay, eggs: EggsPlay, milk: MilkPlay, shear: ShearPlay }

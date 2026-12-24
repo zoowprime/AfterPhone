@@ -1,6 +1,7 @@
 import { makeCut, makeEggs, makeMilk, makeShear, scoreCut, scoreEggs, scoreMilk, scoreShear } from '../farm/animalRules'
 import { makeParams as makeCompost, scoreBag, scoreMix as scoreCompostMix, scoreTurn } from '../farm/compostRules'
 import { makeBake, makeHarvest, scoreBake, scoreHarvest } from '../farm/fieldRules'
+import { makeFry, makeGrill, makeStack, scoreFrying, scoreGrill, scoreStack } from '../fastfood/kitchenRules'
 import { scoreDose, scoreGrind, scoreMix } from '../hospital/labRules'
 import { makeLoad, makeSmelt, scoreLoad, scoreSmelt } from '../metal/metalRules'
 import { scoreIncision, scoreIntervention, scoreSuture } from '../hospital/surgeryRules'
@@ -83,6 +84,19 @@ export const makeMetal = (kind) => (kind === 'smelt' ? makeSmelt() : makeLoad(15
 export function rateMetal(kind, params, inputs) {
   if (kind !== 'smelt') return { score: scoreLoad(params, inputs) }
   const out = scoreSmelt(params, inputs)
+  const played = Object.keys(inputs)
+  return played.length === 1 ? { score: out.detail[played[0]] } : out
+}
+
+// Fast-food : couches et bacs en trop repris de AfterBot src/fastfood/recipes.js
+export function makeKitchen(game) {
+  if (game.kind === 'grill') return makeGrill()
+  return game.kind === 'fryer' ? makeFry() : makeStack(game.layers, game.extras)
+}
+export function rateKitchen(kind, params, inputs) {
+  if (kind === 'grill') return { score: scoreGrill(params, inputs) }
+  if (kind === 'stack') return { score: scoreStack(params, inputs) }
+  const out = scoreFrying(params, inputs)
   const played = Object.keys(inputs)
   return played.length === 1 ? { score: out.detail[played[0]] } : out
 }

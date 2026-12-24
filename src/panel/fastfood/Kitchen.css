@@ -1,0 +1,67 @@
+/* =========================================
+   FAST-FOOD : cuisine (onglet Actions) et fenêtre des préparations
+   Palette de restaurant : rouge ketchup et jaune moutarde sur le fond du panel.
+   ========================================= */
+
+.pn-kitchen { --kt-gold: #ffd45a; --kt-red: #ff6b52; --kt-line: rgba(255, 190, 90, 0.26); --kt-ok: #8fe0a0; --kt-short: #ff9c8f; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.pn-kitchen > section.pn-staff-card { margin: 0; }
+.pn-kitchen h4 { margin: 0; color: var(--pn-muted); font-size: 13px; font-weight: 700; }
+.pn-kitchen-icon { flex: none; object-fit: contain; filter: drop-shadow(0 3px 5px rgba(0, 0, 0, 0.4)); }
+
+/* ---------- État du cuisinier ---------- */
+
+.pn-kitchen-state { display: flex; align-items: center; gap: 14px; padding: 12px 16px; border: 1px solid var(--kt-line); border-radius: 16px; background: var(--pn-surface); }
+.pn-kitchen-state > span:nth-child(2) { flex: 1; min-width: 0; }
+.pn-kitchen-state strong { display: block; font-size: 17px; font-variant-numeric: tabular-nums; }
+.pn-kitchen-state small { color: var(--pn-muted); }
+.pn-kitchen-dot { display: grid; flex: none; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 212, 90, 0.16); color: var(--kt-gold); }
+.pn-kitchen-state.is-ready .pn-kitchen-dot { background: rgba(143, 224, 160, 0.16); color: var(--kt-ok); }
+
+/* ---------- Réserve ---------- */
+
+.pn-kitchen-goods { display: grid; grid-template-columns: repeat(auto-fill, minmax(132px, 1fr)); gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.pn-kitchen-goods + h4 { margin-top: 14px; }
+.pn-kitchen-goods li { display: flex; align-items: center; gap: 9px; min-width: 0; padding: 7px 10px; border: 1px solid var(--pn-line); border-radius: 12px; background: rgba(255, 255, 255, 0.025); }
+.pn-kitchen-goods li.is-empty .pn-kitchen-icon { opacity: 0.4; filter: grayscale(1); }
+.pn-kitchen-goods strong { display: block; font-size: 17px; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pn-kitchen-goods small { display: block; overflow: hidden; color: var(--pn-muted); font-size: 12px; text-overflow: ellipsis; }
+
+/* ---------- Recettes ---------- */
+
+.pn-kitchen-section > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; }
+.pn-kitchen-section > header p { flex: 1 1 260px; margin: 0; color: var(--pn-muted); font-size: 14px; }
+.pn-kitchen-recipes { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 12px; margin: 12px 0 0; padding: 0; list-style: none; }
+.pn-kitchen-recipes > li { display: grid; grid-template-columns: 72px minmax(0, 1fr); grid-template-rows: auto 1fr auto; gap: 10px 12px; align-items: center; padding: 14px; border: 1px solid var(--pn-line); border-radius: 16px; background: rgba(255, 255, 255, 0.02); transition: border-color 0.2s; }
+.pn-kitchen-recipes > li.is-ready { border-color: var(--kt-line); background: linear-gradient(160deg, rgba(255, 170, 60, 0.12), rgba(255, 255, 255, 0.01) 60%); }
+.pn-kitchen-recipes > li > div strong { display: block; line-height: 1.25; }
+.pn-kitchen-recipes > li > div small { color: var(--pn-muted); }
+.pn-kitchen-cost { grid-column: 1 / -1; align-self: start; display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 0; list-style: none; }
+.pn-kitchen-cost li { display: flex; align-items: center; gap: 5px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.pn-kitchen .is-ok { color: var(--kt-ok); }
+.pn-kitchen li.is-short { color: var(--kt-short); }
+.pn-kitchen-go { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.pn-kitchen-go .pn-button { flex: 1; min-height: 42px; }
+.pn-kitchen-count { display: flex; align-items: center; gap: 2px; }
+.pn-kitchen-count b { min-width: 26px; font-size: 17px; text-align: center; font-variant-numeric: tabular-nums; }
+.pn-kitchen-count button { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--kt-line); border-radius: 12px; background: rgba(255, 255, 255, 0.05); color: inherit; cursor: pointer; }
+.pn-kitchen-count button:disabled { opacity: 0.35; cursor: default; }
+
+.pn-kitchen-recent { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 6px 18px; margin: 10px 0 0; padding: 0; list-style: none; }
+.pn-kitchen-recent li { display: flex; align-items: center; gap: 10px; min-width: 0; font-size: 14px; }
+.pn-kitchen-recent li > span { flex: 1; min-width: 0; }
+.pn-kitchen-recent strong, .pn-kitchen-recent small { display: block; }
+.pn-kitchen-recent small { color: var(--pn-muted); }
+.pn-kitchen-recent b { color: var(--kt-gold); font-variant-numeric: tabular-nums; }
+
+/* ---------- Fenêtre ---------- */
+
+.pn-kitchen-overlay .pn-farm-window { border-color: rgba(255, 190, 90, 0.4); background: linear-gradient(180deg, #33150f, #1b0c08); box-shadow: 0 30px 90px rgba(0, 0, 0, 0.65), 0 0 50px rgba(255, 110, 70, 0.1); }
+.pn-kitchen-overlay .pn-farm-stage { background: #2b1a14; }
+.pn-kitchen-overlay .pn-farm-card { background: rgba(44, 20, 14, 0.86); }
+.pn-kitchen-prize { display: grid; place-items: center; width: 112px; height: 112px; border-radius: 50%; background: radial-gradient(circle, rgba(255, 205, 90, 0.32), rgba(255, 120, 60, 0) 70%); }
+.pn-kitchen-prize img { width: 92px; height: 92px; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5)); }
+.pn-kitchen-prize.is-failed img { filter: grayscale(1) brightness(0.6); }
+@media (max-width: 640px) {
+  .pn-kitchen-prize { width: 76px; height: 76px; }
+  .pn-kitchen-prize img { width: 64px; height: 64px; }
+}

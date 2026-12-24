@@ -7,6 +7,7 @@ import { staffBans, staffHistory, staffSearch } from '../panelApi'
 import StaffHistory from './StaffHistory'
 import StaffIllegal from './StaffIllegal'
 import StaffFarm from './StaffFarm'
+import StaffFastfood from './StaffFastfood'
 import StaffMetal from './StaffMetal'
 import StaffDealership from './StaffDealership'
 import StaffTrade from './StaffTrade'
@@ -50,6 +51,7 @@ function StaffPage({ staff }) {
     { id: 'history', label: 'Historique', icon: 'history' },
     { id: 'illegal', label: 'Illégal', icon: 'ban' },
     { id: 'farm', label: 'Fermes', icon: 'leaf' },
+    { id: 'fastfood', label: 'Fast-foods', icon: 'food' },
     { id: 'metal', label: 'Métallurgies', icon: 'anvil' },
     { id: 'dealership', label: 'Concessionnaires', icon: 'car' },
     { id: 'trade', label: 'Commerce', icon: 'briefcase' },
@@ -119,6 +121,7 @@ function StaffPage({ staff }) {
       {tab === 'history' && <HistoryTab onOpen={open} />}
       {tab === 'illegal' && <StaffIllegal can={can} onOpen={open} onToast={onToast} />}
       {tab === 'farm' && <StaffFarm can={can} onToast={onToast} />}
+      {tab === 'fastfood' && <StaffFastfood can={can} onToast={onToast} />}
       {tab === 'metal' && <StaffMetal can={can} onToast={onToast} />}
       {tab === 'dealership' && <StaffDealership can={can} onToast={onToast} />}
       {tab === 'trade' && <StaffTrade can={can} onToast={onToast} />}
