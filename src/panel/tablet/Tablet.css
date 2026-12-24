@@ -171,7 +171,7 @@
 .dt-note { padding: 10px 16px; color: var(--dim); font-size: 13.5px; }
 .dt-row { display: flex; align-items: center; gap: 12px; min-height: 54px; box-sizing: border-box; padding: 9px 16px; }
 .dt-row + .dt-row { box-shadow: 0 -0.5px 0 var(--line); }
-.dt-screen .dt-row.is-button { width: 100%; text-align: left; }
+.dt-screen .dt-row.is-button { width: 100%; padding: 9px 16px; text-align: left; }
 .dt-screen .dt-row.is-button:hover { background: rgba(120, 120, 128, 0.07); }
 .dt-row.is-button .dt-glyph { color: #b9b9be; }
 .dt-row.is-column { flex-direction: column; align-items: stretch; gap: 6px; }
@@ -219,7 +219,7 @@
 .dt-empty p { max-width: 380px; color: var(--dim); }
 
 /* ---------- Commerce entre entreprises (TradeTablet) ---------- */
-.dt-stepper input { width: 52px; height: 36px; padding: 0; border: 0; background: none; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.dt-stepper input { width: 52px; height: 36px; padding: 0; border: 0; background: none; text-align: center; font-weight: 700; border-radius: 8px; font-variant-numeric: tabular-nums; }
 .dt-thumb .pn-item-img { aspect-ratio: 4 / 3; }
 .dt-row.is-out { opacity: 0.55; }
 .dt-tag { align-self: flex-start; padding: 3px 9px; border-radius: 99px; background: rgba(0, 122, 255, 0.12); color: #0062cc; font-size: 12px; font-weight: 600; }
@@ -236,7 +236,7 @@
 .dt-order { padding: 14px 16px; }
 .dt-order + .dt-order { box-shadow: 0 -0.5px 0 var(--line); }
 .dt-order > header { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.dt-order > header span { display: flex; flex-direction: column; }
+.dt-order > header > span:not(.dt-buttons) { display: flex; flex-direction: column; }
 .dt-order > header small, .dt-order > p { color: var(--dim); font-size: 13.5px; }
 .dt-lines { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; padding: 0; list-style: none; }
 .dt-lines li { padding: 7px 12px; border-radius: 12px; background: var(--fill); font-size: 14px; }

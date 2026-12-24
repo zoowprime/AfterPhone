@@ -18,9 +18,9 @@ const r = Math.random
 
 export function makeLab() {
   return {
-    grind: { beats: 8, lead: 1400, tolerance: 260, interval: Math.round(620 + r() * 240) },
-    dose: { duration: 9000, step: 20, up: 0.5, down: 0.5, width: 0.18, period: Math.round(3600 + r() * 1600), phase: Math.round(r() * 628) / 100 },
-    mix: { duration: 8000, window: 500, minSamples: 60, turn: Math.round(1000 + r() * 500), clockwise: r() < 0.5 },
+    grind: { beats: 8, lead: 1800, tolerance: 350, interval: Math.round(950 + r() * 250) },
+    dose: { duration: 11000, step: 20, up: 0.4, down: 0.4, width: 0.24, period: Math.round(5600 + r() * 2000), phase: Math.round(r() * 628) / 100 },
+    mix: { duration: 8000, window: 500, minSamples: 60, turn: Math.round(1500 + r() * 600), clockwise: r() < 0.5 },
   }
 }
 
@@ -42,15 +42,15 @@ export function makeSurgery(target, goal) {
   const targets = []
   let guard = 0
   while (targets.length < 7 && guard++ < 500) {
-    const t = { x: Math.round(190 + r() * 340), y: Math.round(115 + r() * 180), r: 20, at: 900 + targets.length * 1450, life: 1750 }
+    const t = { x: Math.round(190 + r() * 340), y: Math.round(115 + r() * 180), r: 22, at: 1300 + targets.length * 2100, life: 2700 }
     if (hazards.every((h) => Math.hypot(h.x - t.x, h.y - t.y) > h.r + t.r + 18)) targets.push(t)
   }
   return {
     target,
     goal,
-    incision: { line, tolerance: 14, minTime: 1200 },
-    intervention: { duration: 12000, hazards, targets },
-    suture: { sequence: Array.from({ length: 8 }, () => KEYS[Math.floor(r() * KEYS.length)]), slot: 1300 },
+    incision: { line, tolerance: 18, minTime: 1200 },
+    intervention: { duration: 17000, hazards, targets },
+    suture: { sequence: Array.from({ length: 8 }, () => KEYS[Math.floor(r() * KEYS.length)]), slot: 2100 },
   }
 }
 
