@@ -49,9 +49,48 @@ function panelBackgrounds() {
   }
 }
 
+/* Patch notes : les fiches de patchnotes/ sont publiées avec le site dans
+   /patchnotes.json. AfterBot lit ce fichier et annonce les nouvelles sur
+   Discord. Une fiche illisible arrête la construction avec son nom. */
+const NOTES_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), 'patchnotes')
+
+function patchNotes() {
+  return {
+    name: 'patch-notes',
+    apply: 'build',
+    generateBundle() {
+      const files = fs.existsSync(NOTES_DIR)
+        ? fs.readdirSync(NOTES_DIR).filter((name) => name.endsWith('.json')).sort()
+        : []
+      const notes = files.map((name) => {
+        const id = name.replace(/\.json$/, '')
+        try {
+          const note = JSON.parse(fs.readFileSync(path.join(NOTES_DIR, name), 'utf8'))
+          if (!/^\d{4}-\d{2}-\d{2}-[a-z0-9-]{1,60}$/.test(id)) throw new Error('nom attendu : AAAA-MM-JJ-sujet.json')
+          if (typeof note?.titre !== 'string' || !note.titre.trim() || note.titre.length > 60) {
+            throw new Error('« titre » obligatoire, 60 caractères au plus')
+          }
+          const rubriques = [note.ajouts, note.ameliorations, note.corrections, note.suppressions].filter(Boolean)
+          const lignes = rubriques.flat()
+          if (!rubriques.every(Array.isArray) || !lignes.length) throw new Error('il faut au moins une ligne dans une rubrique')
+          if (!lignes.every((l) => typeof l === 'string' && l.trim() && l.length <= 250)) {
+            throw new Error('250 caractères au plus par ligne')
+          }
+          if ((note.intro ?? '').length > 300) throw new Error('« intro » : 300 caractères au plus')
+          if (lignes.join('').length > 3500) throw new Error('fiche trop longue')
+          return { id, note }
+        } catch (error) {
+          this.error(`Patch note ${name} : ${error.message}`)
+        }
+      })
+      this.emitFile({ type: 'asset', fileName: 'patchnotes.json', source: JSON.stringify(notes) })
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), panelBackgrounds()],
+  plugins: [react(), panelBackgrounds(), patchNotes()],
   server: {
     // En local, /api est redirigé vers le serveur d'AfterBot (port 3001)
     proxy: {
