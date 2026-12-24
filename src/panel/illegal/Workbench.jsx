@@ -498,7 +498,7 @@ const WEAPONS = ['pistol', 'smg', 'shotgun', 'rifle', 'sniper']
 const COCA = ['#cfd3a0', '#6f8a3e']
 
 // Forge de la métallurgie, jouée au timing : la pièce est l'objet fabriqué
-const FORGE_HITS = 4
+const FORGE_HITS = 5
 const forgeScene = (itemId) => (rig) => {
   const scene = strikeScene(itemIconUrl(itemId))(rig)
   let ok = 0
