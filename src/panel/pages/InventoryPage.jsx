@@ -28,6 +28,7 @@ import { NeedsGauges, NeedsNote } from '../session/Session'
 import BodySilhouette from './BodySilhouette'
 import BagPanel from './BagPanel'
 import ConsumeFx from './ConsumeFx'
+import StreetSale from './StreetSale'
 import DragDock from './DragDock'
 import { landingCell, moveTo, toCells, withCells } from './inventoryCells'
 import { DragGhost, useItemDrag } from './useItemDrag'
@@ -310,6 +311,12 @@ function ItemViewer({ item, onClose, onAction, acting, canBag }) {
             <button type="button" className="pn-action" onClick={() => onAction('use', item)} disabled={acting}>
               <Icon name="use" size={20} />
               {item.opens ? 'Ouvrir' : 'Utiliser'}
+            </button>
+          )}
+          {item.sellable && (
+            <button type="button" className="pn-action" onClick={() => onAction('sell', item)} disabled={acting}>
+              <Icon name="cash" size={20} />
+              Vendre dans la rue
             </button>
           )}
           <button type="button" className="pn-action" onClick={() => onAction('give', item)} disabled={acting}>
@@ -765,6 +772,9 @@ function InventoryPage({ session, onNeeds, onChange, onOpenPhone }) {
           }}
           onClose={() => setDialog(null)}
         />
+      )}
+      {dialog?.kind === 'sell' && (
+        <StreetSale item={dialog.item} onSold={(out) => setData(withCells(out.inventory))} onClose={() => setDialog(null)} />
       )}
       {dialog?.kind === 'drop' && <DropDialog item={dialog.item} onDone={applyResult} onClose={() => setDialog(null)} />}
 

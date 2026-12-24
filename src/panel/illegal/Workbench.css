@@ -31,7 +31,7 @@
     linear-gradient(180deg, #1c1024 0%, #110a17 60%, #07050a 100%);
 }
 /* Labo clandestin : néon froid, carrelage */
-.wb.is-coke_pure, .wb.is-coke_cut {
+.wb.is-coke_pure, .wb.is-coke_cut, .wb.is-crack, .wb.is-ecstasy, .wb.is-purple_drank {
   --wb-accent: #6fe3ff; --wb-accent-2: #1a9fd0; --wb-glow: rgba(100, 220, 255, 0.4);
   background:
     radial-gradient(70% 45% at 50% -8%, rgba(190, 240, 255, 0.26), transparent 70%),
@@ -39,6 +39,9 @@
     linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 40px 40px,
     linear-gradient(180deg, #13222a 0%, #0b151a 60%, #05090b 100%);
 }
+/* Même labo, aux couleurs du produit */
+.wb.is-ecstasy { --wb-accent: #ff9ccb; --wb-accent-2: #e8468f; --wb-glow: rgba(255, 110, 175, 0.4); }
+.wb.is-purple_drank { --wb-accent: #d3a2ff; --wb-accent-2: #8a3ff0; --wb-glow: rgba(165, 90, 255, 0.45); }
 .wb-ambient { position: absolute; inset: 0; z-index: -1; pointer-events: none; background: radial-gradient(120% 90% at 50% 40%, transparent 55%, rgba(0, 0, 0, 0.55)); }
 .wb-ambient::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 34%; background: linear-gradient(180deg, transparent, rgba(0, 0, 0, 0.35)); }
 

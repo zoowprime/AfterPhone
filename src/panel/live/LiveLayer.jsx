@@ -11,6 +11,7 @@ import './LiveLayer.css'
    DEMANDES EN DIRECT (coin de l'écran, même par-dessus le téléphone)
    - Fouille : accepter ou refuser, puis suivre ce qui est pris et y mettre fin.
    - Opération : accepter de la regarder ; elle s'ouvre alors en grand.
+   - Vente de drogue signalée au VCPD : le secteur et l'heure, à chaque vente.
    - Mention dans une action RP, si elle n'a pas déjà été vue dans le chat.
    ========================================= */
 
@@ -39,6 +40,7 @@ const what = (t) => (t.cash ? `${t.quantity.toLocaleString('fr-FR')} $` : `${t.q
 export default function LiveLayer({ live, onToast }) {
   const [busy, setBusy] = useState(false)
   const [closed, setClosed] = useState([]) // mentions fermées
+  const [closedAlerts, setClosedAlerts] = useState({}) // secteur → dernière vente fermée ; la suivante rouvre la carte
   const [watchingId, setWatchingId] = useState(null)
 
   const act = async (fn) => {
@@ -54,10 +56,11 @@ export default function LiveLayer({ live, onToast }) {
     }
   }
 
-  const { frisk, invites, messages, me, now, seenId } = live
+  const { frisk, invites, messages, alerts, me, now, seenId } = live
   const target = frisk?.role === 'target' ? frisk : null
   const mentions = live.watching ? [] : messages.filter((m) => m.id > seenId && m.target?.id === me && !closed.includes(m.id)).slice(-2)
   const shown = invites.filter((i) => i.id !== watchingId)
+  const reports = alerts.filter((a) => closedAlerts[a.sector] !== a.at)
   const closeMention = (id) => setClosed((c) => [...c, id])
 
   const watch = async (invite) => {
@@ -103,6 +106,23 @@ export default function LiveLayer({ live, onToast }) {
               {target.taken.length === 0 ? <p>Rien n’a été pris pour l’instant.</p> : <p>Pris : {target.taken.map(what).join(', ')}.</p>}
             </Card>
           )}
+          {reports.map((a) => (
+            <Card
+              key={`${a.sector}-${a.at}`}
+              tone="police"
+              icon="shield"
+              title={`VCPD : vente de drogue à ${a.sectorName}`}
+              actions={
+                <button type="button" className="pn-link" onClick={() => setClosedAlerts((all) => ({ ...all, [a.sector]: a.at }))}>
+                  Fermer
+                </button>
+              }
+            >
+              <p>
+                Dernière vente à {new Date(a.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}. {a.count} ventes signalées dans ce secteur.
+              </p>
+            </Card>
+          ))}
           {shown.map((i) => (
             <Card
               key={i.id}

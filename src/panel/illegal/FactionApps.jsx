@@ -1,5 +1,6 @@
 import { Suspense, useCallback, useEffect, useState } from 'react'
 import { createPortal } from 'react-dom'
+import BrandField, { brandReady } from './BrandField'
 import { Workbench } from '../../minigames/lazy'
 import {
   illegalFactionCreate,
@@ -245,6 +246,7 @@ function Bench({ craft, run, onClose }) {
 function Business({ faction, run, test }) {
   const business = faction.business
   const [open, setOpen] = useState(false)
+  const [brands, setBrands] = useState({})
   const have = faction.have || {}
   const close = useCallback(() => setOpen(false), [])
   if (!business) {
@@ -303,15 +305,20 @@ function Business({ faction, run, test }) {
             {r.note ? `${r.note} · ` : ''}
             {r.members} membre(s) en jeu minimum ({faction.inGame} en jeu) · lieu : {r.place}
           </div>
+          {test && r.named && (
+            <div className="tb-row">
+              <BrandField value={brands[r.id]} names={faction.brands?.[r.outputs[0].itemId]} max={faction.brandMax} onChange={(name) => setBrands((all) => ({ ...all, [r.id]: name }))} />
+            </div>
+          )}
           <div className="tb-row tb-actions-row">
             <button
               type="button"
               className="tb-pill"
-              disabled={test && (Boolean(faction.craft) || r.inputs.some((i) => (have[i.itemId] || 0) < i.quantity))}
+              disabled={test && ((r.named && !brandReady(brands[r.id])) || Boolean(faction.craft) || r.inputs.some((i) => (have[i.itemId] || 0) < i.quantity))}
               onClick={() =>
                 !test ? openAction('craft', { recipeId: r.id }) :
                 run(async () => {
-                  const out = await illegalCraftStart(r.id)
+                  const out = await illegalCraftStart(r.id, brands[r.id])
                   setOpen(true)
                   return { ...out, message: 'Matières posées sur l’établi.' }
                 })

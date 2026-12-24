@@ -21,7 +21,8 @@ function bench(rig) {
 
 export function grindScene(colors, { style = 'lab', name = 'Principe actif' } = {}) {
   return (rig) => {
-    const coca = style === 'coca'
+    const leaves = style === 'coca'
+    const coca = leaves || style === 'rocks' // labo clandestin
     if (coca) {
       rig.mood('clandestin', { intensity: 0.7 })
       rig.worktop(box(26, 0.4, 9, M.steelTop(), { at: [0, -0.2, -0.8], r: 0.08 }))
@@ -37,7 +38,7 @@ export function grindScene(colors, { style = 'lab', name = 'Principe actif' } = 
     const bed = powderBed(0.94, powderMat, 0.05, 3)
     rig.add(bed)
     const r = rng(12)
-    const N = coca ? 110 : 64
+    const N = leaves ? 110 : 64
     const seeds = Array.from({ length: N }, (_, i) => {
       const a = i * 2.399
       const d = Math.sqrt((i + 0.5) / N) * 0.74
@@ -54,8 +55,8 @@ export function grindScene(colors, { style = 'lab', name = 'Principe actif' } = 
       g.computeVertexNormals()
       return g
     }
-    const chunkMat = coca ? new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6, side: THREE.DoubleSide }) : new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.4, clearcoat: 0.4 })
-    const chunks = scatter(coca ? leafGeo() : rock(4, 0.4, 1, true), chunkMat, N, (i) => ({ color: coca ? ['#5f7f34', '#7f9a48', '#4a6a2a'][i % 3] : `#${mixC(colors[1], colors[0], (i % 5) / 5).getHexString()}` }))
+    const chunkMat = leaves ? new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.6, side: THREE.DoubleSide }) : new THREE.MeshPhysicalMaterial({ color: '#ffffff', roughness: 0.4, clearcoat: 0.4 })
+    const chunks = scatter(leaves ? leafGeo() : rock(4, 0.4, 1, true), chunkMat, N, (i) => ({ color: leaves ? ['#5f7f34', '#7f9a48', '#4a6a2a'][i % 3] : `#${mixC(colors[1], colors[0], (i % 5) / 5).getHexString()}` }))
     rig.add(chunks)
 
     // Pilon tenu par la main droite
@@ -72,7 +73,7 @@ export function grindScene(colors, { style = 'lab', name = 'Principe actif' } = 
       rig.add(cyl(0.8, 0.8, 0.06, M.metal('#e3e8ea', 0.3), { at: [3.1, 0.05, -1.3] }))
       rig.add(scatter(new THREE.CylinderGeometry(0.13, 0.13, 0.07, 20), M.plastic('#f6f3ec', 0.5), 14, (i) => ({ at: [3.1 + Math.cos(i * 2.4) * 0.12 * Math.sqrt(i), 0.12 + (i % 3) * 0.05, -1.3 + Math.sin(i * 2.4) * 0.12 * Math.sqrt(i)], rot: [i % 4 ? 0 : 0.4, 0, i % 3 ? 0 : 0.3], color: colors[0] })))
     } else {
-      rig.add(scatter(leafGeo(), new THREE.MeshStandardMaterial({ roughness: 0.6, side: THREE.DoubleSide }), 46, (i) => ({ at: [-3 + (r() - 0.5) * 2.1, 0.05 + r() * 0.35, -0.6 + (r() - 0.5) * 2], rot: [-1.5 + (r() - 0.5), r(), r() * 6], scale: 0.17, color: ['#5f7f34', '#7f9a48', '#4a6a2a'][i % 3] })))
+      if (leaves) rig.add(scatter(leafGeo(), new THREE.MeshStandardMaterial({ roughness: 0.6, side: THREE.DoubleSide }), 46, (i) => ({ at: [-3 + (r() - 0.5) * 2.1, 0.05 + r() * 0.35, -0.6 + (r() - 0.5) * 2], rot: [-1.5 + (r() - 0.5), r(), r() * 6], scale: 0.17, color: ['#5f7f34', '#7f9a48', '#4a6a2a'][i % 3] })))
       const can = bottle({ r: 0.6, h: 1.8, glass: M.plastic('#e9ecee'), cap: '#b4261c' })
       can.position.set(3.1, 0, -1.5)
       rig.add(can)
@@ -85,7 +86,7 @@ export function grindScene(colors, { style = 'lab', name = 'Principe actif' } = 
     let fine = 0
     let lift = 0
     const tip = V(0.05, 0.62, 0.05)
-    const powder = coca ? '#a9b27a' : colors[0]
+    const powder = leaves ? '#a9b27a' : colors[0]
     return {
       // Un coup : poussière, éclats, recul
       hit(power) {
@@ -106,7 +107,7 @@ export function grindScene(colors, { style = 'lab', name = 'Principe actif' } = 
           s.kick = damp(s.kick, 0, 9, dt)
           const left = clamp((s.brk + 0.18 - fine) * 5)
           const y = 0.5 + s.d * s.d * 0.42 + s.y + fine * 0.1 + s.kick * 0.16
-          const k = s.s * left * (coca ? 1.25 : 1)
+          const k = s.s * left * (leaves ? 1.25 : 1)
           put(chunks, i, [Math.cos(s.a) * s.d, y, Math.sin(s.a) * s.d], [s.rot[0] + s.kick, s.rot[1], s.rot[2]], Math.max(0.0001, k))
         })
         // Descente nette au coup, remontée souple, puis cercles d'écrasement

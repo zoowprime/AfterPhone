@@ -58,6 +58,9 @@ const GROUPS = [
       { id: 'weed', name: 'Weed', type: 'bench', steps: ['Planter', 'Arroser', 'Ensacher'], inputs: [] },
       { id: 'coke_pure', name: 'Cocaïne pure', type: 'bench', steps: ['Broyer', 'Extraire', 'Presser'], inputs: [] },
       { id: 'coke_cut', name: 'Cocaïne coupée', type: 'bench', steps: ['Doser', 'Mélanger', 'Presser'], inputs: [] },
+      { id: 'crack', name: 'Crack', type: 'bench', steps: ['Chauffer', 'Casser', 'Ensacher'], inputs: [] },
+      { id: 'ecstasy', name: 'Ecstasy', type: 'bench', steps: ['Doser', 'Mélanger', 'Presser'], inputs: [] },
+      { id: 'purple_drank', name: 'Purple Drank', type: 'bench', steps: ['Verser', 'Mélanger'], inputs: [] },
     ],
   },
   {

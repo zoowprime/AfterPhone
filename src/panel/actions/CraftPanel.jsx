@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { illegalCraftOp, illegalCraftStart, illegalOverview } from '../panelApi'
+import BrandField, { brandReady } from '../illegal/BrandField'
 import { CraftBench, Item } from './CraftBench'
 
 /* =========================================
@@ -14,6 +15,7 @@ export default function CraftPanel({ onToast, params }) {
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
   const [playing, setPlaying] = useState(false)
+  const [brands, setBrands] = useState({}) // nom choisi, par recette de drogue
 
   const load = useCallback(() => {
     illegalOverview()
@@ -61,7 +63,7 @@ export default function CraftPanel({ onToast, params }) {
     }
   }
   const start = async (recipe) => {
-    if (!(await act(() => illegalCraftStart(recipe.id)))) return
+    if (!(await act(() => illegalCraftStart(recipe.id, brands[recipe.id])))) return
     const fresh = await act(illegalOverview)
     if (!fresh) return
     setData(fresh)
@@ -77,6 +79,7 @@ export default function CraftPanel({ onToast, params }) {
     if (faction.craft) return 'Termine d’abord ta fabrication en cours.'
     if (r.inputs.some((i) => (faction.have[i.itemId] || 0) < i.quantity)) return 'Il te manque des matières (en rouge).'
     if (!data.test && faction.inGame < r.members) return `Il faut ${r.members} membres de la faction en jeu (${faction.inGame} en ce moment).`
+    if (r.named && !brandReady(brands[r.id])) return 'Donne un nom à ta production.'
     return ''
   }
   const groups = [...new Set(business.recipes.map((r) => r.group))]
@@ -128,6 +131,14 @@ export default function CraftPanel({ onToast, params }) {
                       ))}
                     </ul>
                     {r.note && <p className="pn-muted pn-craft-note">{r.note}</p>}
+                    {r.named && (
+                      <BrandField
+                        value={brands[r.id]}
+                        names={faction.brands?.[r.outputs[0].itemId]}
+                        max={faction.brandMax}
+                        onChange={(name) => setBrands((all) => ({ ...all, [r.id]: name }))}
+                      />
+                    )}
                     <footer>
                       {blocked && <small>{blocked}</small>}
                       <button type="button" className="pn-button" disabled={busy || Boolean(blocked)} onClick={() => start(r)}>
