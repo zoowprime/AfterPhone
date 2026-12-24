@@ -43,7 +43,7 @@ export function GrindPhase({ p, colors, name, playing, onDone }) {
       }
     }
     if (best >= 0 && bestDt <= p.tolerance) {
-      const r = bestDt < 70 ? 'perfect' : bestDt < 150 ? 'good' : 'ok'
+      const r = bestDt < 100 ? 'perfect' : bestDt < 210 ? 'good' : 'ok'
       results.current[best] = r
       const [text, color] = { perfect: ['Parfait', TEAL], good: ['Bien', LIME], ok: ['Juste', AMBER] }[r]
       fx.current.labels.push({ text, color, born: now })
@@ -77,9 +77,9 @@ export function GrindPhase({ p, colors, name, playing, onDone }) {
       rings.push({ r: RIM, color: TEAL, alpha: 0.7 })
       for (let i = 0; i < p.beats; i++) {
         const left = p.lead + i * p.interval - t
-        if (results.current[i] || left > 1100 || left < -p.tolerance) continue
+        if (results.current[i] || left > 1500 || left < -p.tolerance) continue
         const close = Math.abs(left) < p.tolerance
-        rings.push({ r: RIM + (Math.max(0, left) / 1100) * 1.9, color: close ? TEAL : '#ffffff', alpha: Math.min(1, (1100 - left) / 400) * (close ? 1 : 0.6) })
+        rings.push({ r: RIM + (Math.max(0, left) / 1500) * 1.9, color: close ? TEAL : '#ffffff', alpha: Math.min(1, (1500 - left) / 500) * (close ? 1 : 0.6) })
       }
     }
     const good = results.current.filter((r) => r && r !== 'miss').length

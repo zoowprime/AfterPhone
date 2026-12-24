@@ -350,14 +350,14 @@ export function StrikePhase({ p, item, playing, onDone }) {
     if (!over && next >= 0) {
       const c = scene.center()
       const R = scene.radius()
-      const k = clamp01(1 - left / 1100)
+      const k = clamp01(1 - left / 1500)
       const good = Math.abs(left) <= p.perfect * 1.6
       ctx.save()
       ctx.translate(c.x, c.y)
       ctx.scale(1, 0.72)
       ctx.translate(-c.x, -c.y)
       ring(ctx, c.x, c.y, R, 0, HOT, 5, good ? LIME : 'rgba(255,255,255,0.6)')
-      if (left < 1100) ring(ctx, c.x, c.y, Math.max(4, R * (1 + (left / 1100) * 1.5)), 1, good ? LIME : HOT, 3 + k * 4, 'rgba(0,0,0,0)')
+      if (left < 1500) ring(ctx, c.x, c.y, Math.max(4, R * (1 + (left / 1500) * 1.5)), 1, good ? LIME : HOT, 3 + k * 4, 'rgba(0,0,0,0)')
       ctx.restore()
     }
     // Coups réussis
