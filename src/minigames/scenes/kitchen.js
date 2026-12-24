@@ -506,7 +506,7 @@ function basketOf(w, h, d) {
 export const FRY_X = [-2.7, 0, 2.7]
 export function fryScene(itemId) {
   return (rig) => {
-    if (rig.tall) rig.aspect = 1.3
+    if (rig.tall) rig.aspect = 1.55
     rig.view([0, 6, 8.6], [0, 0.35, 0.35], 32)
     kitchen(rig, { span: 6.4 })
     const steelM = M.steelTop('#c3cbd0')
@@ -814,8 +814,8 @@ export function stackScene(p) {
           dampV(pos, T, 16, dt)
           if (Math.abs(pos.y - height) < 0.25) pos.x = damp(pos.x, T.x, 60, dt)
         } else {
-          const h = hover >= 0 ? spots[hover] : V(tall ? 1.6 : 3.2, 1.6, 0.6)
-          dampV(pos, T.set(h.x + 0.1, h.y + (hover >= 0 ? 1.3 : 1), h.z + 0.35), 9, dt)
+          // Repos à droite, pour ne pas cacher les bacs : le bac visé s'éclaire tout seul
+          dampV(pos, T.set(tall ? 1.9 : 3.4, tall ? 2.4 : 2.3, 1), 7, dt)
         }
         const pouring = layers.find((l) => l.id === 'sauce' && now - l.at < 0.5)
         sauceArm.visible = liquid || Boolean(pouring)
