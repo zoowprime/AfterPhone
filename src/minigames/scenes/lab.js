@@ -226,7 +226,7 @@ export function doseScene(colors, { name = 'Solution' } = {}) {
 
 /* ---------- 3. Mélange (bécher sur agitateur, ou bol de l'établi) ---------- */
 
-export function stirScene(colors, { style = 'lab', name = '' } = {}) {
+export function stirScene(colors, { style = 'lab', name = '', note = 'Phase aqueuse' } = {}) {
   return (rig) => {
     const shop = style === 'bowl'
     if (shop) {
@@ -261,7 +261,7 @@ export function stirScene(colors, { style = 'lab', name = '' } = {}) {
       const glassB = beaker(R + 0.08, 1.75, { lip: 0.1, wall: 0.07 })
       glassB.position.y = 0.74
       rig.add(glassB)
-      const v = bottle({ r: 0.5, h: 1.5, label: labelTexture(name || 'Solvant', 'Phase aqueuse') })
+      const v = bottle({ r: 0.5, h: 1.5, label: labelTexture(name || 'Solvant', note) })
       v.position.set(-3.3, 0, -1.3)
       rig.add(v)
     }

@@ -167,3 +167,8 @@
   border-radius: 14px;
   background: var(--pn-surface);
 }
+
+/* Accès à la tablette de l'entreprise */
+.pn-job-tablet { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px 20px; }
+.pn-job-tablet h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0; }
+.pn-job-tablet p { margin: 4px 0 0; }

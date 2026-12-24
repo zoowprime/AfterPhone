@@ -4,6 +4,8 @@ import { LIME, label as text, pill, ring, turnArrow, useHudWidth } from '../../m
 import { assembleScene, boltScene, magazineScene, pressScene, screwScene } from '../../minigames/scenes/armory'
 import { bagScene, flaskScene, potsScene, scaleScene } from '../../minigames/scenes/grow'
 import { grindScene, stirScene } from '../../minigames/scenes/lab'
+import { strikeScene } from '../../minigames/scenes/metal'
+import { itemIconUrl } from '../panelApi'
 import './Workbench.css'
 
 /* =========================================
@@ -414,9 +416,10 @@ function TapStep({ make, taps = 18, seconds = 7, label = 'Taper', onDone }) {
 }
 
 /* ---------- Étape : mélanger en tournant ---------- */
-function StirStep({ turns = 4, onDone }) {
+const powderBowl = () => stirScene(['#fbfbf8', '#d9cfb8'], { style: 'bowl' })
+function StirStep({ make = powderBowl, turns = 4, onDone }) {
   const w = useHudWidth(960, 480)
-  const { build, ready, seen } = useScene(() => stirScene(['#fbfbf8', '#d9cfb8'], { style: 'bowl' }))
+  const { build, ready, seen } = useScene(make)
   const last = useRef(null)
   const down = useRef(false)
   const pointer = useRef(null)
@@ -483,8 +486,33 @@ function StirStep({ turns = 4, onDone }) {
 const WEAPONS = ['pistol', 'smg', 'shotgun', 'rifle', 'sniper']
 const COCA = ['#cfd3a0', '#6f8a3e']
 
+// Forge de la métallurgie, jouée au timing : la pièce est l'objet fabriqué
+const FORGE_HITS = 5
+const forgeScene = (itemId) => (rig) => {
+  const scene = strikeScene(itemIconUrl(itemId))(rig)
+  let ok = 0
+  return {
+    act(good) {
+      if (good) ok++
+      scene.hit(good ? 0.9 : 0)
+    },
+    update: (_, dt) => scene.update({ cool: ok / FORGE_HITS, over: ok >= FORGE_HITS, soon: 0 }, dt),
+  }
+}
+
 function stepsFor(craft) {
   const k = craft.kind
+  if (k === 'gear') {
+    return [
+      { title: 'Façonner', hint: 'Frappe quand le curseur passe dans la zone verte.', render: (done) => <TimingStep make={() => forgeScene(craft.outputs[0].itemId)} hits={FORGE_HITS} label="Frapper" onDone={done} /> },
+    ]
+  }
+  if (k === 'brew') {
+    return [
+      { title: 'Chauffer', hint: 'Garde le moût à bonne température : maintiens pour chauffer, relâche pour refroidir.', render: (done) => <HeatStep onDone={done} /> },
+      { title: 'Brasser', hint: 'Maintiens et tourne avec la souris ou le doigt.', render: (done) => <StirStep make={() => stirScene(['#f6e2a4', '#c98a2b'], { name: 'Levure', note: 'Brasserie' })} onDone={done} /> },
+    ]
+  }
   if (WEAPONS.includes(k)) {
     return [
       { title: 'Assembler', hint: 'Glisse chaque pièce sur son emplacement.', render: (done) => <DragStep craft={craft} onDone={done} /> },
@@ -568,7 +596,7 @@ export default function Workbench({ craft, onFinish, onCancel, busy, error, solo
       <div className="wb-ambient" aria-hidden="true" />
       <header className="wb-head">
         <div>
-          <small>{craft.kind === 'weed' ? 'Serre' : isDrug ? 'Laboratoire' : 'Établi'}</small>
+          <small>{craft.kind === 'weed' ? 'Serre' : isDrug ? 'Laboratoire' : craft.kind === 'brew' ? 'Brasserie' : 'Établi'}</small>
           <strong>{craft.name}</strong>
         </div>
         <ol className="wb-steps">

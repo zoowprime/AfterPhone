@@ -1,7 +1,6 @@
-import { Suspense, useCallback, useEffect, useState } from 'react'
-import { createPortal } from 'react-dom'
-import { Workbench } from '../../minigames/lazy'
-import { illegalCraftOp, illegalCraftStart, illegalOverview, itemIconUrl } from '../panelApi'
+import { useCallback, useEffect, useState } from 'react'
+import { illegalCraftOp, illegalCraftStart, illegalOverview } from '../panelApi'
+import { CraftBench, Item } from './CraftBench'
 
 /* =========================================
    ACTIONS → FABRICATION ILLÉGALE
@@ -9,49 +8,6 @@ import { illegalCraftOp, illegalCraftStart, illegalOverview, itemIconUrl } from 
    Chaque recette montre ce qu'il faut, ce qu'on a déjà et pourquoi elle est
    bloquée. Le mini-jeu (établi) s'ouvre par-dessus. Règles : AfterBot craft.js.
    ========================================= */
-
-function Item({ item, have }) {
-  const missing = have !== undefined && have < item.quantity
-  return (
-    <li className={missing ? 'is-missing' : ''}>
-      <img src={itemIconUrl(item.itemId)} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
-      <span>
-        {item.name}
-        <small>{have === undefined ? `× ${item.quantity}` : `${have} / ${item.quantity}`}</small>
-      </span>
-    </li>
-  )
-}
-
-function Bench({ craft, onDone, onCancel }) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const finish = useCallback(
-    async (score) => {
-      setBusy(true)
-      setError('')
-      try {
-        const out = await illegalCraftOp(craft.id, 'finish', { score })
-        await new Promise((r) => setTimeout(r, 1300)) // le temps de lire le score
-        onDone(out)
-      } catch (e) {
-        setError(e.message)
-        setBusy(false)
-      }
-    },
-    [craft.id, onDone],
-  )
-  return createPortal(
-    <div className="pn-craft-overlay" role="dialog" aria-modal="true" aria-label={`Fabrication : ${craft.name}`}>
-      <div className="pn-craft-bench">
-        <Suspense fallback={<p className="pn-loading">Installation de l’établi…</p>}>
-          <Workbench craft={craft} busy={busy} error={error} onFinish={finish} onCancel={onCancel} />
-        </Suspense>
-      </div>
-    </div>,
-    document.querySelector('.pn-root') || document.body,
-  )
-}
 
 export default function CraftPanel({ onToast, params }) {
   const [data, setData] = useState(null)
@@ -83,6 +39,9 @@ export default function CraftPanel({ onToast, params }) {
     },
     [onToast, load],
   )
+
+  const craftId = data?.faction?.craft?.id
+  const finish = useCallback((score) => illegalCraftOp(craftId, 'finish', { score }), [craftId])
 
   if (error && !data) return <div className="pn-notice"><p>{error}</p></div>
   if (!data) return <p className="pn-loading">Ouverture de l’atelier…</p>
@@ -181,7 +140,7 @@ export default function CraftPanel({ onToast, params }) {
           </div>
         </section>
       ))}
-      {playing && faction.craft && <Bench craft={faction.craft} onDone={done} onCancel={cancel} />}
+      {playing && faction.craft && <CraftBench craft={faction.craft} finish={finish} onDone={done} onCancel={cancel} />}
     </>
   )
 }

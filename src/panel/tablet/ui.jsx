@@ -2,11 +2,13 @@ import { useEffect, useRef, useState } from 'react'
 import { searchPlayers } from '../panelApi'
 
 /* =========================================
-   PIÈCES DE LA TABLETTE DU CONCESSIONNAIRE (style iPadOS)
-   Listes groupées, feuille qui monte, champ de recherche, plaque, choix d'un joueur.
+   PIÈCES DES TABLETTES D'ENTREPRISE (style iPadOS)
+   Listes groupées, feuille qui monte, champ de recherche, quantité, plaque,
+   choix d'un joueur. Servent au concessionnaire et à tous les autres secteurs.
    ========================================= */
 
 export const usd = (dollars) => `${Number(dollars || 0).toLocaleString('fr-FR')} $`
+export const count = (n) => Number(n || 0).toLocaleString('fr-FR')
 export const kg = (grams) => `${Math.round(grams / 1000).toLocaleString('fr-FR')} kg`
 export const day = (ms) => new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
 export const plain = (text) => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
@@ -72,6 +74,18 @@ export function Stepper({ value, max, onChange }) {
       <button type="button" onClick={() => onChange(value - 1)} disabled={value <= 1} aria-label="Moins">−</button>
       <b>{value}</b>
       <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label="Plus">+</button>
+    </span>
+  )
+}
+
+// Quantité qu'on peut aussi taper (stocks de plusieurs centaines) ; min 0 = « rien »
+export function Amount({ value, min = 1, max, onChange, label }) {
+  const set = (n) => onChange(Math.max(min, Math.min(max, n)))
+  return (
+    <span className="dt-stepper">
+      <button type="button" onClick={() => set(value - 1)} disabled={value <= min} aria-label={`Moins de ${label}`}>−</button>
+      <input inputMode="numeric" value={value} aria-label={`Quantité : ${label}`} onFocus={(e) => e.target.select()} onChange={(e) => set(Number(e.target.value.replace(/\D/g, '').slice(0, 5)))} />
+      <button type="button" onClick={() => set(value + 1)} disabled={value >= max} aria-label={`Plus de ${label}`}>+</button>
     </span>
   )
 }

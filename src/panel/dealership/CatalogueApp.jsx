@@ -1,7 +1,7 @@
 import { useDeferredValue, useMemo, useState } from 'react'
 import { dealerEdit } from '../panelApi'
 import VehicleImage from '../vehicles/VehicleImage'
-import { Empty, Glyph, Group, SearchField, Segments, Sheet, Switch, kg, plain, usd } from './ui'
+import { Empty, Glyph, Group, SearchField, Segments, Sheet, Switch, kg, plain, usd } from '../tablet/ui'
 
 /* =========================================
    APP CATALOGUE
