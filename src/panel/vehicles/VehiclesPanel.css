@@ -13,7 +13,6 @@
 .pn-vehicle-text small { color: var(--pn-muted); font-size: 13px; }
 .pn-vehicle-lock { position: absolute; top: 11px; left: 11px; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 99px; background: rgba(10, 10, 18, 0.66); font-size: 12.5px; font-weight: 600; }
 .pn-vehicle-lock.is-open { background: rgba(176, 82, 0, 0.88); }
-.pn-vehicle-lock .pn-icon, .pn-vehicle-lock svg { --pn-icon-a: #fff; --pn-icon-b: #fff; }
 /* Registre du staff : une ligne par véhicule */
 .pn-staff-items.pn-registry { grid-template-columns: 1fr; margin-top: 12px; }
 .pn-registry small { white-space: normal; }

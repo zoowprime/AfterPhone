@@ -217,9 +217,8 @@
   flex: none;
   width: 34px;
   height: 34px;
-  border: 1px solid var(--pn-line);
-  border-radius: 10px;
 }
+.pn-staff-history-icon .pn-icon { width: 34px; height: 34px; }
 .pn-staff-history-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; font-size: 14px; }
 .pn-staff-history-text small { color: var(--pn-muted); overflow-wrap: anywhere; }
 

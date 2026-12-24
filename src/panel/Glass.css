@@ -73,7 +73,6 @@
   background: linear-gradient(135deg, rgba(178, 105, 255, 0.55), rgba(80, 120, 255, 0.45));
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.42), inset 0 0 0 1px rgba(255, 255, 255, 0.1), 0 4px 16px rgba(110, 80, 255, 0.35);
 }
-.pn-glider ~ button.is-active { --pn-icon-a: #fff; --pn-icon-b: #fff; }
 
 /* Le fond des images commence en douceur sous la barre (elle n'a plus de bord) */
 .pn-backdrop-stage {
@@ -134,9 +133,10 @@
 .pn-job-card:active { transform: scale(0.98); }
 .pn-player-row.is-selected,
 .pn-sector.is-active { background: linear-gradient(135deg, rgba(170, 100, 255, 0.4), rgba(70, 120, 255, 0.32)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); }
-.pn-job-card > .pn-tile-icon { width: 48px; height: 48px; border: 0; border-radius: 15px; background: linear-gradient(145deg, rgba(178, 100, 255, 0.5), rgba(70, 110, 255, 0.4)); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35); --pn-icon-a: #fff; --pn-icon-b: #fff; }
-.pn-job-card.is-bank > .pn-tile-icon { background: rgba(226, 194, 122, 0.22); --pn-icon-a: #f6e3b4; --pn-icon-b: #e2c27a; }
-.pn-job-card.is-hospital > .pn-tile-icon { background: rgba(63, 224, 197, 0.2); }
+/* L'icône du panel est déjà une pastille en couleur : elle remplit sa case */
+.pn-job-card > .pn-tile-icon,
+.pn-job-card:is(.is-bank, .is-hospital) > .pn-tile-icon { width: 50px; height: 50px; border: 0; border-radius: 0; background: none; box-shadow: none; }
+.pn-tile-icon > .pn-icon.is-app { width: 100%; height: 100%; }
 /* Actions : pas de carte autour, chaque action est elle-même en verre */
 .pn-actions-grid > .pn-job-card { min-height: 84px; border-radius: 26px; background: var(--pn-glass); box-shadow: var(--pn-glass-edge), var(--pn-glass-drop); }
 .pn-actions-grid > .pn-job-card:hover { background: var(--pn-glass-hover); box-shadow: var(--pn-glass-edge), var(--pn-glass-drop); }
@@ -166,8 +166,6 @@
   background: var(--pn-accent);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.4), 0 8px 22px rgba(100, 75, 245, 0.36);
   color: #fff;
-  --pn-icon-a: #fff;
-  --pn-icon-b: #fff;
 }
 .pn-button:hover:not(:disabled) { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 10px 28px rgba(110, 85, 255, 0.55); filter: brightness(1.08); }
 .pn-button.pn-button-danger { background: linear-gradient(135deg, #e0417a, #b83268); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 20px rgba(220, 50, 100, 0.3); }
@@ -366,7 +364,7 @@
   .pn-actions .pn-actions-lists .pn-actions-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 8px; }
   .pn-actions-grid > .pn-job-card,
   .pn-actions-grid > .pn-job-card:hover { flex-direction: column; gap: 9px; min-height: 0; padding: 0; border-radius: 18px; background: none; box-shadow: none; text-align: center; }
-  .pn-actions-grid > .pn-job-card > .pn-tile-icon { width: 62px; height: 62px; border-radius: 20px; background: linear-gradient(180deg, rgba(255, 255, 255, 0.2), transparent 55%), linear-gradient(145deg, #b45cff, #5a66ff); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 8px 20px rgba(90, 80, 255, 0.35); }
+  .pn-actions-grid > .pn-job-card > .pn-tile-icon { width: 62px; height: 62px; filter: drop-shadow(0 8px 14px rgba(8, 0, 24, 0.4)); }
   .pn-actions-grid > .pn-job-card > span:not(.pn-tile-icon) { flex: none; width: 100%; }
   .pn-actions-grid > .pn-job-card strong { font-size: 12.5px; font-weight: 600; line-height: 1.25; }
   .pn-actions-grid > .pn-job-card small,
@@ -380,6 +378,8 @@
   :is(.pn-staff-tabs, .pn-fiche-tabs):has(> :is(:nth-child(6), :nth-child(7), :nth-child(10)):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pn-staff-tab,
   .pn-fiche-tab { flex-direction: column; justify-content: center; gap: 5px; min-width: 0; padding: 10px 2px; border-radius: 22px; font-size: 11.5px; letter-spacing: -0.01em; }
+  /* « Concessionnaires » tient dans sa colonne */
+  .pn-staff-tabs:has(> :nth-child(11)) > .pn-staff-tab { font-size: 10.5px; letter-spacing: -0.035em; }
   .pn-fiche-tab em { position: absolute; top: 4px; right: 8px; }
   .pn-staff-tabs > .pn-glider,
   .pn-fiche-tabs > .pn-glider { border-radius: 22px; }
@@ -423,6 +423,16 @@
 
 @media (prefers-reduced-transparency: reduce) {
   .pn-root { --pn-glass: #221233; --pn-glass-hover: #2e1a45; --pn-glass-bar: #221233; --pn-glass-lens: none; }
+}
+
+/* Petite fenêtre d'ordinateur ou tablette : la barre du haut tient en largeur */
+@media (min-width: 821px) and (max-width: 1070px) {
+  .pn-brand-name { display: none; }
+  .pn-nav-item { padding-inline: 8px; }
+}
+@media (min-width: 821px) and (max-width: 940px) {
+  .pn-nav-item:not(.is-active) { gap: 0; }
+  .pn-nav-item:not(.is-active) > span:last-child { width: 0; overflow: hidden; opacity: 0; }
 }
 
 /* Loupe sur le bord : posée seulement si le navigateur sait le faire (GlassLens.jsx) */

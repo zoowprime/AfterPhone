@@ -46,13 +46,6 @@
 
 body.pn-phone-open { overflow: hidden; }
 
-/* ---------- Icônes ---------- */
-
-.pn-icon {
-  flex: 0 0 auto;
-  filter: drop-shadow(0 0 3px rgba(214, 92, 255, 0.55)) drop-shadow(0 0 6px rgba(2, 219, 231, 0.25));
-}
-
 .pn-spin { animation: pn-spin 0.9s linear infinite; }
 @keyframes pn-spin { to { transform: rotate(360deg); } }
 
@@ -126,7 +119,7 @@ body.pn-phone-open { overflow: hidden; }
   cursor: pointer;
   transition: color 0.2s, background 0.2s, border-color 0.2s, box-shadow 0.2s;
 }
-.pn-nav-item .pn-icon { opacity: 0.7; transition: opacity 0.2s; }
+.pn-nav-item .pn-icon { opacity: 0.92; transition: opacity 0.2s; }
 .pn-nav-item:hover { color: var(--pn-text); background: rgba(214, 92, 255, 0.08); }
 .pn-nav-item:hover .pn-icon { opacity: 1; }
 .pn-nav-item.is-active {
@@ -272,7 +265,6 @@ body.pn-phone-open { overflow: hidden; }
   transition: transform 0.15s, box-shadow 0.2s;
 }
 .pn-button:hover { transform: translateY(-1px); box-shadow: 0 0 24px rgba(214, 92, 255, 0.55), 0 0 50px rgba(2, 219, 231, 0.2); }
-.pn-button .pn-icon { --pn-icon-a: #fff; --pn-icon-b: #d9f8ff; }
 
 .pn-icon-button {
   display: grid;
@@ -581,8 +573,6 @@ body.pn-phone-open { overflow: hidden; }
   border: 1px solid rgba(255, 111, 174, 0.45);
   background: rgba(255, 111, 174, 0.08);
   color: var(--pn-text) !important;
-  --pn-icon-a: #ff6fae;
-  --pn-icon-b: #D65CFF;
 }
 .pn-login-card.is-denied { border-color: rgba(255, 111, 174, 0.35); }
 .pn-login-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
@@ -603,8 +593,6 @@ body.pn-phone-open { overflow: hidden; }
   border: 1px solid rgba(255, 111, 174, 0.4);
   border-radius: 22px;
   background: var(--pn-surface);
-  --pn-icon-a: #ff6fae;
-  --pn-icon-b: #D65CFF;
 }
 .pn-crash h1 { margin: 0; font-size: 22px; }
 .pn-crash p { margin: 0; color: var(--pn-muted); }

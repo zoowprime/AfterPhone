@@ -142,7 +142,6 @@
 
 /* Hôpital : accent vert d'eau */
 .pn-job-card.is-hospital { border-color: rgba(63, 224, 197, 0.45); }
-.pn-job-card.is-hospital > .pn-tile-icon svg { --pn-icon-a: #7ff5e0; --pn-icon-b: #02dbe7; }
 
 /* Icône dans un carré arrondi (cartes d'Actions, de Métiers…) */
 .pn-job-card > .pn-tile-icon {
