@@ -159,4 +159,4 @@ function ShopsTab({ companies, onOpen }) {
   )
 }
 
-const vehicleWord = (c) => (c.sector === 'dealership' ? 'modèle' : 'produit')
+const vehicleWord = (c) => (c.sector === 'dealership' ? 'modèle' : c.sector === 'realestate' ? 'offre' : 'produit')

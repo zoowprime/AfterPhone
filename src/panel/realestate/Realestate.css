@@ -1,0 +1,39 @@
+/* =========================================
+   IMMOBILIER : images des biens, « Mes propriétés », fiches du staff
+   (la tablette de l'agence suit ../tablet/Tablet.css)
+   ========================================= */
+
+.re-img { position: relative; }
+.re-img > em { position: absolute; right: 8px; bottom: 8px; padding: 3px 9px; border-radius: 99px; background: rgba(12, 12, 20, 0.62); color: #fff; font-size: 11.5px; font-style: normal; font-weight: 600; }
+.dt-thumb .re-img > em, .dt-choice .re-img > em, .re-staff .re-img > em { display: none; }
+
+/* Mes propriétés */
+.pn-vehicle-lock.is-late { background: rgba(190, 24, 40, 0.92); }
+.re-lease { margin: 12px 0 0 !important; }
+.re-lease.is-late { color: #ffb4b9; }
+.re-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.re-asks { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.re-asks li { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px; }
+.re-asks li > span:first-child { flex: 1 1 200px; display: grid; gap: 2px; min-width: 0; }
+.re-asks small { color: var(--pn-muted); font-size: 13px; }
+.pn-actions .re-block { margin-top: 18px; }
+.re-choice { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.re-field { display: grid; gap: 6px; margin-bottom: 14px; }
+.re-field > span { font-size: 13.5px; opacity: 0.85; }
+
+/* Staff */
+.re-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.re-filters .is-on, .re-choice .is-on { background: rgba(255, 255, 255, 0.24); }
+.re-staff .pn-vehicle-img { flex: none; width: 92px; border-radius: 10px; }
+.re-staff small { white-space: normal; }
+.re-staff li { flex-wrap: wrap; }
+.re-staff .pn-player-names { flex: 1 1 220px; }
+.re-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.re-form label { display: grid; gap: 5px; min-width: 0; font-size: 13.5px; }
+.re-form .is-full { grid-column: 1 / -1; }
+.re-form .pn-input { width: 100%; box-sizing: border-box; }
+.re-form .is-check { display: flex; align-items: center; gap: 9px; }
+
+@media (max-width: 560px) {
+  .re-form { grid-template-columns: 1fr; }
+}

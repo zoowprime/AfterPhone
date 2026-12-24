@@ -331,6 +331,32 @@ export const garagePrices = (companyId, values) => panelFetch(garagePath(company
 export const staffTrade = () => panelFetch('/staff/trade')
 export const staffTradeSettings = (values) => panelFetch('/staff/trade/settings', { method: 'POST', body: { values } })
 export const staffTradePrices = (sector, values) => panelFetch('/staff/trade/prices', { method: 'POST', body: { sector, values } })
+// Immobilier (secteur « realestate ») : AfterBot src/api/panelRealestateRoutes.js
+const estatePath = (companyId, path = '') => `/realestate/${Number(companyId)}${path}`
+const estatePost = (companyId, path, body = {}) => panelFetch(estatePath(companyId, path), { method: 'POST', body })
+export const estateCatalogue = (companyId) => panelFetch(estatePath(companyId, '/catalogue'))
+export const estateAsk = (companyId, body) => estatePost(companyId, '/ask', body)
+export const estateWork = (companyId) => panelFetch(estatePath(companyId))
+export const estateBuy = (companyId, id, total) => estatePost(companyId, `/state/${Number(id)}`, { total })
+export const estateListing = (companyId, id, body) => estatePost(companyId, `/listing/${Number(id)}`, body)
+export const estateNotice = (companyId, id, on) => estatePost(companyId, `/notice/${Number(id)}`, { on })
+export const estateServices = (companyId, body) => estatePost(companyId, '/services', body)
+export const estateDeal = (companyId, body) => estatePost(companyId, '/deals', body)
+export const estateDealAct = (companyId, id, op, body) => estatePost(companyId, `/deals/${Number(id)}/${encodeURIComponent(op)}`, body)
+export const estateManager = (companyId, memberId, on) => estatePost(companyId, '/managers', { memberId, on })
+export const staffEstate = () => panelFetch('/staff/realestate')
+export const staffEstateSettings = (values) => panelFetch('/staff/realestate/settings', { method: 'POST', body: { values } })
+export const staffEstateSave = (body) => panelFetch('/staff/realestate/properties', { method: 'POST', body })
+export const staffEstateTakeBack = (id, motif) => panelFetch(`/staff/realestate/properties/${Number(id)}/take-back`, { method: 'POST', body: { motif } })
+
+// Mes propriétés : stockage, loyer, clés, affaires laissées
+export const loadProperties = () => panelFetch('/properties')
+export const loadProperty = (id) => panelFetch(`/properties/${Number(id)}`)
+export const movePropertyItem = (id, body) => panelFetch(`/properties/${Number(id)}/move`, { method: 'POST', body })
+export const propertyAct = (id, op, body = {}) => panelFetch(`/properties/${Number(id)}/${encodeURIComponent(op)}`, { method: 'POST', body })
+export const cancelPropertyAsk = (id) => panelFetch(`/properties/deals/${Number(id)}/cancel`, { method: 'POST', body: {} })
+export const takeLeftItem = (id, quantity) => panelFetch(`/properties/left/${Number(id)}`, { method: 'POST', body: { quantity } })
+
 // Mes véhicules et leur coffre : AfterBot src/api/panelVehicleRoutes.js
 export const loadVehicles = () => panelFetch('/vehicles')
 export const loadVehicle = (id) => panelFetch(`/vehicles/${Number(id)}`)

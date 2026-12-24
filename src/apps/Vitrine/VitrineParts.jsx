@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Icon } from '../../panel/icons'
 import ItemImage from '../../panel/items/ItemImage'
+import PropertyImage from '../../panel/realestate/PropertyImage'
 import VehicleImage from '../../panel/vehicles/VehicleImage'
 
 /* =========================================
@@ -24,7 +25,7 @@ export const Glyph = ({ name }) => (
 export const SectorIcon = ({ company, size = 44 }) => <Icon name={company.icon || 'briefcase'} size={size} app />
 
 export const Picture = ({ item, vehicle, eager }) =>
-  vehicle ? <VehicleImage id={item.id} category={item.category} eager={eager} /> : <ItemImage id={item.id} category={item.category} eager={eager} />
+  item.area ? <PropertyImage p={item} eager={eager} /> : vehicle ? <VehicleImage id={item.id} category={item.category} eager={eager} /> : <ItemImage id={item.id} category={item.category} eager={eager} />
 
 export function Search({ value, onChange, placeholder }) {
   return (
