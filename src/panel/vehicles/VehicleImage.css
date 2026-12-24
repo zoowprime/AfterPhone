@@ -1,0 +1,5 @@
+/* Image d'un véhicule : elle remplit son cadre (16:9) ; sans image, une silhouette */
+.pn-vehicle-img { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: linear-gradient(160deg, #d7dbe2, #a9b0bc); }
+.pn-vehicle-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.pn-vehicle-img.is-shape { display: grid; place-items: center; }
+.pn-vehicle-img svg { width: 52%; fill: rgba(40, 46, 58, 0.55); }
