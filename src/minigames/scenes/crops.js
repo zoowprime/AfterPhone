@@ -132,7 +132,7 @@ const tuberGeo = (() => {
   }).geometry)
 })()
 function potato(ripe) {
-  const skin = new THREE.MeshStandardMaterial({ color: ripe ? '#e0ad62' : '#9fb35c', roughness: 0.75, vertexColors: true })
+  const skin = new THREE.MeshStandardMaterial({ color: ripe ? '#c98d47' : '#94ab4f', roughness: 0.75, vertexColors: true })
   const spots = ripe ? [[-0.3, 0.1, 0.12, 1.05], [0.3, 0.12, 0.1, 1], [0.02, 0.2, -0.16, 0.95], [0.04, 0.02, 0.34, 0.85]] : [[-0.14, 0.06, 0.1, 0.5], [0.16, 0.05, 0.06, 0.45]]
   const g = group(group(...spots.map(([x, y, z, k], i) => mesh(tuberGeo(), skin, { at: [x, y, z], rot: [i * 0.7, i * 1.9, i * 0.4], scale: k }))))
   g.add(scatter(blade(0.26, 0.04, 0.8), both({}), ripe ? 9 : 7, (i) => ({ at: [0, 0.16, -0.08], rot: [ripe ? 0.75 + (i % 3) * 0.25 : 0.25 + (i % 3) * 0.2, i * 2.4, 0], scale: ripe ? 0.62 : 0.55, color: ripe ? ['#a9a24c', '#8b9440', '#c2ad58'][i % 3] : ['#5f9a38', '#72ab46'][i % 2] })))
@@ -180,8 +180,12 @@ function rows(rig, crop, lanes) {
   } else if (crop === 'salade') {
     many(blade(0.42, 0.07, 0.5), both({}), 12, (k, s) => ({ at: [0, 0.03, 0], rot: [0.55 + (k / 12) * 0.7, k * 2.4 + s.t, 0], s: 0.42 + (k / 12) * 0.14, c: ['#6fa53f', '#5a9133', '#86b853'][k % 3] }))
   } else if (crop === 'pomme_de_terre') {
-    many(blade(0.3, 0.05, 0.9), both({}), 16, (k, s) => ({ at: [Math.sin(k * 2.4 + s.t) * 0.08, 0.04 + (k / 16) * 0.42, Math.cos(k * 2.4 + s.t) * 0.08], rot: [1.15 - (k / 16) * 0.75, k * 2.4 + s.t, 0], s: 0.5, c: ['#4f8a30', '#3f7528', '#66a03e'][k % 3] }))
-    many(rock(3, 0.1, 1), new THREE.MeshStandardMaterial({ roughness: 0.6 }), 4, (k, s) => ({ at: [Math.sin(k * 2.1 + s.t) * 0.16, 0.62, Math.cos(k * 2.1 + s.t) * 0.16], rot: [0, k, 0], s: 0.045, c: k % 2 ? '#f6f1ff' : '#e7d9f7' }))
+    many(fanLeaf(), both({}), 22, (k, s) => {
+      const a = k * 2.4 + s.t
+      const t = k / 22
+      return { at: [Math.sin(a) * (0.3 - t * 0.2), 0.12 + t * 0.42, Math.cos(a) * (0.3 - t * 0.2)], rot: [1.35 - t * 0.7, a, 0], s: 0.42 - t * 0.1, c: ['#4f8a30', '#3f7528', '#66a03e'][k % 3] }
+    })
+    many(rock(3, 0.1, 1), new THREE.MeshStandardMaterial({ roughness: 0.6 }), 6, (k, s) => ({ at: [Math.sin(k * 1.4 + s.t) * (0.05 + (k % 3) * 0.05), 0.62 + (k % 2) * 0.05, Math.cos(k * 1.4 + s.t) * 0.1], rot: [0, k, 0], s: 0.026, c: k % 3 ? '#f6f1ff' : '#f3d25a' }))
   } else if (crop === 'oignon') {
     many(blade(0.055, 0, 0.8), both({}), 8, (k, s) => ({ at: [0, 0.05, 0], rot: [0.15 + (k % 4) * 0.16, k * 2.4 + s.t, 0], s: 0.95, c: ['#6a9c3c', '#588a30', '#84ad50'][k % 3] }))
   } else if (crop === 'ble') {

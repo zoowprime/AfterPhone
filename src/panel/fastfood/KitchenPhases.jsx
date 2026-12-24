@@ -266,11 +266,11 @@ export function ShakePhase({ p, item, playing, onDone }) {
 // Ticket de commande : les couches dans l'ordre, la suivante en avant
 function ticket(ctx, rig, p, placed, name) {
   const small = rig.W < 600
-  const lh = small ? 21 : 27
+  const lh = small ? 17 : 27
   const w = small ? 118 : 178
-  const h = p.layers.length * lh + (small ? 40 : 52)
+  const h = p.layers.length * lh + (small ? 38 : 52)
   const x = small ? 10 : 18
-  const y = small ? 62 : 16
+  const y = small ? 58 : 16
   ctx.save()
   ctx.shadowColor = 'rgba(0,0,0,0.45)'
   ctx.shadowBlur = 16
@@ -298,7 +298,7 @@ function ticket(ctx, rig, p, placed, name) {
   ctx.stroke()
   ctx.setLineDash([])
   p.layers.forEach((id, i) => {
-    const ly = y + (small ? 42 : 54) + i * lh
+    const ly = y + (small ? 40 : 54) + i * lh
     if (i === placed) {
       ctx.fillStyle = '#ffd45a'
       ctx.beginPath()
@@ -418,10 +418,10 @@ export function StackPhase({ p, item, playing, onDone }) {
       ctx.restore()
     }
     const size = rig.W < 600 ? 12 : 14
-    scene.labels().forEach((q, i) => {
-      const on = hover.current === i && !holding
-      pill(ctx, LAYER_NAMES[p.trays[i]], q.x, q.y, { size, tint: TINT, alpha: holding ? 0.45 : 0.78, color: on ? GOLD : '#f7ece0', max: scene.span() - 6 })
-    })
+    // Noms des bacs, cachés pendant la pose pour laisser voir le burger
+    if (!holding && !over.current) {
+      scene.labels().forEach((q, i) => pill(ctx, LAYER_NAMES[p.trays[i]], q.x, q.y, { size, tint: TINT, alpha: 0.78, color: hover.current === i ? GOLD : '#f7ece0', max: scene.span() - 6 }))
+    }
     ticket(ctx, rig, p, n, item.name)
     edgeFlash(ctx, rig, RED, flash.current * 0.35)
     popTexts(ctx, pops.current, now, 1000, 24)

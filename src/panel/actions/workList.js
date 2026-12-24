@@ -11,5 +11,6 @@ export const WORK = {
   livestock: { icon: 'food', title: 'Élevage', text: 'Occupe-toi des animaux et de ce qu’ils produisent.' },
   compost: { icon: 'spark', title: 'Compostage', text: 'Fabrique les sacs d’engrais de la ferme.' },
   workshop: { icon: 'wrench', title: 'Atelier de fabrication', text: 'Fabrique ce que ton entreprise vend, avec les matières de son stock.' },
+  kitchen: { icon: 'food', title: 'Cuisine', text: 'Cuis, assemble les burgers et prépare les menus.' },
   metal: { icon: 'anvil', title: 'Atelier de métallurgie', text: 'Fonds et forge les pièces, puis assemble les lots.' },
 }

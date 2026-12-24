@@ -1,3 +1,4 @@
+import Kitchen from '../fastfood/Kitchen'
 import FarmSpace from '../farm/FarmSpace'
 import Laboratory from '../hospital/Laboratory'
 import { MetalWork } from '../metal/MetalSpace'
@@ -23,6 +24,7 @@ const SCREENS = {
   fields: (props) => <FarmSpace {...props} view="fields" />,
   livestock: (props) => <FarmSpace {...props} view="livestock" />,
   compost: (props) => <FarmSpace {...props} view="compost" />,
+  kitchen: Kitchen,
   metal: MetalWork,
   workshop: WorkshopPanel,
 }

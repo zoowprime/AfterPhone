@@ -313,7 +313,8 @@ export const LAYERS = {
 export const GRILL_X = [-3.15, -1.05, 1.05, 3.15]
 export function grillScene(itemId) {
   return (rig) => {
-    rig.view([0, 6.8, 8.6], [0, 0, 0.75], 33)
+    if (rig.tall) rig.aspect = 1.42
+    rig.view([0, 7, 8.9], [0, 0, 1], 33)
     kitchen(rig, { span: 6.4 })
     const bacon = itemId === 'bacon_grille'
     // Plaque d'acier culottée, rebords, bac à graisse
@@ -505,6 +506,7 @@ function basketOf(w, h, d) {
 export const FRY_X = [-2.7, 0, 2.7]
 export function fryScene(itemId) {
   return (rig) => {
+    if (rig.tall) rig.aspect = 1.3
     rig.view([0, 6, 8.6], [0, 0.35, 0.35], 32)
     kitchen(rig, { span: 6.4 })
     const steelM = M.steelTop('#c3cbd0')
@@ -618,6 +620,7 @@ export function fryScene(itemId) {
 
 export function saltScene(itemId) {
   return (rig) => {
+    if (rig.tall) rig.aspect = 1.25
     rig.view([0, 5.4, 8], [0, 0.95, 0], 32)
     kitchen(rig, { span: 5 })
     rig.worktop(box(26, 0.5, 8, M.steelTop(), { at: [0, -0.25, 0.6] }))
@@ -687,11 +690,11 @@ export function stackScene(p) {
     // Téléphone : deux rangées de bacs, cadrage plus serré
     const tall = rig.tall
     if (tall) rig.aspect = 1.02
-    rig.view(tall ? [0, 6.2, 11.4] : [0, 4.5, 10.2], tall ? [0, 1.35, 0] : [0, 1.25, 0], 33)
+    rig.view(tall ? [0, 6.2, 11.4] : [0, 4.5, 10.2], tall ? [0, 1.95, 0] : [0, 1.25, 0], 33)
     kitchen(rig, { span: 6.2, look: [0, 0.4, 0] })
     rig.worktop(box(30, 0.5, 9, M.steelTop(), { at: [0, -0.25, 0.4] }))
     // Planche et papier d'emballage
-    rig.add(box(4.6, 0.2, 3, M.wood('#c99a62', '#8b5e34', 1.4, 0.8), { at: [0, 0.1, 1.5], r: 0.08 }))
+    rig.add(box(4.6, 0.2, 3, M.wood('#c99a62', '#8b5e34', 1.4, 0.8), { at: [0, 0.1, 1.85], r: 0.08 }))
     const wrapT = drawn(256, 256, (c) => {
       c.fillStyle = '#fbf3e0'
       c.fillRect(0, 0, 256, 256)
@@ -699,8 +702,8 @@ export function stackScene(p) {
       for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) if ((x + y) % 2) c.fillRect(x * 32, y * 32, 32, 32)
     })
     wrapT.userData.own = true
-    rig.add(surface(24, 24, (u, v) => [(u - 0.5) * 2.7, 0.215 + (fbm(u * 5, v * 5, 1) - 0.4) * 0.03 + Math.max(0, Math.hypot(u - 0.5, v - 0.5) - 0.5) * 0.5, (v - 0.5) * 2.5], std({ map: wrapT, roughness: 0.85, side: THREE.DoubleSide }), { at: [0, 0, 1.5], rot: [0, 0.35, 0] }))
-    const B = V(0, 0.24, 1.5)
+    rig.add(surface(24, 24, (u, v) => [(u - 0.5) * 2.7, 0.215 + (fbm(u * 5, v * 5, 1) - 0.4) * 0.03 + Math.max(0, Math.hypot(u - 0.5, v - 0.5) - 0.5) * 0.5, (v - 0.5) * 2.5], std({ map: wrapT, roughness: 0.85, side: THREE.DoubleSide }), { at: [0, 0, 1.85], rot: [0, 0.35, 0] }))
+    const B = V(0, 0.24, 1.85)
     const bottom = heel()
     bottom.position.set(0, B.y + 0.3, B.z)
     rig.add(bottom)
@@ -780,7 +783,7 @@ export function stackScene(p) {
     let badTray = 0
     return {
       trays: () => spots.map((s) => rig.project(V(s.x, s.y + 0.5, s.z))),
-      labels: () => spots.map((s) => rig.project(V(s.x, s.y + 0.05, s.z + 0.85))),
+      labels: () => spots.map((s) => rig.project(V(s.x, s.y + 0.16, s.z + 0.8))),
       span: () => Math.abs(rig.project(V(spots[1].x, 0.5, spots[1].z)).x - rig.project(V(spots[0].x, 0.5, spots[0].z)).x),
       heldAt: () => rig.project(pos),
       aim: (i) => rig.project(V(0, layers[Math.min(i, layers.length - 1)].y, B.z)),

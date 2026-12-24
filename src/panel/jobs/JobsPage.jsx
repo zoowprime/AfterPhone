@@ -497,6 +497,7 @@ function CompanyView({ companyId, onBack, onToast }) {
         </section>
       )}
       {c.makes && <WorkLinks actions={['workshop']} />}
+      {c.sector === 'fastfood' && <WorkLinks actions={['kitchen']} />}
       {tablet && (
         <TradeTablet
           companyId={c.id}
