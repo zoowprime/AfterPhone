@@ -254,10 +254,10 @@ button { font: inherit; }
 
 /* Réduction sur les fenêtres desktop peu hautes */
 @media (max-height: 950px) and (min-width: 700px) {
-  .phone { transform: scale(.88); }
+  .phone { scale: .88; }
 }
 @media (max-height: 800px) and (min-width: 700px) {
-  .phone { transform: scale(.76); }
+  .phone { scale: .76; }
 }
 
 /* Sur mobile, le navigateur affiche le téléphone virtuel complet dans la page */
