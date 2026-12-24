@@ -14,7 +14,17 @@
     <title>After Story</title>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Logo affiché tout de suite, avant le chargement du code. Même fond, même taille et même place que src/panel/common/Boot.css -->
+    <style>
+      #boot { position: fixed; inset: 0; background: radial-gradient(60% 46% at 50% 42%, #3d0c4c 0%, #1a0626 48%, #09040d 100%); }
+      #boot img { position: absolute; left: 50%; top: 42%; width: 148px; height: 148px; margin: -74px 0 0 -74px; }
+      @media (max-height: 520px) { #boot img { top: 27%; width: 96px; height: 96px; margin: -48px 0 0 -48px; } }
+    </style>
+    <div id="root"><div id="boot"><img src="/aftericon.png" alt="After Story" /></div></div>
+    <script>
+      // Téléphone d'un autre joueur (fenêtre dans le panel) : pas d'écran d'ouverture
+      if (new URLSearchParams(location.search).has('phone')) document.getElementById('boot').remove()
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

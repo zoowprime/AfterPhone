@@ -415,6 +415,8 @@
 
   /* Les fenêtres montent du bas, comme sur iPhone */
   .pn-dialog-layer { place-items: end center; padding: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+  /* … sauf la déconnexion : une alerte, au milieu */
+  .pn-dialog-layer:has(.pn-leave) { place-items: center; }
   .pn-dialog-foot { justify-content: stretch; }
   .pn-dialog-foot > * { flex: 1; }
 }

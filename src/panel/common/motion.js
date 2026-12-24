@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
    - useSlideDirection : sens du glissement entre deux pages (1 vers la droite, -1 vers la gauche)
    - useExitFade       : une fenêtre qui se ferme s'efface au lieu de disparaître d'un coup
    - useSessionFx      : 'start' ou 'stop' pendant l'animation d'entrée et de sortie du jeu
+   - useOpening        : true pendant l'ouverture du panel (portes, voir Boot.jsx)
    - useCellMotion     : les objets glissent d'une case à l'autre quand l'inventaire change
    ========================================= */
 
@@ -40,6 +41,23 @@ export function useSessionFx(ready, inGame) {
     return () => clearTimeout(timer)
   }, [fx])
   return fx
+}
+
+// Le panel vient de s'ouvrir (chargement terminé, ou serveur de retour)
+const OPENING_MS = 2300
+export function useOpening(ready) {
+  const [seen, setSeen] = useState(false)
+  const [opening, setOpening] = useState(false)
+  if (seen !== ready) {
+    setSeen(ready)
+    setOpening(ready && !reducedMotion())
+  }
+  useEffect(() => {
+    if (!opening) return undefined
+    const timer = setTimeout(() => setOpening(false), OPENING_MS)
+    return () => clearTimeout(timer)
+  }, [opening])
+  return opening
 }
 
 const EXIT_MS = 180

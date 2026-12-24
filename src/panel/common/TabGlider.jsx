@@ -48,6 +48,7 @@ function TabGlider({ animateBelow = false }) {
   useEffect(() => {
     const glider = ref.current
     const observer = new ResizeObserver(() => {
+      if (!ref.current) return // la barre vient de disparaître (déconnexion)
       glider.classList.add('is-still')
       place()
       requestAnimationFrame(() => glider.classList.remove('is-still'))

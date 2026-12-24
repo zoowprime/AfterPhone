@@ -7,6 +7,11 @@
 const OUTDATED_BOT =
   'Le bot n’est pas à jour : redémarre-le (Ctrl+C puis npm start dans C:\\AfterBot), puis recharge la page.'
 
+// Le serveur ne répond plus (coupure, redémarrage) : voir common/useServerLink.js
+export const LINK_LOST = 'pn-link-lost'
+export const isDown = (error) => error.status === 0 || (error.status >= 502 && error.status <= 504)
+const linkLost = () => window.dispatchEvent(new CustomEvent(LINK_LOST))
+
 // Appel au serveur. En cas d'échec : Error avec .status (401, 403…) et .code
 async function panelFetch(path, { method = 'GET', body, signal } = {}) {
   let response
@@ -19,6 +24,7 @@ async function panelFetch(path, { method = 'GET', body, signal } = {}) {
       signal,
     })
   } catch {
+    if (!signal?.aborted) linkLost()
     throw Object.assign(new Error('Pas de connexion au serveur. Réessaie.'), { status: 0 })
   }
   const data = await response.json().catch(() => ({}))
@@ -30,6 +36,7 @@ async function panelFetch(path, { method = 'GET', body, signal } = {}) {
   if (response.status === 423 && data.code === 'not_in_session') {
     window.dispatchEvent(new CustomEvent('pn-session-lost'))
   }
+  if (isDown(response)) linkLost()
   if (!response.ok) {
     const fallback = response.status === 413 ? 'Photo trop lourde.' : 'Erreur du serveur, réessaie.'
     throw Object.assign(new Error(data.error || fallback), {
