@@ -24,6 +24,11 @@
 .pn-staff-card.pn-trunk-head h3 { display: block; margin: 10px 0 4px; font-size: 22px; }
 .pn-staff-card.pn-trunk-head p { margin: 0 0 14px; }
 .pn-job-back + .pn-job-back { margin-left: 8px; }
+.pn-staff-card.pn-customs { margin-top: 16px; }
+.pn-customs dl { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 9px; margin: 12px 0 0; }
+.pn-customs dl div { padding: 9px 13px; border-radius: 14px; background: rgba(255, 255, 255, 0.07); }
+.pn-customs dt { color: var(--pn-muted); font-size: 13px; }
+.pn-customs dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; }
 .pn-trunk-closed { text-align: center; }
 
 .pn-trunk { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: start; margin-top: 16px; }

@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { tradeCash, tradeCashMove, tradeCatalogue, tradeManager, tradeWork } from '../panelApi'
+import { CustomsApp, PricesApp, ToolsApp } from './GarageApps'
 import { CashApp, TeamApp } from './OfficeApps'
 import TabletShell from './Shell'
 import TradeCatalogue from './TradeCatalogue'
@@ -28,6 +29,9 @@ export default function TradeTablet({ companyId, client = false, onClose }) {
             {open === 'suppliers' && <SuppliersApp {...common} />}
             {open === 'requests' && <RequestsApp {...common} />}
             {open === 'sale' && <SaleApp key={preset} {...common} />}
+            {open === 'customs' && <CustomsApp {...common} />}
+            {open === 'tools' && <ToolsApp {...common} />}
+            {open === 'prices' && <PricesApp {...common} />}
             {open === 'cash' && data.me.isLead && (
               <CashApp companyId={companyId} run={run} read={tradeCash} move={tradeCashMove} text="L’argent des ventes, qui paie les fournisseurs" />
             )}

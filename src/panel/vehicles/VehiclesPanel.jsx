@@ -116,7 +116,7 @@ function VehicleTrunk({ id, onBack, onToast }) {
   )
   if (error) return <>{back}<div className="pn-notice"><p>{error}</p></div></>
   if (!data) return <p className="pn-loading">Chargement…</p>
-  const { vehicle: v, trunk, me, company } = data
+  const { vehicle: v, customs = [], trunk, me, company } = data
   const other = side === 'company' && company ? company : me
   const locked = side === 'company' && company && !company.canTake
 
@@ -138,6 +138,20 @@ function VehicleTrunk({ id, onBack, onToast }) {
           </button>
         </div>
       </section>
+
+      {customs.length > 0 && (
+        <section className="pn-staff-card pn-customs">
+          <h3><Icon name="car" size={20} /> Customs</h3>
+          <dl>
+            {customs.map((c) => (
+              <div key={c.category}>
+                <dt>{c.name}</dt>
+                <dd>{c.optionName}{c.color && `, ${c.color}`}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
 
       {!trunk && <p className="pn-muted pn-trunk-closed">Coffre fermé : {v.maxSlots} cases, {formatKg(v.maxWeight)} maximum.</p>}
       {trunk && (
