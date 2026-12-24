@@ -1,10 +1,11 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 
 /* =========================================
    MOUVEMENTS DU PANEL
    - reducedMotion     : le joueur a demandé moins d'animations (réglage de son appareil)
    - useSlideDirection : sens du glissement entre deux pages (1 vers la droite, -1 vers la gauche)
    - useExitFade       : une fenêtre qui se ferme s'efface au lieu de disparaître d'un coup
+   - useSessionFx      : 'start' ou 'stop' pendant l'animation d'entrée et de sortie du jeu
    - useCellMotion     : les objets glissent d'une case à l'autre quand l'inventaire change
    ========================================= */
 
@@ -22,6 +23,23 @@ export function useSlideDirection(id, index) {
     return next.direction
   }
   return shown.direction
+}
+
+// Le joueur vient d'entrer en jeu (ou d'en sortir) : l'état déjà là au chargement ne compte pas
+const SESSION_FX_MS = 1500
+export function useSessionFx(ready, inGame) {
+  const [seen, setSeen] = useState({ ready, inGame })
+  const [fx, setFx] = useState(null)
+  if (seen.ready !== ready || seen.inGame !== inGame) {
+    setSeen({ ready, inGame })
+    setFx(seen.ready && ready ? (inGame ? 'start' : 'stop') : null)
+  }
+  useEffect(() => {
+    if (!fx) return undefined
+    const timer = setTimeout(() => setFx(null), SESSION_FX_MS)
+    return () => clearTimeout(timer)
+  }, [fx])
+  return fx
 }
 
 const EXIT_MS = 180

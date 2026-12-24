@@ -2,22 +2,26 @@
    VERRE LIQUIDE (style iOS) — la matière commune de tout le panel
    Importé en dernier dans Panel.jsx : il habille les cartes, barres, boutons et
    fenêtres dont la mise en page est dans les fichiers de chaque page.
-   - Verre teinté violet → bleu (les couleurs du logo), reflet clair sur le bord du haut.
-   - Le fond (images et dégradé) n'est pas modifié.
-   - Vrai flou sur ce qui flotte (barres, fenêtres). Sur les cartes, seulement sur
-     ordinateur : trop lourd pour un téléphone avec le fond qui bouge.
+   - Verre presque transparent, à peine violet, avec un bord clair et fin (centre de contrôle iOS).
+   - Le fond (images et dégradé) n'est pas modifié : c'est le verre qui l'éclaircit.
+   - Le bord des cartes déforme le fond, comme une loupe (GlassLens.jsx, Chrome et Edge).
+   - Sur téléphone, seuls les éléments peu nombreux ont l'effet complet : trop lourd partout.
    ========================================= */
 
 .pn-root {
-  --pn-glass: linear-gradient(145deg, rgba(150, 95, 255, 0.24), rgba(70, 90, 220, 0.15)), rgba(24, 11, 40, 0.5);
-  --pn-glass-hover: linear-gradient(145deg, rgba(170, 110, 255, 0.36), rgba(80, 115, 240, 0.25)), rgba(24, 11, 40, 0.5);
-  --pn-glass-bar: linear-gradient(145deg, rgba(150, 95, 255, 0.22), rgba(70, 90, 220, 0.16)), rgba(22, 10, 38, 0.6);
+  /* Presque transparent : on voit le fond à travers, à peine teinté de violet */
+  --pn-glass: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(176, 96, 255, 0.12) 42%, rgba(84, 110, 255, 0.15));
+  --pn-glass-hover: linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(176, 96, 255, 0.2) 42%, rgba(84, 110, 255, 0.24));
+  --pn-glass-bar: linear-gradient(135deg, rgba(255, 255, 255, 0.14), rgba(196, 150, 255, 0.07) 45%, rgba(130, 150, 255, 0.1)), rgba(24, 8, 36, 0.22);
+  /* Le bord fait le verre : trait clair et fin, plus vif en haut à gauche et en bas à droite */
   --pn-glass-edge:
-    inset 0 1px 0 rgba(255, 255, 255, 0.3),
-    inset 1px 0 0 rgba(255, 255, 255, 0.09),
-    inset 0 -1px 0 rgba(120, 190, 255, 0.16),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.07);
-  --pn-glass-drop: 0 14px 38px rgba(4, 0, 14, 0.34);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.17),
+    inset 1.5px 1.5px 1px -0.5px rgba(255, 255, 255, 0.55),
+    inset -1.5px -1.5px 1px -0.5px rgba(255, 255, 255, 0.34),
+    inset 0 0 22px rgba(255, 255, 255, 0.055);
+  --pn-glass-drop: 0 14px 34px rgba(4, 0, 14, 0.26);
+  /* Le verre éclaircit le fond sombre sans saturer le haut de page, déjà vif */
+  --pn-glass-lens: blur(3px) brightness(1.5) contrast(0.86) saturate(1.3);
   --pn-accent: linear-gradient(135deg, #a94dff, #5a5cf5 60%, #3577ee);
   --pn-glow: 0 10px 30px rgba(120, 80, 255, 0.28);
   --pn-spring: cubic-bezier(0.3, 1.35, 0.45, 1);
@@ -44,14 +48,13 @@
   border: 0;
   background: var(--pn-glass-bar);
   box-shadow: var(--pn-glass-edge), var(--pn-glass-drop);
-  backdrop-filter: blur(22px) saturate(1.6);
-  -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  backdrop-filter: blur(13px) brightness(1.15) saturate(1.25);
+  -webkit-backdrop-filter: blur(13px) brightness(1.15) saturate(1.25);
 }
 .pn-nav { gap: 2px; padding: 5px; border-radius: 999px; }
 .pn-nav-item { padding: 10px 16px; border: 0; border-radius: 999px; }
 .pn-nav-item:hover { background: rgba(255, 255, 255, 0.06); }
 .pn-nav-item.is-locked { opacity: 1; }
-.pn-lock-badge { border: 0; background: #33204d; --pn-icon-a: #e6dcf5; --pn-icon-b: #e6dcf5; }
 .pn-nav-phone { margin-left: 12px; }
 
 .pn-music-wrap { margin-right: -12px; }
@@ -201,10 +204,10 @@
 .pn-toast,
 .pn-music-pop {
   border-color: transparent;
-  background: linear-gradient(145deg, rgba(150, 95, 255, 0.24), rgba(70, 90, 220, 0.17)), rgba(26, 13, 44, 0.8);
+  background: linear-gradient(145deg, rgba(150, 95, 255, 0.24), rgba(70, 90, 220, 0.17)), rgba(26, 13, 44, 0.55);
   box-shadow: var(--pn-glass-edge), 0 30px 80px rgba(0, 0, 0, 0.5);
-  backdrop-filter: blur(30px) saturate(1.6);
-  -webkit-backdrop-filter: blur(30px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.7);
+  -webkit-backdrop-filter: blur(24px) saturate(1.7);
 }
 .pn-dialog,
 .pn-viewer-box { border-radius: 32px; }
@@ -243,6 +246,14 @@
 .pn-stat + .pn-stat { border-left: 1px solid var(--pn-line); }
 .pn-stat strong { font-size: 22px; letter-spacing: -0.01em; }
 .pn-stat-label { font-size: 13px; letter-spacing: 0; text-transform: none; }
+/* Faim et soif à droite du liquide : le pourcentage s'affiche dans le cercle au clic */
+.pn-stat-needs { align-items: center; justify-content: center; }
+.pn-stat-needs .pn-ring svg { width: 56px; height: 56px; }
+.pn-stat-needs .pn-ring-icon { transition: opacity 0.2s; }
+.pn-stat-needs .pn-ring.is-shown .pn-ring-icon { opacity: 0; }
+.pn-stat-needs .pn-ring-value,
+.pn-stat-needs .pn-ring.is-shown .pn-ring-value { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; max-width: none; margin: 0; padding: 0; font-size: 0; }
+.pn-stat-needs .pn-ring-value strong { font-size: 13px; letter-spacing: -0.03em; }
 .pn-weight-bar { height: 10px; padding: 0; border: 0; background: rgba(6, 0, 16, 0.5); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
 
 /* :where : la case visée pendant un glisser (ItemDrag.css) garde la priorité */
@@ -251,28 +262,32 @@
   background:
     linear-gradient(180deg, rgba(255, 255, 255, 0.1), transparent 34%),
     radial-gradient(120% 55% at 50% 100%, rgba(2, 219, 231, 0.34), rgba(2, 219, 231, 0.12) 50%, transparent 78%),
-    rgba(12, 4, 24, 0.4);
+    rgba(255, 255, 255, 0.04);
   box-shadow: 0 8px 18px -10px rgba(2, 219, 231, 0.7);
 }
-:where(.pn-inv-stage :not([data-drop-state])) > .pn-item.is-empty { opacity: 1; background: rgba(8, 2, 20, 0.3); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
+:where(.pn-inv-stage :not([data-drop-state])) > .pn-item.is-empty { opacity: 1; background: rgba(255, 255, 255, 0.045); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1), inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.3); }
 :where(.pn-inv-stage :not([data-drop-state])) > .pn-item.is-empty::before { opacity: 0; }
 .pn-bag-cell { border-radius: 18px; }
 .pn-bag-empty { border-radius: 20px; }
 
-/* ---------- Ordinateur : le fond est flouté derrière les cartes ----------
-   Le flou est sur ::before : posé sur la carte, il enfermerait les mini-jeux
+/* ---------- Ordinateur : le fond vu à travers les cartes ----------
+   L'effet est sur ::before : posé sur la carte, il enfermerait les mini-jeux
    plein écran (position: fixed) qui s'ouvrent depuis l'intérieur. */
 
 @media (min-width: 821px) {
   .pn-tile,
+  .pn-session,
   .pn-staff-card,
   .pn-staff-search,
   .pn-inv-pockets,
+  .pn-bag,
   .pn-inv-stats,
   .pn-login-card,
   .pn-actions-grid > .pn-job-card { position: relative; }
   .pn-staff-search { position: sticky; }
   .pn-tile::before,
+  .pn-session::before,
+  .pn-bag::before,
   .pn-staff-card::before,
   .pn-staff-search::before,
   .pn-inv-pockets::before,
@@ -284,8 +299,8 @@
     inset: 0;
     z-index: -1;
     border-radius: inherit;
-    backdrop-filter: blur(20px) saturate(1.15);
-    -webkit-backdrop-filter: blur(20px) saturate(1.15);
+    backdrop-filter: var(--pn-glass-lens);
+    -webkit-backdrop-filter: var(--pn-glass-lens);
     pointer-events: none;
   }
 }
@@ -386,6 +401,18 @@
   .pn-inv-pockets { padding: 12px; }
   .pn-inv-stage .pn-item { border-radius: 16px; }
 
+  .pn-stat-needs .pn-rings { gap: 6px; }
+  .pn-stat-needs .pn-ring svg { width: 42px; height: 42px; }
+  .pn-stat-needs .pn-ring-value strong { font-size: 11px; }
+
+  /* Effet complet là où il y a peu d'éléments */
+  .pn-home .pn-tile,
+  .pn-home .pn-session,
+  .pn-inv-stats { backdrop-filter: var(--pn-glass-lens); -webkit-backdrop-filter: var(--pn-glass-lens); }
+
+  /* Collé au haut de page, déjà très violet : on éclaircit moins */
+  .pn-inv-stats { --pn-glass-lens: blur(3px) brightness(1.12) contrast(0.86) saturate(0.95); }
+
   /* Les fenêtres montent du bas, comme sur iPhone */
   .pn-dialog-layer { place-items: end center; padding: 10px; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
   .pn-dialog-foot { justify-content: stretch; }
@@ -393,5 +420,11 @@
 }
 
 @media (prefers-reduced-transparency: reduce) {
-  .pn-root { --pn-glass: #221233; --pn-glass-hover: #2e1a45; --pn-glass-bar: #221233; }
+  .pn-root { --pn-glass: #221233; --pn-glass-hover: #2e1a45; --pn-glass-bar: #221233; --pn-glass-lens: none; }
+}
+
+/* Loupe sur le bord : posée seulement si le navigateur sait le faire (GlassLens.jsx) */
+.pn-lens { position: absolute; }
+@media (min-width: 821px) {
+  .pn-root:has(> .pn-lens) { --pn-glass-lens: url(#pn-lens) blur(2.5px) saturate(1.45); }
 }

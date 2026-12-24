@@ -4,7 +4,8 @@ import { checkSession, forgetPhoneData, logout, onAuthChange } from '../system/a
 import { PHONE_GONE, otherPhoneUrl } from '../system/handset'
 import LostPhoneDialog from './phone/LostPhoneDialog'
 import CharacterPage from './character/CharacterPage'
-import { useSlideDirection } from './common/motion'
+import { useSessionFx, useSlideDirection } from './common/motion'
+import Lock from './common/Lock'
 import TabGlider from './common/TabGlider'
 import { Icon } from './icons'
 import { confirmSession, loadPanelMe, loadSession, startSession, stopSession } from './panelApi'
@@ -27,6 +28,7 @@ import Invoices from './viewer/Invoices'
 import './Panel.css'
 import './Glass.css' // en dernier : la matière « verre » passe par-dessus les styles des pages
 import AfterLogo from './AfterLogo'
+import GlassLens from './common/GlassLens'
 import PanelBackdrop from './backdrop/PanelBackdrop'
 import { usePanelMusic } from './music/usePanelMusic'
 import MusicControl from './music/MusicControl'
@@ -150,6 +152,8 @@ function Panel() {
     return () => clearInterval(timer)
   }, [inGame])
   const asking = inGame && (session.asking || clock >= session.promptAt)
+
+  const sessionFx = useSessionFx(Boolean(me), inGame)
 
   const phoneLock = !me?.character ? 'character' : !inGame ? 'session' : !me?.phone ? 'telephone' : session.phone === 'lost' ? 'lost' : null
 
@@ -276,7 +280,8 @@ function Panel() {
   const rpLock = !inGame && RP_PAGES[page]
 
   return (
-    <div className="pn-root">
+    <div className={`pn-root ${sessionFx ? `is-session-${sessionFx}` : ''}`}>
+      <GlassLens />
       <PanelBackdrop />
 
       <header className="pn-topbar">
@@ -291,7 +296,7 @@ function Panel() {
 
         <nav className="pn-nav" aria-label="Navigation du panel">
           <TabGlider />
-          {pages.map((p) => {
+          {pages.map((p, index) => {
             // Onglet RP hors session : petit cadenas (comme le téléphone)
             const locked = !inGame && RP_PAGES[p.id]
             return (
@@ -299,17 +304,14 @@ function Panel() {
                 key={p.id}
                 type="button"
                 className={`pn-nav-item ${p.id === navPage && !phoneOpen ? 'is-active' : ''} ${locked ? 'is-locked' : ''}`}
+                style={{ '--i': index }}
                 aria-current={p.id === navPage ? 'page' : undefined}
                 title={locked ? 'Verrouillé : clique sur « Je suis en jeu » dans l’accueil.' : undefined}
                 onClick={() => goTo(p.id)}
               >
                 <span className="pn-nav-icon">
                   <Icon name={p.icon} size={22} />
-                  {locked && (
-                    <span className="pn-lock-badge" aria-hidden="true">
-                      <Icon name="lock" size={12} />
-                    </span>
-                  )}
+                  {RP_PAGES[p.id] && <Lock closed={Boolean(locked)} className="pn-lock-badge" />}
                   {p.id === 'actions' && !locked && live.unseen > 0 && (
                     <span className="pn-nav-badge" title="Nouvelles actions RP">
                       {live.unseen}
@@ -323,6 +325,7 @@ function Panel() {
           <button
             type="button"
             className={`pn-nav-item pn-nav-phone ${phoneOpen ? 'is-active' : ''} ${phoneLock ? 'is-locked' : ''}`}
+            style={{ '--i': pages.length }}
             aria-pressed={phoneOpen}
             aria-disabled={phoneLock && phoneLock !== 'lost' ? true : undefined}
             title={phoneLock ? PHONE_LOCK[phoneLock] : undefined}
@@ -331,11 +334,7 @@ function Panel() {
           >
             <span className="pn-nav-icon">
               <Icon name="phone" size={22} />
-              {phoneLock && (
-                <span className="pn-lock-badge" aria-hidden="true">
-                  <Icon name="lock" size={12} />
-                </span>
-              )}
+              <Lock closed={Boolean(phoneLock)} className="pn-lock-badge" />
             </span>
             <span>Téléphone</span>
           </button>

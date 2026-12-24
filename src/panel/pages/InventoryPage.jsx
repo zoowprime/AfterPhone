@@ -23,7 +23,7 @@ import {
   useItem as consumeItem,
 } from '../panelApi'
 import FloatingViewer from '../viewer/FloatingViewer'
-import { NeedsGauges } from '../session/Session'
+import { NeedsGauges, NeedsNote } from '../session/Session'
 import BodySilhouette from './BodySilhouette'
 import BagPanel from './BagPanel'
 import DragDock from './DragDock'
@@ -616,9 +616,7 @@ function InventoryPage({ session, onNeeds, onChange, onOpenPhone }) {
 
       {data && (
         <>
-          <div className="pn-inv-needs">
-            <NeedsGauges session={session} />
-          </div>
+          <NeedsNote session={session} />
           <div className="pn-inv-stats">
             <div className="pn-stat pn-stat-weight">
               <span className="pn-stat-label">
@@ -641,19 +639,13 @@ function InventoryPage({ session, onNeeds, onChange, onOpenPhone }) {
             </div>
             <div className="pn-stat">
               <span className="pn-stat-label">
-                <Icon name="grid" size={16} />
-                Cases
-              </span>
-              <strong>
-                {data.slots} <small>/ {data.maxSlots}</small>
-              </strong>
-            </div>
-            <div className="pn-stat">
-              <span className="pn-stat-label">
                 <Icon name="cash" size={16} />
                 Liquide
               </span>
               <strong>{formatMoney(data.cash * 100)}</strong>
+            </div>
+            <div className="pn-stat pn-stat-needs">
+              <NeedsGauges session={session} />
             </div>
           </div>
 
