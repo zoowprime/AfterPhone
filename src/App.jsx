@@ -126,7 +126,13 @@ function App() {
       if (!isInstalled('buckmeimperial') || !data?.title) return
       notify({ app: 'buckmeimperial', title: data.title, body: data.body || '' })
     })
+    // Vitrine : commande prête ou refusée, commande reçue par mon entreprise
+    const offVitrine = onLive('vitrine', (data) => {
+      if (!isInstalled('vitrine') || !data?.title) return
+      notify({ app: 'vitrine', title: data.title, body: data.body || '' })
+    })
     return () => {
+      offVitrine()
       offBank()
       offImperial()
       stopLive()

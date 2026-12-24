@@ -3,6 +3,7 @@ import { dealerCash, dealerCashMove, dealerCatalogue, dealerManager, dealerWork 
 import { CashApp, TeamApp } from '../tablet/OfficeApps'
 import TabletShell from '../tablet/Shell'
 import TradeCorner from '../tablet/TradeCorner'
+import { waitingClients } from '../tablet/ClientOrders'
 import { ICONS } from '../tablet/tradeApps'
 import CatalogueApp from './CatalogueApp'
 import { OrdersApp, RegistryApp, SaleApp, StockApp } from './WorkApps'
@@ -30,8 +31,9 @@ const APPS = [
 const DOCK = ['catalogue', 'sale', 'stock', 'orders']
 
 const waiting = (list) => list.filter((x) => x.status === 'pending')
-function appsOf({ me, sales, orders }) {
-  const badges = { sale: waiting(sales).length, orders: waiting(orders).length }
+function appsOf(data) {
+  const { me, sales, orders } = data
+  const badges = { sale: waiting(sales).length + waitingClients(data), orders: waiting(orders).length }
   return APPS.filter((a) => (!a.lead || me.isLead) && (!a.boss || me.isBoss)).map((a) => ({ ...a, badge: badges[a.id] }))
 }
 function widget(data) {

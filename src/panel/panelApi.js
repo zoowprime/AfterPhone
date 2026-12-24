@@ -308,6 +308,8 @@ export const tradeEdit = (companyId, itemId, body) => tradePost(companyId, `/cat
 export const tradeOrder = (companyId, body) => tradePost(companyId, '/orders', body)
 export const tradeOrderCancel = (companyId, id) => tradePost(companyId, `/orders/${Number(id)}/cancel`)
 export const tradeRequest = (companyId, id, op, body) => tradePost(companyId, `/requests/${Number(id)}/${encodeURIComponent(op)}`, body)
+// Commandes des clients (app Vitrine), toutes les tablettes : AfterBot src/api/vitrineRoutes.js
+export const clientOrder = (companyId, id, op, body = {}) => panelFetch(`/vitrine/${Number(companyId)}/orders/${Number(id)}/${encodeURIComponent(op)}`, { method: 'POST', body })
 export const tradeStock = (companyId, op, body) => tradePost(companyId, `/stock/${encodeURIComponent(op)}`, body)
 export const tradeSell = (companyId, body) => tradePost(companyId, '/sales', body)
 export const tradeSaleCancel = (companyId, id) => tradePost(companyId, `/sales/${Number(id)}/cancel`)

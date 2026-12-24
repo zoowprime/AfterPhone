@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
 import ItemImage from '../items/ItemImage'
-import { formatKg, loadPanelInventory, tradeOrder, tradeOrderCancel, tradeRequest, tradeSaleCancel, tradeSell, tradeStock } from '../panelApi'
+import { formatKg, loadPanelInventory, tradeOrder, tradeOrderCancel, tradeRequest, tradeSaleCancel, tradeSell, tradeStock, tradeWork } from '../panelApi'
+import ClientOrders, { RefuseSheet, waitingClients } from './ClientOrders'
 import { Amount, BuyerField, Empty, Glyph, Group, SearchField, Segments, Sheet, count, day, left, plain, usd } from './ui'
 
 /* =========================================
@@ -338,26 +339,39 @@ function OrderCard({ order: o, now, stock, children }) {
 }
 
 /* ---------- Commandes reçues ---------- */
+// Deux côtés : les entreprises (tablettes) et les clients (app Vitrine du téléphone)
 export function RequestsApp({ data, companyId, run, now }) {
-  const [refusing, setRefusing] = useState(null)
-  const [answer, setAnswer] = useState('')
-  const todo = data.requests.filter((o) => o.status === 'pending')
-  const past = data.requests.filter((o) => o.status !== 'pending')
+  const firms = data.items.some((i) => i.pro) || data.requests.length > 0
+  const clients = data.sells
+  const waiting = data.requests.filter((o) => o.status === 'pending').length
+  const [side, setSide] = useState(!firms || (clients && !waiting && waitingClients(data)) ? 'clients' : 'firms')
   const stock = new Map(data.stock.slots.map((s) => [s.itemId, s.quantity]))
-  const refuse = async () => {
-    if (await run(() => tradeRequest(companyId, refusing.id, 'refuse', { answer }))) {
-      setRefusing(null)
-      setAnswer('')
-    }
-  }
   return (
     <>
       <header className="dt-head">
         <div>
           <h1>Commandes</h1>
-          <p>Ce que les autres entreprises te demandent. Tu es payé à l’expédition.</p>
+          <p>{side === 'firms' ? 'Ce que les autres entreprises te demandent. Tu es payé à l’expédition.' : 'Ce que les joueurs commandent depuis leur téléphone.'}</p>
         </div>
+        {firms && clients && (
+          <Segments value={side} onChange={setSide} options={[{ id: 'firms', label: 'Entreprises', count: waiting }, { id: 'clients', label: 'Clients', count: waitingClients(data) }]} />
+        )}
       </header>
+      {side === 'firms' ? (
+        <FirmRequests data={data} companyId={companyId} run={run} now={now} stock={stock} />
+      ) : (
+        <ClientOrders orders={data.clientOrders} companyId={companyId} run={run} reload={() => tradeWork(companyId)} stockOf={(id) => stock.get(id) || 0} />
+      )}
+    </>
+  )
+}
+
+function FirmRequests({ data, companyId, run, now, stock }) {
+  const [refusing, setRefusing] = useState(null)
+  const todo = data.requests.filter((o) => o.status === 'pending')
+  const past = data.requests.filter((o) => o.status !== 'pending')
+  return (
+    <>
       {!data.requests.length && <Empty title="Aucune commande reçue">Les entreprises qui se fournissent chez toi voient ton catalogue et ton stock.</Empty>}
       {todo.length > 0 && (
         <Group title="À préparer" note={data.me.canShip ? '' : 'Le patron a bloqué les retraits du stock : seule la direction expédie.'}>
@@ -384,22 +398,8 @@ export function RequestsApp({ data, companyId, run, now }) {
         </Group>
       )}
       {refusing && (
-        <Sheet label="Refuser la commande" onClose={() => setRefusing(null)}>
-          <div className="dt-sheet-body">
-            <div className="dt-title">
-              <h2>Refuser la commande</h2>
-            </div>
-            <p className="dt-text">{refusing.company} récupère ses {usd(refusing.total)}.</p>
-            <div className="dt-buttons" />
-            <Group>
-              <label className="dt-row is-column">
-                <span>Explique pourquoi</span>
-                <textarea rows={3} maxLength={data.noteMax} value={answer} placeholder="Facultatif" onChange={(e) => setAnswer(e.target.value)} />
-              </label>
-            </Group>
-            <button type="button" className="dt-button is-full" onClick={refuse}>Refuser</button>
-          </div>
-        </Sheet>
+        <RefuseSheet text={`${refusing.company} récupère ses ${usd(refusing.total)}.`} max={data.noteMax} onClose={() => setRefusing(null)}
+          onRefuse={(answer) => run(() => tradeRequest(companyId, refusing.id, 'refuse', { answer }))} />
       )}
     </>
   )

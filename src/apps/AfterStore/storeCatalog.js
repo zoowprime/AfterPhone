@@ -8,6 +8,7 @@
                    (plus tard généré par une commande AfterBot)
    ========================================= */
 
+import vitrineIcon from '../vitrine.png'
 import buckmeProIcon from '../buckmepro.png'
 import buckmeImperialIcon from '../buckmeimperial.png'
 import darkChatIcon from '../darkchat.png'
@@ -16,6 +17,17 @@ import flappyBirdIcon from '../flappybird.png'
 import santeIcon from '../santé.png'
 
 export const CATALOG = [
+  {
+    id: 'vitrine',
+    name: 'Vitrine',
+    icon: vitrineIcon,
+    category: 'apps',
+    genre: 'Shopping',
+    subtitle: 'Les catalogues de toute la ville',
+    description:
+      'Concessionnaire, armurerie, métallurgie, ferme, fast-food… Parcours le catalogue des entreprises de Vice City, commande depuis ton téléphone et règle quand c’est prêt. Tu travailles ? Retrouve aussi les fournisseurs de ton entreprise.',
+    accent: '#d8412f',
+  },
   {
     id: 'buckmepro',
     name: 'Buckme Pro',
