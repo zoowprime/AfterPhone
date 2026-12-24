@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import './InstalledApp.css'
 import BuckmePro from '../BuckmePro/BuckmePro'
+import Vitrine from '../Vitrine/Vitrine'
 import BuckmeImperial from '../BuckmeImperial/BuckmeImperial'
 import {
   hasCompany as hasBuckmeProCompany,
@@ -36,6 +37,8 @@ const REAL_APPS = {
   },
   // Buck Me Imperial gère lui-même son ouverture et son code (style banque privée)
   buckmeimperial: { Screen: BuckmeImperial, standalone: true },
+  // Catalogues et commandes des entreprises : ouverte à tous
+  vitrine: { Screen: Vitrine, standalone: true },
   // Jeux (Piou Piou et Tour Bancale)
   flappybird: { Screen: PiouPiou, standalone: true, game: true },
   trickytower: { Screen: TourBancale, standalone: true, game: true },
