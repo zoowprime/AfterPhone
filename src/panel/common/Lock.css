@@ -1,0 +1,35 @@
+/* CADENAS ANIMÉ (Lock.jsx). --i : place dans la rangée, les cadenas s'ouvrent l'un après l'autre */
+
+.pn-lock {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  opacity: 0;
+  transform: translateY(-5px) scale(0.5);
+  /* Ouverture : l'anse se lève d'abord, puis le cadenas s'envole */
+  transition:
+    opacity 0.22s ease calc(var(--i, 0) * 80ms + 330ms),
+    transform 0.32s ease-in calc(var(--i, 0) * 80ms + 280ms);
+}
+.pn-lock svg { width: 100%; height: 100%; overflow: visible; }
+.pn-lock-shackle {
+  transform: translateY(-3.5px) rotate(28deg);
+  transform-origin: 15.8px 11px;
+  transition: transform 0.28s cubic-bezier(0.3, 1.8, 0.5, 1) calc(var(--i, 0) * 80ms + 40ms);
+}
+.pn-lock.is-closed {
+  opacity: 1;
+  transform: none;
+  /* Fermeture : le cadenas tombe en place, puis l'anse claque */
+  transition:
+    opacity 0.16s ease calc(var(--i, 0) * 60ms),
+    transform 0.34s cubic-bezier(0.3, 1.6, 0.5, 1) calc(var(--i, 0) * 60ms);
+}
+.pn-lock.is-closed .pn-lock-shackle {
+  transform: none;
+  transition: transform 0.16s ease-in calc(var(--i, 0) * 60ms + 260ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pn-lock, .pn-lock.is-closed, .pn-lock-shackle, .pn-lock.is-closed .pn-lock-shackle { transition: none; }
+}

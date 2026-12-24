@@ -309,17 +309,50 @@ body.pn-phone-open { overflow: hidden; }
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
   opacity: 0;
-  transform: translateY(28px) scale(0.97);
-  transition: opacity 0.24s ease, transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), display 0.3s allow-discrete;
+  transition: opacity 0.3s ease, display 0.36s allow-discrete;
 }
-/* Il monte à l'ouverture et redescend à la fermeture */
+/* Ouverture : on sort le téléphone de sa poche. Il monte en pivotant, se redresse,
+   puis l'écran s'allume. Fermeture : il redescend. */
 .pn-phone-layer.is-open {
   display: block;
   opacity: 1;
-  transform: none;
 }
 @starting-style {
-  .pn-phone-layer.is-open { opacity: 0; transform: translateY(28px) scale(0.97); }
+  .pn-phone-layer.is-open { opacity: 0; }
+}
+.pn-phone-layer .phone-page { perspective: 1100px; }
+.pn-phone-layer :is(.phone, iframe) {
+  transform: translateY(70vh) rotateX(24deg) rotateZ(-5deg) scale(0.8);
+  transition: transform 0.34s cubic-bezier(0.5, 0, 0.9, 0.5);
+}
+.pn-phone-layer.is-open :is(.phone, iframe) {
+  transform: none;
+  transition: none;
+  animation: pn-phone-up 0.85s backwards;
+}
+@keyframes pn-phone-up {
+  0% { transform: translateY(95vh) rotateX(42deg) rotateZ(-10deg) scale(0.7); animation-timing-function: cubic-bezier(0.15, 0.75, 0.3, 1); }
+  62% { transform: translateY(-16px) rotateX(-5deg) rotateZ(1.2deg) scale(1.015); animation-timing-function: ease-in-out; }
+  100% { transform: none; }
+}
+/* L'écran : noir pendant la montée, puis il s'allume avec un reflet sur la vitre */
+.pn-phone-layer .phone::after {
+  content: '';
+  position: absolute;
+  inset: 11px;
+  z-index: 100; /* au-dessus des écrans du téléphone (70 max) */
+  border-radius: 48px;
+  background: linear-gradient(115deg, transparent 40%, rgba(255, 255, 255, 0.28) 50%, transparent 60%) 130% 0 / 260% 100% no-repeat, #050308;
+  opacity: 0;
+  pointer-events: none;
+}
+.pn-phone-layer.is-open .phone::after { animation: pn-phone-wake 1.05s ease-out backwards; }
+@keyframes pn-phone-wake {
+  0%, 42% { opacity: 1; background-position: 130% 0, 0 0; }
+  100% { opacity: 0; background-position: -30% 0, 0 0; }
+}
+@media (max-width: 600px) {
+  .pn-phone-layer .phone::after { inset: 0; border-radius: 0; }
 }
 
 .pn-other-phone { overflow: hidden; }
@@ -461,7 +494,8 @@ body.pn-phone-open { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .pn-main,
   .pn-spin { animation: none; }
-  .pn-phone-layer { transition: none; }
+  .pn-phone-layer, .pn-phone-layer :is(.phone, iframe) { transition: none; }
+  .pn-phone-layer.is-open :is(.phone, iframe), .pn-phone-layer.is-open .phone::after { animation: none; }
 }
 
 /* ---------- Téléphone verrouillé (pas de personnage / pas de /telephone) ---------- */
@@ -469,15 +503,11 @@ body.pn-phone-open { overflow: hidden; }
 .pn-nav-icon { position: relative; display: inline-grid; }
 .pn-lock-badge {
   position: absolute;
-  right: -7px;
+  right: -8px;
   bottom: -5px;
-  display: grid;
-  place-items: center;
-  width: 17px;
-  height: 17px;
-  border-radius: 50%;
-  background: var(--pn-bg);
-  border: 1px solid rgba(2, 219, 231, 0.6);
+  width: 14px;
+  height: 14px;
+  filter: drop-shadow(0 0 3px rgba(20, 4, 30, 0.9)) drop-shadow(0 0 1px rgba(20, 4, 30, 1));
 }
 .pn-nav-badge {
   position: absolute;

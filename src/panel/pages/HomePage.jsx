@@ -1,4 +1,5 @@
 import { formatMoney } from '../../apps/Buckme/buckmeService'
+import Lock from '../common/Lock'
 import { Icon } from '../icons'
 import { PAGES } from '../panelPages'
 import { SessionCard } from '../session/Session'
@@ -19,20 +20,18 @@ const PHONE_NOTES = {
   lost: 'Perdu : en reprendre un',
 }
 
-function Tile({ id, icon, label, note, locked = false, onClick }) {
+// place : rang dans la grille (les cadenas s'ouvrent l'un après l'autre)
+// lockable : cette tuile peut être verrouillée, son cadenas est donc prêt à s'animer
+function Tile({ id, place, icon, label, note, lockable = false, locked = false, onClick }) {
   return (
-    <button type="button" className={`pn-tile is-${id} ${locked ? 'is-locked' : ''}`} onClick={onClick}>
+    <button type="button" className={`pn-tile is-${id} ${lockable ? 'is-lockable' : ''} ${locked ? 'is-locked' : ''}`} style={{ '--i': place }} onClick={onClick}>
       <span className="pn-tile-app" aria-hidden="true">
         <Icon name={icon} size={28} />
       </span>
-      {locked && (
-        <span className="pn-tile-lock" aria-hidden="true">
-          <Icon name="lock" size={15} />
-        </span>
-      )}
+      {lockable && <Lock closed={locked} className="pn-tile-lock" />}
       <span className="pn-tile-text">
         <strong>{label}</strong>
-        <small>{note}</small>
+        <small key={note}>{note}</small>
       </span>
     </button>
   )
@@ -47,6 +46,9 @@ function HomePage({ me, onOpen, onPhone, phoneLock, rpLocked, session }) {
     actions: 'ATM, soins, chat RP',
     staff: 'Outils de l’équipe',
   }
+
+  const menus = PAGES.filter((p) => p.id !== 'home' && (p.id !== 'staff' || me.staff))
+  const first = character ? 1 : 0 // « Mes papiers » est devant
 
   return (
     <section className="pn-page pn-home">
@@ -84,16 +86,18 @@ function HomePage({ me, onOpen, onPhone, phoneLock, rpLocked, session }) {
       )}
 
       <nav className="pn-tiles" aria-label="Menus">
-        {character && <Tile id="character" icon="idcard" label="Mes papiers" note="Identité et permis" onClick={() => onOpen('character')} />}
-        {PAGES.filter((p) => p.id !== 'home' && (p.id !== 'staff' || me.staff)).map((p) => {
+        {character && <Tile id="character" place={0} icon="idcard" label="Mes papiers" note="Identité et permis" onClick={() => onOpen('character')} />}
+        {menus.map((p, index) => {
           const locked = rpLocked && RP_IDS.includes(p.id)
           return (
             <Tile
               key={p.id}
               id={p.id}
+              place={first + index}
               icon={p.icon}
               label={p.label}
               note={locked ? 'En jeu seulement' : notes[p.id]}
+              lockable={RP_IDS.includes(p.id)}
               locked={locked}
               onClick={() => onOpen(p.id)}
             />
@@ -101,6 +105,8 @@ function HomePage({ me, onOpen, onPhone, phoneLock, rpLocked, session }) {
         })}
         <Tile
           id="phone"
+          place={first + menus.length}
+          lockable
           icon="phone"
           label="Téléphone"
           note={phoneLock ? PHONE_NOTES[phoneLock] : me.phone}

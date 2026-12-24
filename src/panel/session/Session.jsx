@@ -6,7 +6,8 @@ import './Session.css'
 /* =========================================
    POINTAGE « EN SESSION » (règles côté bot : src/session/presence.js)
    - SessionCard   : bandeau de l'accueil (Je suis en jeu / Je quitte)
-   - NeedsGauges   : cercles faim (vert) et soif (bleu) au-dessus de l'inventaire
+   - NeedsGauges   : cercles faim (vert) et soif (bleu), dans le résumé de l'inventaire
+   - NeedsNote     : avertissement quand une jauge est basse
    - SessionLock   : écran des onglets RP quand le joueur n'est pas en jeu
    - StillThere    : fenêtre « Toujours en jeu ? »
    ========================================= */
@@ -77,22 +78,30 @@ export function NeedsGauges({ session }) {
   if (!session) return null
   const { needs, rules } = session
   return (
+    <div className="pn-rings">
+      <NeedRing kind="hunger" label="Faim" value={needs.hunger} low={rules.low} />
+      <NeedRing kind="thirst" label="Soif" value={needs.thirst} low={rules.low} />
+    </div>
+  )
+}
+
+// Message au-dessus de l'inventaire, seulement quand une jauge est basse
+export function NeedsNote({ session }) {
+  if (!session?.needs.weakened && !session?.needs.low) return null
+  const { needs } = session
+  return (
     <div className="pn-needs">
-      <div className="pn-rings">
-        <NeedRing kind="hunger" label="Faim" value={needs.hunger} low={rules.low} />
-        <NeedRing kind="thirst" label="Soif" value={needs.thirst} low={rules.low} />
-      </div>
       {needs.weakened ? (
         <p className="pn-need-note is-danger">
           <Icon name="warning" size={16} />
           Ton personnage est <strong>affaibli</strong> : joue-le comme tel en RP. Mange ou bois vite (l’hôpital le voit).
         </p>
-      ) : needs.low ? (
+      ) : (
         <p className="pn-need-note">
           <Icon name="warning" size={16} />
           Ton personnage a faim ou soif : mange ou bois quelque chose depuis ton inventaire.
         </p>
-      ) : null}
+      )}
     </div>
   )
 }
@@ -115,7 +124,7 @@ export function SessionCard({ session, hasCharacter, onStart, onStop, busy }) {
           <span>
             {session.active
               ? `Depuis ${since(session.since, now)}`
-              : 'Pointe en arrivant sur GTA'}
+              : 'Tu es sur GTA ?'}
             {session.active && <em> · vérification vers {clock(session.promptAt)}</em>}
           </span>
         </div>
@@ -124,7 +133,7 @@ export function SessionCard({ session, hasCharacter, onStart, onStop, busy }) {
             Je quitte
           </button>
         ) : (
-          <button type="button" className="pn-button" onClick={onStart} disabled={busy || !hasCharacter}>
+          <button type="button" className={`pn-button ${busy ? 'is-busy' : ''}`} onClick={onStart} disabled={busy || !hasCharacter}>
             <Icon name="gamepad" size={20} />
             Je suis en jeu
           </button>
