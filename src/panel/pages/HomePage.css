@@ -85,18 +85,16 @@
 .pn-tile:hover { transform: translateY(-3px); background: var(--pn-glass-hover); }
 .pn-tile:active { transform: scale(0.97); }
 
-/* Icône d'app : verre teinté, du violet au bleu selon le menu */
+/* Icône d'app : une couleur par menu, la même que dans la barre de navigation (iconShapes.jsx) */
 .pn-tile-app {
   --app-a: #c45cff;
   --app-b: #6a5cff;
-  --pn-icon-a: #fff;
-  --pn-icon-b: #fff;
   display: grid;
   flex: none;
   place-items: center;
-  width: 54px;
-  height: 54px;
-  border-radius: 17px;
+  width: 62px;
+  height: 62px;
+  border-radius: 18px;
   position: relative;
   isolation: isolate;
   background: rgba(255, 255, 255, 0.12);
@@ -116,13 +114,13 @@
   transition: clip-path 0.5s cubic-bezier(0.3, 0.8, 0.3, 1) calc(var(--i, 0) * 80ms + 300ms);
 }
 .is-locked > .pn-tile-app::before { clip-path: circle(0%); transition-duration: 0.36s; transition-delay: calc(var(--i, 0) * 60ms + 200ms); }
-.pn-tile-app .pn-icon { filter: none; }
-.is-character > .pn-tile-app { --app-a: #d65cff; --app-b: #9a4dff; }
-.is-inventory > .pn-tile-app { --app-a: #b35cff; --app-b: #6f55ff; }
-.is-jobs > .pn-tile-app { --app-a: #8f66ff; --app-b: #4a6dff; }
-.is-actions > .pn-tile-app { --app-a: #e052d8; --app-b: #8a4dff; }
-.is-staff > .pn-tile-app { --app-a: #6d74ff; --app-b: #2f7dff; }
-.is-phone > .pn-tile-app { --app-a: #4f8dff; --app-b: #0fa9dc; }
+.pn-tile-app .pn-icon.is-app { --ic-grow: 1.34; }
+.is-character > .pn-tile-app { --app-a: #5fe9f7; --app-b: #0a9cd8; }
+.is-inventory > .pn-tile-app { --app-a: #ff86cd; --app-b: #e6338e; }
+.is-jobs > .pn-tile-app { --app-a: #ffb861; --app-b: #ff6e30; }
+.is-actions > .pn-tile-app { --app-a: #ffdc55; --app-b: #f59708; }
+.is-staff > .pn-tile-app { --app-a: #62b6ff; --app-b: #2b63f5; }
+.is-phone > .pn-tile-app { --app-a: #6ff09c; --app-b: #14b25b; }
 
 .pn-tile-text { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; }
 .pn-tile-text strong { font-size: 18px; font-weight: 700; letter-spacing: -0.01em; }

@@ -30,7 +30,7 @@
 .pn-live-card.is-theatre { --tone: #3fe0c5; }
 .pn-live-card.is-me { --tone: var(--pn-rp-me); }
 .pn-live-card.is-do { --tone: var(--pn-rp-do); }
-.pn-live-icon { --pn-icon-a: var(--tone); --pn-icon-b: var(--tone); margin-top: 1px; }
+.pn-live-icon { margin-top: 1px; }
 .pn-live-text { min-width: 0; }
 .pn-live-text strong { font-size: 15px; }
 .pn-live-text p { margin: 3px 0 0; color: var(--pn-muted); font-size: 13.5px; line-height: 1.45; overflow-wrap: anywhere; }

@@ -1,0 +1,35 @@
+/* Icônes du panel (icons.jsx) : couleurs des couches et choix pastille / icône seule */
+
+.pn-icon { flex: none; }
+/* Un repère prend la couleur du texte : pas le noir par défaut des boutons du navigateur */
+:where(button:has(> .pn-icon)) { color: inherit; }
+.pn-icon.is-subject {
+  width: calc(var(--ic-size) * var(--ic-grow, 1));
+  height: calc(var(--ic-size) * var(--ic-grow, 1));
+  overflow: visible;
+}
+
+/* Icône seule : l'objet prend la couleur du sujet */
+.pn-ic-tile { display: var(--ic-tile, none); }
+.pn-ic-glyph { transform: scale(var(--ic-scale, 1)); transform-origin: 12px 12px; transform-box: view-box; }
+.pn-ic-glyph :is(.f, .b, .d) { stroke: none; }
+.pn-ic-glyph .f { fill: var(--ic-front, var(--ic-paint)); }
+.pn-ic-glyph .b { fill: var(--ic-back, var(--ic-light)); opacity: 0.5; }
+.pn-ic-glyph .d { fill: var(--ic-cut, #fff); }
+.pn-ic-glyph .fs { stroke: var(--ic-front, var(--ic-paint)); }
+.pn-ic-glyph .bs { stroke: var(--ic-back, var(--ic-light)); opacity: 0.7; }
+.pn-ic-glyph .ds { stroke: var(--ic-cut, #fff); }
+
+/* Pastille façon app : fond en couleur, objet blanc en couches de verre */
+.pn-icon.is-app { --ic-tile: inline; --ic-scale: 0.64; --ic-grow: 1.3; --ic-front: #fff; --ic-back: #fff; --ic-cut: var(--ic-detail); }
+
+/* Dans un bouton, une recherche, un message… : l'icône seule */
+:is(
+    .pn-button, .pn-ghost-button, .pn-mini, .pn-action, .pn-icon-button, .pn-link, .pn-search, .pn-staff-search, .pn-music-pop,
+    .pn-toast, .pn-viewer-facts, .pn-drag-action, .pn-need-note, .pn-staff-warning, .pn-bank-warning, .pn-denied, .pn-empty,
+    .pn-atm, .pn-metal-dial, .pn-vehicle-lock, .pn-tile-app, .pn-music, .pn-memoji
+  )
+  .pn-icon.is-app { --ic-tile: none; --ic-scale: 1; --ic-grow: 1.1; --ic-front: initial; --ic-back: initial; --ic-cut: initial; }
+
+/* Sur un fond déjà en couleur : objet blanc */
+:is(.pn-button, .pn-tile-app, .pn-atm, .pn-vehicle-lock, .pn-music) .pn-icon.is-subject { --ic-front: currentColor; --ic-back: currentColor; --ic-cut: rgba(60, 24, 120, 0.85); }
