@@ -4,7 +4,10 @@ import { checkSession, forgetPhoneData, logout, onAuthChange } from '../system/a
 import { PHONE_GONE, otherPhoneUrl } from '../system/handset'
 import LostPhoneDialog from './phone/LostPhoneDialog'
 import CharacterPage from './character/CharacterPage'
-import { useSessionFx, useSlideDirection } from './common/motion'
+import { BootDoors } from './common/Boot'
+import { ConfirmDialog } from './common/Dialog'
+import { useServerLink } from './common/useServerLink'
+import { useOpening, useSessionFx, useSlideDirection } from './common/motion'
 import Lock from './common/Lock'
 import TabGlider from './common/TabGlider'
 import { Icon } from './icons'
@@ -168,7 +171,10 @@ function Panel() {
 
   // Action ouverte directement (openAction) : { id, params, n }
   const [action, setAction] = useState(null)
+  const openedAt = useRef(0) // dernière page ouverte (voir la coupure du serveur)
+  const [reload, setReload] = useState(0)
   const goTo = (id) => {
+    openedAt.current = Date.now()
     setAction(null)
     setPage(id)
     setPhoneOpen(false)
@@ -256,11 +262,29 @@ function Panel() {
     return () => document.body.classList.remove('pn-phone-open')
   }, [phoneOpen, otherPhone])
 
+  // Déconnexion : on demande d'abord (le bouton est vite touché sans faire exprès)
+  const [leaving, setLeaving] = useState(false)
   const signOut = async () => {
+    setLeaving(false)
     setPhoneOpen(false)
     await logout()
     setAuth('out')
   }
+
+  // Ouverture du panel, et coupure du serveur pendant qu'on joue
+  const ready = auth === 'in' && Boolean(me)
+  const opening = useOpening(ready)
+  const linkLost = useServerLink({
+    active: ready,
+    check: loadSession,
+    onBack: (since) => {
+      refresh()
+      // Page ouverte pendant la coupure : elle n'a pas pu se charger, on la relance.
+      // Les autres restent en place, pour ne pas effacer ce qu'on y écrivait.
+      if (openedAt.current > since - 10000) setReload((n) => n + 1)
+      showToast({ text: 'Le serveur est de retour.', icon: 'check' })
+    },
+  })
 
   // Pages : elles arrivent du côté de l'onglet choisi (Mes papiers et Memoji : à droite de l'accueil)
   const pageIndex = PAGES.findIndex((p) => p.id === page)
@@ -280,9 +304,10 @@ function Panel() {
   const rpLock = !inGame && RP_PAGES[page]
 
   return (
-    <div className={`pn-root ${sessionFx ? `is-session-${sessionFx}` : ''}`}>
+    <div className={`pn-root ${sessionFx ? `is-session-${sessionFx}` : ''} ${opening ? 'is-opening' : ''}`}>
       <GlassLens />
       <PanelBackdrop />
+      {opening && <BootDoors />}
 
       <header className="pn-topbar">
         <span className="pn-brand">
@@ -342,13 +367,13 @@ function Panel() {
 
         <MusicControl music={music} />
 
-        <button type="button" className="pn-logout" onClick={signOut} title="Se déconnecter">
+        <button type="button" className="pn-logout" onClick={() => setLeaving(true)} title="Se déconnecter">
           <Icon name="logout" size={18} />
           <span>Déconnexion</span>
         </button>
       </header>
 
-      <main className="pn-main" key={page} style={{ '--pn-from': `${direction * 28}px` }}>
+      <main className="pn-main" key={`${page}-${reload}`} style={{ '--pn-from': `${direction * 28}px` }}>
         {/* Une page qui plante affiche un message (la navigation reste là) */}
         <PanelErrorBoundary onBack={() => goTo('home')}>
           {page === 'home' && (
@@ -409,6 +434,26 @@ function Panel() {
             <Icon name="close" size={16} />
           </button>
         </div>
+      )}
+
+      {linkLost && (
+        <div className="pn-link-lost" role="status">
+          <i aria-hidden="true" />
+          Connexion perdue, on se reconnecte…
+        </div>
+      )}
+
+      {leaving && (
+        <ConfirmDialog
+          title="Te déconnecter ?"
+          icon="logout"
+          confirmLabel="Déconnexion"
+          onClose={() => setLeaving(false)}
+          onConfirm={signOut}
+        >
+          <p className="pn-leave">Tu devras te reconnecter avec Discord pour revenir sur le panel.</p>
+          {inGame && <p className="pn-muted">Tu es encore en jeu. Si tu as fini de jouer, clique d’abord sur « Je quitte » dans l’accueil.</p>}
+        </ConfirmDialog>
       )}
 
       {lostOpen && phoneLock === 'lost' && (

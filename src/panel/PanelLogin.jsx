@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { loginWithDiscord, readLoginError } from '../system/api'
 import { Icon } from './icons'
 import AfterLogo from './AfterLogo'
+import { BootScreen } from './common/Boot'
 import PanelBackdrop from './backdrop/PanelBackdrop'
 
 /* =========================================
@@ -22,6 +23,14 @@ function PanelLogin({ status, onRetry, onSignOut }) {
   const [error] = useState(readPanelLoginError)
   const denied = status === 'denied' || (status === 'out' && error === DENIED)
 
+  if (status === 'loading' || status === 'offline') {
+    return (
+      <div className="pn-root">
+        <BootScreen state={status} onRetry={onRetry} />
+      </div>
+    )
+  }
+
   return (
     <div className="pn-root pn-login">
       <PanelBackdrop />
@@ -32,18 +41,6 @@ function PanelLogin({ status, onRetry, onSignOut }) {
         <h1>
           After <b>Story</b>
         </h1>
-
-        {status === 'loading' && <p>Connexion au serveur…</p>}
-
-        {status === 'offline' && (
-          <>
-            <p>Le serveur After Story ne répond pas. Réessaie dans un instant.</p>
-            <button type="button" className="pn-button" onClick={onRetry}>
-              <Icon name="refresh" size={18} />
-              Réessayer
-            </button>
-          </>
-        )}
 
         {denied && (
           <>
