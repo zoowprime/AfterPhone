@@ -1,3 +1,5 @@
+import { waitingClients } from './ClientOrders'
+
 /* =========================================
    APPS DE LA TABLETTE D'ENTREPRISE : icônes, noms, et qui voit quoi
    Écrans : TradeCatalogue.jsx, TradeDesk.jsx, OfficeApps.jsx.
@@ -17,7 +19,7 @@ const APPS = [
   { id: 'catalogue', label: 'Catalogue', tone: 'is-night', when: (d) => d.items.length > 0 },
   { id: 'stock', label: 'Stock', tone: 'is-green', when: () => true },
   { id: 'suppliers', label: 'Fournisseurs', tone: 'is-orange', when: () => true },
-  { id: 'requests', label: 'Commandes', tone: 'is-rose', when: (d) => d.items.some((i) => i.pro) || d.requests.length > 0 },
+  { id: 'requests', label: 'Commandes', tone: 'is-rose', when: (d) => d.sells || d.items.some((i) => i.pro) || d.requests.length > 0 },
   { id: 'sale', label: 'Vente', tone: 'is-indigo', when: (d) => d.sells },
   { id: 'cash', label: 'Caisse', tone: 'is-mint', when: (d) => d.me.isLead },
   { id: 'team', label: 'Équipe', tone: 'is-blue', when: (d) => d.me.isBoss && d.company.sector !== 'hospital' },
@@ -26,13 +28,13 @@ export const DOCK = ['requests', 'stock', 'suppliers', 'sale', 'catalogue']
 
 const waiting = (list) => list.filter((x) => x.status === 'pending').length
 export function appsOf(data) {
-  const badges = { requests: waiting(data.requests), sale: waiting(data.sales), suppliers: data.orders.filter((o) => o.status === 'shipped').length }
+  const badges = { requests: waiting(data.requests) + waitingClients(data), sale: waiting(data.sales), suppliers: data.orders.filter((o) => o.status === 'shipped').length }
   return APPS.filter((a) => a.when(data)).map(({ when, ...a }) => ({ ...a, icon: ICONS[a.id], badge: badges[a.id] })) // eslint-disable-line no-unused-vars
 }
 
 // Widget de l'accueil : ce qu'il y a à faire d'abord, sinon la prochaine livraison
 export function widgetOf(data) {
-  const todo = waiting(data.requests)
+  const todo = waiting(data.requests) + waitingClients(data)
   if (todo) return { title: data.company.name, value: todo, text: `commande${todo > 1 ? 's' : ''} à préparer` }
   const coming = data.orders.filter((o) => o.status === 'shipped').sort((a, b) => a.eta - b.eta)
   if (!coming.length) return { title: data.company.name, value: 0, text: 'livraison en route' }

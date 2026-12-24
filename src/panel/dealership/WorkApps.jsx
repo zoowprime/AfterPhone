@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
-import { dealerOrder, dealerOrderCancel, dealerRegistry, dealerSaleCancel, dealerSell } from '../panelApi'
+import { dealerOrder, dealerOrderCancel, dealerRegistry, dealerSaleCancel, dealerSell, dealerWork } from '../panelApi'
 import VehicleImage from '../vehicles/VehicleImage'
-import { BuyerField, Empty, Glyph, Group, Plate, SearchField, Segments, Stepper, day, left, plain, usd } from '../tablet/ui'
+import ClientOrders, { waitingClients } from '../tablet/ClientOrders'
+import { BuyerField, Empty, Group, Plate, PlateField, SearchField, Segments, Stepper, day, left, plain, usd } from '../tablet/ui'
 
 /* =========================================
    APPS DE L'ÉQUIPE DU CONCESSIONNAIRE
@@ -191,13 +192,10 @@ const COLORS = [
   ['Noir', '#15161a'], ['Blanc', '#f7f7f5'], ['Gris', '#8a8f98'], ['Rouge', '#c81e2c'], ['Bleu', '#1f55c4'], ['Vert', '#1e7a47'],
   ['Jaune', '#f2c119'], ['Orange', '#ec6a1c'], ['Rose', '#ee5fa7'], ['Violet', '#6f3cc4'], ['Turquoise', '#19b5b0'], ['Marron', '#6a4326'],
 ]
-const LETTERS = 'ABCDEFGHJKLMNPRSTUVWXYZ'
-const pick = (from, n) => Array.from({ length: n }, () => from[Math.floor(Math.random() * from.length)]).join('')
-const randomPlate = () => `${pick(LETTERS, 3)} ${pick('0123456789', 3)}`
 const SALE = { pending: 'À payer', paid: 'Vendu', cancelled: 'Annulée' }
 
 export function SaleApp({ data, companyId, run, preset }) {
-  const [tab, setTab] = useState('new')
+  const [tab, setTab] = useState(!preset && waitingClients(data) ? 'clients' : 'new')
   const waiting = data.sales.filter((s) => s.status === 'pending').length
   return (
     <>
@@ -206,11 +204,16 @@ export function SaleApp({ data, companyId, run, preset }) {
           <h1>Vente</h1>
           <p>Plaque, facture, clés et carte grise</p>
         </div>
-        <Segments value={tab} onChange={setTab} options={[{ id: 'new', label: 'Nouvelle' }, { id: 'list', label: 'Ventes', count: waiting }]} />
+        <Segments value={tab} onChange={setTab} options={[{ id: 'new', label: 'Nouvelle' }, { id: 'clients', label: 'Commandes', count: waitingClients(data) }, { id: 'list', label: 'Ventes', count: waiting }]} />
       </header>
-      {tab === 'new' ? (
+      {tab === 'clients' && (
+        <ClientOrders orders={data.clientOrders} companyId={companyId} run={run} reload={() => dealerWork(companyId)} colorMax={data.colorMax}
+          stockOf={(id) => data.vehicles.find((v) => v.id === id)?.stock || 0} />
+      )}
+      {tab === 'new' && (
         <NewSale data={data} companyId={companyId} run={run} preset={preset} onSold={() => setTab('list')} />
-      ) : (
+      )}
+      {tab === 'list' && (
         <Group>
           {!data.sales.length && <p className="dt-note">Aucune vente pour l’instant.</p>}
           {data.sales.map((s) => (
@@ -273,18 +276,7 @@ function NewSale({ data, companyId, run, preset, onSold }) {
         </Group>
       </div>
       <div>
-        <Group title="Immatriculation" note="1 à 8 lettres, chiffres ou espaces. Chaque plaque est unique.">
-          <div className="dt-plate-edit">
-            <label className="dt-plate">
-              <small>LEONIDA</small>
-              <input value={plate} placeholder="ABC 123" maxLength={8} aria-label="Plaque" autoComplete="off" spellCheck="false"
-                onChange={(e) => setPlate(e.target.value.toUpperCase().replace(/[^A-Z0-9 ]/g, ''))} />
-            </label>
-            <button type="button" className="dt-round" onClick={() => setPlate(randomPlate())} aria-label="Plaque au hasard" title="Plaque au hasard">
-              <Glyph name="dice" />
-            </button>
-          </div>
-        </Group>
+        <PlateField value={plate} onChange={setPlate} />
         <Group title="Couleur">
           <div className="dt-colors">
             {COLORS.map(([name, hex]) => (
