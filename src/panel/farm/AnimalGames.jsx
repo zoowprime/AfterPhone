@@ -15,7 +15,7 @@ const TINT = '#1c140c'
 
 /* ---------- Traite : le bon trayon, au rythme des gouttes ---------- */
 
-const AHEAD = 1700 // ms visibles sur la piste
+const AHEAD = 2400 // ms visibles sur la piste
 
 export function MilkPlay({ p, playing, onDone }) {
   const w = useHudWidth()

@@ -186,7 +186,7 @@ function HoldStep({ make, count, ms = 900, onDone }) {
 }
 
 /* ---------- Étape : timing ---------- */
-function TimingStep({ make, hits = 3, speed = 1.4, zone = 0.18, label = 'Maintenant !', onDone }) {
+function TimingStep({ make, hits = 3, speed = 0.75, zone = 0.24, label = 'Maintenant !', onDone }) {
   const w = useHudWidth(960, 480)
   const { build, seen } = useScene(make)
   const [pos, setPos] = useState(0)
@@ -199,7 +199,7 @@ function TimingStep({ make, hits = 3, speed = 1.4, zone = 0.18, label = 'Mainten
   const finished = ok >= hits
 
   useFrame((dt, t) => {
-    setPos((Math.sin(((t - t0.current) / 1000) * speed * (1 + ok * 0.25) * Math.PI) + 1) / 2)
+    setPos((Math.sin(((t - t0.current) / 1000) * speed * (1 + ok * 0.1) * Math.PI) + 1) / 2)
   }, !finished)
   useEffect(() => {
     if (!finished) return undefined
@@ -267,7 +267,7 @@ function HoldButton({ holding, onHold, onRelease, disabled, children }) {
 }
 
 /* ---------- Étape : remplir une jauge, relâcher dans la zone ---------- */
-function GaugeStep({ make, rounds = 3, rate = 0.55, zone = [0.7, 0.85], label = 'Maintenir', onDone }) {
+function GaugeStep({ make, rounds = 3, rate = 0.32, zone = [0.7, 0.85], label = 'Maintenir', onDone }) {
   const w = useHudWidth(960, 480)
   const { build, seen } = useScene(make)
   const [level, setLevel] = useState(0)
@@ -321,7 +321,7 @@ function GaugeStep({ make, rounds = 3, rate = 0.55, zone = [0.7, 0.85], label = 
 }
 
 /* ---------- Étape : garder la température dans la zone ---------- */
-const HEAT_ZONE = [0.55, 0.75]
+const HEAT_ZONE = [0.52, 0.76]
 function HeatStep({ seconds = 6, onDone }) {
   const w = useHudWidth(960, 480)
   const { build, ready, seen } = useScene(flaskScene)
@@ -329,13 +329,14 @@ function HeatStep({ seconds = 6, onDone }) {
   const [holding, setHolding] = useState(false)
   const [inside, setInside] = useState(0)
   const [total, setTotal] = useState(0)
+  const [begun, setBegun] = useState(false) // le chrono part au premier appui
   const finished = inside >= seconds
 
   useFrame((dt) => {
-    setTemp((t) => clamp(t + (holding ? 0.45 : -0.3) * dt, 0, 1))
+    setTemp((t) => clamp(t + (holding ? 0.3 : -0.22) * dt, 0, 1))
     setTotal((s) => s + dt)
     if (temp >= HEAT_ZONE[0] && temp <= HEAT_ZONE[1]) setInside((s) => s + dt)
-  }, ready && !finished)
+  }, ready && begun && !finished)
   useEffect(() => {
     if (!finished) return undefined
     const t = setTimeout(() => onDone(clamp((seconds / total) * 120, 0, 100)), 500)
@@ -356,7 +357,15 @@ function HeatStep({ seconds = 6, onDone }) {
           <div className={`wb-thermo-needle ${hot ? 'is-hot' : ''}`} style={{ left: `${temp * 100}%` }} />
         </div>
         <Progress value={inside / seconds} />
-        <HoldButton holding={holding} disabled={finished} onHold={() => setHolding(true)} onRelease={() => setHolding(false)}>
+        <HoldButton
+          holding={holding}
+          disabled={finished}
+          onHold={() => {
+            setBegun(true)
+            setHolding(true)
+          }}
+          onRelease={() => setHolding(false)}
+        >
           {hot ? 'Trop chaud !' : 'Chauffer'}
         </HoldButton>
       </div>
@@ -371,7 +380,7 @@ const Progress = ({ value }) => (
 )
 
 /* ---------- Étape : taper vite ---------- */
-function TapStep({ make, taps = 18, seconds = 7, label = 'Taper', onDone }) {
+function TapStep({ make, taps = 16, seconds = 11, label = 'Taper', onDone }) {
   const w = useHudWidth(960, 480)
   const { build, ready, seen } = useScene(make)
   const [n, setN] = useState(0)
@@ -380,7 +389,8 @@ function TapStep({ make, taps = 18, seconds = 7, label = 'Taper', onDone }) {
   const hitAt = useRef(-1e9)
   const finished = n >= taps
 
-  useFrame((dt) => setLeft((l) => l - dt), ready && !finished)
+  // Le chrono part au premier appui
+  useFrame((dt) => setLeft((l) => l - dt), ready && n > 0 && !finished)
   useEffect(() => {
     if (!finished) return undefined
     const t = setTimeout(() => onDone(left > 0 ? 100 : clamp(100 + left * 12, 40, 100)), 700)
@@ -417,7 +427,7 @@ function TapStep({ make, taps = 18, seconds = 7, label = 'Taper', onDone }) {
 
 /* ---------- Étape : mélanger en tournant ---------- */
 const powderBowl = () => stirScene(['#fbfbf8', '#d9cfb8'], { style: 'bowl' })
-function StirStep({ make = powderBowl, turns = 4, onDone }) {
+function StirStep({ make = powderBowl, turns = 3, onDone }) {
   const w = useHudWidth(960, 480)
   const { build, ready, seen } = useScene(make)
   const last = useRef(null)
@@ -429,10 +439,11 @@ function StirStep({ make = powderBowl, turns = 4, onDone }) {
   const progress = Math.min(1, Math.abs(angle) / (turns * Math.PI * 2))
   const finished = progress >= 1
 
-  useFrame((dt) => setTime((t) => t + dt), ready && !finished)
+  // Le chrono part au premier mouvement
+  useFrame((dt) => setTime((t) => t + dt), ready && angle !== 0 && !finished)
   useEffect(() => {
     if (!finished) return undefined
-    const t = setTimeout(() => onDone(clamp(130 - time * 6, 50, 100)), 700)
+    const t = setTimeout(() => onDone(clamp(130 - time * 4, 50, 100)), 700)
     return () => clearTimeout(t)
   }, [finished, time, onDone])
 
@@ -487,7 +498,7 @@ const WEAPONS = ['pistol', 'smg', 'shotgun', 'rifle', 'sniper']
 const COCA = ['#cfd3a0', '#6f8a3e']
 
 // Forge de la métallurgie, jouée au timing : la pièce est l'objet fabriqué
-const FORGE_HITS = 5
+const FORGE_HITS = 4
 const forgeScene = (itemId) => (rig) => {
   const scene = strikeScene(itemIconUrl(itemId))(rig)
   let ok = 0
@@ -530,7 +541,7 @@ function stepsFor(craft) {
   }
   if (k === 'ammo') {
     return [
-      { title: 'Remplir', hint: 'Insère les cartouches le plus vite possible.', render: (done) => <TapStep make={() => magazineScene(15)} taps={15} seconds={6} label="Insérer" onDone={done} /> },
+      { title: 'Remplir', hint: 'Insère les 15 cartouches avant la fin du chrono. Il part à la première.', render: (done) => <TapStep make={() => magazineScene(15)} taps={15} seconds={10} label="Insérer" onDone={done} /> },
       { title: 'Sertir', hint: 'Sertis quand le curseur passe dans la zone.', render: (done) => <TimingStep make={() => pressScene('ammo')} hits={2} label="Sertir" onDone={done} /> },
     ]
   }
@@ -540,14 +551,14 @@ function stepsFor(craft) {
       {
         title: 'Arroser',
         hint: 'Maintiens pour arroser, relâche dans la zone verte. Trop d’eau noie la plante.',
-        render: (done) => <GaugeStep make={() => potsScene('water')} rounds={3} label="Arroser" zone={[0.62, 0.8]} onDone={done} />,
+        render: (done) => <GaugeStep make={() => potsScene('water')} rounds={3} label="Arroser" zone={[0.6, 0.8]} onDone={done} />,
       },
       { title: 'Ensacher', hint: 'Ferme les pochons au bon moment.', render: (done) => <TimingStep make={bagScene} hits={3} label="Sceller" onDone={done} /> },
     ]
   }
   if (k === 'coke_pure') {
     return [
-      { title: 'Broyer', hint: 'Broie les feuilles de coca.', render: (done) => <TapStep make={() => grindScene(COCA, { style: 'coca' })} taps={20} seconds={7} label="Broyer" onDone={done} /> },
+      { title: 'Broyer', hint: 'Broie les feuilles de coca avant la fin du chrono. Il part au premier coup.', render: (done) => <TapStep make={() => grindScene(COCA, { style: 'coca' })} taps={16} seconds={11} label="Broyer" onDone={done} /> },
       { title: 'Extraire', hint: 'Garde la température dans la zone verte : maintiens pour chauffer, relâche pour refroidir.', render: (done) => <HeatStep onDone={done} /> },
       { title: 'Presser', hint: 'Presse la pâte au bon moment.', render: (done) => <TimingStep make={() => pressScene('paste')} hits={3} label="Presser" onDone={done} /> },
     ]
@@ -556,7 +567,7 @@ function stepsFor(craft) {
     {
       title: 'Doser',
       hint: 'Verse le produit de coupe, relâche quand la balance est dans la zone.',
-      render: (done) => <GaugeStep make={scaleScene} rounds={2} rate={0.4} label="Verser" zone={[0.55, 0.68]} onDone={done} />,
+      render: (done) => <GaugeStep make={scaleScene} rounds={2} rate={0.26} label="Verser" zone={[0.53, 0.69]} onDone={done} />,
     },
     { title: 'Mélanger', hint: 'Maintiens et tourne dans le bol avec la souris ou le doigt.', render: (done) => <StirStep onDone={done} /> },
     { title: 'Presser', hint: 'Presse le mélange au bon moment.', render: (done) => <TimingStep make={() => pressScene('powder')} hits={3} label="Presser" onDone={done} /> },
