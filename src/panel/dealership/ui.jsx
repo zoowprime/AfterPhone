@@ -1,0 +1,186 @@
+import { useEffect, useRef, useState } from 'react'
+import { searchPlayers } from '../panelApi'
+
+/* =========================================
+   PIÈCES DE LA TABLETTE DU CONCESSIONNAIRE (style iPadOS)
+   Listes groupées, feuille qui monte, champ de recherche, plaque, choix d'un joueur.
+   ========================================= */
+
+export const usd = (dollars) => `${Number(dollars || 0).toLocaleString('fr-FR')} $`
+export const kg = (grams) => `${Math.round(grams / 1000).toLocaleString('fr-FR')} kg`
+export const day = (ms) => new Date(ms).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
+export const plain = (text) => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
+
+export function left(ms) {
+  if (ms <= 0) return 'Arrivée'
+  const s = Math.ceil(ms / 1000)
+  if (s < 60) return `${s} s`
+  const m = Math.ceil(ms / 60000)
+  return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}`
+}
+
+const GLYPHS = {
+  search: <path d="M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm5 12 4.5 4.5" />,
+  close: <path d="m7 7 10 10M17 7 7 17" />,
+  back: <path d="m14.5 5-7 7 7 7" />,
+  chevron: <path d="m9.5 5.5 6.5 6.5-6.5 6.5" />,
+  check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  dice: <path d="M4 8h3c5 0 5 8 10 8h3m0 0-2.5-2.5M20 16l-2.5 2.5M4 16h3c1.6 0 2.7-.8 3.5-2M13.5 10c.8-1.2 1.9-2 3.5-2h3m0 0-2.5-2.5M20 8l-2.5 2.5" />,
+}
+export const Glyph = ({ name }) => (
+  <svg className="dt-glyph" viewBox="0 0 24 24" aria-hidden="true">
+    {GLYPHS[name]}
+  </svg>
+)
+
+export function SearchField({ value, onChange, placeholder }) {
+  return (
+    <label className="dt-search">
+      <Glyph name="search" />
+      <input type="search" value={value} placeholder={placeholder} aria-label={placeholder} onChange={(e) => onChange(e.target.value)} />
+    </label>
+  )
+}
+
+// Barre d'onglets flottante, en haut au milieu comme sur iPad
+export function Segments({ options, value, onChange }) {
+  return (
+    <div className="dt-segments" role="tablist">
+      {options.map((o) => (
+        <button key={o.id} type="button" role="tab" aria-selected={o.id === value} className={o.id === value ? 'is-on' : ''} onClick={() => onChange(o.id)}>
+          {o.label}
+          {o.count > 0 && <b>{o.count}</b>}
+        </button>
+      ))}
+    </div>
+  )
+}
+
+export function Group({ title, note, children }) {
+  return (
+    <section className="dt-group">
+      {title && <h2>{title}</h2>}
+      <div className="dt-list">{children}</div>
+      {note && <p className="dt-note">{note}</p>}
+    </section>
+  )
+}
+
+export function Stepper({ value, max, onChange }) {
+  return (
+    <span className="dt-stepper">
+      <button type="button" onClick={() => onChange(value - 1)} disabled={value <= 1} aria-label="Moins">−</button>
+      <b>{value}</b>
+      <button type="button" onClick={() => onChange(value + 1)} disabled={value >= max} aria-label="Plus">+</button>
+    </span>
+  )
+}
+
+export function Switch({ on, onChange, label, disabled }) {
+  return (
+    <button type="button" className={`dt-switch ${on ? 'is-on' : ''}`} role="switch" aria-checked={on} aria-label={label} disabled={disabled} onClick={() => onChange(!on)}>
+      <i />
+    </button>
+  )
+}
+
+// Feuille qui monte du bas. Échap ou un clic à côté : fermer (sans fermer la tablette)
+export function Sheet({ label, onClose, children, wide = false }) {
+  const ref = useRef(null)
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return
+      e.stopImmediatePropagation()
+      onClose()
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [onClose])
+  useEffect(() => ref.current?.focus({ preventScroll: true }), [])
+  return (
+    <div className="dt-sheet-layer" role="presentation" onClick={onClose}>
+      <div ref={ref} tabIndex={-1} className={`dt-sheet ${wide ? 'is-wide' : ''}`} role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="dt-round dt-sheet-x" onClick={onClose} aria-label="Fermer">
+          <Glyph name="close" />
+        </button>
+        {children}
+      </div>
+    </div>
+  )
+}
+
+export const Plate = ({ children }) => (
+  <span className="dt-plate">
+    <small>LEONIDA</small>
+    <b>{children}</b>
+  </span>
+)
+
+export const Empty = ({ title, children }) => (
+  <div className="dt-empty">
+    <strong>{title}</strong>
+    {children && <p>{children}</p>}
+  </div>
+)
+
+// Choix de l'acheteur : recherche par nom RP ou pseudo Discord
+export function BuyerField({ picked, onPick }) {
+  const [query, setQuery] = useState('')
+  const [players, setPlayers] = useState([])
+  const [error, setError] = useState('')
+  const [searching, setSearching] = useState(false)
+  useEffect(() => {
+    if (picked) return undefined
+    let cancelled = false
+    const timer = setTimeout(() => {
+      setSearching(true)
+      searchPlayers(query.trim())
+        .then((d) => {
+          if (cancelled) return
+          setPlayers(d.players)
+          setError('')
+        })
+        .catch((e) => !cancelled && setError(e.message))
+        .finally(() => !cancelled && setSearching(false))
+    }, query ? 300 : 0)
+    return () => {
+      cancelled = true
+      clearTimeout(timer)
+    }
+  }, [query, picked])
+
+  const face = (p) => <span className="dt-face">{p.avatar ? <img src={p.avatar} alt="" /> : String(p.rpName || '?').slice(0, 1)}</span>
+  if (picked) {
+    return (
+      <div className="dt-row">
+        {face(picked)}
+        <span className="dt-row-text">
+          <strong>{picked.rpName}</strong>
+          <small>{picked.displayName}</small>
+        </span>
+        <button type="button" className="dt-link" onClick={() => onPick(null)}>
+          Changer
+        </button>
+      </div>
+    )
+  }
+  return (
+    <div className="dt-buyers">
+      <SearchField value={query} onChange={setQuery} placeholder="Nom de l’acheteur" />
+      {error && <p className="dt-error">{error}</p>}
+      <div className="dt-buyers-list">
+        {players.map((p) => (
+          <button key={p.id} type="button" className="dt-row is-button" onClick={() => onPick(p)}>
+            {face(p)}
+            <span className="dt-row-text">
+              <strong>{p.rpName || p.displayName}</strong>
+              <small>{p.displayName}</small>
+            </span>
+            <Glyph name="chevron" />
+          </button>
+        ))}
+        {!players.length && !error && <p className="dt-note">{searching ? 'Recherche…' : 'Aucun joueur trouvé.'}</p>}
+      </div>
+    </div>
+  )
+}

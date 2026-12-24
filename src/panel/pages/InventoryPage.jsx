@@ -22,6 +22,7 @@ import {
   unequipItem,
   useItem as consumeItem,
 } from '../panelApi'
+import { openAction } from '../panelNav'
 import FloatingViewer from '../viewer/FloatingViewer'
 import { NeedsGauges, NeedsNote } from '../session/Session'
 import BodySilhouette from './BodySilhouette'
@@ -44,6 +45,7 @@ const MY_DOCS = {
   permis: 'ton permis de conduire',
   licence_medecin: 'ta licence d’exercer la médecine',
   autorisation_infirmier: 'ton autorisation d’exercer',
+  carte_grise: 'la carte grise de ton véhicule',
 }
 
 // Icône du bot ; sans icône (ou image cassée), le nom de l'objet suffit
@@ -136,7 +138,7 @@ function ShowDialog({ item, onDone, onClose }) {
         onConfirm={async () => onDone(await showDocument(item.id, target.id))}
       >
         <p>
-          Montrer <strong>{MY_DOCS[item.itemId] || item.name}</strong> à <strong>{target.rpName}</strong>
+          Montrer <strong>{MY_DOCS[item.itemId.split(':')[0]] || item.name}</strong> à <strong>{target.rpName}</strong>
           {target.displayName && <span className="pn-muted"> ({target.displayName})</span>} ?
         </p>
         <p className="pn-muted">Le document s’affiche en grand sur son panel (pendant 10 minutes s’il n’est pas connecté).</p>
@@ -277,6 +279,12 @@ function ItemViewer({ item, onClose, onAction, acting, canBag }) {
             <button type="button" className="pn-action" onClick={() => onAction('phone', item)} disabled={acting}>
               <Icon name="phone" size={20} />
               {item.phone.own ? 'Ouvrir mon téléphone' : 'Ouvrir ce téléphone'}
+            </button>
+          )}
+          {item.vehicle && (
+            <button type="button" className="pn-action" onClick={() => openAction('vehicles', { vehicleId: item.vehicle.id })}>
+              <Icon name="car" size={20} />
+              Voir le coffre
             </button>
           )}
           {item.itemId === 'facture' && (

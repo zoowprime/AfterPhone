@@ -8,6 +8,7 @@ import CraftPanel from './CraftPanel'
 import FriskPanel from './FriskPanel'
 import RpChat from './RpChat'
 import WorkScreen from './workActions'
+import VehiclesPanel from '../vehicles/VehiclesPanel'
 import { WORK } from './workList'
 import '../staff/StaffPage.css'
 import '../jobs/JobsPage.css'
@@ -16,7 +17,7 @@ import './ActionsPage.css'
 /* =========================================
    ONGLET ACTIONS : tout ce que mon personnage fait
    - Actions RP : le chat /me et /do, toujours visible à côté des cartes.
-   - En ville : pour tout le monde (fouille, ATM, carte bancaire, soins).
+   - En ville : pour tout le monde (véhicules, fouille, ATM, carte bancaire, soins).
    - Mon travail : la production de mon entreprise (hôpital, ferme, atelier…).
    - Illégal : la fabrication de ma faction, avec une tablette sur soi.
    Le serveur dit ce que j'ai le droit de voir (AfterBot src/actions/access.js).
@@ -24,6 +25,7 @@ import './ActionsPage.css'
    ========================================= */
 
 const CITY = {
+  vehicles: { icon: 'car', title: 'Mes véhicules', text: 'Ouvre et ferme ton coffre, range ou reprends tes affaires.' },
   frisk: { icon: 'search', title: 'Fouiller un joueur', text: 'Demande à voir son inventaire. Il peut refuser.' },
   atm: { icon: 'cash', title: 'ATM Buckme', text: 'Consulte tes comptes, retire ou dépose du liquide avec ton code ATM.' },
   card: { icon: 'card', title: 'Carte bancaire', text: 'Paie par carte, retire du liquide, vois tes plafonds.' },
@@ -88,7 +90,7 @@ export default function ActionsPage({ live, target, onCashChange, onToast }) {
   if (open) {
     const job = WORK[open]
     const allowed = CITY[open] || (open === 'craft' ? access?.illegal : work?.actions.includes(open))
-    const head = job || (open === 'craft' ? CRAFT : null)
+    const head = job || (open === 'craft' ? CRAFT : open === 'vehicles' && !params?.vehicleId ? CITY.vehicles : null)
     return (
       <section className="pn-page pn-staff pn-jobs pn-actions">
         <button type="button" className="pn-mini pn-job-back" onClick={back}>
@@ -111,6 +113,7 @@ export default function ActionsPage({ live, target, onCashChange, onToast }) {
             <p>{error || (open === 'craft' ? 'Il te faut une tablette sur toi et une faction qui a un business.' : 'Ton poste ne permet pas cette action.')}</p>
           </div>
         )}
+        {open === 'vehicles' && <VehiclesPanel key={target?.n} params={params} onToast={onToast} />}
         {open === 'frisk' && <FriskPanel live={live} onToast={onToast} />}
         {open === 'atm' && <AtmMachine onQuit={back} onCashChange={onCashChange} />}
         {open === 'card' && <CardsPanel onCashChange={onCashChange} />}

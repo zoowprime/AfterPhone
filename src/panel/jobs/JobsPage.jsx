@@ -6,6 +6,8 @@ import HospitalSpace from '../hospital/HospitalSpace'
 import FarmSpace from '../farm/FarmSpace'
 import WorkLinks from '../actions/WorkLinks'
 import { MetalManage } from '../metal/MetalSpace'
+import DealershipSpace from '../dealership/DealershipSpace'
+import DealershipTablet from '../dealership/Tablet'
 import IllegalSection from '../illegal/IllegalSection'
 import { ConfirmDialog, Dialog } from '../common/Dialog'
 import TabGlider from '../common/TabGlider'
@@ -345,6 +347,7 @@ function BankBar({ job, bankOpen, onBack, onToast, onChanged }) {
 
 /* ---------- Fiche publique (pas employé) ---------- */
 function PublicCard({ entry, myApplication, onBack, onApply, onWithdraw }) {
+  const [tablet, setTablet] = useState(false)
   return (
     <>
       <BackButton onBack={onBack} />
@@ -361,6 +364,11 @@ function PublicCard({ entry, myApplication, onBack, onApply, onWithdraw }) {
           {entry.openChangedAt ? ` Depuis le ${formatWhen(entry.openChangedAt)}.` : ''}
         </p>
         <div className="pn-staff-buttons">
+          {entry.sector === 'dealership' && entry.open && (
+            <button type="button" className="pn-button" onClick={() => setTablet(true)}>
+              <Icon name="car" size={18} /> Voir le catalogue
+            </button>
+          )}
           {myApplication ? (
             <>
               <span className="pn-badge is-dim">Candidature envoyée le {formatWhen(myApplication.createdAt)}</span>
@@ -375,6 +383,7 @@ function PublicCard({ entry, myApplication, onBack, onApply, onWithdraw }) {
           )}
         </div>
       </section>
+      {tablet && <DealershipTablet client companyId={entry.id} onClose={() => setTablet(false)} />}
     </>
   )
 }
@@ -423,10 +432,12 @@ function CompanyView({ companyId, onBack, onToast }) {
   const hospital = c.sector === 'hospital'
   const farm = c.sector === 'farm'
   const metal = c.sector === 'metallurgy'
+  const dealership = c.sector === 'dealership'
   const tabs = [
     ...(hospital ? [{ id: 'hospital', label: 'Hôpital', icon: 'medical' }] : []),
     ...(farm ? [{ id: 'farm', label: 'Ferme', icon: 'leaf' }] : []),
     ...(metal ? [{ id: 'metal', label: 'Atelier', icon: 'anvil' }] : []),
+    ...(dealership ? [{ id: 'dealership', label: 'Concession', icon: 'car' }] : []),
     { id: 'team', label: 'Équipe', icon: 'user' },
     { id: 'stock', label: 'Stock', icon: 'bag' },
     ...(boss ? [{ id: 'cv', label: `Candidatures${c.applications.length ? ` (${c.applications.length})` : ''}`, icon: 'idcard' }] : []),
@@ -485,6 +496,8 @@ function CompanyView({ companyId, onBack, onToast }) {
           <MetalManage companyId={c.id} onToast={onToast} onStockChange={load} />
         </>
       )}
+
+      {current === 'dealership' && <DealershipSpace companyId={c.id} onClosed={load} />}
 
       {current === 'team' && (
         <section className="pn-staff-card">
