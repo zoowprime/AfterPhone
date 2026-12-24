@@ -6,6 +6,7 @@ export const HARVEST_HOW = {
   oignon: 'Arrache les oignons dorés. Laisse les petits blancs en terre.',
   ble: 'Fauche les épis dorés. Laisse les épis encore verts.',
   chanvre: 'Récolte les têtes brunes pleines de graines. Laisse les têtes vertes.',
+  pomme_de_terre: 'Arrache les pieds aux grosses pommes de terre dorées. Laisse les petites vertes en terre.',
 }
 
 export const BAKE_HOW = 'Quatre pains cuisent dans le four, chacun à sa vitesse. Clique un pain pour le sortir quand sa jauge arrive dans la zone dorée. Trop tard, il brûle.'
