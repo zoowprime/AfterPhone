@@ -219,19 +219,20 @@ export function potsScene(mode = 'seed') {
 
 /* ---------- Ensacher ---------- */
 
-export function bagScene() {
+// rocks : petits cailloux clairs au lieu des têtes séchées
+export function bagScene({ rocks = false } = {}) {
   return (rig) => {
-    rig.mood('grow', { intensity: 1, exposure: 1.05 })
+    rig.mood(rocks ? 'clandestin' : 'grow', { intensity: 1, exposure: 1.05 })
     rig.view([0.2, 6.2, 6.8], [0.2, 0.3, 0.1], 31)
-    rig.key({ color: '#ffe6f4', power: 3.1, at: [-3.5, 8, 3], span: 5 })
-    rig.lamp('#ff7ad6', 8, [2, 5, -4], 18)
-    rig.worktop(box(24, 0.4, 14, M.wood('#80583a', '#40261a', 2.5, 1.8), { at: [0, -0.2, -1], r: 0.05 }))
-    if (rig.tall) rig.backdrop(growSet, { blur: 3 })
+    rig.key({ color: rocks ? '#e6fbff' : '#ffe6f4', power: 3.1, at: [-3.5, 8, 3], span: 5 })
+    rig.lamp(rocks ? '#8feaff' : '#ff7ad6', 8, [2, 5, -4], 18)
+    rig.worktop(box(24, 0.4, 14, rocks ? M.steelTop() : M.wood('#80583a', '#40261a', 2.5, 1.8), { at: [0, -0.2, -1], r: 0.05 }))
+    if (rig.tall) rig.backdrop(rocks ? clandestinSet : growSet, { blur: 3 })
     // Plateau de têtes séchées
     rig.add(lathe([[0, 0.03], [1.5, 0.03], [1.62, 0.24], [1.68, 0.24], [1.56, 0], [0, 0]], M.metal('#c3cdd2', 0.35), { at: [3.4, 0.02, -0.9], seg: 64 }))
     const r = rng(6)
-    const bud = rock(7, 0.13, 3)
-    const cols = ['#6f9446', '#86a857', '#5b7d3a', '#9aa85c']
+    const bud = rocks ? rock(4, 0.4, 1, true) : rock(7, 0.13, 3)
+    const cols = rocks ? ['#f7eed2', '#efe0b4', '#fbf6e6', '#e6d3a0'] : ['#6f9446', '#86a857', '#5b7d3a', '#9aa85c']
     const nug = (n, at, spread) => {
       const g = group(
         scatter(bud, new THREE.MeshStandardMaterial({ roughness: 0.92 }), n * 11, (i) => {
@@ -240,7 +241,7 @@ export function bagScene() {
           const d = Math.sqrt((c + 0.3) / n) * spread
           return { at: [at[0] + Math.cos(a) * d + (r() - 0.5) * 0.2, at[1] + r() * 0.14, at[2] + Math.sin(a) * d * 0.8 + (r() - 0.5) * 0.2], rot: [r() * 6, r() * 6, 0], scale: 0.055 + r() * 0.055, color: cols[Math.floor(r() * 4)] }
         }),
-        scatter(new THREE.CylinderGeometry(0.006, 0.003, 0.13, 4), M.matte('#d9822e'), n * 9, (i) => {
+        rocks ? new THREE.Group() : scatter(new THREE.CylinderGeometry(0.006, 0.003, 0.13, 4), M.matte('#d9822e'), n * 9, (i) => {
           const a = (i % n) * 2.4
           const d = Math.sqrt(((i % n) + 0.3) / n) * spread
           return { at: [at[0] + Math.cos(a) * d + (r() - 0.5) * 0.3, at[1] + 0.12 + r() * 0.1, at[2] + Math.sin(a) * d * 0.8 + (r() - 0.5) * 0.3], rot: [r() * 3, 0, r() * 3] }
@@ -306,7 +307,8 @@ export function bagScene() {
 
 /* ---------- Ballon chauffé ---------- */
 
-export function flaskScene() {
+// tones : [froid, chaud] couleur du liquide
+export function flaskScene(tones = ['#e3dab0', '#c98a35']) {
   return (rig) => {
     rig.mood('clandestin', { intensity: 1.05 })
     rig.view([0.5, 3.9, 9.4], [0.35, 2.25, 0], 32)
@@ -385,8 +387,8 @@ export function flaskScene() {
     const steam = smoke(rig, 50)
     rig.backdrop((s) => clandestinSet(s), { blur: 3 })
     const p0 = top.geometry.attributes.position.array.slice()
-    const cold = new THREE.Color('#e3dab0')
-    const warm = new THREE.Color('#c98a35')
+    const cold = new THREE.Color(tones[0])
+    const warm = new THREE.Color(tones[1])
     let turn = 0
     return {
       update({ temp, holding, hot: over }, dt) {

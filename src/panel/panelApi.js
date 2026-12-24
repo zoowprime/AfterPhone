@@ -405,5 +405,15 @@ export const illegalWallet = (op, amount) => panelFetch(`/illegal/wallet/${encod
 export const staffIllegalPrices = (values) => panelFetch('/staff/illegal/prices', { method: 'POST', body: { values } })
 export const staffIllegalTestKit = (business) => panelFetch('/staff/illegal/test/kit', { method: 'POST', body: { business } })
 // Fabrication (établi de la tablette)
-export const illegalCraftStart = (recipeId) => panelFetch('/illegal/craft', { method: 'POST', body: { recipeId } })
+// name : nom de la production, pour une drogue
+export const illegalCraftStart = (recipeId, name) => panelFetch('/illegal/craft', { method: 'POST', body: { recipeId, name } })
+/* ---------- Vente de drogue dans la rue (inventaire) ---------- */
+export const streetSectors = () => panelFetch('/street')
+export const streetStart = (slotId, sector) => panelFetch('/street', { method: 'POST', body: { slotId, sector, onSite: true } })
+export const streetState = (saleId) => panelFetch(`/street/${Number(saleId)}`)
+export const streetFinish = (saleId) => panelFetch(`/street/${Number(saleId)}/finish`, { method: 'POST', body: {} })
+export const streetCancel = (saleId) => panelFetch(`/street/${Number(saleId)}/cancel`, { method: 'POST', body: {} })
+export const staffStreet = () => panelFetch('/staff/street')
+export const staffStreetCells = (body) => panelFetch('/staff/street/cells', { method: 'POST', body })
+export const staffStreetEvent = (body) => panelFetch('/staff/street/event', { method: 'POST', body })
 export const illegalCraftOp = (craftId, op, body = {}) => panelFetch(`/illegal/craft/${Number(craftId)}/${encodeURIComponent(op)}`, { method: 'POST', body })

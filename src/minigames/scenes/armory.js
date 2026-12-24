@@ -448,7 +448,7 @@ export function magazineScene(total = 15) {
   }
 }
 
-/* ---------- Presse : sertir les munitions, ou mouler un pain ---------- */
+/* ---------- Presse : sertir les munitions, mouler un pain (paste, powder) ou des comprimés (pills) ---------- */
 
 export function pressScene(mode = 'ammo') {
   return (rig) => {
@@ -469,7 +469,8 @@ export function pressScene(mode = 'ammo') {
     )
     const ram = group()
     rig.add(ram)
-    const colr = mode === 'paste' ? '#e9e1cd' : '#f5f4f1'
+    const pills = mode === 'pills'
+    const colr = pills ? '#ff8cc3' : mode === 'paste' ? '#e9e1cd' : '#f5f4f1'
     const pw = new THREE.MeshStandardMaterial({ color: colr, roughness: 0.95 })
     let item
     let heap
@@ -487,7 +488,9 @@ export function pressScene(mode = 'ammo') {
       const steel = M.metal('#bcc5cb', 0.32)
       rig.add(box(2.2, 0.14, 1.5, steel, { at: [0, 0.36, 0], r: 0.03 }), box(0.14, 0.62, 1.3, steel, { at: [-0.92, 0.72, 0], r: 0.02 }), box(0.14, 0.62, 1.3, steel, { at: [0.92, 0.72, 0], r: 0.02 }), box(1.8, 0.62, 0.12, steel, { at: [0, 0.72, -0.56], r: 0.02 }), box(1.8, 0.4, 0.12, steel, { at: [0, 0.6, 0.56], r: 0.02 }))
       heap = mesh(rock(6, 0.12, 4), pw, { at: [0, 0.62, 0], scale: [0.82, 0.55, 0.48] })
-      item = box(1.66, 0.34, 1.0, pw, { at: [0, 0.6, 0], r: 0.04 })
+      item = pills
+        ? group(...Array.from({ length: 12 }, (_, i) => cyl(0.17, 0.17, 0.16, pw, { at: [-0.6 + (i % 4) * 0.4, 0.56, -0.34 + Math.floor(i / 4) * 0.34], seg: 28 })))
+        : box(1.66, 0.34, 1.0, pw, { at: [0, 0.6, 0], r: 0.04 })
       item.visible = false
       rig.add(heap, item)
     }
@@ -521,7 +524,7 @@ export function pressScene(mode = 'ammo') {
     rig.add(swing, cyl(0.2, 0.2, 0.5, M.gun(), { at: [pivot.x, pivot.y, 0.15], rot: [Math.PI / 2, 0, 0] }))
     // Pièces finies qui s'empilent
     const pile = Array.from({ length: 4 }, (_, i) => {
-      const o = ammo ? bullet() : group(box(1.5, 0.34, 0.95, pw, { r: 0.05 }), box(1.54, 0.37, 0.98, new THREE.MeshPhysicalMaterial({ color: '#ffffff', transparent: true, opacity: 0.2, roughness: 0.08, clearcoat: 1 }), { r: 0.06, cast: false }), box(1.56, 0.385, 0.2, M.plastic('#8a6a3a', 0.35), { r: 0.03 }))
+      const o = ammo ? bullet() : pills ? group(...Array.from({ length: 9 }, (_, k) => cyl(0.17, 0.17, 0.12, pw, { at: [Math.cos(k * 2.4) * 0.17 * Math.sqrt(k * 2), -0.1 + (k % 3 === 2 ? 0.1 : 0), Math.sin(k * 2.4) * 0.14 * Math.sqrt(k * 2)], rot: [k % 3 === 2 ? 0.25 : 0, 0, 0], seg: 28 }))) : group(box(1.5, 0.34, 0.95, pw, { r: 0.05 }), box(1.54, 0.37, 0.98, new THREE.MeshPhysicalMaterial({ color: '#ffffff', transparent: true, opacity: 0.2, roughness: 0.08, clearcoat: 1 }), { r: 0.06, cast: false }), box(1.56, 0.385, 0.2, M.plastic('#8a6a3a', 0.35), { r: 0.03 }))
       if (ammo) {
         o.scale.setScalar(1.7)
         o.position.set(-2.1 - (i % 2) * 0.42, 0, 0.6 - Math.floor(i / 2) * 0.45)

@@ -3,7 +3,7 @@ import Stage from '../../minigames/engine/Stage'
 import { LIME, label as text, pill, ring, turnArrow, useHudWidth } from '../../minigames/hud'
 import { assembleScene, boltScene, magazineScene, pressScene, screwScene } from '../../minigames/scenes/armory'
 import { bagScene, flaskScene, potsScene, scaleScene } from '../../minigames/scenes/grow'
-import { grindScene, stirScene } from '../../minigames/scenes/lab'
+import { doseScene, grindScene, stirScene } from '../../minigames/scenes/lab'
 import { strikeScene } from '../../minigames/scenes/metal'
 import { itemIconUrl } from '../panelApi'
 import './Workbench.css'
@@ -322,9 +322,9 @@ function GaugeStep({ make, rounds = 3, rate = 0.32, zone = [0.7, 0.85], label = 
 
 /* ---------- Étape : garder la température dans la zone ---------- */
 const HEAT_ZONE = [0.52, 0.76]
-function HeatStep({ seconds = 6, onDone }) {
+function HeatStep({ make = flaskScene, seconds = 6, onDone }) {
   const w = useHudWidth(960, 480)
-  const { build, ready, seen } = useScene(flaskScene)
+  const { build, ready, seen } = useScene(make)
   const [temp, setTemp] = useState(0.2)
   const [holding, setHolding] = useState(false)
   const [inside, setInside] = useState(0)
@@ -511,6 +511,17 @@ const forgeScene = (itemId) => (rig) => {
   }
 }
 
+// Éprouvette de dosage du laboratoire, jouée à la jauge
+const DRANK = ['#d9a4ff', '#6d1fd0']
+const POUR_ZONE = [0.6, 0.78]
+const syrupScene = (rig) => {
+  const scene = doseScene(DRANK, { name: 'Sirop' })(rig)
+  const zone = (POUR_ZONE[0] + POUR_ZONE[1]) / 2
+  return {
+    update: ({ level, holding, inside }, dt) => scene.update({ g: Math.min(1, level), zone, width: POUR_ZONE[1] - POUR_ZONE[0], holding, inside, idle: false }, dt),
+  }
+}
+
 function stepsFor(craft) {
   const k = craft.kind
   if (k === 'gear') {
@@ -563,6 +574,26 @@ function stepsFor(craft) {
       { title: 'Presser', hint: 'Presse la pâte au bon moment.', render: (done) => <TimingStep make={() => pressScene('paste')} hits={3} label="Presser" onDone={done} /> },
     ]
   }
+  if (k === 'crack') {
+    return [
+      { title: 'Chauffer', hint: 'Garde la température dans la zone verte : maintiens pour chauffer, relâche pour refroidir.', render: (done) => <HeatStep make={() => flaskScene(['#f4f1e6', '#e3cf96'])} onDone={done} /> },
+      { title: 'Casser', hint: 'Casse la plaque en cailloux avant la fin du chrono. Il part au premier coup.', render: (done) => <TapStep make={() => grindScene(['#f7eed2', '#e3cf96'], { style: 'rocks' })} taps={14} seconds={11} label="Casser" onDone={done} /> },
+      { title: 'Ensacher', hint: 'Ferme les sachets au bon moment.', render: (done) => <TimingStep make={() => bagScene({ rocks: true })} hits={3} label="Sceller" onDone={done} /> },
+    ]
+  }
+  if (k === 'ecstasy') {
+    return [
+      { title: 'Doser', hint: 'Verse la poudre, relâche quand la balance est dans la zone.', render: (done) => <GaugeStep make={scaleScene} rounds={2} rate={0.26} label="Verser" zone={[0.53, 0.69]} onDone={done} /> },
+      { title: 'Mélanger', hint: 'Maintiens et tourne dans le bol avec la souris ou le doigt.', render: (done) => <StirStep make={() => stirScene(['#ffc2de', '#ff6fae'], { style: 'bowl' })} onDone={done} /> },
+      { title: 'Presser', hint: 'Presse les comprimés au bon moment.', render: (done) => <TimingStep make={() => pressScene('pills')} hits={3} label="Presser" onDone={done} /> },
+    ]
+  }
+  if (k === 'purple_drank') {
+    return [
+      { title: 'Verser', hint: 'Maintiens pour verser le sirop, relâche dans la zone.', render: (done) => <GaugeStep make={() => syrupScene} rounds={2} rate={0.26} label="Verser" zone={POUR_ZONE} onDone={done} /> },
+      { title: 'Mélanger', hint: 'Maintiens et tourne avec la souris ou le doigt.', render: (done) => <StirStep make={() => stirScene(DRANK, { name: 'Sirop', note: 'Purple Drank' })} onDone={done} /> },
+    ]
+  }
   return [
     {
       title: 'Doser',
@@ -600,7 +631,7 @@ export default function Workbench({ craft, onFinish, onCancel, busy, error, solo
     }
   }, [finished, total, onFinish])
 
-  const isDrug = ['weed', 'coke_pure', 'coke_cut'].includes(craft.kind)
+  const isDrug = ['weed', 'coke_pure', 'coke_cut', 'crack', 'ecstasy', 'purple_drank'].includes(craft.kind)
 
   return (
     <div className={`wb ${isDrug ? 'is-lab' : 'is-shop'} is-${craft.kind}`}>
