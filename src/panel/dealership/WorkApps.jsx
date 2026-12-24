@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { dealerOrder, dealerOrderCancel, dealerRegistry, dealerSaleCancel, dealerSell, dealerWork } from '../panelApi'
 import VehicleImage from '../vehicles/VehicleImage'
 import ClientOrders, { waitingClients } from '../tablet/ClientOrders'
+import ColorField from '../tablet/ColorField'
 import { BuyerField, Empty, Group, Plate, PlateField, SearchField, Segments, Stepper, day, left, plain, usd } from '../tablet/ui'
 
 /* =========================================
@@ -188,10 +189,6 @@ export function OrdersApp({ data, companyId, now, run, preset }) {
 }
 
 /* ---------- Vente ---------- */
-const COLORS = [
-  ['Noir', '#15161a'], ['Blanc', '#f7f7f5'], ['Gris', '#8a8f98'], ['Rouge', '#c81e2c'], ['Bleu', '#1f55c4'], ['Vert', '#1e7a47'],
-  ['Jaune', '#f2c119'], ['Orange', '#ec6a1c'], ['Rose', '#ee5fa7'], ['Violet', '#6f3cc4'], ['Turquoise', '#19b5b0'], ['Marron', '#6a4326'],
-]
 const SALE = { pending: 'À payer', paid: 'Vendu', cancelled: 'Annulée' }
 
 export function SaleApp({ data, companyId, run, preset }) {
@@ -278,15 +275,7 @@ function NewSale({ data, companyId, run, preset, onSold }) {
       <div>
         <PlateField value={plate} onChange={setPlate} />
         <Group title="Couleur">
-          <div className="dt-colors">
-            {COLORS.map(([name, hex]) => (
-              <button key={name} type="button" className={color === name ? 'is-on' : ''} style={{ '--paint': hex }} aria-label={name} title={name} aria-pressed={color === name} onClick={() => setColor(name)} />
-            ))}
-          </div>
-          <label className="dt-row">
-            <span className="dt-row-text">Nom de la couleur</span>
-            <input className="dt-input" value={color} maxLength={data.colorMax} placeholder="Bleu nuit, chrome…" onChange={(e) => setColor(e.target.value)} />
-          </label>
+          <ColorField value={color} max={data.colorMax} onChange={setColor} />
         </Group>
         <Group title="Prix" note={data.me.isLead ? '' : 'Seule la direction peut changer le prix.'}>
           <label className="dt-row">

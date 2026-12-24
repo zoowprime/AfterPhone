@@ -135,18 +135,20 @@ const LETTERS = 'ABCDEFGHJKLMNPRSTUVWXYZ'
 const pick = (from, n) => Array.from({ length: n }, () => from[Math.floor(Math.random() * from.length)]).join('')
 const randomPlate = () => `${pick(LETTERS, 3)} ${pick('0123456789', 3)}`
 
-export function PlateField({ value, onChange }) {
+export function PlateField({ value, onChange, title = 'Immatriculation', note = '1 à 8 lettres, chiffres ou espaces. Chaque plaque est unique.', dice = true }) {
   return (
-    <Group title="Immatriculation" note="1 à 8 lettres, chiffres ou espaces. Chaque plaque est unique.">
+    <Group title={title} note={note}>
       <div className="dt-plate-edit">
         <label className="dt-plate">
           <small>LEONIDA</small>
           <input value={value} placeholder="ABC 123" maxLength={8} aria-label="Plaque" autoComplete="off" spellCheck="false"
             onChange={(e) => onChange(e.target.value.toUpperCase().replace(/[^A-Z0-9 ]/g, ''))} />
         </label>
-        <button type="button" className="dt-round" onClick={() => onChange(randomPlate())} aria-label="Plaque au hasard" title="Plaque au hasard">
-          <Glyph name="dice" />
-        </button>
+        {dice && (
+          <button type="button" className="dt-round" onClick={() => onChange(randomPlate())} aria-label="Plaque au hasard" title="Plaque au hasard">
+            <Glyph name="dice" />
+          </button>
+        )}
       </div>
     </Group>
   )

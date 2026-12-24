@@ -458,7 +458,9 @@ function InventoryPage({ session, onNeeds, onChange, onOpenPhone }) {
   const consume = async (item) => {
     const from = session?.needs
     const result = await consumeItem(item.id)
-    if (!reducedMotion()) setConsumed({ key: Date.now(), item, from, to: result.inventory?.needs })
+    // Un kit de réparation ou un bandage ne se croque pas
+    const eaten = item.opens || item.hunger > 0 || item.thirst > 0
+    if (eaten && !reducedMotion()) setConsumed({ key: Date.now(), item, from, to: result.inventory?.needs })
     return result
   }
 

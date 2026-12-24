@@ -319,6 +319,15 @@ export const tradeManager = (companyId, memberId, on) => tradePost(companyId, '/
 export const tradeWorkshop = (companyId) => panelFetch(tradePath(companyId, '/workshop'))
 export const tradeCraftStart = (companyId, itemId) => tradePost(companyId, '/workshop', { itemId })
 export const tradeCraftOp = (companyId, id, op, body) => tradePost(companyId, `/workshop/${Number(id)}/${encodeURIComponent(op)}`, body)
+// Customs du garage : AfterBot src/api/panelGarageRoutes.js
+const garagePath = (companyId, path = '') => `/garage/${Number(companyId)}${path}`
+export const garageWork = (companyId) => panelFetch(garagePath(companyId))
+export const garageModels = (companyId) => panelFetch(garagePath(companyId, '/models'))
+export const garageModel = (companyId, modelId) => panelFetch(garagePath(companyId, `/models/${encodeURIComponent(modelId)}`))
+export const garagePlate = (companyId, plate) => panelFetch(garagePath(companyId, `/plates/${encodeURIComponent(plate)}`))
+export const garageJob = (companyId, body) => panelFetch(garagePath(companyId, '/jobs'), { method: 'POST', body })
+export const garageCancel = (companyId, id) => panelFetch(garagePath(companyId, `/jobs/${Number(id)}/cancel`), { method: 'POST', body: {} })
+export const garagePrices = (companyId, values) => panelFetch(garagePath(companyId, '/prices'), { method: 'POST', body: { values } })
 export const staffTrade = () => panelFetch('/staff/trade')
 export const staffTradeSettings = (values) => panelFetch('/staff/trade/settings', { method: 'POST', body: { values } })
 export const staffTradePrices = (sector, values) => panelFetch('/staff/trade/prices', { method: 'POST', body: { sector, values } })

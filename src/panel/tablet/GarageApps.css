@@ -1,0 +1,42 @@
+/* =========================================
+   APPS DU GARAGE : customs, usure des outils (le reste : Tablet.css)
+   ========================================= */
+
+.dt-by-plate { flex: none; display: flex; align-items: center; height: 42px; box-sizing: border-box; padding: 0 5px 0 14px; border-radius: 99px; background: var(--fill); }
+.dt-by-plate:focus-within { box-shadow: 0 0 0 2px var(--blue); }
+.dt-screen .dt-by-plate input { width: 92px; padding: 0; border: 0; outline: 0; background: none; font-size: 16px; font-weight: 600; }
+.dt-screen .dt-by-plate button { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--blue); color: #fff; }
+.dt-screen .dt-by-plate button:disabled { background: rgba(120, 120, 128, 0.3); }
+
+.dt-bench { display: flex; align-items: center; gap: 18px; margin-bottom: 6px; }
+.dt-bench .pn-vehicle-img { flex: none; width: 46%; border-radius: 22px; }
+.dt-bench > span:last-child { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.dt-bench small { color: var(--dim); }
+.dt-bench strong { font-size: 25px; font-weight: 700; line-height: 1.12; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.dt-bench .dt-tag { margin-top: 6px; font-style: normal; }
+
+.is-garage .dt-chips { margin-inline: 0; padding-inline: 0; }
+.dt-custom + .dt-custom { box-shadow: 0 -0.5px 0 var(--line); }
+.dt-custom .dt-tag { align-self: center; max-width: 45%; }
+.dt-custom .dt-glyph { transition: transform 0.2s; }
+.dt-custom.is-open > .dt-row .dt-glyph { transform: rotate(90deg); }
+.dt-options { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; padding: 4px 16px 16px; }
+.dt-options.is-many { grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); max-height: 260px; overflow-y: auto; }
+.dt-screen .dt-options button { display: flex; flex-direction: column; justify-content: center; gap: 1px; min-height: 46px; padding: 7px 13px; border-radius: 14px; background: var(--fill); font-size: 14.5px; font-weight: 500; text-align: left; }
+.dt-screen .dt-options .is-on { background: var(--blue); color: #fff; }
+.dt-options small { color: var(--dim); font-size: 13px; }
+.dt-options .is-on small { color: inherit; }
+.dt-options button:disabled { opacity: 0.45; }
+
+.dt-screen .dt-drop { flex: none; display: grid; place-items: center; width: 34px; height: 34px; margin-right: -8px; color: var(--dim); }
+.dt-screen .dt-row small.is-missing { color: #d70015; }
+
+.dt-wear { display: block; max-width: 320px; height: 9px; margin: 5px 0 3px; overflow: hidden; border-radius: 9px; background: var(--fill); }
+.dt-wear i { display: block; height: 100%; border-radius: 9px; background: #34c759; transition: width 0.4s; }
+.dt-wear.is-mid i { background: #ff9500; }
+.dt-wear.is-low i { background: #ff3b30; }
+
+@container (max-width: 700px) {
+  .dt-screen .dt-by-plate input { width: 74px; }
+  .dt-bench strong { font-size: 20px; }
+}
