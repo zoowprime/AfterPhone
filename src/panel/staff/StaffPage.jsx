@@ -10,6 +10,7 @@ import StaffFarm from './StaffFarm'
 import StaffFastfood from './StaffFastfood'
 import StaffMetal from './StaffMetal'
 import StaffDealership from './StaffDealership'
+import StaffEstate from './StaffEstate'
 import StaffTrade from './StaffTrade'
 import StaffGames from './StaffGames'
 import StaffPlayer from './StaffPlayer'
@@ -54,6 +55,7 @@ function StaffPage({ staff }) {
     { id: 'fastfood', label: 'Fast-foods', icon: 'food' },
     { id: 'metal', label: 'Métallurgies', icon: 'anvil' },
     { id: 'dealership', label: 'Concessionnaires', icon: 'car' },
+    { id: 'realestate', label: 'Immobilier', icon: 'home' },
     { id: 'trade', label: 'Commerce', icon: 'briefcase' },
     { id: 'games', label: 'Animations', icon: 'gamepad' },
     can.ban && { id: 'bans', label: 'Bannis', icon: 'gavel' },
@@ -124,6 +126,7 @@ function StaffPage({ staff }) {
       {tab === 'fastfood' && <StaffFastfood can={can} onToast={onToast} />}
       {tab === 'metal' && <StaffMetal can={can} onToast={onToast} />}
       {tab === 'dealership' && <StaffDealership can={can} onToast={onToast} />}
+      {tab === 'realestate' && <StaffEstate can={can} onToast={onToast} />}
       {tab === 'trade' && <StaffTrade can={can} onToast={onToast} />}
       {tab === 'games' && <StaffGames />}
       {tab === 'bans' && can.ban && <BansTab onOpen={open} />}

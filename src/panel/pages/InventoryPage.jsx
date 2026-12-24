@@ -289,6 +289,12 @@ function ItemViewer({ item, onClose, onAction, acting, canBag }) {
               Voir le coffre
             </button>
           )}
+          {item.property && (
+            <button type="button" className="pn-action" onClick={() => openAction('properties', { propertyId: item.property.id })}>
+              <Icon name="home" size={20} />
+              Entrer avec cette clé
+            </button>
+          )}
           {item.itemId === 'facture' && (
             <button type="button" className="pn-action" onClick={() => window.dispatchEvent(new Event('pn-invoices-open'))}>
               <Icon name="eye" size={20} />

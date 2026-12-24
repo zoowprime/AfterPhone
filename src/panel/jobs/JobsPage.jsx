@@ -8,6 +8,8 @@ import WorkLinks from '../actions/WorkLinks'
 import { MetalManage } from '../metal/MetalSpace'
 import DealershipSpace from '../dealership/DealershipSpace'
 import DealershipTablet from '../dealership/Tablet'
+import AgencySpace from '../realestate/AgencySpace'
+import AgencyTablet from '../realestate/Tablet'
 import TradeTablet from '../tablet/TradeTablet'
 import IllegalSection from '../illegal/IllegalSection'
 import { ConfirmDialog, Dialog } from '../common/Dialog'
@@ -349,7 +351,7 @@ function BankBar({ job, bankOpen, onBack, onToast, onChanged }) {
 /* ---------- Fiche publique (pas employé) ---------- */
 function PublicCard({ entry, myApplication, onBack, onApply, onWithdraw }) {
   const [tablet, setTablet] = useState(false)
-  const Tablet = entry.sector === 'dealership' ? DealershipTablet : TradeTablet
+  const Tablet = entry.sector === 'dealership' ? DealershipTablet : entry.sector === 'realestate' ? AgencyTablet : TradeTablet
   return (
     <>
       <BackButton onBack={onBack} />
@@ -368,7 +370,7 @@ function PublicCard({ entry, myApplication, onBack, onApply, onWithdraw }) {
         <div className="pn-staff-buttons">
           {(entry.sector === 'dealership' || entry.catalogue) && entry.open && (
             <button type="button" className="pn-button" onClick={() => setTablet(true)}>
-              <Icon name={entry.sector === 'dealership' ? 'car' : 'bag'} size={18} /> Voir le catalogue
+              <Icon name={entry.sector === 'dealership' ? 'car' : entry.sector === 'realestate' ? 'home' : 'bag'} size={18} /> Voir le catalogue
             </button>
           )}
           {myApplication ? (
@@ -436,11 +438,13 @@ function CompanyView({ companyId, onBack, onToast }) {
   const farm = c.sector === 'farm'
   const metal = c.sector === 'metallurgy'
   const dealership = c.sector === 'dealership'
+  const estate = c.sector === 'realestate'
   const tabs = [
     ...(hospital ? [{ id: 'hospital', label: 'Hôpital', icon: 'medical' }] : []),
     ...(farm ? [{ id: 'farm', label: 'Ferme', icon: 'leaf' }] : []),
     ...(metal ? [{ id: 'metal', label: 'Atelier', icon: 'anvil' }] : []),
     ...(dealership ? [{ id: 'dealership', label: 'Concession', icon: 'car' }] : []),
+    ...(estate ? [{ id: 'realestate', label: `Agence${c.requests ? ` (${c.requests})` : ''}`, icon: 'home' }] : []),
     { id: 'team', label: 'Équipe', icon: 'user' },
     { id: 'stock', label: 'Stock', icon: 'bag' },
     ...(boss ? [{ id: 'cv', label: `Candidatures${c.applications.length ? ` (${c.applications.length})` : ''}`, icon: 'idcard' }] : []),
@@ -481,8 +485,8 @@ function CompanyView({ companyId, onBack, onToast }) {
         )}
       </p>
 
-      {/* Le concessionnaire a la sienne, dans son onglet Concession */}
-      {!dealership && (
+      {/* Le concessionnaire et l'agence immobilière ont la leur, dans leur onglet */}
+      {!dealership && !estate && (
         <section className="pn-staff-card pn-job-tablet">
           <div>
             <h3>
@@ -528,6 +532,7 @@ function CompanyView({ companyId, onBack, onToast }) {
       )}
 
       {current === 'dealership' && <DealershipSpace companyId={c.id} onClosed={load} />}
+      {current === 'realestate' && <AgencySpace companyId={c.id} requests={c.requests} onClosed={load} />}
 
       {current === 'team' && (
         <section className="pn-staff-card">

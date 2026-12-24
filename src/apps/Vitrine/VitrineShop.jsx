@@ -8,7 +8,8 @@ import { Empty, Page, Picture, Search, SectorIcon, Sheet, Stepper } from './Vitr
    Shop     le même écran pour un joueur (sans quantités) et pour une entreprise qui se
             fournit (work : stock du fournisseur et caisse, comme sur sa tablette).
    Boutique charge le catalogue d'une entreprise pour un joueur.
-   Un véhicule se commande seul, avec sa couleur ; le reste passe par un panier.
+   Un véhicule se commande seul, avec sa couleur ; un bien immobilier aussi, à l'achat ou à la
+   semaine (home) ; le reste passe par un panier.
    ========================================= */
 
 export function Boutique({ company, cart, onCart, onSend, onBack }) {
@@ -31,7 +32,7 @@ export function Boutique({ company, cart, onCart, onSend, onBack }) {
     )
   }
   return (
-    <Shop title={company.name} back="Boutiques" onBack={onBack} items={data.items} vehicle={data.kind === 'vehicle'} limits={data} cart={cart} onCart={onCart} onSend={onSend}
+    <Shop title={company.name} back="Boutiques" onBack={onBack} items={data.items} vehicle={data.kind === 'vehicle'} home={data.kind === 'property'} limits={data} cart={cart} onCart={onCart} onSend={onSend}
       locked={data.company.mine ? 'Tu travailles ici : voilà ce que voient tes clients.' : ''}
       head={(
         <div className="vt-shop-head">
@@ -47,7 +48,7 @@ export function Boutique({ company, cart, onCart, onSend, onBack }) {
 
 const NO_CART = {}
 
-export function Shop({ title, back, onBack, head, items, vehicle = false, limits, cart = NO_CART, onCart, onSend, locked = '', work = null }) {
+export function Shop({ title, back, onBack, head, items, vehicle = false, home = false, limits, cart = NO_CART, onCart, onSend, locked = '', work = null }) {
   const [query, setQuery] = useState('')
   const words = useDeferredValue(plain(query.trim()))
   const [category, setCategory] = useState('')
@@ -56,7 +57,7 @@ export function Shop({ title, back, onBack, head, items, vehicle = false, limits
 
   const categories = useMemo(() => [...new Map(items.map((i) => [i.category, i.categoryName])).entries()].map(([id, name]) => ({ id, name })), [items])
   const sections = useMemo(() => {
-    const list = items.filter((i) => (!category || i.category === category) && (!words || plain(`${i.label || i.name} ${i.categoryName}`).includes(words)))
+    const list = items.filter((i) => (!category || i.category === category) && (!words || plain(`${i.label || i.name} ${i.categoryName} ${i.area || ''} ${i.typeName || ''}`).includes(words)))
     return categories.map((c) => ({ ...c, list: list.filter((i) => i.category === c.id) })).filter((c) => c.list.length)
   }, [items, categories, category, words])
 
@@ -79,7 +80,7 @@ export function Shop({ title, back, onBack, head, items, vehicle = false, limits
       )}>
       {head}
       {locked && <p className="vt-banner">{locked}</p>}
-      {items.length > 6 && <Search value={query} onChange={setQuery} placeholder={vehicle ? 'Marque ou modèle' : 'Chercher un produit'} />}
+      {items.length > 6 && <Search value={query} onChange={setQuery} placeholder={vehicle ? 'Marque ou modèle' : home ? 'Nom, quartier ou type' : 'Chercher un produit'} />}
       {categories.length > 1 && (
         <div className="vt-chips">
           {[{ id: '', name: 'Tout' }, ...categories].map((c) => (
@@ -91,15 +92,15 @@ export function Shop({ title, back, onBack, head, items, vehicle = false, limits
       {sections.map((s) => (
         <section key={s.id} className="vt-section">
           <h2>{s.name}</h2>
-          <div className={`vt-grid ${vehicle ? 'is-wide' : ''}`}>
+          <div className={`vt-grid ${vehicle || home ? 'is-wide' : ''}`}>
             {s.list.map((i) => (
               <button key={i.id} type="button" className="vt-item" onClick={() => setOpenId(i.id)}>
                 <Picture item={i} vehicle={vehicle} />
                 {cart[i.id] > 0 && <b className="vt-item-count">{count(cart[i.id])}</b>}
                 <span className="vt-item-text">
-                  {i.brand && <small>{i.brand}</small>}
+                  {(i.brand || i.area) && <small>{i.brand || `${i.typeName}, ${i.area}`}</small>}
                   <strong>{i.name}</strong>
-                  <em>{usd(i.price)}</em>
+                  <em>{usd(i.price)}{i.weekly ? ' par semaine' : ''}</em>
                   {work && i.stock !== null && <small className={i.stock ? 'is-in' : ''}>{i.stock ? `${count(i.stock)} en stock` : 'Épuisé'}</small>}
                 </span>
               </button>
@@ -113,7 +114,7 @@ export function Shop({ title, back, onBack, head, items, vehicle = false, limits
           <div className="vt-hero"><Picture item={open} vehicle={vehicle} eager /></div>
           <div className="vt-sheet-title">
             <span>
-              <small>{open.brand || open.categoryName}</small>
+              <small>{open.brand || open.area || open.categoryName}</small>
               <h2>{open.name}</h2>
             </span>
             <strong>{usd(open.price)}</strong>
@@ -126,11 +127,21 @@ export function Shop({ title, back, onBack, head, items, vehicle = false, limits
               <div><dt>Coffre</dt><dd>{open.trunkSlots} cases</dd></div>
             </dl>
           )}
+          {home && (
+            <dl className="vt-facts">
+              <div><dt>Type</dt><dd>{open.typeName}</dd></div>
+              <div><dt>Stockage</dt><dd>{open.maxSlots} cases</dd></div>
+              <div><dt>{open.weekly ? 'Loyer' : 'Prix'}</dt><dd>{open.weekly ? 'par semaine' : 'une fois'}</dd></div>
+            </dl>
+          )}
           {open.description && <p className="vt-text">{open.description}</p>}
           {!locked && vehicle && <VehicleOrder limits={limits} onSend={async (body) => {
             if (await onSend({ ...body, lines: [{ itemId: open.id, quantity: 1 }], total: open.price })) setOpenId(null)
           }} />}
-          {!locked && !vehicle && (
+          {!locked && home && <HomeOrder rent={open.weekly} limits={limits} onSend={async (body) => {
+            if (await onSend({ ...body, lines: [{ itemId: open.id, quantity: 1 }], total: open.price })) setOpenId(null)
+          }} />}
+          {!locked && !vehicle && !home && (
             <>
               <div className="vt-row">
                 <span>Quantité</span>
@@ -228,6 +239,22 @@ function VehicleOrder({ limits, onSend }) {
       <Note value={note} max={limits.noteMax} onChange={setNote} placeholder="Question, essai, rendez-vous…" />
       <button type="button" className="vt-button" disabled={busy || !color.trim()} onClick={() => send({ color, note })}>{busy ? 'Envoi…' : 'Commander ce véhicule'}</button>
       <p className="vt-note">Tu ne paies rien maintenant. Le vendeur prépare la plaque et les papiers, puis tu règles la facture.</p>
+    </>
+  )
+}
+
+function HomeOrder({ rent, limits, onSend }) {
+  const [note, setNote] = useState('')
+  const [busy, send] = useSending(onSend)
+  return (
+    <>
+      <Note value={note} max={limits.noteMax} onChange={setNote} placeholder="Question, visite, rendez-vous…" />
+      <button type="button" className="vt-button" disabled={busy} onClick={() => send({ note })}>{busy ? 'Envoi…' : rent ? 'Demander à louer' : 'Demander à acheter'}</button>
+      <p className="vt-note">
+        {rent
+          ? 'Tu ne paies rien maintenant. La première facture va jusqu’à vendredi, puis le loyer est prélevé chaque vendredi sur ton compte Buckme.'
+          : 'Tu ne paies rien maintenant. L’agence prépare la facture ; une fois payée, le bien est à toi et tu reçois deux clés.'}
+      </p>
     </>
   )
 }
