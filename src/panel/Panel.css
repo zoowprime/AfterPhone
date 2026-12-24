@@ -321,6 +321,11 @@ body.pn-phone-open { overflow: hidden; }
   .pn-phone-layer.is-open { opacity: 0; }
 }
 .pn-phone-layer .phone-page { perspective: 1100px; }
+/* Sur ordinateur, le téléphone tient en entier dans la fenêtre, sans barre de défilement
+   (sa taille vient de « scale » dans App.css, l'animation ne joue que sur « transform ») */
+@media (min-width: 700px) and (min-height: 660px) {
+  .pn-phone-layer .phone-page { height: 100dvh; min-height: 0; padding: 0; }
+}
 .pn-phone-layer :is(.phone, iframe) {
   transform: translateY(70vh) rotateX(24deg) rotateZ(-5deg) scale(0.8);
   transition: transform 0.34s cubic-bezier(0.5, 0, 0.9, 0.5);

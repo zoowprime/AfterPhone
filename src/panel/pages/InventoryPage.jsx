@@ -27,10 +27,11 @@ import FloatingViewer from '../viewer/FloatingViewer'
 import { NeedsGauges, NeedsNote } from '../session/Session'
 import BodySilhouette from './BodySilhouette'
 import BagPanel from './BagPanel'
+import ConsumeFx from './ConsumeFx'
 import DragDock from './DragDock'
 import { landingCell, moveTo, toCells, withCells } from './inventoryCells'
 import { DragGhost, useItemDrag } from './useItemDrag'
-import { useCellMotion } from '../common/motion'
+import { reducedMotion, useCellMotion } from '../common/motion'
 import './InventoryPage.css'
 
 /* =========================================
@@ -444,6 +445,16 @@ function InventoryPage({ session, onNeeds, onChange, onOpenPhone }) {
     return reply
   }
 
+  // Manger, boire, ouvrir une caisse : l'animation part quand le bot a accepté
+  const [consumed, setConsumed] = useState(null) // { key, item, from, to } (from, to : jauges avant et après)
+  const endConsumed = useCallback(() => setConsumed(null), [])
+  const consume = async (item) => {
+    const from = session?.needs
+    const result = await consumeItem(item.id)
+    if (!reducedMotion()) setConsumed({ key: Date.now(), item, from, to: result.inventory?.needs })
+    return result
+  }
+
   const onAction = async (kind, item) => {
     if (kind === 'phone') {
       setSelected(null)
@@ -467,7 +478,7 @@ function InventoryPage({ session, onNeeds, onChange, onOpenPhone }) {
       else if (kind === 'unequip') applyResult(await enqueue(() => unequipItem(item.wearSlot)))
       else if (kind === 'bagPut') applyResult(await enqueue(() => putInBag(item.id, 1)))
       else if (kind === 'bagTake') applyResult(await enqueue(() => takeFromBag(item.id, 1)))
-      else applyResult(await enqueue(() => consumeItem(item.id)))
+      else applyResult(await enqueue(() => consume(item)))
     } catch (e) {
       showToast(e.message, true)
     } finally {
@@ -561,7 +572,7 @@ function InventoryPage({ session, onNeeds, onChange, onOpenPhone }) {
     const to = place === undefined ? undefined : Number(place)
 
     if (box === 'act') {
-      if (place === 'use') return { land: zone, vanish: true, done: transfer(() => consumeItem(item.id)) }
+      if (place === 'use') return { land: zone, vanish: true, done: transfer(() => consume(item)) }
       setDialog({ kind: place, item })
       return { land: zone, vanish: true }
     }
@@ -759,6 +770,8 @@ function InventoryPage({ session, onNeeds, onChange, onOpenPhone }) {
 
       {drag?.phase === 'drag' && drag.payload.from === 'inv' && <DragDock item={drag.payload.item} dropProps={dropProps} />}
       <DragGhost drag={drag} ghostRef={ghostRef} accepted={Boolean(drag?.over) && accepts(drag.payload, drag.over)} />
+
+      {consumed && <ConsumeFx {...consumed} onEnd={endConsumed} />}
 
       {toast && (
         <div className={`pn-toast ${toast.error ? 'is-error' : ''}`} role="status">
