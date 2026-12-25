@@ -4,6 +4,7 @@ import { Icon } from '../icons'
 import { ConfirmDialog } from '../common/Dialog'
 import Tablet from '../illegal/Tablet'
 import { illegalOverview, staffIllegal, staffIllegalDissolve, staffIllegalPrices, staffIllegalSettings, staffIllegalTest, staffIllegalTestKit, staffIllegalTestTablet } from '../panelApi'
+import StaffHeists from './StaffHeists'
 import StaffStreet from './StaffStreet'
 import { formatWhen } from './staffText'
 
@@ -193,6 +194,7 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
         </ul>
       </section>
 
+      <StaffHeists onOpen={onOpen} onToast={onToast} />
       <StaffStreet onOpen={onOpen} onToast={onToast} />
 
       <section className="pn-staff-card">

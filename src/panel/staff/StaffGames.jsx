@@ -5,6 +5,7 @@ import CompostGame from '../farm/CompostGame'
 import GameShell from '../farm/GameShell'
 import { ANIMAL_HOW, BAKE_HOW, HARVEST_HOW } from '../farm/gameTexts'
 import KitchenGame from '../fastfood/KitchenGame'
+import HeistGame from '../heist/HeistGame'
 import MetalGame from '../metal/MetalGame'
 import LabGame from '../hospital/LabGame'
 import { MED_COLORS } from '../hospital/labRules'
@@ -61,6 +62,23 @@ const GROUPS = [
       { id: 'crack', name: 'Crack', type: 'bench', steps: ['Chauffer', 'Casser', 'Ensacher'], inputs: [] },
       { id: 'ecstasy', name: 'Ecstasy', type: 'bench', steps: ['Doser', 'Mélanger', 'Presser'], inputs: [] },
       { id: 'purple_drank', name: 'Purple Drank', type: 'bench', steps: ['Verser', 'Mélanger'], inputs: [] },
+    ],
+  },
+  {
+    title: 'Braquage',
+    icon: 'target',
+    games: [
+      { id: 'till_threat', name: 'Caisse : menacer', text: 'Garder l’œil sur la main du caissier.', type: 'heist', job: { kind: 'till', method: 'threat', game: 'threat', tool: 'klose_k17' } },
+      { id: 'till_pry', name: 'Caisse : forcer le tiroir', text: 'Au crochet ou au tournevis.', type: 'heist', job: { kind: 'till', method: 'pry', game: 'pry', tool: 'crochet' } },
+      { id: 'safe_code', name: 'Coffre : code du post-it', text: 'En test, le code est 2026.', type: 'heist', job: { kind: 'safe', method: 'code', game: 'code', tool: '' } },
+      { id: 'safe_drill', name: 'Coffre : perceuse', text: 'Percer sans surchauffer.', type: 'heist', job: { kind: 'safe', method: 'drill', game: 'drill', tool: 'perceuse' } },
+      { id: 'safe_blast', name: 'Coffre : bombe collante', type: 'heist', job: { kind: 'safe', method: 'blast', game: 'blast', tool: 'bombe_collante' } },
+      { id: 'case_smash', name: 'Vitrine de bijoux', text: 'Briser la vitre, rafler les bijoux.', type: 'heist', job: { kind: 'case', method: 'smash', game: 'smash', tool: 'marteau' } },
+      { id: 'door_hack', name: 'Porte blindée : piratage', text: 'Entrer la séquence.', type: 'heist', job: { kind: 'door', method: 'hack', game: 'hack', tool: 'boitier_piratage' } },
+      { id: 'door_blast', name: 'Porte blindée : explosifs', text: 'Deux charges.', type: 'heist', job: { kind: 'door', method: 'blast', game: 'blast', tool: 'bombe_collante' } },
+      { id: 'box_drill', name: 'Casiers : perceuse', type: 'heist', job: { kind: 'box', method: 'drill', game: 'drill', tool: 'perceuse' } },
+      { id: 'box_blast', name: 'Casiers : grenade', type: 'heist', job: { kind: 'box', method: 'blast', game: 'blast', tool: 'grenade_frag' } },
+      { id: 'cart_grab', name: 'Chariot de billets', type: 'heist', job: { kind: 'cart', method: 'grab', game: 'grab', tool: '' } },
     ],
   },
   {
@@ -157,7 +175,7 @@ export default function StaffGames() {
 }
 
 function TestGame({ game, solo, onClose, onReplay }) {
-  const Game = { lab: TestLab, surgery: TestSurgery, compost: TestCompost, bench: TestBench, farm: TestFarm, metal: TestMetal, kitchen: TestKitchen }[game.type]
+  const Game = { lab: TestLab, surgery: TestSurgery, compost: TestCompost, bench: TestBench, farm: TestFarm, metal: TestMetal, kitchen: TestKitchen, heist: TestHeist }[game.type]
   return <Game game={game} solo={solo} onClose={onClose} onReplay={onReplay} />
 }
 
@@ -189,6 +207,21 @@ function TestMetal({ game, solo, onClose }) {
 function TestKitchen({ game, solo, onClose }) {
   const [job] = useState(() => ({ kind: game.kind, quantity: 1, params: makeKitchen(game), itemId: game.item[0], itemName: game.item[1] }))
   return <KitchenGame job={job} solo={solo} note={NOTE} onFinish={async (inputs) => rateKitchen(game.kind, job.params, inputs)} onAbandon={onClose} onClose={onClose} />
+}
+
+const TEST_CODE = '2026'
+function TestHeist({ game, onClose }) {
+  const [codes] = useState(() => [{ name: 'Coffre-fort', code: TEST_CODE }])
+  return (
+    <HeistGame
+      game={{ ...game.job, target: 'test', name: game.name }}
+      codes={codes}
+      note={NOTE}
+      onFinish={async ({ score, code }) => (code && code !== TEST_CODE ? { ok: false, wrong: true, left: 4 } : { ok: true, score })}
+      onAbandon={onClose}
+      onClose={onClose}
+    />
+  )
 }
 
 const PLAYS = { bake: BakePlay, eggs: EggsPlay, milk: MilkPlay, shear: ShearPlay }
