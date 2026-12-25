@@ -1,8 +1,8 @@
 # Carte de Leonida
 
-Fichiers fabriqués par `scripts/carte/preparer.py`, lus par `src/panel/map/leonida.js`.
+Fichiers fabriqués par `scripts/carte/preparer.py` (les lieux) puis `scripts/carte/fond.py` (le fond), lus par `src/panel/map/leonida.js`.
 
-- `tiles/<niveau>/<x>-<y>.webp` : le fond de carte découpé, huit niveaux de précision. Un morceau de mer sans détail n'a pas de fichier.
+- `tiles/<niveau>/<x>-<y>.webp` : la vue aérienne découpée, huit niveaux de précision. Le plus précis (37 cm par pixel) couvre les villes et les alentours des lieux. Un morceau absent est remplacé par celui du dessus, agrandi.
 - `tiles.json` : la liste des morceaux présents, niveau par niveau.
 - `places.json` : les villes et quartiers (`names`) et les lieux du jeu (`places`). Coordonnées de 0 à 1024, y vers le bas.
 - `places/<id>.webp` : la photo d'un lieu.
@@ -11,7 +11,10 @@ Après un changement d'images, augmenter `MAP_VERSION` dans `src/panel/map/leoni
 
 ## Source et licence
 
-Données : [Open GTA 6 Map](https://github.com/fbritoferreira/gta6) (fbritoferreira), licence
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Découpées, réduites et traduites pour After Story.
-La mention en bas de la carte est obligatoire : ne pas la retirer.
+Fond : vue aérienne de [LeonidaPedia](https://leonidapedia.wiki/downloads/maps), faite avec les fichiers du jeu. Le site n'indique pas
+de licence. Couleurs retouchées pour After Story.
+
+Lieux et photos : [Open GTA 6 Map](https://github.com/fbritoferreira/gta6) (fbritoferreira), licence
+[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Triés, réduits et traduits pour After Story.
+La mention « Lieux » en bas de la carte est obligatoire : ne pas la retirer.
 Les images du jeu appartiennent à Rockstar Games et Take-Two. Usage de fans, non commercial.

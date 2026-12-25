@@ -9,11 +9,11 @@
   min-height: 420px;
   overflow: hidden;
   border-radius: 30px;
-  background: #005b91;
+  background: #00477e;
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.24), var(--pn-glass-drop);
   isolation: isolate;
 }
-.pn-map.is-night { background: #0e2458; }
+.pn-map.is-night { background: #102350; }
 .pn-map .pn-map-canvas { position: absolute; inset: 0; font: inherit; }
 
 .pn-map-search > .pn-map-field,
@@ -68,8 +68,9 @@
 .pn-map-actions button { display: inline-flex; align-items: center; gap: 8px; box-shadow: var(--pn-glass-edge), 0 10px 26px rgba(8, 0, 20, 0.35); }
 .pn-map-actions .pn-ghost-button { background: rgba(38, 16, 58, 0.86); }
 
-.pn-map-credit { position: absolute; z-index: 4; left: 50%; bottom: 8px; padding: 3px 11px; border-radius: 999px; background: rgba(20, 6, 32, 0.66); color: #fff; font-size: 11px; text-decoration: none; white-space: nowrap; transform: translateX(-50%); }
-.pn-map-credit:hover { text-decoration: underline; }
+.pn-map-credit { position: absolute; z-index: 4; left: 50%; bottom: 8px; display: flex; gap: 12px; margin: 0; padding: 3px 11px; border-radius: 999px; background: rgba(20, 6, 32, 0.66); color: #fff; font-size: 11px; white-space: nowrap; transform: translateX(-50%); }
+.pn-map-credit a { color: inherit; text-decoration: none; }
+.pn-map-credit a:hover { text-decoration: underline; }
 
 /* ---------- Épingles ---------- */
 
@@ -164,7 +165,7 @@
   .pn-map-tools { right: 10px; bottom: 36px; }
   .has-sheet .pn-map-tools { display: none; }
   .pn-map-actions { left: 10px; bottom: 36px; max-width: calc(100% - 80px); }
-  .pn-map-credit { font-size: 10px; }
+  .pn-map-credit { gap: 8px; padding: 3px 8px; font-size: 8.5px; }
   /* Le petit message en haut : en bas il couvrirait les boutons de la fiche */
   .pn-root:has(.pn-map) .pn-toast { top: calc(122px + env(safe-area-inset-top)); bottom: auto; }
   .pn-map-sheet { top: auto; left: 8px; right: 8px; bottom: 8px; width: auto; max-height: 62%; animation-name: pn-map-rise; }

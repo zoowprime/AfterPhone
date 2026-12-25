@@ -1,4 +1,4 @@
-import { addProtocol, Map as LibreMap, Marker, setWorkerUrl } from 'maplibre-gl'
+import { addProtocol, LngLat, Map as LibreMap, Marker, setWorkerUrl } from 'maplibre-gl'
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { CATEGORIES, PIN, pinSvg } from './categories'
@@ -6,8 +6,10 @@ import { CATEGORIES, PIN, pinSvg } from './categories'
 /* =========================================
    CARTE DE LEONIDA : LE MOTEUR (MapLibre)
    Tout ce qui dessine la carte est ici ; les fenêtres et les boutons sont dans MapPage.jsx.
-   - Le fond est un carré de 1024 × 1024 (x vers la droite, y vers le bas), découpé en images
-     de plus en plus précises : public/map/tiles, fabriqué par scripts/carte/preparer.py.
+   - Les lieux sont dans un carré de 1024 × 1024 (x vers la droite, y vers le bas).
+     La vue aérienne du fond est un carré plus grand, dont celui des lieux fait les trois quarts.
+     Elle est découpée en images de plus en plus précises : public/map/tiles, fabriqué par
+     scripts/carte/fond.py.
    - Un morceau sans détail (pleine mer) n'a pas de fichier : on agrandit celui du dessus.
    - Lieux du jeu : dessinés dans la carte (ils se cachent quand ils se gênent).
      Icônes du staff et des patrons : de vrais boutons, toujours visibles.
@@ -15,9 +17,12 @@ import { CATEGORIES, PIN, pinSvg } from './categories'
 
 const SIZE = 1024
 const LAST_LEVEL = 7
-const MAX_ZOOM = 7.6 // au-delà, l'image ne serait plus nette
+// Le carré des lieux dans l'image du fond : sa taille et son coin en haut à gauche
+const GROUND = { scale: 0.75, left: 1 / 12, top: 1 / 8 }
+const SEA = '#00477e' // la haute mer de l'image, telle que la carte l'affiche
+const MAX_ZOOM = 7.8 // au-delà, l'image ne serait plus nette
 // À changer si les images de public/map changent (elles restent en mémoire dans le navigateur)
-const MAP_VERSION = 1
+const MAP_VERSION = 2
 // L'État, sans la mer autour
 const LEONIDA = [[245, 240], [600, 745]]
 // Une icône du staff ou d'un patron remplace le lieu du jeu situé au même endroit
@@ -25,12 +30,13 @@ const SAME_SPOT = 0.6
 
 setWorkerUrl(workerUrl)
 
-const toLngLat = (x, y) => [(x / SIZE) * 360 - 180, (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / SIZE))) * 180) / Math.PI]
+const fromGround = (across, down) => [across * 360 - 180, (Math.atan(Math.sinh(Math.PI * (1 - 2 * down))) * 180) / Math.PI]
+const toLngLat = (x, y) => fromGround(x / SIZE / GROUND.scale - GROUND.left, y / SIZE / GROUND.scale - GROUND.top)
 const toSpot = ({ lng, lat }) => {
-  const clamp = (n) => Math.round(Math.max(0, Math.min(SIZE, n)) * 100) / 100
+  const clamp = (part, start) => Math.round(Math.max(0, Math.min(SIZE, (part + start) * GROUND.scale * SIZE)) * 100) / 100
   return {
-    x: clamp(((lng + 180) / 360) * SIZE),
-    y: clamp(((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2) * SIZE),
+    x: clamp((lng + 180) / 360, GROUND.left),
+    y: clamp((1 - Math.asinh(Math.tan((lat * Math.PI) / 180)) / Math.PI) / 2, GROUND.top),
   }
 }
 
@@ -101,19 +107,17 @@ const collection = (features) => ({ type: 'FeatureCollection', features })
 const feature = (x, y, properties) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: toLngLat(x, y) }, properties })
 
 // La nuit : un voile violet entre le fond et les icônes
-const DARKNESS = 0.68
-const TEXT = {
-  day: { 'text-color': '#2b1440', 'text-halo-color': 'rgba(255,255,255,0.92)' },
-  night: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(18,6,30,0.9)' },
-}
+const DARKNESS = 0.6
+// Lisible sur l'herbe comme sur le sable
+const TEXT = { 'text-color': '#ffffff', 'text-halo-color': 'rgba(16,6,28,0.88)' }
 
 // La police du panel, en gras : MapLibre lit « Bold » dans le nom, puis dessine lui-même les lettres
 const FONT = ['Inter, Bold']
 
 const NAME_LAYERS = [
-  { rank: 1, minzoom: 0, maxzoom: 7, size: [1.5, 13, 5, 24] },
-  { rank: 2, minzoom: 3.2, maxzoom: 8, size: [3.2, 12, 6, 21] },
-  { rank: 3, minzoom: 4.2, maxzoom: 8, size: [4.2, 12, 6, 18] },
+  { rank: 1, minzoom: 0, maxzoom: 7.4, size: [1.9, 13, 5.4, 24] },
+  { rank: 2, minzoom: 3.6, maxzoom: 8, size: [3.6, 12, 6.4, 21] },
+  { rank: 3, minzoom: 4.6, maxzoom: 8, size: [4.6, 12, 6.4, 18] },
 ]
 
 /* ---------- La carte ---------- */
@@ -133,6 +137,14 @@ export function createLeonida(container, { names, places }, { night, onSelect, o
   const markers = new Map() // icône du serveur -> { marker, element, key }
   let ring = null
 
+  // On ne se perd pas en mer : le centre reste autour de Leonida, et dézoomer s'arrête quand on voit tout
+  const [[west, north], [east, south]] = [LEONIDA[0].map((n) => n - 60), LEONIDA[1].map((n) => n + 60)].map((spot) => toLngLat(...spot))
+  const wholeState = Math.log2((GROUND.scale * SIZE * Math.min(container.clientHeight, container.clientWidth * 1.4)) / (LEONIDA[1][1] - LEONIDA[0][1]) / 512)
+  const keepClose = (center, zoom) => ({
+    center: new LngLat(Math.min(east, Math.max(west, center.lng)), Math.min(north, Math.max(south, center.lat))),
+    zoom: Math.min(MAX_ZOOM, Math.max(wholeState - 0.6, zoom)),
+  })
+
   const map = new LibreMap({
     container,
     attributionControl: false,
@@ -140,21 +152,29 @@ export function createLeonida(container, { names, places }, { night, onSelect, o
     pitchWithRotate: false,
     touchPitch: false,
     renderWorldCopies: false,
+    minZoom: 0,
     maxZoom: MAX_ZOOM,
-    maxBounds: [toLngLat(0, SIZE), toLngLat(SIZE, 0)],
+    transformConstrain: keepClose,
     bounds: [toLngLat(LEONIDA[0][0], LEONIDA[1][1]), toLngLat(LEONIDA[1][0], LEONIDA[0][1])],
     fitBoundsOptions: { padding: margins },
     fadeDuration: reduced ? 0 : 200,
     style: {
       version: 8,
       sources: {
-        ground: { type: 'raster', tiles: ['leonida://{z}/{x}/{y}'], tileSize: 512, minzoom: 0, maxzoom: LAST_LEVEL },
+        ground: {
+          type: 'raster',
+          tiles: ['leonida://{z}/{x}/{y}'],
+          // Écran très fin (téléphone, Mac) : une image deux fois plus précise
+          tileSize: window.devicePixelRatio > 1.4 ? 256 : 512,
+          minzoom: 0,
+          maxzoom: LAST_LEVEL,
+        },
         places: { type: 'geojson', data: collection([]) },
         names: { type: 'geojson', data: collection(names.map((n) => feature(n.x, n.y, { name: n.name, rank: n.rank }))) },
       },
       layers: [
-        { id: 'sea', type: 'background', paint: { 'background-color': '#005b91' } },
-        { id: 'ground', type: 'raster', source: 'ground', paint: { 'raster-fade-duration': reduced ? 0 : 180 } },
+        { id: 'sea', type: 'background', paint: { 'background-color': SEA } },
+        { id: 'ground', type: 'raster', source: 'ground', paint: { 'raster-saturation': 0.18, 'raster-contrast': 0.05, 'raster-fade-duration': reduced ? 0 : 180 } },
         { id: 'night', type: 'background', paint: { 'background-color': '#150a3a', 'background-opacity': night ? DARKNESS : 0 } },
       ],
     },
@@ -243,8 +263,8 @@ export function createLeonida(container, { names, places }, { night, onSelect, o
   }
 
   const zoomClass = () => {
-    container.classList.toggle('is-far', map.getZoom() < 3.4)
-    container.classList.toggle('is-near', map.getZoom() >= 4.6)
+    container.classList.toggle('is-far', map.getZoom() < 3.8)
+    container.classList.toggle('is-near', map.getZoom() >= 5)
   }
 
   map.on('load', async () => {
@@ -273,7 +293,7 @@ export function createLeonida(container, { names, places }, { night, onSelect, o
           'text-max-width': 8,
           'text-padding': 4,
         },
-        paint: { ...TEXT[night ? 'night' : 'day'], 'text-halo-width': 1.8, 'text-opacity': rank === 1 ? ['interpolate', ['linear'], ['zoom'], 5.6, 1, 7, 0.35] : 1 },
+        paint: { ...TEXT, 'text-halo-width': 1.8, 'text-opacity': rank === 1 ? ['interpolate', ['linear'], ['zoom'], 6, 1, 7.4, 0.35] : 1 },
       })
     }
     map.addLayer(
@@ -285,10 +305,10 @@ export function createLeonida(container, { names, places }, { night, onSelect, o
         layout: {
           'icon-image': ['concat', 'pin-', ['get', 'cat']],
           'icon-anchor': 'bottom',
-          'icon-size': ['interpolate', ['linear'], ['zoom'], 1, 0.46, 5, 0.66, 7.5, 0.86],
+          'icon-size': ['interpolate', ['linear'], ['zoom'], 1.4, 0.46, 5.4, 0.66, 7.8, 0.86],
           'icon-padding': 1,
           'symbol-sort-key': ['get', 'order'],
-          'text-field': ['step', ['zoom'], '', 6, ['get', 'name']],
+          'text-field': ['step', ['zoom'], '', 6.4, ['get', 'name']],
           'text-font': FONT,
           'text-size': 12.5,
           'text-anchor': 'top',
@@ -296,7 +316,7 @@ export function createLeonida(container, { names, places }, { night, onSelect, o
           'text-max-width': 9,
           'text-optional': true,
         },
-        paint: { ...TEXT[night ? 'night' : 'day'], 'text-halo-width': 1.6 },
+        paint: { ...TEXT, 'text-halo-width': 1.6 },
       },
       'names-1',
     )
@@ -344,9 +364,6 @@ export function createLeonida(container, { names, places }, { night, onSelect, o
     setNight(on) {
       if (!ready) return
       map.setPaintProperty('night', 'background-opacity', on ? DARKNESS : 0)
-      for (const layer of ['places', ...NAME_LAYERS.map((l) => `names-${l.rank}`)]) {
-        for (const [name, value] of Object.entries(TEXT[on ? 'night' : 'day'])) map.setPaintProperty(layer, name, value)
-      }
     },
     setPlacing(on) {
       placing = on
@@ -354,7 +371,7 @@ export function createLeonida(container, { names, places }, { night, onSelect, o
     },
     center: () => toSpot(map.getCenter()),
     // offset : où mettre le lieu à l'écran, par rapport au centre (la fiche cache une partie de la carte)
-    flyTo: ({ x, y }, { zoom = 7, offset = [0, 0], closer = true } = {}) =>
+    flyTo: ({ x, y }, { zoom = 7.3, offset = [0, 0], closer = true } = {}) =>
       map.flyTo({ center: toLngLat(x, y), zoom: closer ? Math.max(zoom, map.getZoom()) : zoom, offset, ...flight }),
     zoomBy: (step) => map.easeTo({ zoom: map.getZoom() + step, duration: reduced ? 0 : 260 }),
     showAll: () =>
