@@ -44,6 +44,7 @@ function HomePage({ me, onOpen, onPhone, phoneLock, rpLocked, session }) {
     inventory: `${formatMoney(me.cash * 100)} sur toi`,
     jobs: me.company?.name || 'Sans métier',
     actions: 'ATM, soins, chat RP',
+    map: 'Quartiers et entreprises',
     staff: 'Outils de l’équipe',
   }
 

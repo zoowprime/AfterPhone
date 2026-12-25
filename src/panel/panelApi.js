@@ -19,8 +19,9 @@ async function panelFetch(path, { method = 'GET', body, signal } = {}) {
     response = await fetch(`/api/panel${path}`, {
       method,
       credentials: 'same-origin',
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
-      body: body ? JSON.stringify(body) : undefined,
+      // Une image part telle quelle, le reste en JSON
+      headers: body ? { 'Content-Type': body instanceof Blob ? body.type : 'application/json' } : undefined,
+      body: body instanceof Blob ? body : body ? JSON.stringify(body) : undefined,
       signal,
     })
   } catch {
@@ -98,6 +99,18 @@ export const showDocument = (slotId, toId) => panelFetch('/inventory/show', { me
 export const loadShown = () => panelFetch('/shown')
 export const dismissShown = (id) => panelFetch(`/shown/${encodeURIComponent(id)}/dismiss`, { method: 'POST', body: {} })
 export const recoverDrop = (dropId) => panelFetch('/inventory/recover', { method: 'POST', body: { dropId } })
+
+/* ---------- Carte de Leonida (staff et patrons ; chaque action renvoie { message, map }) ---------- */
+export const loadMap = () => panelFetch('/map')
+export const addMapPoint = (point) => panelFetch('/map/points', { method: 'POST', body: point })
+export const editMapPoint = (id, changes) => panelFetch(`/map/points/${id}`, { method: 'POST', body: changes })
+export const deleteMapPoint = (id) => panelFetch(`/map/points/${id}/delete`, { method: 'POST', body: {} })
+export const removeMapPhoto = (id) => panelFetch(`/map/points/${id}/photo/remove`, { method: 'POST', body: {} })
+export const hideMapPlace = (place, on) => panelFetch('/map/hidden', { method: 'POST', body: { id: place.id, name: place.name, on } })
+export async function sendMapPhoto(id, file) {
+  const small = await shrinkPhoto(file, 1920)
+  return panelFetch(`/map/points/${id}/photo`, { method: 'POST', body: await (await fetch(small)).blob() })
+}
 
 /* ---------- Téléphone perdu ou volé ---------- */
 // { status, price ($), cash ($), buckme (centimes, null = compte fermé) }

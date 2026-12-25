@@ -28,6 +28,7 @@ import {
   jobsWithdrawApplication,
   loadPanelInventory,
 } from '../panelApi'
+import { openMap } from '../panelNav'
 import { sectorIcon } from '../staff/sectors'
 import { formatWhen } from '../staff/staffText'
 import '../staff/StaffPage.css'
@@ -373,6 +374,9 @@ function PublicCard({ entry, myApplication, onBack, onApply, onWithdraw }) {
               <Icon name={entry.sector === 'dealership' ? 'car' : entry.sector === 'realestate' ? 'home' : 'bag'} size={18} /> Voir le catalogue
             </button>
           )}
+          <button type="button" className="pn-ghost-button" onClick={() => openMap({ companyId: entry.id })}>
+            <Icon name="map" size={18} /> Voir sur la carte
+          </button>
           {myApplication ? (
             <>
               <span className="pn-badge is-dim">Candidature envoyée le {formatWhen(myApplication.createdAt)}</span>
@@ -474,6 +478,9 @@ function CompanyView({ companyId, onBack, onToast }) {
         </span>
         <button type="button" className="pn-mini" onClick={() => run('open', { open: !c.open })}>
           {c.open ? 'Fermer le service' : 'Ouvrir le service'}
+        </button>
+        <button type="button" className="pn-mini" onClick={() => openMap({ companyId: c.id })}>
+          <Icon name="map" size={16} /> Emplacement sur la carte
         </button>
       </div>
       <p className="pn-muted pn-job-activity">

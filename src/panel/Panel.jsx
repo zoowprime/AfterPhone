@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import App from '../App'
 import { checkSession, forgetPhoneData, logout, onAuthChange } from '../system/api'
 import { PHONE_GONE, otherPhoneUrl } from '../system/handset'
@@ -25,7 +25,7 @@ import JobsPage from './jobs/JobsPage'
 import ActionsPage from './actions/ActionsPage'
 import LiveLayer from './live/LiveLayer'
 import { usePanelLive } from './live/usePanelLive'
-import { OPEN_ACTION } from './panelNav'
+import { OPEN_ACTION, OPEN_MAP } from './panelNav'
 import ShownDocuments from './viewer/ShownDocuments'
 import Invoices from './viewer/Invoices'
 import './Panel.css'
@@ -35,6 +35,9 @@ import GlassLens from './common/GlassLens'
 import PanelBackdrop from './backdrop/PanelBackdrop'
 import { usePanelMusic } from './music/usePanelMusic'
 import MusicControl from './music/MusicControl'
+
+// Le moteur de la carte est lourd : chargé seulement quand on l'ouvre
+const MapPage = lazy(() => import('./map/MapPage'))
 
 /* =========================================
    PANEL AFTER STORY — écran principal après la connexion
@@ -171,11 +174,13 @@ function Panel() {
 
   // Action ouverte directement (openAction) : { id, params, n }
   const [action, setAction] = useState(null)
+  const [mapTarget, setMapTarget] = useState(null) // entreprise à montrer sur la carte (openMap)
   const openedAt = useRef(0) // dernière page ouverte (voir la coupure du serveur)
   const [reload, setReload] = useState(0)
   const goTo = (id) => {
     openedAt.current = Date.now()
     setAction(null)
+    setMapTarget(null)
     setPage(id)
     setPhoneOpen(false)
     window.scrollTo({ top: 0 })
@@ -186,8 +191,16 @@ function Panel() {
       goTo('actions')
       setAction({ ...event.detail, n: Date.now() })
     }
+    const openOnMap = (event) => {
+      goTo('map')
+      setMapTarget({ ...event.detail, n: Date.now() })
+    }
     window.addEventListener(OPEN_ACTION, open)
-    return () => window.removeEventListener(OPEN_ACTION, open)
+    window.addEventListener(OPEN_MAP, openOnMap)
+    return () => {
+      window.removeEventListener(OPEN_ACTION, open)
+      window.removeEventListener(OPEN_MAP, openOnMap)
+    }
   }, [])
 
   const togglePhone = async () => {
@@ -411,7 +424,12 @@ function Panel() {
           {page === 'staff' && me.staff && <StaffPage staff={me.staff} />}
           {page === 'jobs' && !rpLock && <JobsPage key={me.company?.id || 'none'} bankAccess={me.bank} />}
           {page === 'actions' && !rpLock && <ActionsPage key={action?.n || 0} live={live} target={action} onCashChange={refresh} onToast={say} />}
-          {current && !['home', 'inventory', 'staff', 'jobs', 'actions'].includes(page) && <SoonPage page={current} />}
+          {page === 'map' && (
+            <Suspense fallback={<p className="pn-loading">Ouverture de la carte…</p>}>
+              <MapPage key={mapTarget?.n || 0} target={mapTarget} onToast={showToast} />
+            </Suspense>
+          )}
+          {current && !['home', 'inventory', 'staff', 'jobs', 'actions', 'map'].includes(page) && <SoonPage page={current} />}
         </PanelErrorBoundary>
       </main>
 

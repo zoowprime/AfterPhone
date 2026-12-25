@@ -23,6 +23,7 @@ export const ACTION_LABELS = {
   company_sector: 'Secteur changé',
   ban: 'Ban Discord',
   unban: 'Débannissement',
+  map: 'Carte de Leonida',
 }
 
 // Icône de chaque action dans l'historique
@@ -41,6 +42,7 @@ export const ACTION_ICONS = {
   company_sector: 'briefcase',
   ban: 'gavel',
   unban: 'check',
+  map: 'map',
 }
 
 // « 07/12 à 01:24 »

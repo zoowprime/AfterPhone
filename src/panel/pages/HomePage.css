@@ -57,11 +57,15 @@
   width: min(860px, 100%);
 }
 .pn-tile { grid-column: span 2; }
-/* Dernière ligne toujours pleine : 5 tuiles = 3 + 2, 4 tuiles = 2 + 2 */
-.pn-tile:nth-child(4):nth-last-child(2),
-.pn-tile:nth-child(5):last-child,
-.pn-tile:first-child:nth-last-child(4),
-.pn-tile:first-child:nth-last-child(4) ~ .pn-tile { grid-column: span 3; }
+/* Dernière ligne toujours pleine : 7 tuiles = 3 + 2 + 2, 5 tuiles = 3 + 2, 4 tuiles = 2 + 2 */
+@media (min-width: 821px) {
+  .pn-tile:nth-child(4):nth-last-child(4),
+  .pn-tile:nth-child(4):nth-last-child(4) ~ .pn-tile,
+  .pn-tile:nth-child(4):nth-last-child(2),
+  .pn-tile:nth-child(5):last-child,
+  .pn-tile:first-child:nth-last-child(4),
+  .pn-tile:first-child:nth-last-child(4) ~ .pn-tile { grid-column: span 3; }
+}
 
 .pn-tile {
   position: relative;
@@ -119,6 +123,7 @@
 .is-inventory > .pn-tile-app { --app-a: #ff86cd; --app-b: #e6338e; }
 .is-jobs > .pn-tile-app { --app-a: #ffb861; --app-b: #ff6e30; }
 .is-actions > .pn-tile-app { --app-a: #ffdc55; --app-b: #f59708; }
+.is-map > .pn-tile-app { --app-a: #6cf1da; --app-b: #0ca899; }
 .is-staff > .pn-tile-app { --app-a: #62b6ff; --app-b: #2b63f5; }
 .is-phone > .pn-tile-app { --app-a: #6ff09c; --app-b: #14b25b; }
 

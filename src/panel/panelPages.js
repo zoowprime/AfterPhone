@@ -4,5 +4,6 @@ export const PAGES = [
   { id: 'inventory', label: 'Inventaire', icon: 'bag', text: 'Ce que tu portes sur toi, poids et liquide.' },
   { id: 'jobs', label: 'Métiers', icon: 'briefcase', text: 'Ton travail, les entreprises de la ville et la Banque Winchester.' },
   { id: 'actions', label: 'Actions', icon: 'bolt', text: 'Distributeur ATM, carte bancaire, soins et factures.' },
+  { id: 'map', label: 'Carte', icon: 'map', text: 'Leonida, ses quartiers, ses entreprises et ses boutiques.' },
   { id: 'staff', label: 'Staff', icon: 'shield', text: 'Les outils de l’équipe After Story.' },
 ]
