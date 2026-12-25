@@ -15,7 +15,7 @@ services:
         source: /*
         destination: /index.html
     headers:
-      # Images de la carte : gardées un an par le navigateur (leur adresse change avec MAP_VERSION, leonida.js)
+      # Images de la carte : gardées un an par le navigateur (leur adresse change avec MAP_VERSION, mapFiles.js)
       - path: /map/*
         name: Cache-Control
         value: public, max-age=31536000, immutable

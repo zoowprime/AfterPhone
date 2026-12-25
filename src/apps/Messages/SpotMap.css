@@ -1,0 +1,55 @@
+/* MESSAGES : la carte en plein écran (choisir ou voir un point GPS).
+   Les épingles posées sur la carte : panel/map/markers.css */
+
+.ms-map { position: absolute; inset: 0; display: flex; flex-direction: column; background: #fff; }
+
+.ms-map-header {
+  flex: none;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  padding: 50px 8px 6px;
+  border-bottom: 0.5px solid var(--ms-separator);
+  background: #f8f8f8;
+  text-align: center;
+}
+
+.ms-map-body { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #00477e; isolation: isolate; }
+.ms-map-body .ms-map-canvas { position: absolute; inset: 0; font: inherit; }
+
+/* La pointe de l'épingle est au centre de la carte */
+.ms-map-aim { position: absolute; z-index: 4; top: 50%; left: 50%; width: 44px; height: 52px; margin: -48px 0 0 -22px; pointer-events: none; transform: scale(1.15); transform-origin: 50% 92%; }
+
+.ms-map-search { position: absolute; z-index: 6; top: 10px; left: 10px; right: 10px; }
+.ms-map-field { display: flex; align-items: center; gap: 7px; height: 42px; padding: 0 13px; border-radius: 21px; background: rgba(255, 255, 255, 0.95); box-shadow: 0 3px 14px rgba(0, 0, 0, 0.25); color: var(--ms-gray); }
+.ms-map-field:focus-within { outline: 2px solid var(--ms-accent); }
+.ms-map-field input { flex: 1; min-width: 0; font-size: 16px; color: #000; }
+.ms-map-field input:focus-visible { outline: 0; box-shadow: none; }
+.ms-map-field input::-webkit-search-cancel-button { display: none; }
+.ms-map-results { max-height: 270px; margin: 6px 0 0; padding: 4px 0; overflow-y: auto; border-radius: 16px; background: #fff; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.3); list-style: none; }
+.ms-map-results button { display: grid; width: 100%; padding: 8px 14px; text-align: left; font-size: 16px; }
+.ms-map-results button:is(:hover, :focus-visible) { background: var(--ms-bg-grouped); }
+.ms-map-results small,
+.ms-map-nothing { color: var(--ms-gray); font-size: 13px; }
+.ms-map-nothing { padding: 10px 14px; }
+
+.ms-map-zoom { position: absolute; z-index: 4; right: 10px; bottom: 28px; display: grid; overflow: hidden; border-radius: 14px; background: rgba(255, 255, 255, 0.95); box-shadow: 0 3px 14px rgba(0, 0, 0, 0.25); }
+.ms-map-zoom button { width: 42px; height: 42px; font-size: 24px; line-height: 1; color: #1c1c1e; }
+.ms-map-zoom button + button { border-top: 0.5px solid var(--ms-separator); }
+
+.ms-map-credit { position: absolute; z-index: 4; left: 50%; bottom: 5px; margin: 0; padding: 2px 8px; border-radius: 9px; background: rgba(20, 6, 32, 0.66); color: #fff; font-size: 9px; white-space: nowrap; transform: translateX(-50%); }
+
+.ms-map-card { flex: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px 14px 32px; border-top: 0.5px solid var(--ms-separator); background: #f8f8f8; }
+.ms-map-card strong { font-size: 18px; overflow-wrap: anywhere; }
+.ms-map-card p { margin: 0; font-size: 13px; color: #6b6b70; }
+.ms-map-card > div { display: flex; gap: 8px; }
+.ms-map-card input { flex: 1; min-width: 0; height: 42px; padding: 0 14px; border: 0.5px solid rgba(0, 0, 0, 0.16); border-radius: 21px; background: #fff; font-size: 16px; }
+.ms-map-send,
+.ms-map-second { display: inline-flex; flex: none; align-items: center; justify-content: center; gap: 7px; height: 42px; padding: 0 18px; border-radius: 21px; font-size: 15px; font-weight: 600; }
+.ms-map-send { background: var(--ms-accent-dark); color: #fff; }
+.ms-map-second { background: #e3f6ef; color: #0b6b4f; }
+div.ms-map-card > div button { flex: 1; }
+
+@media (max-width: 600px) {
+  .ms-map-card { padding-bottom: 26px; }
+}

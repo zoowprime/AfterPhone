@@ -72,28 +72,6 @@
 .pn-map-credit a { color: inherit; text-decoration: none; }
 .pn-map-credit a:hover { text-decoration: underline; }
 
-/* ---------- Épingles ---------- */
-
-.pn-map-marker { z-index: 1; display: grid; justify-items: center; cursor: pointer; outline: 0; }
-.pn-map-marker.is-place { pointer-events: none; }
-.pn-map-pin { display: block; width: 44px; height: 52px; transform-origin: 50% 94%; transition: transform 0.35s var(--pn-spring); }
-.pn-map-pin svg { display: block; }
-.is-far .pn-map-pin { transform: scale(0.68); }
-.pn-map-marker:is(:hover, :focus-visible) { z-index: 3; }
-.pn-map-marker:is(:hover, :focus-visible) .pn-map-pin { transform: scale(1.1); }
-.pn-map-marker.is-selected { z-index: 4; }
-.pn-map-marker.is-selected .pn-map-pin { transform: scale(1.28); }
-.pn-map-marker.is-selected::after { content: ''; position: absolute; z-index: -1; bottom: -11px; width: 30px; height: 30px; border: 3px solid #fff; border-radius: 50%; background: rgba(180, 90, 255, 0.4); animation: pn-map-pulse 1.8s ease-out infinite; }
-@keyframes pn-map-pulse { from { opacity: 1; transform: scale(0.35); } to { opacity: 0; transform: scale(1.9); } }
-
-/* Nom au-dessus de l'épingle, avec un point vert (ouvert) ou rouge (fermé) */
-.pn-map-marker-name { position: absolute; bottom: calc(100% + 3px); max-width: 180px; padding: 4px 10px; overflow: hidden; border-radius: 999px; background: rgba(24, 8, 38, 0.88); box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.28), 0 4px 12px rgba(8, 0, 20, 0.3); color: #fff; font-size: 12.5px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; opacity: 0; pointer-events: none; transition: opacity 0.2s; }
-.is-near .pn-map-marker-name,
-.pn-map-marker:is(:hover, :focus-visible, .is-selected) .pn-map-marker-name { opacity: 1; }
-.pn-map-marker.is-selected .pn-map-marker-name { bottom: calc(100% + 16px); }
-.pn-map-marker-name:is(.is-open, .is-closed)::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: #35e07f; }
-.pn-map-marker-name.is-closed::before { background: #ff5672; }
-
 /* ---------- Placer une icône ---------- */
 
 .pn-map-aim { position: absolute; z-index: 4; top: 50%; left: 50%; width: 44px; height: 52px; margin: -48px 0 0 -22px; pointer-events: none; transform: scale(1.25); transform-origin: 50% 92%; animation: pn-map-drop 0.45s var(--pn-spring); }
@@ -177,9 +155,5 @@
 @keyframes pn-map-rise { from { opacity: 0; transform: translateY(40px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  .pn-map-sheet, .pn-map-aim, .pn-map-marker.is-selected::after { animation: none; }
+  .pn-map-sheet, .pn-map-aim { animation: none; }
 }
-
-/* Point donné par un contact (openMap({ spot })) */
-.pn-map-spot { z-index: 5; width: 62px; height: 62px; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 3px #ff4fb4, 0 0 24px #ff4fb4; pointer-events: none; }
-.pn-map-spot span { position: absolute; bottom: calc(100% + 10px); left: 50%; padding: 5px 12px; border-radius: 999px; background: rgba(24, 8, 38, 0.92); color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; transform: translateX(-50%); }

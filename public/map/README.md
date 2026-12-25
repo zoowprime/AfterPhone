@@ -7,7 +7,7 @@ Fichiers fabriqués par `scripts/carte/preparer.py` (les lieux) puis `scripts/ca
 - `places.json` : les villes et quartiers (`names`) et les lieux du jeu (`places`). Coordonnées de 0 à 1024, y vers le bas.
 - `places/<id>.webp` : la photo d'un lieu.
 
-Après un changement d'images, augmenter `MAP_VERSION` dans `src/panel/map/leonida.js`.
+Après un changement d'images, augmenter `MAP_VERSION` dans `src/panel/map/mapFiles.js`.
 
 ## Source et licence
 

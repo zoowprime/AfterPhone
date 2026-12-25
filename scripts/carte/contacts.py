@@ -24,7 +24,7 @@ PIXELS = 440
 
 
 def pixel(value, start):
-    """Même calcul que GROUND dans src/panel/map/leonida.js."""
+    """Même calcul que GROUND dans src/panel/map/mapFiles.js."""
     return (value / 1024 / 0.75 - start) * WHOLE
 
 

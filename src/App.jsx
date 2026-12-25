@@ -30,7 +30,7 @@ import { onLive, startLive, stopLive } from './system/live'
 import { getAccount, loadBuckme, onBuckmeChange, startBuckmeSync, stopBuckmeSync } from './apps/Buckme/buckmeService'
 import { loadPro } from './apps/BuckmePro/buckmeProService'
 import CallOverlay from './apps/Phone/CallOverlay'
-import { openChatWith } from './apps/Messages/messagesService'
+import { hasPendingSpot, onShareSpot, openChatWith } from './apps/Messages/messagesService'
 import {
   checkPasscode,
   clearNotifications,
@@ -306,6 +306,19 @@ function App() {
     pendingApp.current = appInfo(item.app) && !appInfo(item.app).disabled ? item.app : null
     requestUnlock()
   }
+
+  /* ---------- Point GPS à envoyer, choisi sur la carte du panel ----------
+     Messages s'ouvre (après le code du téléphone s'il est verrouillé) et demande à qui. */
+  const openShare = () => {
+    if (!setupDone || !hasPendingSpot()) return
+    if (locked) {
+      pendingApp.current = 'messages'
+      requestUnlock()
+    } else if (activeApp !== 'messages' || appPhase === 'closing') requestOpen('messages', null)
+  }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  useEffect(openShare, []) // téléphone ouvert pour ça : le point attend déjà
+  useEffect(() => onShareSpot(openShare))
 
   /* ---------- Bannière quand une notification arrive téléphone déverrouillé ---------- */
   const [banner, setBanner] = useState(null)

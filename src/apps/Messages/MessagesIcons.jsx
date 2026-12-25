@@ -24,6 +24,13 @@ export const SendIcon = ({ size = 20 }) => (
   </svg>
 )
 
+export const SpotIcon = ({ size = 24 }) => (
+  <svg {...base} width={size} height={size}>
+    <path d="M12 21.5c4.3-4.4 7-8 7-11.5a7 7 0 1 0-14 0c0 3.5 2.7 7.1 7 11.5Z" />
+    <circle cx="12" cy="10" r="2.6" />
+  </svg>
+)
+
 export const GroupIcon = ({ size = 24 }) => (
   <svg {...base} width={size} height={size}>
     <circle cx="9" cy="8" r="3.5" />

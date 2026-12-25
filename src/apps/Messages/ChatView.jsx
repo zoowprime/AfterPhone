@@ -3,7 +3,8 @@
 import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { ChevronLeftIcon } from '../Phone/PhoneIcons'
 import { chatWallpaper } from './chatWallpaper'
-import { SendIcon, TicksIcon } from './MessagesIcons'
+import { SendIcon, SpotIcon, TicksIcon } from './MessagesIcons'
+import SpotCard from './SpotCard'
 import {
   MsAvatar,
   clock,
@@ -23,7 +24,7 @@ function subtitle(conv, contacts) {
   return ['Vous', ...names].join(', ')
 }
 
-export default function ChatView({ conv, contacts, me, unreadElsewhere, onBack, onOpenInfo, onSend }) {
+export default function ChatView({ conv, contacts, me, unreadElsewhere, onBack, onOpenInfo, onSend, onPickSpot, onOpenSpot }) {
   const [draft, setDraft] = useState('')
   const scrollRef = useRef(null)
   const inputRef = useRef(null)
@@ -89,13 +90,17 @@ export default function ChatView({ conv, contacts, me, unreadElsewhere, onBack, 
             <Fragment key={m.id}>
               {day}
               <div className={`ms-bubble-row ${mine ? 'is-mine' : ''} ${lastOfRun ? 'is-last' : ''}`}>
-                <div className={`ms-bubble ${firstOfRun ? 'has-tail' : ''}`}>
+                <div className={`ms-bubble ${firstOfRun ? 'has-tail' : ''} ${m.spot ? 'is-spot' : ''}`}>
                   {isGroup && !mine && firstOfRun && (
                     <span className="ms-bubble-sender" style={{ color: senderColor(m.from) }}>
                       {nameFor(m.from, contacts)}
                     </span>
                   )}
-                  <span className="ms-bubble-text">{m.text}</span>
+                  {m.spot ? (
+                    <SpotCard spot={m.spot} onOpen={() => onOpenSpot(m)} />
+                  ) : (
+                    <span className="ms-bubble-text">{m.text}</span>
+                  )}
                   <span className="ms-bubble-meta">
                     {clock(m.at)}
                     {mine && (
@@ -118,6 +123,9 @@ export default function ChatView({ conv, contacts, me, unreadElsewhere, onBack, 
           send()
         }}
       >
+        <button type="button" className="ms-add-spot" onClick={onPickSpot} aria-label="Envoyer un point GPS" title="Envoyer un point GPS">
+          <SpotIcon size={25} />
+        </button>
         <input
           ref={inputRef}
           className="ms-composer-input"

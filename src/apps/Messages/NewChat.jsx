@@ -1,10 +1,11 @@
-/* Feuilles « Nouvelle discussion », « Nouveau groupe » et « Ajouter des participants » */
+/* Feuilles « Nouvelle discussion », « Nouveau groupe », « Ajouter des participants »
+   et « Envoyer à » (point GPS venu de la carte du panel) */
 
 import { useState } from 'react'
 import { contactName, normalizeNumber } from '../Phone/phoneService'
 import { ChevronLeftIcon } from '../Phone/PhoneIcons'
 import { CheckCircleIcon, CloseSmallIcon, DialIcon, GroupIcon } from './MessagesIcons'
-import { MsAvatar, contactFor, nameFor } from './MessagesParts'
+import { MsAvatar, contactFor, convTitle, nameFor } from './MessagesParts'
 
 // Contacts qui ont un numéro valide, triés par nom, sans moi
 const usableContacts = (contacts, me) =>
@@ -296,6 +297,76 @@ export function AddMembersSheet({ contacts, me, exclude, onCancel, onAdd, onNoti
           setSelected={setSelected}
           onNotify={onNotify}
         />
+      </div>
+    </div>
+  )
+}
+
+/* ---------- Envoyer un point GPS à quelqu'un ---------- */
+
+export function ShareSpotSheet({ spot, conversations, contacts, me, onCancel, onPickChat, onPickNumber }) {
+  const [typed, setTyped] = useState('')
+  // Un seul envoi, même si on touche deux fois
+  const [busy, setBusy] = useState(false)
+  const pick = async (send) => {
+    if (busy) return
+    setBusy(true)
+    await send()
+    setBusy(false)
+  }
+  const known = new Set(conversations.map((c) => c.number))
+  const others = usableContacts(contacts, me).filter((c) => !known.has(normalizeNumber(c.phone)))
+  return (
+    <div className="ms-sheet-body">
+      <SheetHeader
+        left={
+          <button type="button" className="ms-text-button" onClick={onCancel}>
+            Annuler
+          </button>
+        }
+        title="Envoyer à…"
+        right={null}
+      />
+      <div className="ms-sheet-scroll">
+        <p className="ms-share-spot">📍 {spot.name}</p>
+        {conversations.length > 0 && (
+          <>
+            <p className="ms-section-label">Discussions</p>
+            <ul className="ms-list ms-list-inset">
+              {conversations.map((c) => (
+                <li key={c.id}>
+                  <button type="button" className="ms-pick-row" disabled={busy} onClick={() => pick(() => onPickChat(c.id))}>
+                    <MsAvatar conv={c} contact={c.type === 'direct' ? contactFor(c.number, contacts) : null} size={38} />
+                    <span className="ms-pick-text">
+                      <span>{convTitle(c, contacts)}</span>
+                      <small>{c.type === 'group' ? `Groupe, ${c.members.length + 1} participants` : c.number}</small>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        {others.length > 0 && (
+          <>
+            <p className="ms-section-label">Contacts</p>
+            <ul className="ms-list ms-list-inset">
+              {others.map((c) => (
+                <li key={c.id}>
+                  <button type="button" className="ms-pick-row" disabled={busy} onClick={() => pick(() => onPickNumber(c.phone))}>
+                    <MsAvatar contact={c} size={38} />
+                    <span className="ms-pick-text">
+                      <span>{contactName(c)}</span>
+                      <small>{c.phone}</small>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+        <p className="ms-section-label">Envoyer à un numéro</p>
+        <NumberField value={typed} onChange={setTyped} onSubmit={(number) => pick(() => onPickNumber(number))} actionLabel="Envoyer" />
       </div>
     </div>
   )

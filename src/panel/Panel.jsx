@@ -25,7 +25,8 @@ import JobsPage from './jobs/JobsPage'
 import ActionsPage from './actions/ActionsPage'
 import LiveLayer from './live/LiveLayer'
 import { usePanelLive } from './live/usePanelLive'
-import { OPEN_ACTION, OPEN_MAP } from './panelNav'
+import { OPEN_ACTION, OPEN_MAP, SHARE_SPOT } from './panelNav'
+import { askShareSpot } from '../apps/Messages/messagesService'
 import ShownDocuments from './viewer/ShownDocuments'
 import Invoices from './viewer/Invoices'
 import './Panel.css'
@@ -203,18 +204,8 @@ function Panel() {
     }
   }, [])
 
-  const togglePhone = async () => {
-    if (phoneOpen) return setPhoneOpen(false)
-    if (phoneLock === 'character') {
-      goTo('character')
-      return showToast({ text: PHONE_LOCK.character })
-    }
-    if (phoneLock === 'session') {
-      goTo('home')
-      return showToast({ text: PHONE_LOCK.session })
-    }
-    if (phoneLock === 'lost') return setLostOpen(true)
-    if (phoneLock) return showToast({ text: PHONE_LOCK.telephone })
+  // before : juste avant de montrer le téléphone, une fois sa connexion vérifiée
+  const openPhone = async (before) => {
     if (!phoneLoaded) {
       // Première ouverture : la connexion du téléphone (même cookie) est vérifiée
       // comme avant (téléphone remis à neuf par le staff, autre compte…)
@@ -228,8 +219,35 @@ function Panel() {
       }
       setPhoneLoaded(true)
     }
+    before?.()
     setPhoneOpen(true)
   }
+
+  const togglePhone = () => {
+    if (phoneOpen) return setPhoneOpen(false)
+    if (phoneLock === 'character') {
+      goTo('character')
+      return showToast({ text: PHONE_LOCK.character })
+    }
+    if (phoneLock === 'session') {
+      goTo('home')
+      return showToast({ text: PHONE_LOCK.session })
+    }
+    if (phoneLock === 'lost') return setLostOpen(true)
+    if (phoneLock) return showToast({ text: PHONE_LOCK.telephone })
+    return openPhone()
+  }
+
+  // Point GPS choisi sur la carte : le téléphone s'ouvre sur « Envoyer à »
+  // (téléphone verrouillé : on le dit, sans quitter la carte)
+  const sharePoint = (event) => {
+    if (phoneLock) return showToast({ text: PHONE_LOCK[phoneLock] })
+    openPhone(() => askShareSpot(event.detail))
+  }
+  useEffect(() => {
+    window.addEventListener(SHARE_SPOT, sharePoint)
+    return () => window.removeEventListener(SHARE_SPOT, sharePoint)
+  })
 
   // Téléphone remis à zéro par le staff (ou personnage supprimé) : le panel reste
   // connecté, le téléphone se referme et sera revérifié à la prochaine ouverture
