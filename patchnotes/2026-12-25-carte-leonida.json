@@ -1,0 +1,11 @@
+{
+  "titre": "La carte interactive de Leonida",
+  "intro": "Tout l'État de Leonida est maintenant sur ton panel, de Vice City aux Keys.",
+  "ajouts": [
+    "**Carte** : un nouvel onglet du panel, ouvert même quand tu n'es pas en jeu. Zoome jusqu'aux rues, l'image reste nette.",
+    "**Quartiers et boutiques** : La Perle, Little Cuba, Ocean Beach et les autres, avec les banques, magasins de vêtements, salons de coiffure, tatoueurs, garages, restaurants et bien plus.",
+    "**Entreprises** : touche une icône pour voir le bâtiment, si c'est ouvert ou fermé, et la description.",
+    "**Patrons** : place toi-même ton entreprise sur la carte, avec une photo de ton bâtiment prise en jeu et ta description.",
+    "**Recherche, filtres et mode nuit** : trouve un lieu par son nom, son type ou son quartier."
+  ]
+}
