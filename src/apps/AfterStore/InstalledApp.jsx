@@ -1,6 +1,7 @@
 import { Suspense, lazy, useEffect, useState } from 'react'
 import './InstalledApp.css'
 import BuckmePro from '../BuckmePro/BuckmePro'
+import Rydeme from '../Rydeme/Rydeme'
 import Vitrine from '../Vitrine/Vitrine'
 import BuckmeImperial from '../BuckmeImperial/BuckmeImperial'
 import {
@@ -39,6 +40,8 @@ const REAL_APPS = {
   buckmeimperial: { Screen: BuckmeImperial, standalone: true },
   // Catalogues et commandes des entreprises : ouverte à tous
   vitrine: { Screen: Vitrine, standalone: true },
+  // Taxis : commander une course, ouverte à tous
+  rydeme: { Screen: Rydeme, standalone: true },
   // Jeux (Piou Piou et Tour Bancale)
   flappybird: { Screen: PiouPiou, standalone: true, game: true },
   trickytower: { Screen: TourBancale, standalone: true, game: true },
@@ -177,7 +180,7 @@ function InstalledApp({ app, onStatusBarLight, onBack }) {
       </Suspense>
     )
   }
-  if (real?.standalone) return <real.Screen onBack={onBack} />
+  if (real?.standalone) return <real.Screen onBack={onBack} onStatusBarLight={onStatusBarLight} />
 
   if (real) {
     if (status !== 'ready') {

@@ -2,7 +2,7 @@ import { waitingClients } from './ClientOrders'
 
 /* =========================================
    APPS DE LA TABLETTE D'ENTREPRISE : icônes, noms, et qui voit quoi
-   Écrans : TradeCatalogue.jsx, TradeDesk.jsx, OfficeApps.jsx, GarageApps.jsx.
+   Écrans : TradeCatalogue.jsx, TradeDesk.jsx, OfficeApps.jsx, GarageApps.jsx, TaxiApps.jsx.
    ========================================= */
 
 export const ICONS = {
@@ -14,12 +14,21 @@ export const ICONS = {
   customs: <path d="M5 16.5v-4l2-5.2A2 2 0 0 1 8.9 6h6.2A2 2 0 0 1 17 7.3l2 5.2v4H5zM5.5 12h13M7 16.5v2M17 16.5v2M8 14.3h.1M16 14.3h.1M19.5 2.8v3.4M17.8 4.5h3.4" />,
   tools: <path d="M14.6 6.6a4 4 0 0 1 5-3.4l-2.7 2.7.4 1.8 1.8.4 2.7-2.7a4 4 0 0 1-5.4 4.8l-8.6 8.7a2 2 0 0 1-2.9-2.9l8.7-8.6a4 4 0 0 1 1-.8z" transform="translate(-1.2 .6)" />,
   prices: <path d="M12.5 4H19a1 1 0 0 1 1 1v6.5l-8.3 8.3a1.5 1.5 0 0 1-2.1 0l-5.4-5.4a1.5 1.5 0 0 1 0-2.1L12.5 4zM16 8.1h.1" />,
+  rides: <path d="M5 17v-4l2-4.8A2 2 0 0 1 8.9 7h6.2A2 2 0 0 1 17 8.2l2 4.8v4H5zM5.5 13h13M7 17v2M17 17v2M8 15h.1M16 15h.1M10 7V4.5h4V7" />,
+  meter: <path d="M4 17a8 8 0 1 1 16 0M12 17l4-5.5M12 9v1.2M6.2 14.4l1 .5M17.8 14.4l-1 .5M4 17h16" />,
+  ranking: <path d="M8 4.5h8V10a4 4 0 0 1-8 0V4.5zM8 6H4.8c0 3 1 4.7 3.4 5M16 6h3.2c0 3-1 4.7-3.4 5M12 14v3.5M8.5 19.5h7M10 17.5h4v2h-4z" />,
   cash: <path d="M4 7.5h16v10H4v-10zM12 15a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6.5 10v.1M17.5 15v.1" />,
   team: <path d="M9 11.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM3.5 19c.3-3.2 2.5-5 5.5-5s5.2 1.8 5.5 5M15.5 5.5a3 3 0 0 1 0 5.7M17 14.2c2 .5 3.3 2.2 3.5 4.8" />,
 }
 
 const isGarage = (d) => d.company.sector === 'garage'
+const isTaxi = (d) => d.company.sector === 'taxi'
+export const TAXI_APPS = ['rides', 'meter', 'ranking', 'fares']
 const APPS = [
+  { id: 'rides', label: 'Courses', tone: 'is-rose', when: isTaxi },
+  { id: 'meter', label: 'Compteur', tone: 'is-night', when: isTaxi },
+  { id: 'ranking', label: 'Classement', tone: 'is-orange', when: (d) => isTaxi(d) && d.me.isLead },
+  { id: 'fares', label: 'Tarifs', tone: 'is-brown', when: (d) => isTaxi(d) && d.me.isLead },
   { id: 'customs', label: 'Customs', tone: 'is-indigo', when: isGarage },
   { id: 'tools', label: 'Atelier', tone: 'is-grey', when: isGarage },
   { id: 'catalogue', label: 'Catalogue', tone: 'is-night', when: (d) => d.items.length > 0 },
@@ -31,20 +40,22 @@ const APPS = [
   { id: 'cash', label: 'Caisse', tone: 'is-mint', when: (d) => d.me.isLead },
   { id: 'team', label: 'Équipe', tone: 'is-blue', when: (d) => d.me.isBoss && d.company.sector !== 'hospital' },
 ]
-export const DOCK = ['customs', 'requests', 'stock', 'suppliers', 'sale', 'catalogue']
+export const DOCK = ['rides', 'meter', 'ranking', 'customs', 'requests', 'stock', 'suppliers', 'sale', 'catalogue']
 
 const waiting = (list) => list.filter((x) => x.status === 'pending').length
 export function appsOf(data) {
-  const badges = { requests: waiting(data.requests) + waitingClients(data), sale: waiting(data.sales), suppliers: data.orders.filter((o) => o.status === 'shipped').length }
-  return APPS.filter((a) => a.when(data)).map(({ when, ...a }) => ({ ...a, icon: ICONS[a.id], badge: badges[a.id] })) // eslint-disable-line no-unused-vars
+  const badges = { rides: data.taxi?.waiting, requests: waiting(data.requests) + waitingClients(data), sale: waiting(data.sales), suppliers: data.orders.filter((o) => o.status === 'shipped').length }
+  return APPS.filter((a) => a.when(data)).map(({ when, ...a }) => ({ ...a, icon: ICONS[a.id === 'fares' ? 'prices' : a.id], badge: badges[a.id] })) // eslint-disable-line no-unused-vars
 }
 
 // Widget de l'accueil : ce qu'il y a à faire d'abord, sinon la prochaine livraison
 export function widgetOf(data) {
+  if (data.taxi?.waiting) return { title: data.company.name, value: data.taxi.waiting, text: `course${data.taxi.waiting > 1 ? 's' : ''} à prendre` }
+  if (data.taxi?.best) return { title: 'Meilleur coursier', value: `${data.taxi.best.total.toLocaleString('fr-FR')} $`, text: `${data.taxi.best.name}, ${data.taxi.best.rides} course${data.taxi.best.rides > 1 ? 's' : ''} cette semaine` }
   const todo = waiting(data.requests) + waitingClients(data)
   if (todo) return { title: data.company.name, value: todo, text: `commande${todo > 1 ? 's' : ''} à préparer` }
   const coming = data.orders.filter((o) => o.status === 'shipped').sort((a, b) => a.eta - b.eta)
-  if (!coming.length) return { title: data.company.name, value: 0, text: 'livraison en route' }
+  if (!coming.length) return { title: data.company.name, value: 0, text: isTaxi(data) ? 'course à prendre' : 'livraison en route' }
   const at = new Date(coming[0].eta - data.offset).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
   return { title: data.company.name, value: coming.length, text: `livraison${coming.length > 1 ? 's' : ''} en route, prochaine à ${at}` }
 }

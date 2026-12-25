@@ -498,7 +498,7 @@ function CompanyView({ companyId, onBack, onToast }) {
           <div>
             <h3>
               La tablette de l’entreprise
-              {c.requests > 0 && <span className="pn-badge is-gold">{c.requests} commande{c.requests > 1 ? 's' : ''} à préparer</span>}
+              {c.requests > 0 && <span className="pn-badge is-gold">{c.requests} {c.sector === 'taxi' ? 'course' : 'commande'}{c.requests > 1 ? 's' : ''} {c.sector === 'taxi' ? 'à prendre' : 'à préparer'}</span>}
             </h3>
             <p className="pn-muted">Catalogue, stock, fournisseurs, commandes et ventes.</p>
           </div>

@@ -9,6 +9,7 @@
    ========================================= */
 
 import vitrineIcon from '../vitrine.png'
+import rydemeIcon from '../rydeme.png'
 import buckmeProIcon from '../buckmepro.png'
 import buckmeImperialIcon from '../buckmeimperial.png'
 import darkChatIcon from '../darkchat.png'
@@ -27,6 +28,17 @@ export const CATALOG = [
     description:
       'Concessionnaire, armurerie, métallurgie, ferme, fast-food… Parcours le catalogue des entreprises de Vice City, commande depuis ton téléphone et règle quand c’est prêt. Tu travailles ? Retrouve aussi les fournisseurs de ton entreprise.',
     accent: '#d8412f',
+  },
+  {
+    id: 'rydeme',
+    name: 'Rydeme',
+    icon: rydemeIcon,
+    category: 'apps',
+    genre: 'Transport',
+    subtitle: 'Un chauffeur, où que tu sois',
+    description:
+      'Place ton départ et ta destination sur la carte de Leonida : Rydeme calcule les kilomètres par la route et t’annonce le prix avant de commander. Suis ta course étape par étape, paie avec Buckme et note ton chauffeur.',
+    accent: '#e3185f',
   },
   {
     id: 'buckmepro',

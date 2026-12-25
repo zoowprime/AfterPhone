@@ -24,6 +24,12 @@
 .pn-map-spot { z-index: 5; width: 62px; height: 62px; border: 3px solid #fff; border-radius: 50%; box-shadow: 0 0 0 3px #ff4fb4, 0 0 24px #ff4fb4; pointer-events: none; }
 .pn-map-spot span { position: absolute; bottom: calc(100% + 10px); left: 50%; padding: 5px 12px; border-radius: 999px; background: rgba(24, 8, 38, 0.92); color: #fff; font-size: 13px; font-weight: 700; white-space: nowrap; transform: translateX(-50%); }
 
+/* Départ (rond) et arrivée (carré) d'une course (setTrip) */
+.pn-map-end { z-index: 5; box-sizing: border-box; width: 20px; height: 20px; border: 5px solid #111; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2.5px #fff, 0 3px 10px rgba(0, 0, 0, 0.45); pointer-events: none; }
+.pn-map-end.is-to { border-color: #ff2f7d; border-radius: 5px; }
+.pn-map-end span { position: absolute; bottom: calc(100% + 7px); left: 50%; max-width: 170px; padding: 4px 10px; overflow: hidden; border-radius: 999px; background: #111; color: #fff; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; transform: translateX(-50%); }
+.pn-map-end.is-to span { background: #d3155c; }
+
 @media (prefers-reduced-motion: reduce) {
   .pn-map-marker.is-selected::after { animation: none; }
 }

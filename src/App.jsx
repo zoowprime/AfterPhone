@@ -131,7 +131,13 @@ function App() {
       if (!isInstalled('vitrine') || !data?.title) return
       notify({ app: 'vitrine', title: data.title, body: data.body || '' })
     })
+    // Rydeme : mon chauffeur arrive, course à payer ; nouvelle course pour les chauffeurs
+    const offTaxi = onLive('taxi', (data) => {
+      if (!isInstalled('rydeme') || !data?.title) return
+      notify({ app: 'rydeme', title: data.title, body: data.body || '' })
+    })
     return () => {
+      offTaxi()
       offVitrine()
       offBank()
       offImperial()

@@ -18,6 +18,7 @@ export const SECTOR_ICONS = {
   garage: 'wrench',
   dealership: 'car',
   realestate: 'key',
+  taxi: 'taxi',
 }
 export const sectorIcon = (id) => SECTOR_ICONS[id] || 'briefcase'
 

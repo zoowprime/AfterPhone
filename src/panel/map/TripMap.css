@@ -1,0 +1,33 @@
+/* CARTE D'UNE COURSE (TripMap.jsx) : tablette et téléphone. Remplit son parent.
+   Les épingles et les bouts du trajet : markers.css */
+
+.tm-map { position: absolute; inset: 0; overflow: hidden; background: #00477e; color: #111; isolation: isolate; }
+.tm-map .tm-canvas { position: absolute; inset: 0; font: inherit; }
+.tm-map button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.tm-wait { position: absolute; z-index: 3; inset: 0; display: grid; place-items: center; margin: 0; padding: 20px; color: #fff; text-align: center; }
+/* La pointe de l'épingle est au centre de la carte */
+.tm-aim { position: absolute; z-index: 4; top: 50%; left: 50%; width: 44px; height: 52px; margin: -48px 0 0 -22px; pointer-events: none; transform: scale(1.15); transform-origin: 50% 92%; }
+
+.tm-search { position: absolute; z-index: 6; top: var(--tm-top, 12px); left: 12px; right: 12px; max-width: 460px; margin: 0 auto; }
+.tm-search input { width: 100%; height: 44px; box-sizing: border-box; padding: 0 18px; border: 0; border-radius: 22px; background: #fff; box-shadow: 0 3px 14px rgba(0, 0, 0, 0.3); color: #111; font: inherit; font-size: 16px; }
+.tm-search input:focus-visible { outline: 2.5px solid #ff2f7d; outline-offset: 0; }
+.tm-search ul { max-height: 240px; margin: 6px 0 0; padding: 4px 0; overflow-y: auto; border-radius: 18px; background: #fff; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.3); list-style: none; }
+.tm-search li button { display: grid; width: 100%; padding: 8px 18px; font-size: 16px; text-align: left; }
+.tm-search li button:is(:hover, :focus-visible) { background: #f2f2f5; }
+.tm-search small, .tm-nothing { color: #66666c; font-size: 13px; }
+.tm-nothing { padding: 10px 18px; }
+
+.tm-choose { position: absolute; z-index: 5; left: 12px; right: 12px; bottom: calc(var(--tm-bottom, 0px) + 24px); display: flex; align-items: center; gap: 8px; max-width: 520px; box-sizing: border-box; margin: 0 auto; padding: 10px 10px 10px 18px; border-radius: 24px; background: #111; box-shadow: 0 5px 20px rgba(0, 0, 0, 0.4); color: #fff; }
+.tm-choose > span { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.tm-choose small { color: #b9b9c0; font-size: 12px; }
+.tm-choose strong { overflow: hidden; font-size: 16px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.tm-map .tm-choose button { flex: none; height: 42px; padding: 0 14px; border-radius: 21px; font-size: 15px; font-weight: 600; }
+.tm-map .tm-choose .is-main { padding: 0 18px; background: #e3185f; color: #fff; }
+.tm-choose button:disabled { opacity: 0.5; }
+
+.tm-zoom { position: absolute; z-index: 4; right: 12px; bottom: calc(var(--tm-bottom, 0px) + 24px); display: grid; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 3px 14px rgba(0, 0, 0, 0.28); }
+.is-picking .tm-zoom { bottom: calc(var(--tm-bottom, 0px) + 100px); }
+.tm-zoom button { width: 42px; height: 40px; padding: 0; font-size: 23px; line-height: 1; text-align: center; }
+.tm-zoom button + button { border-top: 0.5px solid rgba(0, 0, 0, 0.16); }
+.tm-credit { position: absolute; z-index: 4; left: 50%; bottom: calc(var(--tm-bottom, 0px) + 4px); margin: 0; padding: 2px 8px; border-radius: 9px; background: rgba(12, 12, 16, 0.7); color: #fff; font-size: 9px; white-space: nowrap; transform: translateX(-50%); }
+.tm-map :is(button, input):focus-visible { outline: 2.5px solid #ff2f7d; outline-offset: -2px; }

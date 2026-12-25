@@ -16,5 +16,6 @@ de licence. Couleurs retouchées pour After Story.
 
 Lieux et photos : [Open GTA 6 Map](https://github.com/fbritoferreira/gta6) (fbritoferreira), licence
 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Triés, réduits et traduits pour After Story.
-La mention « Lieux » en bas de la carte est obligatoire : ne pas la retirer.
+Les trajets des taxis viennent des routes de la même source (AfterBot `scripts/carte/routes.py`).
+La mention « Lieux et routes » en bas de la carte est obligatoire : ne pas la retirer.
 Les images du jeu appartiennent à Rockstar Games et Take-Two. Usage de fans, non commercial.

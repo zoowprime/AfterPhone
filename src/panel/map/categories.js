@@ -40,6 +40,7 @@ export const CATEGORIES = {
   farm: { label: 'Ferme', icon: 'leaf', from: 4, order: 6 },
   metal: { label: 'Métallurgie', icon: 'anvil', from: 4, order: 6 },
   estate: { label: 'Agence immobilière', icon: 'home', from: 4, order: 6 },
+  taxi: { label: 'Taxi', icon: 'taxi', from: 4, order: 6 },
 }
 
 // Un patron ne peut les choisir que si c'est son secteur (le serveur vérifie aussi)
@@ -55,7 +56,7 @@ export const GROUPS = [
   { id: 'shops', label: 'Magasins', icon: 'bag', cats: ['grocery', 'liquor', 'electronics', 'pawn', 'guns'] },
   { id: 'auto', label: 'Auto', icon: 'car', cats: ['cars', 'garage', 'gas'] },
   { id: 'fun', label: 'Sorties', icon: 'ticket', cats: ['landmark', 'leisure', 'hotel'] },
-  { id: 'transport', label: 'Transports', icon: 'train', cats: ['transport'] },
+  { id: 'transport', label: 'Transports', icon: 'train', cats: ['transport', 'taxi'] },
 ]
 
 /* ---------- Épingle ---------- */

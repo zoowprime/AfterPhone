@@ -1,11 +1,14 @@
-import { useCallback } from 'react'
+import { Suspense, lazy, useCallback } from 'react'
 import { tradeCash, tradeCashMove, tradeCatalogue, tradeManager, tradeWork } from '../panelApi'
 import { CustomsApp, PricesApp, ToolsApp } from './GarageApps'
 import { CashApp, TeamApp } from './OfficeApps'
 import TabletShell from './Shell'
 import TradeCatalogue from './TradeCatalogue'
 import { RequestsApp, SaleApp, StockApp, SuppliersApp } from './TradeDesk'
-import { DOCK, appsOf, widgetOf } from './tradeApps'
+import { DOCK, TAXI_APPS, appsOf, widgetOf } from './tradeApps'
+
+// La carte est lourde : chargée seulement pour Rydeme
+const TaxiApps = lazy(() => import('./TaxiApps'))
 
 /* =========================================
    LA TABLETTE DE TOUTES LES ENTREPRISES (sauf concessionnaire : ../dealership/Tablet.jsx)
@@ -32,6 +35,11 @@ export default function TradeTablet({ companyId, client = false, onClose }) {
             {open === 'customs' && <CustomsApp {...common} />}
             {open === 'tools' && <ToolsApp {...common} />}
             {open === 'prices' && <PricesApp {...common} />}
+            {TAXI_APPS.includes(open) && (
+              <Suspense fallback={<p className="dt-note">Chargement…</p>}>
+                <TaxiApps app={open} show={show} {...common} />
+              </Suspense>
+            )}
             {open === 'cash' && data.me.isLead && (
               <CashApp companyId={companyId} run={run} read={tradeCash} move={tradeCashMove} text="L’argent des ventes, qui paie les fournisseurs" />
             )}
