@@ -451,4 +451,13 @@ export const streetCancel = (saleId) => panelFetch(`/street/${Number(saleId)}/ca
 export const staffStreet = () => panelFetch('/staff/street')
 export const staffStreetCells = (body) => panelFetch('/staff/street/cells', { method: 'POST', body })
 export const staffStreetEvent = (body) => panelFetch('/staff/street/event', { method: 'POST', body })
+/* ---------- Braquages ---------- */
+export const heistState = () => panelFetch('/heist')
+export const heistStart = (place) => panelFetch('/heist', { method: 'POST', body: { place, onSite: true } })
+export const heistJoin = (code) => panelFetch('/heist/join', { method: 'POST', body: { code, onSite: true } })
+export const heistPawn = (pawn, quantity) => panelFetch('/heist/pawn', { method: 'POST', body: { pawn, quantity, onSite: true } })
+// op : search { spot } · search-end { spot } · open { target, method } · finish { target, score | code } · drop · leave
+export const heistOp = (heistId, op, body = {}) => panelFetch(`/heist/${Number(heistId)}/${encodeURIComponent(op)}`, { method: 'POST', body })
+export const staffHeists = () => panelFetch('/staff/heists')
+export const staffHeistOp = (body) => panelFetch('/staff/heists', { method: 'POST', body }) // { stop: id } ou { reopen: lieu }
 export const illegalCraftOp = (craftId, op, body = {}) => panelFetch(`/illegal/craft/${Number(craftId)}/${encodeURIComponent(op)}`, { method: 'POST', body })

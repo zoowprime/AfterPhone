@@ -12,6 +12,7 @@ import './LiveLayer.css'
    - Fouille : accepter ou refuser, puis suivre ce qui est pris et y mettre fin.
    - Opération : accepter de la regarder ; elle s'ouvre alors en grand.
    - Vente de drogue signalée au VCPD : le secteur et l'heure, à chaque vente.
+   - Braquage signalé au VCPD : le lieu, 20 secondes après son début, puis si la salle des coffres saute.
    - Mention dans une action RP, si elle n'a pas déjà été vue dans le chat.
    ========================================= */
 
@@ -35,6 +36,7 @@ function Timer({ expiresAt, now }) {
   return <span className="pn-live-timer">{clockText(useSecondsLeft(expiresAt, now))}</span>
 }
 
+const hour = (at) => new Date(at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 const what = (t) => (t.cash ? `${t.quantity.toLocaleString('fr-FR')} $` : `${t.quantity} × ${t.name}`)
 
 export default function LiveLayer({ live, onToast }) {
@@ -110,17 +112,23 @@ export default function LiveLayer({ live, onToast }) {
             <Card
               key={`${a.sector}-${a.at}`}
               tone="police"
-              icon="shield"
-              title={`VCPD : vente de drogue à ${a.sectorName}`}
+              icon={a.kind === 'heist' ? 'warning' : 'shield'}
+              title={a.kind === 'heist' ? `VCPD : ${a.door ? 'salle des coffres forcée' : 'braquage en cours'}` : `VCPD : vente de drogue à ${a.sectorName}`}
               actions={
                 <button type="button" className="pn-link" onClick={() => setClosedAlerts((all) => ({ ...all, [a.sector]: a.at }))}>
                   Fermer
                 </button>
               }
             >
-              <p>
-                Dernière vente à {new Date(a.at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })}. {a.count} ventes signalées dans ce secteur.
-              </p>
+              {a.kind === 'heist' ? (
+                <p>
+                  <b>{a.sectorName}</b>, {a.area}. {a.type}. Alarme à {hour(a.at)}.
+                </p>
+              ) : (
+                <p>
+                  Dernière vente à {hour(a.at)}. {a.count} ventes signalées dans ce secteur.
+                </p>
+              )}
             </Card>
           ))}
           {shown.map((i) => (

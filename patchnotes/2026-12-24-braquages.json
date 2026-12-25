@@ -1,0 +1,14 @@
+{
+  "titre": "Les braquages arrivent",
+  "intro": "Banques, bijouteries, épiceries : Vice City a de quoi remplir un sac. À toi de repartir avec.",
+  "ajouts": [
+    "**Braquage** : dans Actions, choisis le lieu où tu te trouves en jeu. Il faut une arme de poing sur toi, et être vraiment sur place.",
+    "**Équipe** : jusqu'à quatre braqueurs, avec un code à partager.",
+    "**Butin** : caisses, coffres-forts, vitrines de bijoux et, dans les grandes banques, la salle des coffres. Les montants changent à chaque coup.",
+    "**Post-it** : fouille les lieux pour trouver les codes des coffres. Sinon, il faudra percer ou faire sauter.",
+    "**Animations 3D** : menacer, forcer, percer, pirater, poser des charges, briser une vitrine, vider un chariot.",
+    "**VCPD** : l'alarme part 20 secondes après le début. Les policiers en jeu reçoivent le lieu sur leur panel.",
+    "**Prêteurs sur gages** : ils rachètent les bijoux volés."
+  ],
+  "ameliorations": ["**Objets** : perceuse, crochet, tournevis, bombes, grenades, lampe de poche et armes de mêlée servent maintenant pendant un braquage."]
+}
