@@ -4,7 +4,7 @@ import { ConfirmDialog, Dialog, QuantityField } from '../common/Dialog'
 import { Icon } from '../icons'
 import { heistJoin, heistOp, heistPawn, heistStart, heistState, itemIconUrl } from '../panelApi'
 import HeistGame from './HeistGame'
-import '../pages/StreetSale.css'
+import { Sure, Warning } from './Onsite'
 import './Heist.css'
 
 /* =========================================
@@ -12,36 +12,27 @@ import './Heist.css'
    1. Choisir le lieu où l'on est vraiment, ou rejoindre une équipe avec son code
    2. Sur place : fouiller pour le post-it, ouvrir caisses, coffres, vitrines, salle des coffres
    3. L'alarme part au bout de 20 secondes, quoi qu'il arrive
-   4. Revendre les bijoux chez un prêteur sur gages
+   4. Revendre les bijoux et les objets volés chez un prêteur sur gages
+   Un cambriolage donné par un contact (ContactsPanel) se joue ici aussi : porte d'entrée d'abord,
+   et l'heure de l'alerte dépend du bruit.
    Le bot décide de tout (AfterBot src/heist/) : ni montant ni cachette n'arrivent ici à l'avance.
    ========================================= */
 
 const POLL_MS = 2000
 const STATUS = { busy: 'Braquage en cours', closed: 'Braqué il y a peu' }
-const KIND_ICON = { till: 'cash', safe: 'lock', case: 'spark', door: 'shield', cart: 'bag', box: 'key' }
+const KIND_ICON = { till: 'cash', safe: 'lock', case: 'spark', door: 'shield', cart: 'bag', box: 'key', entry: 'home', panel: 'bolt', living: 'gamepad', bedroom: 'bed' }
+const OPENED = { door: 'Ouverte', entry: 'Ouverte', panel: 'Coupé' }
+// Ce que rachètent les prêteurs sur gages
+const GOODS = [
+  { id: 'bijoux', count: 'jewels', name: 'Bijoux' },
+  { id: 'electronique_volee', count: 'goods', name: 'Électronique' },
+]
+const jewelText = (n) => `${n} bijou${n > 1 ? 'x' : ''}`
+const goodText = (n) => `${n} objet${n > 1 ? 's' : ''}`
 const TYPE_ICON = { vault: 'bank', bank: 'bank', jewelry: 'spark', shop: 'bag' }
 const clock = (ms) => {
   const s = Math.max(0, Math.ceil(ms / 1000))
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
-}
-
-function Warning() {
-  return (
-    <div className="pn-street-warning" role="note">
-      <Icon name="warning" size={26} />
-      <p>
-        <strong>Tu dois être en jeu, dans le lieu que tu choisis.</strong> Braquer sans être sur place entraîne une sanction immédiate du staff.
-      </p>
-    </div>
-  )
-}
-function Sure({ checked, onChange, children }) {
-  return (
-    <label className="pn-street-sure">
-      <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} />
-      <span>{children}</span>
-    </label>
-  )
 }
 
 /* ---------- Avant : choisir, rejoindre, revendre ---------- */
@@ -69,9 +60,9 @@ function Prepare({ state, onState, onToast, onCashChange }) {
           <button type="button" className="pn-mini" onClick={() => setJoining(true)}>
             <Icon name="users" size={16} /> Rejoindre une équipe
           </button>
-          {state.jewels > 0 && (
+          {state.jewels + state.goods > 0 && (
             <button type="button" className="pn-mini" onClick={() => setSelling(true)}>
-              <img src={itemIconUrl('bijoux')} alt="" width="18" height="18" /> Vendre mes bijoux ({state.jewels})
+              <img src={itemIconUrl(state.jewels ? 'bijoux' : 'electronique_volee')} alt="" width="18" height="18" /> Vendre au prêteur sur gages ({state.jewels + state.goods})
             </button>
           )}
         </div>
@@ -158,7 +149,9 @@ function Prepare({ state, onState, onToast, onCashChange }) {
 
 function Pawn({ state, onState, onToast, onCashChange, onClose }) {
   const [pawn, setPawn] = useState('')
-  const [quantity, setQuantity] = useState(state.jewels)
+  const stock = GOODS.filter((g) => state[g.count] > 0)
+  const [item, setItem] = useState(stock[0])
+  const [quantity, setQuantity] = useState(state[stock[0].count])
   const [sure, setSure] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -166,7 +159,7 @@ function Pawn({ state, onState, onToast, onCashChange, onClose }) {
     setBusy(true)
     setError('')
     try {
-      const out = await heistPawn(pawn, Number(quantity))
+      const out = await heistPawn(pawn, item.id, Number(quantity))
       onToast(out.message)
       onCashChange?.()
       onState(out)
@@ -178,7 +171,7 @@ function Pawn({ state, onState, onToast, onCashChange, onClose }) {
   }
   return (
     <Dialog
-      title="Vendre des bijoux"
+      title="Vendre au prêteur sur gages"
       icon="spark"
       busy={busy}
       onClose={onClose}
@@ -203,7 +196,26 @@ function Pawn({ state, onState, onToast, onCashChange, onClose }) {
           </button>
         ))}
       </div>
-      <QuantityField value={quantity} max={state.jewels} onChange={setQuantity} />
+      {stock.length > 1 && (
+        <div className="pn-street-sectors" role="radiogroup" aria-label="À vendre">
+          {stock.map((g) => (
+            <button
+              key={g.id}
+              type="button"
+              role="radio"
+              aria-checked={item.id === g.id}
+              className={item.id === g.id ? 'is-on' : ''}
+              onClick={() => {
+                setItem(g)
+                setQuantity(state[g.count])
+              }}
+            >
+              {g.name} ({state[g.count]})
+            </button>
+          ))}
+        </div>
+      )}
+      <QuantityField value={quantity} max={state[item.count]} onChange={setQuantity} />
       <Sure checked={sure} onChange={setSure}>
         Je suis sur place, devant le comptoir.
       </Sure>
@@ -229,6 +241,8 @@ function Live({ heist, now, act, onOpenTarget, searching, onSearch }) {
   const alarm = heist.alarmAt - at
   const left = heist.endsAt - at
   const crew = heist.crew.filter((c) => !c.left)
+  const { home } = heist.place
+  const loot = [heist.jewels > 0 && jewelText(heist.jewels), heist.goods > 0 && goodText(heist.goods)].filter(Boolean).join(', ')
   return (
     <div className={`pn-heist-live ${alarm <= 0 ? 'is-alarm' : ''}`}>
       <section className="pn-heist-hero">
@@ -241,8 +255,8 @@ function Live({ heist, now, act, onOpenTarget, searching, onSearch }) {
         </div>
         <dl>
           <div className="pn-heist-siren" aria-live="polite">
-            <dt>{alarm > 0 ? 'Alarme dans' : 'Alarme'}</dt>
-            <dd>{alarm > 0 ? `${Math.ceil(alarm / 1000)} s` : 'VCPD prévenu'}</dd>
+            <dt>{home ? (alarm > 0 ? 'Les voisins appellent dans' : 'Voisins') : alarm > 0 ? 'Alarme dans' : 'Alarme'}</dt>
+            <dd>{alarm <= 0 ? 'VCPD prévenu' : home ? clock(alarm) : `${Math.ceil(alarm / 1000)} s`}</dd>
           </div>
           <div>
             <dt>Temps restant</dt>
@@ -252,7 +266,7 @@ function Live({ heist, now, act, onOpenTarget, searching, onSearch }) {
             <dt>Butin de l’équipe</dt>
             <dd>
               {formatMoney(heist.cash * 100)}
-              {heist.jewels > 0 && <small> et {heist.jewels} bijou{heist.jewels > 1 ? 'x' : ''}</small>}
+              {loot && <small> et {loot}</small>}
             </dd>
           </div>
         </dl>
@@ -266,11 +280,20 @@ function Live({ heist, now, act, onOpenTarget, searching, onSearch }) {
             </span>
           )}
           <button type="button" className="pn-mini is-danger" onClick={() => setLeaving(true)}>
-            Prendre la fuite
+            {home && alarm > 0 ? 'Repartir discrètement' : 'Prendre la fuite'}
           </button>
         </footer>
       </section>
 
+      {home && (
+        <div className="pn-heist-home">
+          <img src={`/contacts/${encodeURIComponent(heist.place.key)}.webp`} alt="Vue aérienne du logement" width="440" height="440" />
+          <p>
+            <strong>{heist.inside ? 'Tu es à l’intérieur.' : 'Reste devant la porte, en jeu.'}</strong>{' '}
+            {alarm > 0 ? 'Le bruit rapproche l’appel des voisins. Repars avant, et personne ne saura rien.' : 'Le VCPD a reçu l’adresse. Prends ce que tu peux et file.'}
+          </p>
+        </div>
+      )}
       <div className="pn-heist-cols">
         <section className="pn-staff-card">
           <header>
@@ -288,13 +311,13 @@ function Live({ heist, now, act, onOpenTarget, searching, onSearch }) {
             </div>
           ) : (
             <>
-              <p className="pn-muted">Quelqu’un a noté les codes sur un post-it. Fouille{heist.torch ? ', ta lampe de poche t’aide à aller plus vite' : ''}.</p>
+              <p className="pn-muted">{home ? 'Le code est noté quelque part dans la maison' : 'Quelqu’un a noté les codes sur un post-it'}. Fouille{heist.torch ? ', ta lampe de poche t’aide à aller plus vite' : ''}.</p>
               <ul className="pn-heist-spots">
                 {heist.spots.map((s) => {
                   const mine = searching?.spot === s.id
                   return (
                     <li key={s.id}>
-                      <button type="button" className={mine ? 'is-searching' : ''} style={mine ? { '--ms': `${searching.ms}ms` } : undefined} disabled={s.done || Boolean(searching) || Boolean(s.busy && !s.busy.me)} onClick={() => onSearch(s.id)}>
+                      <button type="button" className={mine ? 'is-searching' : ''} style={mine ? { '--ms': `${searching.ms}ms` } : undefined} disabled={s.done || (home && !heist.inside) || Boolean(searching) || Boolean(s.busy && !s.busy.me)} onClick={() => onSearch(s.id)}>
                         <span>{s.name}</span>
                         <small>{mine ? 'Fouille…' : s.done ? 'Rien ici' : s.busy && !s.busy.me ? s.busy.name : 'Fouiller'}</small>
                       </button>
@@ -314,11 +337,11 @@ function Live({ heist, now, act, onOpenTarget, searching, onSearch }) {
                 <strong>{t.name}</strong>
                 {t.open && (
                   <em>
-                    <Icon name="check" size={15} /> {t.kind === 'door' ? 'Ouverte' : 'Vidé'}
+                    <Icon name="check" size={15} /> {OPENED[t.kind] || 'Vidé'}
                   </em>
                 )}
               </header>
-              {!t.open && t.locked && <p className="pn-muted">Derrière la porte blindée.</p>}
+              {!t.open && t.locked && <p className="pn-muted">{home ? 'Ouvre d’abord la porte d’entrée.' : 'Derrière la porte blindée.'}</p>}
               {!t.open && !t.locked && t.busy && !t.busy.me && <p className="pn-muted">{t.busy.name} s’en occupe.</p>}
               {!t.open && !t.locked && !(t.busy && !t.busy.me) && (
                 <div>
@@ -327,7 +350,7 @@ function Live({ heist, now, act, onOpenTarget, searching, onSearch }) {
                       {m.icon ? <img src={itemIconUrl(m.icon)} alt="" /> : <Icon name={m.id === 'code' ? 'grid' : 'bag'} size={22} />}
                       <span>
                         <strong>{m.name}</strong>
-                        <small>{m.blocked ? 'Clavier bloqué' : m.id === 'code' ? (heist.codes ? 'Tu as le code' : 'Il faut le post-it') : m.need || 'À mains nues'}</small>
+                        <small>{m.blocked ? 'Clavier bloqué' : m.id === 'code' ? (heist.codes ? 'Tu as le code' : 'Il faut le post-it') : m.need || 'À mains nues'}{m.loud && ' · bruyant'}</small>
                       </span>
                     </button>
                   ))}
@@ -340,7 +363,7 @@ function Live({ heist, now, act, onOpenTarget, searching, onSearch }) {
 
       {leaving && (
         <ConfirmDialog
-          title="Prendre la fuite ?"
+          title={home ? 'Quitter les lieux ?' : 'Prendre la fuite ?'}
           icon="warning"
           confirmLabel="Je m’en vais"
           onClose={() => setLeaving(false)}
@@ -348,7 +371,7 @@ function Live({ heist, now, act, onOpenTarget, searching, onSearch }) {
             await act('leave')
           }}
         >
-          <p>Tu gardes ce que tu as pris. {crew.length > 1 ? 'Ton équipe peut continuer sans toi.' : 'Le braquage se termine et le lieu ferme un moment.'}</p>
+          <p>Tu gardes ce que tu as pris. {crew.length > 1 ? 'Ton équipe peut continuer sans toi.' : home ? 'Le cambriolage se termine.' : 'Le braquage se termine et le lieu ferme un moment.'}</p>
         </ConfirmDialog>
       )}
     </div>
@@ -375,7 +398,8 @@ export default function HeistPanel({ onToast, onCashChange }) {
     if (was.current && !next.heist) {
       setGame(null)
       setSearching(null)
-      toast.current('Braquage terminé. Disparais avant que le VCPD boucle le quartier.')
+      const { place, alarmAt } = was.current
+      toast.current(place.home ? (next.now < alarmAt ? 'Personne n’a rien vu. Le prêteur sur gages rachète ce que tu as pris.' : 'Cambriolage terminé. Le VCPD connaît l’adresse, ne traîne pas.') : 'Braquage terminé. Disparais avant que le VCPD boucle le quartier.')
     }
     was.current = next.heist
     setState(next)

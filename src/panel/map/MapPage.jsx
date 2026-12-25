@@ -132,8 +132,16 @@ export default function MapPage({ target, onToast }) {
     if (next.point) engine.current?.flyTo(next.point, { zoom: 7.3 })
   }, [])
 
-  // Arrivée depuis Métiers : l'entreprise demandée
   const aimed = useRef(false)
+  // Arrivée depuis un contact : un point précis, entouré
+  useEffect(() => {
+    if (!ready || !target?.spot || aimed.current) return
+    aimed.current = true
+    engine.current?.markSpot(target.spot)
+    engine.current?.flyTo(target.spot)
+  }, [ready, target])
+
+  // Arrivée depuis Métiers : l'entreprise demandée
   useEffect(() => {
     if (!ready || !data || !target?.companyId || aimed.current) return
     aimed.current = true

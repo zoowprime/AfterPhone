@@ -5,7 +5,7 @@ import { staffHeistOp, staffHeists } from '../panelApi'
 import { formatWhen } from './staffText'
 
 /* =========================================
-   STAFF → ILLÉGAL → BRAQUAGES
+   STAFF → ILLÉGAL → BRAQUAGES, CAMBRIOLAGES, VÉHICULES VOLÉS
    En cours et récents, pour vérifier que l'équipe est sur place.
    Arrêter un braquage, rouvrir un lieu avant la fin du délai (droit « entreprises »).
    Les délais, les montants et le minimum de policiers sont dans les réglages.
@@ -45,22 +45,24 @@ export default function StaffHeists({ onOpen, onToast }) {
     <section className="pn-staff-card">
       <header>
         <h3>
-          <Icon name="target" size={20} /> Braquages
+          <Icon name="target" size={20} /> Braquages et cambriolages
         </h3>
-        <span className="pn-badge is-dim">{data.heists.filter((h) => h.live).length} en cours</span>
+        <span className="pn-badge is-dim">{[...data.heists, ...data.cars].filter((h) => h.live).length} en cours</span>
       </header>
       <p className="pn-muted">Toute l’équipe doit être en jeu dans le lieu annoncé.</p>
-      {data.heists.length === 0 && <p className="pn-muted pn-empty-line">Aucun braquage pour l’instant.</p>}
+      {data.heists.length === 0 && <p className="pn-muted pn-empty-line">Rien pour l’instant.</p>}
       <ul className="pn-staff-items pn-street-sales">
         {data.heists.map((h) => (
           <li key={h.id}>
             <span className="pn-player-names">
               <strong>
+                {h.home && 'Cambriolage : '}
                 {h.place} {h.live && <span className="pn-badge is-staff">En cours</span>}
               </strong>
               <small>
                 {formatWhen(h.at)} · {formatMoney(h.cash * 100)}
-                {h.jewels > 0 && ` et ${h.jewels} bijoux`}
+                {h.jewels > 0 && `, ${h.jewels} bijoux`}
+                {h.goods > 0 && `, ${h.goods} objets`}
               </small>
               <span className="pn-staff-buttons">
                 {h.crew.map((c) => (
@@ -78,6 +80,36 @@ export default function StaffHeists({ onOpen, onToast }) {
           </li>
         ))}
       </ul>
+      {data.cars.length > 0 && (
+        <>
+          <h4>
+            <Icon name="car" size={18} /> Véhicules volés
+          </h4>
+          <ul className="pn-staff-items pn-street-sales">
+            {data.cars.map((c) => (
+              <li key={c.id}>
+                <span className="pn-player-names">
+                  <strong>
+                    {c.car}, {c.plate} {c.live && <span className="pn-badge is-staff">En cours</span>}
+                  </strong>
+                  <small>
+                    {formatWhen(c.at)} · {c.from} → {c.to}
+                    {c.live ? '' : c.sold ? ` · vendu ${formatMoney(c.earned * 100)}` : ' · pas livré'}
+                  </small>
+                  <button type="button" className="pn-link" onClick={() => onOpen(c.by.id)}>
+                    {c.by.name}
+                  </button>
+                </span>
+                {c.live && (
+                  <button type="button" className="pn-mini is-danger" disabled={busy} onClick={() => act({ stopCar: c.id })}>
+                    Arrêter
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {data.closed.length > 0 && (
         <>
           <p className="pn-muted">Lieux fermés après un braquage. Touche un lieu pour le rouvrir tout de suite.</p>

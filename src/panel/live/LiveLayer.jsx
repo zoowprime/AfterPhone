@@ -13,6 +13,7 @@ import './LiveLayer.css'
    - Opération : accepter de la regarder ; elle s'ouvre alors en grand.
    - Vente de drogue signalée au VCPD : le secteur et l'heure, à chaque vente.
    - Braquage signalé au VCPD : le lieu, 20 secondes après son début, puis si la salle des coffres saute.
+   - Cambriolage ou véhicule volé signalé : l'adresse, ou le modèle, la plaque et la direction du traceur.
    - Mention dans une action RP, si elle n'a pas déjà été vue dans le chat.
    ========================================= */
 
@@ -37,6 +38,14 @@ function Timer({ expiresAt, now }) {
 }
 
 const hour = (at) => new Date(at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+// Alerte du VCPD selon ce qui est signalé
+const REPORT = {
+  heist: { icon: 'warning', title: (a) => (a.door ? 'salle des coffres forcée' : 'braquage en cours') },
+  burglary: { icon: 'home', title: () => 'cambriolage signalé' },
+  car: { icon: 'car', title: (a) => (a.tracking ? 'véhicule volé localisé' : 'véhicule volé') },
+  drug: { icon: 'shield', title: (a) => `vente de drogue à ${a.sectorName}` },
+}
+const reportOf = (a) => REPORT[a.kind] || REPORT.drug
 const what = (t) => (t.cash ? `${t.quantity.toLocaleString('fr-FR')} $` : `${t.quantity} × ${t.name}`)
 
 export default function LiveLayer({ live, onToast }) {
@@ -112,17 +121,21 @@ export default function LiveLayer({ live, onToast }) {
             <Card
               key={`${a.sector}-${a.at}`}
               tone="police"
-              icon={a.kind === 'heist' ? 'warning' : 'shield'}
-              title={a.kind === 'heist' ? `VCPD : ${a.door ? 'salle des coffres forcée' : 'braquage en cours'}` : `VCPD : vente de drogue à ${a.sectorName}`}
+              icon={reportOf(a).icon}
+              title={`VCPD : ${reportOf(a).title(a)}`}
               actions={
                 <button type="button" className="pn-link" onClick={() => setClosedAlerts((all) => ({ ...all, [a.sector]: a.at }))}>
                   Fermer
                 </button>
               }
             >
-              {a.kind === 'heist' ? (
+              {a.kind === 'car' ? (
                 <p>
-                  <b>{a.sectorName}</b>, {a.area}. {a.type}. Alarme à {hour(a.at)}.
+                  <b>{a.sectorName}</b>, plaque <b>{a.plate}</b>. Volé ici : {a.area}. {a.toward ? `À ${hour(a.at)}, le traceur le donne vers ${a.toward}.` : `Signalé à ${hour(a.at)}.`}
+                </p>
+              ) : a.kind === 'heist' || a.kind === 'burglary' ? (
+                <p>
+                  <b>{a.sectorName}</b>, {a.area}. {a.type}. {a.kind === 'heist' ? 'Alarme' : 'Appel reçu'} à {hour(a.at)}.
                 </p>
               ) : (
                 <p>

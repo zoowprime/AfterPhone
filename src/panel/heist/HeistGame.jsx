@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
-import { HeistBlast, HeistCode, HeistDrill, HeistGrab, HeistHack, HeistPry, HeistSmash, HeistThreat } from '../../minigames/lazy'
+import { BurglaryGlass, BurglaryLock, BurglaryRummage, BurglaryWires, HeistBlast, HeistCode, HeistDrill, HeistGrab, HeistHack, HeistPry, HeistSmash, HeistThreat } from '../../minigames/lazy'
 import { itemIconUrl } from '../panelApi'
 import '../farm/Farm.css'
 import './Heist.css'
@@ -11,6 +11,7 @@ import './Heist.css'
    game : { target, kind, name, method, game, tool } donné par le bot (AfterBot src/heist/rules.js)
    onFinish({ score } ou { code }) → résultat du bot. Inventaire plein : le butin attend,
    le joueur fait de la place et recommence l'envoi.
+   Sert aussi au cambriolage (game.quiet) et au vol de véhicule (kind « car »).
    note : phrase du bilan (staff → Animations)
    ========================================= */
 
@@ -25,6 +26,11 @@ const GAMES = {
   hack: { Phase: HeistHack, title: 'Pirater', min: min(7), how: 'Une séquence de cinq blocs s’affiche en haut de l’écran. Touche ces blocs dans l’ordre, dans la grille. Une erreur fait perdre de la précision.' },
   smash: { Phase: HeistSmash, title: 'Briser', min: min(3), how: 'Frappe trois fois le point faible de la vitre, puis touche les bijoux pour les rafler.' },
   grab: { Phase: HeistGrab, title: 'Vider', min: min(5), how: 'Touche les liasses pour les jeter dans le sac. Plus tu en prends, plus tu repars riche.' },
+  lock: { Phase: BurglaryLock, title: 'Crocheter', min: min(5), how: 'Maintiens Espace (ou le clic) pour lever la goupille, et relâche quand le repère est dans la zone verte. Quatre goupilles à placer.' },
+  crowbar: { Phase: HeistPry, title: 'Forcer', min: min(3.5), how: 'Le curseur va et vient. Appuie sur Espace (ou clique) quand il passe dans la zone verte. Trois bonnes poussées, et la porte cède.' },
+  rummage: { Phase: BurglaryRummage, title: 'Fouiller', min: min(5), how: 'Il fait noir. Promène ta lampe avec la souris ou le doigt, et touche tout ce qui a de la valeur.' },
+  glass: { Phase: BurglaryGlass, title: 'Casser la vitre', min: min(2.5), how: 'Frappe trois fois le point faible de la vitre. C’est rapide, mais tout le monde l’entend.' },
+  wires: { Phase: BurglaryWires, title: 'Démarrer', min: min(5), how: 'Relie chaque fil à la borne de la même couleur et de la même lettre. Ensuite, maintiens Espace (ou le clic) pour lancer le moteur.' },
 }
 
 export default function HeistGame({ game, codes, alarmAt, note, onFinish, onAbandon, onClose }) {
@@ -81,7 +87,7 @@ export default function HeistGame({ game, codes, alarmAt, note, onFinish, onAban
       <div className="pn-farm-window">
         <header className="pn-farm-head">
           <div>
-            <small>Braquage · {title.toLowerCase()}</small>
+            <small>{game.kind === 'car' ? 'Vol de véhicule' : game.quiet ? 'Cambriolage' : 'Braquage'} · {title.toLowerCase()}</small>
             <h2>{game.name}</h2>
           </div>
           {stage === 'play' && (
@@ -148,7 +154,14 @@ export default function HeistGame({ game, codes, alarmAt, note, onFinish, onAban
   )
 }
 
-const FAILED = { pry: 'Le tiroir a tenu bon.', drill: 'Le blindage a tenu bon.', hack: 'La serrure n’a pas cédé et le boîtier a grillé.', code: 'Le clavier est bloqué. Il faut percer ce coffre ou le faire sauter.' }
+const FAILED = { lock: 'La serrure a tenu bon.', crowbar: 'La porte a tenu bon.', wires: 'Le moteur n’a pas pris.', pry: 'Le tiroir a tenu bon.', drill: 'Le blindage a tenu bon.', hack: 'La serrure n’a pas cédé et le boîtier a grillé.', code: 'Le clavier est bloqué. Il faut percer ce coffre ou le faire sauter.' }
+
+// Vol de véhicule : ce que l'étape réussie change
+const CAR_DONE = {
+  door: ['La portière est ouverte', 'Il reste à démarrer. Si quelqu’un a vu ou entendu, le VCPD le saura bientôt.'],
+  wires: ['Le moteur tourne', 'L’adresse du garage vient d’arriver.'],
+  tracker: ['Traceur grillé', 'Le VCPD ne te suit plus.'],
+}
 
 function Loot({ result, game, note }) {
   if (note) {
@@ -164,8 +177,10 @@ function Loot({ result, game, note }) {
     <>
       <small>{game.name}</small>
       {!result.ok && <h3>Raté</h3>}
+      {result.step && result.ok && <h3 className="pn-farm-score">{CAR_DONE[result.step][0]}</h3>}
+      {game.kind === 'panel' && result.ok && <h3 className="pn-farm-score">{result.silenced ? 'Alarme coupée' : 'Trop tard'}</h3>}
       {result.door && <h3 className="pn-farm-score">La voie est libre</h3>}
-      {(result.cash > 0 || result.jewels > 0) && (
+      {(result.cash > 0 || result.jewels > 0 || result.goods > 0) && (
         <div className="pn-heist-loot">
           {result.cash > 0 && (
             <span>
@@ -181,12 +196,22 @@ function Loot({ result, game, note }) {
               </strong>
             </span>
           )}
+          {result.goods > 0 && (
+            <span>
+              <img src={itemIconUrl('electronique_volee')} alt="" />
+              <strong>
+                {result.goods} objet{result.goods > 1 ? 's' : ''}
+              </strong>
+            </span>
+          )}
         </div>
       )}
       <p>
-        {!result.ok && FAILED[game.game]}
-        {result.door && 'La salle des coffres est ouverte. Le VCPD reçoit une nouvelle alerte.'}
-        {result.ok && !result.door && 'C’est dans ton inventaire.'}
+        {!result.ok && (result.step === 'door' && game.game === 'hack' ? 'La portière n’a pas cédé et le boîtier a grillé.' : FAILED[game.game])}
+        {result.step && result.ok && CAR_DONE[result.step][1]}
+        {game.kind === 'panel' && result.ok && (result.silenced ? 'Tu as retrouvé du temps avant l’appel des voisins.' : 'Le VCPD était déjà prévenu.')}
+        {result.door && (game.kind === 'entry' ? 'La porte d’entrée est ouverte. Fais vite.' : 'La salle des coffres est ouverte. Le VCPD reçoit une nouvelle alerte.')}
+        {result.ok && !result.door && !result.step && game.kind !== 'panel' && 'C’est dans ton inventaire.'}
         {result.broken && ` Ton outil s’est cassé : ${result.broken}.`}
       </p>
     </>

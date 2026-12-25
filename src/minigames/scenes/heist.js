@@ -10,14 +10,14 @@ import { weapon } from './weapons'
 /* BRAQUAGE — caisse, coffre, vitrine, porte blindée, casiers et chariot de billets.
    Néons roses et turquoise de Vice City ; l'alarme bat en rouge quand elle est partie. */
 
-const thief = (o) => ({ glove: M.leather('#33343a', '#131417', 1.5), sleeve: ['#23222b', '#121117'], ...o })
-const rand = (k) => (Math.random() - 0.5) * k
+export const thief = (o) => ({ glove: M.leather('#33343a', '#131417', 1.5), sleeve: ['#23222b', '#121117'], ...o })
+export const rand = (k) => (Math.random() - 0.5) * k
 const X90 = Math.PI / 2
 const shared = (key, make) => once(`heist|${key}`, () => Object.assign(make(), { userData: { shared: true } }))
 
 /* ---------- Pièce, lumières, alarme ---------- */
 
-function room(rig, { wall = '#4a4456', floor = '#6a6278', z = -4.6, y = 0, at = [0, 2.6, 0], span = 7, power = 2.5 } = {}) {
+export function room(rig, { wall = '#4a4456', floor = '#6a6278', z = -4.6, y = 0, at = [0, 2.6, 0], span = 7, power = 2.5 } = {}) {
   rig.mood('clandestin', { intensity: 0.55, exposure: 1.05 })
   rig.key({ color: '#fff1e0', power, at: [at[0] - 3.5, at[1] + 6, at[2] + 6.5], look: at, span })
   rig.lamp('#ff4fb4', span > 7 ? 45 : 90, [at[0] - 10, at[1] + 3, at[2] + 6.5], 26)
@@ -36,7 +36,7 @@ function room(rig, { wall = '#4a4456', floor = '#6a6278', z = -4.6, y = 0, at = 
 }
 
 // Gerbe d'étincelles
-function sparkler(rig, max = 160) {
+export function sparkler(rig, max = 160) {
   const g = grains(rig, new THREE.BoxGeometry(1, 1, 1), new THREE.MeshBasicMaterial(), max, { gravity: 8, bounce: 0.35 })
   g.mesh.receiveShadow = false
   const colors = ['#fff0b8', '#ffc25a', '#ff8a2a'].map((c) => new THREE.Color(c).multiplyScalar(3))
@@ -85,18 +85,18 @@ const noteEdge = () =>
     }),
   }))
 // Liasses posées selon place(i) → { at, rot, scale }
-const wads = (n, place) => scatter(new THREE.BoxGeometry(1.5, 0.3, 0.68), [noteEdge(), noteEdge(), noteFace(), noteFace(), noteEdge(), noteEdge()], n, place)
+export const wads = (n, place) => scatter(new THREE.BoxGeometry(1.5, 0.3, 0.68), [noteEdge(), noteEdge(), noteFace(), noteFace(), noteEdge(), noteEdge()], n, place)
 
 const gemMat = (color) => shared(`gem${color}`, () => new THREE.MeshPhysicalMaterial({ color, roughness: 0.04, metalness: 0.1, clearcoat: 1, envMapIntensity: 2.6, emissive: color, emissiveIntensity: 0.12 }))
-const GEMS = ['#bfeaff', '#ff3d6e', '#38e0a0', '#5a7dff', '#ffffff', '#ffb02e']
-function ringJewel(color) {
+export const GEMS = ['#bfeaff', '#ff3d6e', '#38e0a0', '#5a7dff', '#ffffff', '#ffb02e']
+export function ringJewel(color) {
   return group(
     mesh(new THREE.TorusGeometry(0.2, 0.035, 14, 40), M.brass(), { at: [0, 0.2, 0] }),
     mesh(new THREE.ConeGeometry(0.13, 0.12, 8), gemMat(color), { at: [0, 0.45, 0], rot: [Math.PI, 0, 0] }),
     mesh(new THREE.CylinderGeometry(0.08, 0.13, 0.05, 8), gemMat(color), { at: [0, 0.535, 0] }),
   )
 }
-function necklace(color) {
+export function necklace(color) {
   const g = group()
   for (let i = 0; i <= 22; i++) {
     const a = (i / 22) * Math.PI * 1.7 + Math.PI * 0.15 - X90
@@ -105,7 +105,7 @@ function necklace(color) {
   g.add(mesh(new THREE.OctahedronGeometry(0.17, 0), gemMat(color), { at: [0, 0.12, 0.62], scale: [0.85, 0.7, 1.15] }))
   return g
 }
-function watch() {
+export function watch() {
   const face = drawn(128, 128, (c) => {
     c.fillStyle = '#101a2e'
     c.fillRect(0, 0, 128, 128)
@@ -208,6 +208,7 @@ function grenade() {
 // Outils de casse : tête à l'origine, manche vers +Y
 const SMASH = {
   marteau: () => [group(box(0.42, 0.42, 1, M.steel('#aab2ba'), { r: 0.08 }), cyl(0.09, 0.1, 3, M.wood('#b98a55', '#6d4524', 0.5, 2), { at: [0, 1.5, 0], seg: 18 })), 2.5],
+  pied_de_biche: () => [group(tube([[0.75, 0.25, 0], [0.7, 0.02, 0], [0.4, -0.1, 0], [0.08, 0.1, 0], [0, 0.5, 0], [0, 4.6, 0]], 0.14, M.plastic('#c4252b', 0.3), { seg: 6 })), 2.9],
   batte: () => [group(lathe([[0, -0.1], [0.28, -0.04], [0.33, 0.4], [0.3, 1.5], [0.15, 3], [0.12, 4.2], [0.19, 4.3], [0, 4.36]], M.wood('#c99a62', '#7d5230', 0.6, 2, 0.5), { soft: 60 })), 2.9],
   machette: () => [group(extrude([[-0.28, -0.1, 0.2], [0.34, 0, 0.12], [0.22, 2.6, 0.05], [-0.16, 2.6, 0.03]], 0.06, M.steel('#c2cad1', 0.25), { bevel: 0.02 }), box(0.3, 1.2, 0.22, M.wood('#5b3a22', '#2b190d'), { at: [0.03, 3.15, 0], r: 0.09 })), 3.15],
   club_golf: () => [group(box(0.85, 0.36, 0.26, M.chrome(), { at: [-0.3, 0, 0], rot: [0, 0, 0.2], r: 0.08 }), cyl(0.05, 0.06, 4.2, M.metal(), { at: [0, 2.1, 0], seg: 14 }), cyl(0.1, 0.09, 1.2, M.rubber(), { at: [0, 3.7, 0], seg: 16 })), 3.6],
@@ -215,7 +216,7 @@ const SMASH = {
   matraque_telescopique: () => [group(cyl(0.09, 0.09, 1.2, M.chrome(), { at: [0, 0.6, 0] }), cyl(0.12, 0.12, 1.1, M.gun(), { at: [0, 1.7, 0] }), cyl(0.16, 0.16, 1.3, M.rubber(), { at: [0, 2.8, 0] }), ball(0.13, M.chrome())), 2.8],
   poing_americain: () => [group(...[-0.36, -0.12, 0.12, 0.36].map((x) => mesh(new THREE.TorusGeometry(0.13, 0.045, 10, 24), M.brass(), { at: [0, 0.12, x], rot: [0, X90, 0] }))), 0.3],
 }
-function smashTool(id) {
+export function smashTool(id) {
   const make = SMASH[id]
   if (make) {
     const [tool, at] = make()
@@ -626,10 +627,19 @@ export function blastScene(kind, tool) {
 /* ---------- Pirater ---------- */
 
 export const HACK = { cols: 5, rows: 4, w: 640, h: 512, top: 118 }
-export function hackScene() {
+// Hors banque : mur de villa (boîtier d'alarme) ou portière de voiture
+function wallTarget(rig, car) {
+  const lamp = rig.lamp('#46f5b0', 0, [6.5, 4, 3], 14)
+  rig.add(box(30, 18, 0.5, car ? M.plastic('#5b2bb0', 0.18) : M.stone('#d9b7c4', '#a9808f', 3), { at: [6.5, 4, -0.4], r: 0.1 }))
+  if (car) rig.add(box(30, 0.16, 0.2, M.chrome(), { at: [6.5, 7.6, -0.1] }), box(2.6, 0.5, 0.4, M.chrome(), { at: [10.6, 5.4, 0.05], r: 0.18 }))
+  else rig.add(box(3, 0.1, 0.3, M.brass(), { at: [1.8, 6.6, -0.1] }), box(2.6, 3.4, 0.14, M.wood('#5b3a22', '#2b190d', 1, 1, 0.5), { at: [1.8, 4.6, -0.12], r: 0.05 }), box(2.1, 2.9, 0.16, M.matte('#35a6b0'), { at: [1.8, 4.6, -0.1] }))
+  return { open: (k) => { lamp.intensity = Math.sin(clamp(k * 1.6) * Math.PI * 0.5) * 60 } }
+}
+export function hackScene(kind = 'door') {
   return (rig) => {
     rig.aspect = rig.tall ? 0.95 : undefined
-    const goal = vaultTarget(rig)
+    const vault = kind === 'door'
+    const goal = vault ? vaultTarget(rig) : wallTarget(rig, kind === 'car')
     const near = [[7.1, 4.75, 7.6], [6.5, 4, 0.6], 33]
     rig.view(...near)
     const light = room(rig, { at: [4, 4, 0], z: -14, span: 9, y: -0.3 })
@@ -669,7 +679,7 @@ export function hackScene() {
           end = Math.min(1, end + dt / 2.6)
           ledMat.color.set('#46f5b0')
           goal.open(end)
-          rig.view([3, 5, 16.5], [0.8, 3.7, 0], 34)
+          if (vault) rig.view([3, 5, 16.5], [0.8, 3.7, 0], 34)
         }
       },
     }
@@ -677,6 +687,32 @@ export function hackScene() {
 }
 
 /* ---------- Vitrine ---------- */
+
+// Une étoile de fissures dans une texture de vitre
+export function crack(ctx, cx, cy) {
+  ctx.strokeStyle = 'rgba(240,252,255,0.85)'
+  for (let i = 0; i < 17; i++) {
+    let a = (i / 17) * 6.283 + rand(0.3)
+    let x = cx
+    let y = cy
+    ctx.lineWidth = 1 + Math.random() * 2.4
+    ctx.beginPath()
+    ctx.moveTo(x, y)
+    for (let j = 0; j < 6; j++) {
+      a += rand(0.6)
+      x += Math.cos(a) * (18 + Math.random() * 34)
+      y += Math.sin(a) * (18 + Math.random() * 34)
+      ctx.lineTo(x, y)
+    }
+    ctx.stroke()
+  }
+  ctx.lineWidth = 1.2
+  for (const r of [26, 58, 96]) {
+    ctx.beginPath()
+    ctx.arc(cx, cy, r + rand(8), Math.random() * 3, 3 + Math.random() * 3)
+    ctx.stroke()
+  }
+}
 
 const CASE = { w: 6.4, d: 3.6, y: 2.6 }
 export function smashScene(tool) {
@@ -750,28 +786,7 @@ export function smashScene(tool) {
           const { ctx } = cracks.userData
           const cx = (p.x / CASE.w + 0.5) * 1024
           const cy = (p.z / CASE.d + 0.5) * 576
-          ctx.strokeStyle = 'rgba(240,252,255,0.85)'
-          for (let i = 0; i < 17; i++) {
-            let a = (i / 17) * 6.283 + rand(0.3)
-            let x = cx
-            let y = cy
-            ctx.lineWidth = 1 + Math.random() * 2.4
-            ctx.beginPath()
-            ctx.moveTo(x, y)
-            for (let j = 0; j < 6; j++) {
-              a += rand(0.6)
-              x += Math.cos(a) * (18 + Math.random() * 34)
-              y += Math.sin(a) * (18 + Math.random() * 34)
-              ctx.lineTo(x, y)
-            }
-            ctx.stroke()
-          }
-          ctx.lineWidth = 1.2
-          for (const r of [26, 58, 96]) {
-            ctx.beginPath()
-            ctx.arc(cx, cy, r + rand(8), Math.random() * 3, 3 + Math.random() * 3)
-            ctx.stroke()
-          }
+          crack(ctx, cx, cy)
           cracks.needsUpdate = true
           for (let i = 0; i < (last ? 190 : 14); i++) {
             const x = last ? rand(CASE.w) : p.x + rand(0.4)
