@@ -43,6 +43,25 @@ export function takePendingNumber() {
   return number
 }
 
+// Point GPS choisi sur la carte du panel : l'app Messages demande à qui l'envoyer.
+// Il attend ici que le téléphone soit ouvert et déverrouillé (App.jsx écoute onShareSpot).
+const SHARE_EVENT = 'afterphone:share-spot'
+let pendingSpot = null
+export function askShareSpot(spot) {
+  pendingSpot = spot
+  window.dispatchEvent(new Event(SHARE_EVENT))
+}
+export const hasPendingSpot = () => Boolean(pendingSpot)
+export function takePendingSpot() {
+  const spot = pendingSpot
+  pendingSpot = null
+  return spot
+}
+export function onShareSpot(callback) {
+  window.addEventListener(SHARE_EVENT, callback)
+  return () => window.removeEventListener(SHARE_EVENT, callback)
+}
+
 function store(conv) {
   if (!conv) return null
   conversations = [conv, ...conversations.filter((c) => c.id !== conv.id)]
@@ -99,7 +118,8 @@ onLive('messages', (data) => {
 /* ---------- Lecture (forme utilisée par les écrans) ----------
    Conversation : { id, type: 'direct' | 'group', number (direct), name (groupe),
      members: ['555-1234', …] (groupe, sans moi), messages, unread, createdAt, updatedAt }
-   Message : { id, from: '555-XXXX' | 'system', text, at, status: 'sent' | 'delivered' | 'read' } */
+   Message : { id, from: '555-XXXX' | 'system', text, at, status: 'sent' | 'delivered' | 'read',
+     spot: { x, y, name } (point GPS sur la carte de Leonida) } */
 
 // Texte d'un message système, vu par moi (« Vous avez… » / « Léa a… »)
 function systemText(event) {
@@ -185,16 +205,16 @@ export function markRead(id) {
 }
 
 // Le message s'affiche tout de suite (✓), puis ✓✓ quand le serveur l'a distribué
-export async function sendMessage(id, text) {
+export async function sendMessage(id, text, spot) {
   const clean = text.trim()
   if (!clean) return
-  const temp = { id: `tmp-${Date.now()}`, from: myNumber(), text: clean, at: Date.now(), status: 'sent' }
+  const temp = { id: `tmp-${Date.now()}`, from: myNumber(), text: clean, spot, at: Date.now(), status: 'sent' }
   conversations = conversations.map((c) =>
     c.id === id ? { ...c, messages: [...c.messages, temp], updatedAt: temp.at } : c,
   )
   changed()
   try {
-    store((await apiFetch(`/messages/${id}/send`, { method: 'POST', body: { text: clean } })).conversation)
+    store((await apiFetch(`/messages/${id}/send`, { method: 'POST', body: { text: clean, spot } })).conversation)
   } catch (err) {
     conversations = conversations.map((c) =>
       c.id === id ? { ...c, messages: c.messages.filter((m) => m.id !== temp.id) } : c,
@@ -203,3 +223,6 @@ export async function sendMessage(id, text) {
     throw err
   }
 }
+
+// Point GPS. Le texte sert aux aperçus (et à un bot pas encore à jour, qui ne connaît pas spot).
+export const sendSpot = (id, spot) => sendMessage(id, `📍 ${spot.name}`, spot)

@@ -1,0 +1,9 @@
+{
+  "titre": "Envoie des points GPS par message",
+  "intro": "Un rendez-vous, une soirée, une adresse : montre l'endroit exact au lieu de l'expliquer.",
+  "ajouts": [
+    "**Messages** : touche l'épingle à côté du clavier, vise un endroit sur la carte de Leonida, donne-lui un nom si tu veux, et envoie. Ça marche aussi en groupe.",
+    "**Point reçu** : une petite vue du ciel s'affiche dans la discussion. Touche-la pour ouvrir la carte dessus, ou « Voir en grand » pour passer sur la carte du panel.",
+    "**Carte du panel** : « Envoyer par message » sur la fiche d'un lieu, ou « Envoyer un point GPS » pour n'importe quel endroit."
+  ]
+}

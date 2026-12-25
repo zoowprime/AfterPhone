@@ -2,14 +2,14 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Icon } from '../icons'
 import { CATEGORIES } from './categories'
-import { placePhoto } from './leonida'
+import { placePhoto } from './mapFiles'
 
 /* Fiche d'un lieu : photo du bâtiment, nom, ouvert ou fermé, description.
    point = icône du staff ou d'un patron ; place = lieu du jeu (fichier de la carte) */
 
 const STATES = { open: 'Ouvert', closed: 'Fermé' }
 
-export default function MapSheet({ point, place, gone, staff, onClose, onEdit, onMove, onDelete, onHide }) {
+export default function MapSheet({ point, place, gone, staff, onClose, onShare, onEdit, onMove, onDelete, onHide }) {
   const [large, setLarge] = useState(false)
   const [broken, setBroken] = useState(false)
   const item = point || place
@@ -42,6 +42,11 @@ export default function MapSheet({ point, place, gone, staff, onClose, onEdit, o
         </header>
         {point?.state && <span className={`pn-map-state is-${point.state}`}>{STATES[point.state]}</span>}
         {description && <p className="pn-map-text">{description}</p>}
+        <div className="pn-map-buttons">
+          <button type="button" className={point?.canEdit ? 'pn-ghost-button' : 'pn-button'} onClick={() => onShare(item)}>
+            <Icon name="chat" size={17} /> Envoyer par message
+          </button>
+        </div>
         {point?.canEdit && (
           <div className="pn-map-buttons">
             <button type="button" className="pn-button" onClick={onEdit}>

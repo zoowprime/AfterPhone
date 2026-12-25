@@ -2,8 +2,11 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } f
 import { Icon } from '../icons'
 import { ConfirmDialog } from '../common/Dialog'
 import { deleteMapPoint, editMapPoint, hideMapPlace, loadMap } from '../panelApi'
+import { shareSpot } from '../panelNav'
 import { CATEGORIES, GROUPS, pinSvg } from './categories'
-import { createLeonida, loadMapFiles } from './leonida'
+import { createLeonida } from './leonida'
+import { loadMapFiles } from './mapFiles'
+import { NAME_ZOOM, searchMap, spotName } from './mapSearch'
 import MapForm from './MapForm'
 import MapSheet from './MapSheet'
 import '../staff/StaffPage.css'
@@ -12,6 +15,7 @@ import './MapPage.css'
 /* =========================================
    CARTE DE LEONIDA
    - Tout le monde : regarder, chercher, filtrer, ouvrir la fiche d'un lieu.
+   - Tout le monde aussi : envoyer un lieu ou un point libre dans Messages (shareSpot).
    - Patron : placer SON entreprise, changer sa photo et sa description, la déplacer.
    - Staff : placer et modifier tous les lieux, retirer un lieu du jeu (ou le remettre).
    Placer = l'épingle reste au centre de l'écran, on déplace la carte dessous, puis on valide.
@@ -19,7 +23,6 @@ import './MapPage.css'
 
 const REFRESH_MS = 30000 // ouvert ou fermé, nouvelles icônes
 const NIGHT_KEY = 'pn-map-night'
-const plain = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 const savedNight = () => {
   try {
@@ -45,7 +48,7 @@ export default function MapPage({ target, onToast }) {
   const [filter, setFilter] = useState({ group: 'all' }) // { group } ou { cat }
   const [query, setQuery] = useState('')
   const [searching, setSearching] = useState(false)
-  const [placing, setPlacing] = useState(null) // { link?, category } nouvelle icône, ou { point } à déplacer
+  const [placing, setPlacing] = useState(null) // { link?, category } nouvelle icône, { point } à déplacer, ou { share } point GPS à envoyer
   const [form, setForm] = useState(null) // { spot, link } ou { point }
   const [confirm, setConfirm] = useState(null) // { kind: 'delete' | 'hide', item }
   const [saving, setSaving] = useState(false)
@@ -105,7 +108,7 @@ export default function MapPage({ target, onToast }) {
     if (ready) engine.current.select(selected)
   }, [ready, selected])
   useEffect(() => {
-    if (ready) engine.current.setPlacing(Boolean(placing))
+    if (ready) engine.current.setPlacing(Boolean(placing), { snap: Boolean(placing?.share) })
   }, [ready, placing])
   useEffect(() => {
     if (ready) engine.current.setNight(night)
@@ -154,21 +157,7 @@ export default function MapPage({ target, onToast }) {
   /* ---------- Recherche ---------- */
 
   const deferred = useDeferredValue(query)
-  const results = useMemo(() => {
-    const words = plain(deferred).split(/\s+/).filter(Boolean)
-    if (!words.length || !files) return []
-    const match = (...texts) => {
-      const text = plain(texts.join(' '))
-      return words.every((w) => text.includes(w))
-    }
-    const hidden = new Set(data?.hidden)
-    return [
-      ...(data?.points || []).filter((p) => match(p.name, CATEGORIES[p.category].label)).map((p) => ({ type: 'point', item: p, cat: p.category, name: p.name, note: CATEGORIES[p.category].label })),
-      ...files.names.filter((n) => match(n.name)).map((n) => ({ type: 'name', item: n, name: n.name, note: n.rank === 1 ? 'Ville ou secteur' : 'Quartier' })),
-      ...Object.entries(CATEGORIES).filter(([id, c]) => match(c.label) && files.places.some((p) => p.cat === id)).map(([id, c]) => ({ type: 'cat', cat: id, name: c.label, note: 'Tout afficher' })),
-      ...files.places.filter((p) => !hidden.has(p.id) && match(p.name, p.area, CATEGORIES[p.cat].label)).map((p) => ({ type: 'place', item: p, cat: p.cat, name: p.name, note: [CATEGORIES[p.cat].label, p.area].filter(Boolean).join(', ') })),
-    ].slice(0, 14)
-  }, [deferred, files, data])
+  const results = useMemo(() => searchMap(deferred, files, data), [deferred, files, data])
 
   const pick = (result) => {
     setSearching(false)
@@ -180,7 +169,7 @@ export default function MapPage({ target, onToast }) {
     }
     if (result.type === 'name') {
       setSelected(null)
-      engine.current?.flyTo(result.item, { zoom: [0, 5, 6, 6.2][result.item.rank], closer: false })
+      engine.current?.flyTo(result.item, { zoom: NAME_ZOOM[result.item.rank], closer: false })
       return
     }
     // Un filtre pourrait cacher ce lieu
@@ -200,6 +189,10 @@ export default function MapPage({ target, onToast }) {
 
   const validateSpot = async () => {
     const spot = engine.current.center()
+    if (placing.share) {
+      setPlacing(null)
+      return shareSpot({ ...spot, name: spotName(spot, files, data) })
+    }
     if (!placing.point) return setForm({ spot, link: placing.link || '' })
     setSaving(true)
     try {
@@ -222,7 +215,7 @@ export default function MapPage({ target, onToast }) {
   const minePoint = mine?.pointId ? data.points.find((p) => p.id === mine.pointId) : null
 
   return (
-    <section className={`pn-map ${night ? 'is-night' : ''} ${placing ? 'is-placing' : ''} ${point || place ? 'has-sheet' : ''}`} aria-label="Carte de Leonida">
+    <section className={`pn-map ${night ? 'is-night' : ''} ${placing && !placing.share ? 'is-placing' : ''} ${point || place ? 'has-sheet' : ''}`} aria-label="Carte de Leonida">
       <div ref={box} className="pn-map-canvas" />
 
       {!ready && !error && <p className="pn-map-wait">Ouverture de la carte…</p>}
@@ -308,8 +301,11 @@ export default function MapPage({ target, onToast }) {
         </button>
       </div>
 
-      {data && !placing && !point && !place && (data.staff || mine) && (
+      {data && !placing && !point && !place && (
         <div className="pn-map-actions">
+          <button type="button" className="pn-ghost-button" disabled={!ready} onClick={() => startPlacing({ share: true, category: 'landmark' })}>
+            <Icon name="pin" size={17} /> Envoyer un point GPS
+          </button>
           {mine && (
             <button type="button" className={data.staff ? 'pn-ghost-button' : 'pn-button'} disabled={!ready} onClick={() => (minePoint ? show('point', minePoint) : startPlacing(mine))}>
               <Icon name="building" size={17} /> {minePoint ? 'Voir mon entreprise' : 'Placer mon entreprise'}
@@ -333,15 +329,17 @@ export default function MapPage({ target, onToast }) {
           <span className="pn-map-aim" aria-hidden="true" dangerouslySetInnerHTML={{ __html: pinSvg(placing.point?.category || placing.category) }} />
           <div className="pn-map-place" role="status">
             <p>
-              <b>{placing.point ? `Déplacer ${placing.point.name}` : placing.name ? `Placer ${placing.name}` : 'Ajouter un lieu'}</b>
-              Déplace la carte pour mettre la pointe de l’épingle sur le bâtiment. Zoome pour être précis.
+              <b>{placing.point ? `Déplacer ${placing.point.name}` : placing.share ? 'Envoyer un point GPS' : placing.name ? `Placer ${placing.name}` : 'Ajouter un lieu'}</b>
+              {placing.share
+                ? 'Mets la pointe de l’épingle au bon endroit, puis choisis à qui l’envoyer sur ton téléphone.'
+                : 'Déplace la carte pour mettre la pointe de l’épingle sur le bâtiment. Zoome pour être précis.'}
             </p>
             <div>
               <button type="button" className="pn-ghost-button" onClick={() => setPlacing(null)} disabled={saving}>
                 Annuler
               </button>
               <button type="button" className="pn-button" onClick={validateSpot} disabled={saving}>
-                {saving ? 'Un instant…' : 'Valider cet endroit'}
+                {saving ? 'Un instant…' : placing.share ? 'Choisir à qui' : 'Valider cet endroit'}
               </button>
             </div>
           </div>
@@ -356,6 +354,7 @@ export default function MapPage({ target, onToast }) {
           gone={gone}
           staff={data?.staff}
           onClose={() => setSelected(null)}
+          onShare={({ x, y, name }) => shareSpot({ x, y, name })}
           onEdit={() => setForm({ point })}
           onMove={() => startPlacing({ point })}
           onDelete={() => setConfirm({ kind: 'delete', item: point })}

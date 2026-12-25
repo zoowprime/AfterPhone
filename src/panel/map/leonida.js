@@ -2,10 +2,13 @@ import { addProtocol, LngLat, Map as LibreMap, Marker, setWorkerUrl } from 'mapl
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { CATEGORIES, PIN, pinSvg } from './categories'
+import { GROUND, LAST_LEVEL, SIZE, findTile } from './mapFiles'
+import './markers.css'
 
 /* =========================================
    CARTE DE LEONIDA : LE MOTEUR (MapLibre)
-   Tout ce qui dessine la carte est ici ; les fenêtres et les boutons sont dans MapPage.jsx.
+   Tout ce qui dessine la carte est ici ; les fenêtres et les boutons sont dans MapPage.jsx
+   (panel) et apps/Messages/SpotMap.jsx (téléphone). Les fichiers de la carte : mapFiles.js.
    - Les lieux sont dans un carré de 1024 × 1024 (x vers la droite, y vers le bas).
      La vue aérienne du fond est un carré plus grand, dont celui des lieux fait les trois quarts.
      Elle est découpée en images de plus en plus précises : public/map/tiles, fabriqué par
@@ -15,14 +18,8 @@ import { CATEGORIES, PIN, pinSvg } from './categories'
      Icônes du staff et des patrons : de vrais boutons, toujours visibles.
    ========================================= */
 
-const SIZE = 1024
-const LAST_LEVEL = 7
-// Le carré des lieux dans l'image du fond : sa taille et son coin en haut à gauche
-const GROUND = { scale: 0.75, left: 1 / 12, top: 1 / 8 }
 const SEA = '#00477e' // la haute mer de l'image, telle que la carte l'affiche
 const MAX_ZOOM = 7.8 // au-delà, l'image ne serait plus nette
-// À changer si les images de public/map changent (elles restent en mémoire dans le navigateur)
-const MAP_VERSION = 2
 // L'État, sans la mer autour
 const LEONIDA = [[245, 240], [600, 745]]
 // Une icône du staff ou d'un patron remplace le lieu du jeu situé au même endroit
@@ -40,40 +37,10 @@ const toSpot = ({ lng, lat }) => {
   }
 }
 
-export const placePhoto = (id) => `/map/places/${id}.webp?v=${MAP_VERSION}`
-
-/* ---------- Fichiers de la carte (chargés une fois) ---------- */
-
-const readJson = async (name) => {
-  const response = await fetch(`/map/${name}?v=${MAP_VERSION}`)
-  if (!response.ok) throw new Error('La carte ne se charge pas. Réessaie.')
-  return response.json()
-}
-
-let tiles // un Set de « x-y » par niveau
-let files
-export function loadMapFiles() {
-  files ??= Promise.all([readJson('places.json'), readJson('tiles.json')])
-    .then(([data, levels]) => {
-      tiles = levels.map((names) => new Set(names))
-      const places = data.places.map((place) => ({
-        ...place,
-        name: place.cat === 'atm' ? place.name.replace(/^ATM\W*/, 'Distributeur ').replace(/\)|\s*#\d+$/g, '').trim() : place.name,
-      }))
-      return { names: data.names, places }
-    })
-    .catch((error) => {
-      files = null // on pourra réessayer
-      throw error
-    })
-  return files
-}
-
 async function readTile({ url }, { signal }) {
   const [z, x, y] = url.replace('leonida://', '').split('/').map(Number)
-  let up = 0
-  while (up < z && !tiles[z - up]?.has(`${x >> up}-${y >> up}`)) up++
-  const response = await fetch(`/map/tiles/${z - up}/${x >> up}-${y >> up}.webp?v=${MAP_VERSION}`, { signal })
+  const { up, address } = findTile(z, x, y)
+  const response = await fetch(address, { signal })
   if (!response.ok) throw new Error('Morceau de carte absent')
   const image = await createImageBitmap(await response.blob())
   if (!up) return { data: image }
@@ -123,13 +90,15 @@ const NAME_LAYERS = [
 /* ---------- La carte ---------- */
 
 // onSelect({ type: 'point' | 'place', id, spot: { x, y } }) ou null ; onReady() ; onFail(message)
-export function createLeonida(container, { names, places }, { night, onSelect, onReady, onFail }) {
+// onMove({ x, y }) : le centre de la carte, quand elle s'arrête (facultatif)
+export function createLeonida(container, { names, places }, { night, onSelect, onReady, onFail, onMove }) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   // Le haut de la carte est sous la recherche et les filtres
   const margins = { top: container.clientWidth > 820 ? 70 : 96, bottom: 24, left: 12, right: 12 }
   let alive = true
   let ready = false
   let placing = false
+  let snapping = false // en plaçant un point : toucher une icône vise ce lieu
   let points = []
   let hidden = new Set()
   let filter = null // null = tout ; sinon { companies } ou { cats }
@@ -238,6 +207,7 @@ export function createLeonida(container, { names, places }, { night, onSelect, o
           event.stopPropagation()
           event.preventDefault()
           if (!placing) onSelect({ type: 'point', id: point.id, spot: point })
+          else if (snapping) aimAt(toLngLat(point.x, point.y))
         }
         element.addEventListener('click', open)
         element.addEventListener('keydown', (event) => ['Enter', ' '].includes(event.key) && open(event))
@@ -253,6 +223,8 @@ export function createLeonida(container, { names, places }, { night, onSelect, o
       markers.delete(id)
     }
   }
+
+  const aimAt = (center) => map.easeTo({ center, duration: reduced ? 0 : 350 })
 
   // Lieu du jeu choisi : son épingle devient grande, au-dessus des autres
   function drawRing() {
@@ -328,14 +300,16 @@ export function createLeonida(container, { names, places }, { night, onSelect, o
   map.on('zoom', zoomClass)
   zoomClass()
   map.on('click', (event) => {
-    if (placing) return map.easeTo({ center: event.lngLat, duration: reduced ? 0 : 350 })
+    if (placing && !(snapping && ready)) return aimAt(event.lngLat)
     if (!ready) return undefined
     // Un doigt est moins précis qu'une souris : on cherche un peu autour
     const { x, y } = event.point
     const [hit] = map.queryRenderedFeatures([[x - 6, y - 6], [x + 6, y + 6]], { layers: ['places'] })
     const place = hit && places.find((p) => p.id === hit.properties.id)
+    if (placing) return aimAt(place ? toLngLat(place.x, place.y) : event.lngLat)
     return onSelect(place ? { type: 'place', id: place.id, spot: place } : null)
   })
+  if (onMove) map.on('moveend', () => onMove(toSpot(map.getCenter())))
   map.on('mousemove', (event) => {
     if (!ready || placing) return
     map.getCanvas().style.cursor = map.queryRenderedFeatures(event.point, { layers: ['places'] }).length ? 'pointer' : ''
@@ -365,15 +339,16 @@ export function createLeonida(container, { names, places }, { night, onSelect, o
       if (!ready) return
       map.setPaintProperty('night', 'background-opacity', on ? DARKNESS : 0)
     },
-    setPlacing(on) {
+    setPlacing(on, { snap = false } = {}) {
       placing = on
+      snapping = on && snap
       map.getCanvas().style.cursor = ''
     },
     center: () => toSpot(map.getCenter()),
     // offset : où mettre le lieu à l'écran, par rapport au centre (la fiche cache une partie de la carte)
     flyTo: ({ x, y }, { zoom = 7.3, offset = [0, 0], closer = true } = {}) =>
       map.flyTo({ center: toLngLat(x, y), zoom: closer ? Math.max(zoom, map.getZoom()) : zoom, offset, ...flight }),
-    // Point donné par un contact, avec son nom
+    // Point donné par un contact ou reçu dans Messages, avec son nom
     markSpot({ x, y, name }) {
       const element = document.createElement('div')
       element.className = 'pn-map-spot'

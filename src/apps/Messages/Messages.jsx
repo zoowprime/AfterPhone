@@ -2,17 +2,32 @@
    APP MESSAGES
    Liste des discussions → discussion → infos (pages qui glissent),
    feuilles qui montent du bas pour « Nouvelle discussion » et « Ajouter ».
+   Points GPS : SpotMap (choisir un endroit, ou voir celui qu'on a reçu).
    Les données passent par messagesService.js ; les contacts par phoneService.js.
    ========================================= */
 
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import './Messages.css'
 import { getContacts, saveContact } from '../Phone/phoneService'
 import * as service from './messagesService'
+import { nameFor } from './MessagesParts'
 import ChatList from './ChatList'
 import ChatView from './ChatView'
 import ChatInfo from './ChatInfo'
-import { AddMembersSheet, NewChatSheet } from './NewChat'
+import { AddMembersSheet, NewChatSheet, ShareSpotSheet } from './NewChat'
+
+// La carte est lourde : chargée seulement quand on l'ouvre
+const SpotMap = lazy(() => import('./SpotMap').catch(() => ({ default: SpotMapFailed })))
+function SpotMapFailed({ onBack }) {
+  return (
+    <div className="ms-map-failed">
+      <p>La carte ne se charge pas. Rechargez la page.</p>
+      <button type="button" className="ms-pill-button" onClick={onBack}>
+        Retour
+      </button>
+    </div>
+  )
+}
 
 /* Page qui glisse depuis la droite ; leaving = elle repart, puis onGone() */
 function Page({ leaving, onGone, className = '', children }) {
@@ -55,7 +70,10 @@ function Messages() {
   const [chatLeaving, setChatLeaving] = useState(false)
   const [infoOpen, setInfoOpen] = useState(false)
   const [infoLeaving, setInfoLeaving] = useState(false)
-  const [sheet, setSheet] = useState(null) // 'new' | 'addMembers'
+  const [sheet, setSheet] = useState(null) // 'new' | 'addMembers' | 'share'
+  const [shared, setShared] = useState(null) // point GPS venu de la carte du panel
+  const [spotMap, setSpotMap] = useState(null) // { mode: 'pick' } ou { mode: 'view', spot, from }
+  const [mapLeaving, setMapLeaving] = useState(false)
   const [toast, setToast] = useState(null)
 
   // Discussion affichée à l'écran : ses nouveaux messages sont lus directement
@@ -102,6 +120,7 @@ function Messages() {
     setConversations(service.getConversations())
     setChatLeaving(false)
     setInfoOpen(false)
+    setSpotMap(null)
     setChatId(id)
   }
 
@@ -129,7 +148,38 @@ function Messages() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
+  // Point choisi sur la carte du panel : à qui l'envoyer ?
+  useEffect(() => {
+    const take = () => {
+      const spot = service.takePendingSpot()
+      if (!spot) return
+      setShared(spot)
+      setSheet('share')
+    }
+    take()
+    return service.onShareSpot(take)
+  }, [])
+
+  const openMap = (next) => {
+    setMapLeaving(false)
+    setSpotMap(next)
+  }
+
+  // Envoie le point puis montre la discussion ; false si ça n'est pas parti
+  const shareTo = async (id) => {
+    try {
+      await service.sendSpot(id, shared)
+      refresh()
+      openChat(id)
+      return true
+    } catch (err) {
+      notify(err.message)
+      return false
+    }
+  }
+
   const closeAll = () => {
+    setSpotMap(null)
     openChatRef.current = null
     setChatId(null)
     setChatLeaving(false)
@@ -168,6 +218,8 @@ function Messages() {
                 setInfoOpen(true)
               }}
               onSend={(text) => run(service.sendMessage(conv.id, text))}
+              onPickSpot={() => openMap({ mode: 'pick' })}
+              onOpenSpot={(m) => openMap({ mode: 'view', spot: m.spot, from: m.from })}
             />
           </Page>
         )}
@@ -200,12 +252,48 @@ function Messages() {
             />
           </Page>
         )}
+
+        {conv && spotMap && (
+          <Page className="is-map" leaving={mapLeaving} onGone={() => setSpotMap(null)}>
+            <Suspense fallback={<p className="ms-map-wait">Ouverture de la carte…</p>}>
+              <SpotMap
+                mode={spotMap.mode}
+                spot={spotMap.spot}
+                sender={spotMap.mode === 'view' ? (spotMap.from === me ? 'Envoyé par vous' : `Envoyé par ${nameFor(spotMap.from, contacts)}`) : ''}
+                onBack={() => setMapLeaving(true)}
+                onSend={(spot) => {
+                  setMapLeaving(true)
+                  run(service.sendSpot(conv.id, spot))
+                }}
+              />
+            </Suspense>
+          </Page>
+        )}
       </div>
 
       {sheet && (
         <Sheet key={sheet} onClosed={() => setSheet(null)}>
           {(close) =>
-            sheet === 'new' ? (
+            sheet === 'share' ? (
+              <ShareSpotSheet
+                spot={shared}
+                conversations={conversations}
+                contacts={contacts}
+                me={me}
+                onCancel={close}
+                onPickChat={async (id) => {
+                  if (await shareTo(id)) close()
+                }}
+                onPickNumber={async (number) => {
+                  try {
+                    const c = await service.openDirect(number)
+                    if (await shareTo(c.id)) close()
+                  } catch (err) {
+                    notify(err.message)
+                  }
+                }}
+              />
+            ) : sheet === 'new' ? (
               <NewChatSheet
                 contacts={contacts}
                 me={me}
