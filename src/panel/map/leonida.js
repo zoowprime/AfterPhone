@@ -8,7 +8,7 @@ import './markers.css'
 /* =========================================
    CARTE DE LEONIDA : LE MOTEUR (MapLibre)
    Tout ce qui dessine la carte est ici ; les fenêtres et les boutons sont dans MapPage.jsx
-   (panel) et apps/Messages/SpotMap.jsx (téléphone). Les fichiers de la carte : mapFiles.js.
+   (panel), TripMap.jsx (courses de Rydeme) et apps/Messages/SpotMap.jsx (téléphone). Les fichiers de la carte : mapFiles.js.
    - Les lieux sont dans un carré de 1024 × 1024 (x vers la droite, y vers le bas).
      La vue aérienne du fond est un carré plus grand, dont celui des lieux fait les trois quarts.
      Elle est découpée en images de plus en plus précises : public/map/tiles, fabriqué par
@@ -105,6 +105,8 @@ export function createLeonida(container, { names, places }, { night, onSelect, o
   let selected = null
   const markers = new Map() // icône du serveur -> { marker, element, key }
   let ring = null
+  let ends = [] // départ et arrivée d'une course
+  let seeTrip = null // cadre toute la course ; refait quand la place de la carte change
 
   // On ne se perd pas en mer : le centre reste autour de Leonida, et dézoomer s'arrête quand on voit tout
   const [[west, north], [east, south]] = [LEONIDA[0].map((n) => n - 60), LEONIDA[1].map((n) => n + 60)].map((spot) => toLngLat(...spot))
@@ -139,6 +141,7 @@ export function createLeonida(container, { names, places }, { night, onSelect, o
           maxzoom: LAST_LEVEL,
         },
         places: { type: 'geojson', data: collection([]) },
+        trip: { type: 'geojson', data: collection([]) },
         names: { type: 'geojson', data: collection(names.map((n) => feature(n.x, n.y, { name: n.name, rank: n.rank }))) },
       },
       layers: [
@@ -292,11 +295,16 @@ export function createLeonida(container, { names, places }, { night, onSelect, o
       },
       'names-1',
     )
+    const round = { 'line-cap': 'round', 'line-join': 'round' }
+    const wide = (...sizes) => ['interpolate', ['linear'], ['zoom'], 1.5, sizes[0], 7.5, sizes[1]]
+    map.addLayer({ id: 'trip-edge', type: 'line', source: 'trip', layout: round, paint: { 'line-color': '#ffffff', 'line-width': wide(7, 14) } }, 'places')
+    map.addLayer({ id: 'trip', type: 'line', source: 'trip', layout: round, paint: { 'line-color': '#ff2f7d', 'line-width': wide(4, 9) } }, 'places')
     ready = true
     drawPlaces()
     onReady()
   })
 
+  map.on('resize', () => seeTrip?.({ duration: 0 }))
   map.on('zoom', zoomClass)
   zoomClass()
   map.on('click', (event) => {
@@ -356,6 +364,26 @@ export function createLeonida(container, { names, places }, { night, onSelect, o
       text.textContent = name
       element.append(text)
       new Marker({ element }).setLngLat(toLngLat(x, y)).addTo(map)
+    },
+    // Trajet d'une course : départ, arrivée et route. Un bout pas encore choisi est null.
+    // padding : la place prise à l'écran par ce qui est posé sur la carte
+    setTrip({ from, to, line }, { padding = 50 } = {}) {
+      ends.forEach((marker) => marker.remove())
+      ends = [[from, 'is-from'], [to, 'is-to']].filter(([spot]) => spot).map(([spot, kind]) => {
+        const element = document.createElement('div')
+        element.className = `pn-map-end ${kind}`
+        const text = document.createElement('span')
+        text.textContent = spot.name
+        element.append(text)
+        return new Marker({ element }).setLngLat(toLngLat(spot.x, spot.y)).addTo(map)
+      })
+      const path = line?.map(([x, y]) => toLngLat(x, y))
+      map.getSource('trip').setData(collection(path ? [{ type: 'Feature', geometry: { type: 'LineString', coordinates: path }, properties: {} }] : []))
+      const seen = path || [from, to].filter(Boolean).map((spot) => toLngLat(spot.x, spot.y))
+      const [across, down] = [0, 1].map((i) => seen.map((p) => p[i]))
+      seeTrip = (moves) => seen.length && !placing &&
+        map.fitBounds([[Math.min(...across), Math.min(...down)], [Math.max(...across), Math.max(...down)]], { padding, maxZoom: 6.6, ...flight, ...moves })
+      seeTrip()
     },
     zoomBy: (step) => map.easeTo({ zoom: map.getZoom() + step, duration: reduced ? 0 : 260 }),
     showAll: () =>

@@ -1,0 +1,110 @@
+/* =========================================
+   RYDEME — STYLES (tout est préfixé ry-). Noir, blanc et rose, comme la marque.
+   ========================================= */
+
+.ry-app {
+  --ry-pink: #e3185f;
+  --ry-soft: #ff7fae;
+  --ry-card: #1d1d22;
+  --ry-dim: #b0b0b8;
+
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: #0e0e11;
+  color: #fff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
+  font-size: 16px;
+  letter-spacing: -0.2px;
+  text-align: left;
+}
+:where(.ry-app) button { padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:where(.ry-app) button:disabled { cursor: default; }
+:where(.ry-app) :is(h1, p) { margin: 0; }
+:where(.ry-app) small { color: var(--ry-dim); font-size: 13px; }
+.ry-app :is(button, input):focus-visible { outline: 2.5px solid var(--ry-soft); outline-offset: 1px; }
+.ry-app h1 { font-size: 24px; font-weight: 700; letter-spacing: -0.6px; line-height: 1.15; }
+
+.ry-start { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 30px; text-align: center; }
+.ry-start img { width: 190px; }
+.ry-start p { color: var(--ry-dim); }
+
+/* La recherche de la carte passe sous l'encoche */
+.ry-map { --tm-top: 58px; position: relative; flex: 1; min-height: 200px; }
+
+.ry-sheet { position: relative; z-index: 2; flex: none; display: flex; flex-direction: column; gap: 12px; max-height: 66%; box-sizing: border-box; margin-top: -22px; padding: 18px 16px 14px; overflow-y: auto; border-radius: 26px 26px 0 0; background: #0e0e11; scrollbar-width: none; }
+.ry-map:has(+ .ry-sheet) { --tm-bottom: 22px; }
+.ry-brand { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.ry-brand img { width: 104px; }
+.ry-brand span { color: var(--ry-dim); font-size: 13.5px; text-align: right; }
+.ry-brand .is-on { color: #6fe39a; }
+.ry-sub { margin-top: -6px !important; color: var(--ry-dim); font-size: 15px; line-height: 1.35; }
+.ry-fares { color: var(--ry-dim); font-size: 13.5px; line-height: 1.4; }
+.ry-error { color: #ff9db8; font-size: 14px; line-height: 1.35; }
+
+.ry-spots { overflow: hidden; border-radius: 20px; background: var(--ry-card); }
+.ry-spots button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 8px 16px; }
+.ry-spots button + button { box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.14); }
+.ry-spots i { flex: none; width: 14px; height: 14px; box-sizing: border-box; border: 4px solid #fff; border-radius: 50%; }
+.ry-spots .is-to i { border-color: var(--ry-soft); border-radius: 4px; }
+.ry-spots span { min-width: 0; display: flex; flex-direction: column; }
+.ry-spots strong { overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.ry-spots em { color: #d6d6dc; font-style: normal; }
+
+.ry-quote { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ry-quote span { display: flex; flex-direction: column; padding: 10px 16px; border-radius: 18px; background: var(--ry-card); }
+.ry-quote strong { font-size: 24px; font-weight: 700; letter-spacing: -0.6px; font-variant-numeric: tabular-nums; }
+.ry-quote span:first-child strong { color: var(--ry-soft); }
+.ry-note { height: 46px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 18px; background: var(--ry-card); color: #fff; font: inherit; }
+.ry-note::placeholder { color: #a2a2aa; }
+
+.ry-app .ry-button { min-height: 50px; padding: 0 20px; border-radius: 25px; background: var(--ry-pink); font-weight: 650; text-align: center; transition: transform 0.12s; }
+.ry-app .ry-button:active:not(:disabled) { transform: scale(0.98); }
+.ry-app .ry-button:disabled { background: #2c2c33; color: #b0b0b8; }
+.ry-app .ry-button.is-soft { background: var(--ry-card); }
+.ry-app .ry-button.is-red { color: #ff8fa6; }
+.ry-actions { display: flex; gap: 10px; }
+.ry-actions button { flex: 1; }
+.ry-actions:empty { display: none; }
+.ry-pay-first { display: grid; gap: 12px; }
+
+.ry-steps { display: flex; gap: 6px; }
+.ry-steps i { flex: 1; height: 4px; border-radius: 4px; background: #33333b; transition: background 0.4s; }
+.ry-steps .is-done { background: var(--ry-pink); }
+.ry-driver { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-radius: 20px; background: var(--ry-card); }
+.ry-driver span { min-width: 0; display: flex; flex-direction: column; }
+.ry-driver strong { font-size: 17px; font-weight: 650; }
+.ry-driver b { flex: none; padding: 6px 11px; border-radius: 9px; background: #fff; color: #1d3f73; font-size: 16px; letter-spacing: 0.4px; }
+
+.ry-trip { display: grid; gap: 7px; }
+.ry-trip span { position: relative; padding-left: 24px; font-weight: 600; overflow-wrap: anywhere; }
+.ry-trip span::before { content: ''; position: absolute; left: 1px; top: 4px; width: 12px; height: 12px; box-sizing: border-box; border: 3.5px solid #fff; border-radius: 50%; }
+.ry-trip .is-to::before { border-color: var(--ry-soft); border-radius: 3px; }
+.ry-trip .is-to::after { content: ''; position: absolute; left: 6px; bottom: calc(100% - 2px); width: 2px; height: 13px; background: #4a4a54; }
+
+.ry-past { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 66px 16px 20px; overflow-y: auto; scrollbar-width: none; }
+.ry-past h1 { margin-bottom: 4px; font-size: 31px; }
+.ry-past article { flex: none; display: grid; gap: 10px; padding: 14px 16px; border-radius: 22px; background: var(--ry-card); }
+.ry-past article.is-due { box-shadow: inset 0 0 0 1.5px var(--ry-pink); }
+.ry-past header { display: flex; align-items: baseline; justify-content: space-between; }
+.ry-past header strong { font-size: 18px; }
+.ry-stars { color: #ffc940; font-size: 19px; letter-spacing: 2px; }
+.ry-stars i { color: #4a4a54; font-style: normal; }
+.ry-rate { display: flex; align-items: center; }
+.ry-rate span { flex: 1; font-size: 15px; }
+.ry-app .ry-rate button { width: 42px; height: 40px; color: #6a6a76; font-size: 25px; line-height: 1; text-align: center; }
+/* L'étoile visée et celles d'avant s'allument */
+.ry-app .ry-rate:has(button:is(:hover, :focus-visible)) button { color: #ffc940; }
+.ry-app .ry-rate button:is(:hover, :focus-visible) ~ button { color: #6a6a76; }
+
+.ry-tabs { flex: none; display: flex; gap: 6px; padding: 8px 16px 30px; border-top: 0.5px solid rgba(255, 255, 255, 0.12); background: #0e0e11; }
+.ry-tabs button { position: relative; flex: 1; height: 38px; border-radius: 19px; color: var(--ry-dim); font-size: 15px; font-weight: 600; text-align: center; }
+.ry-tabs .is-on { background: var(--ry-card); color: #fff; }
+.ry-tabs b { display: inline-block; min-width: 18px; margin-left: 7px; padding: 1px 5px; box-sizing: border-box; border-radius: 99px; background: var(--ry-pink); color: #fff; font-size: 12px; text-align: center; }
+
+.ry-toast { position: absolute; z-index: 9; top: 58px; left: 16px; right: 16px; padding: 12px 16px; border-radius: 18px; background: #fff; color: #111; font-size: 14.5px; font-weight: 600; line-height: 1.35; text-align: center; animation: ry-drop 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.1) both; }
+.ry-toast.is-error { background: #ffd9e4; color: #8a0d38; }
+@keyframes ry-drop { from { transform: translateY(-120%); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .ry-toast { animation: none; } }

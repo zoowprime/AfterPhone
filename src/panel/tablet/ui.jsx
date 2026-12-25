@@ -162,7 +162,7 @@ export const Empty = ({ title, children }) => (
 )
 
 // Choix de l'acheteur : recherche par nom RP ou pseudo Discord
-export function BuyerField({ picked, onPick }) {
+export function BuyerField({ picked, onPick, placeholder = 'Nom de l’acheteur' }) {
   const [query, setQuery] = useState('')
   const [players, setPlayers] = useState([])
   const [error, setError] = useState('')
@@ -204,7 +204,7 @@ export function BuyerField({ picked, onPick }) {
   }
   return (
     <div className="dt-buyers">
-      <SearchField value={query} onChange={setQuery} placeholder="Nom de l’acheteur" />
+      <SearchField value={query} onChange={setQuery} placeholder={placeholder} />
       {error && <p className="dt-error">{error}</p>}
       <div className="dt-buyers-list">
         {players.map((p) => (

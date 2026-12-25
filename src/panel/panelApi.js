@@ -341,6 +341,17 @@ export const garagePlate = (companyId, plate) => panelFetch(garagePath(companyId
 export const garageJob = (companyId, body) => panelFetch(garagePath(companyId, '/jobs'), { method: 'POST', body })
 export const garageCancel = (companyId, id) => panelFetch(garagePath(companyId, `/jobs/${Number(id)}/cancel`), { method: 'POST', body: {} })
 export const garagePrices = (companyId, values) => panelFetch(garagePath(companyId, '/prices'), { method: 'POST', body: { values } })
+
+// Courses, compteur, tarifs et classement de Rydeme : AfterBot src/api/taxiRoutes.js
+const taxiPath = (companyId, path = '') => `/taxi/${Number(companyId)}${path}`
+const taxiPost = (companyId, path, body = {}) => panelFetch(taxiPath(companyId, path), { method: 'POST', body })
+export const taxiWork = (companyId) => panelFetch(taxiPath(companyId))
+export const taxiRanking = (companyId) => panelFetch(taxiPath(companyId, '/ranking'))
+export const taxiQuote = (companyId, trip) => taxiPost(companyId, '/quote', trip)
+export const taxiDuty = (companyId, on, vehicleId) => taxiPost(companyId, '/duty', { on, vehicleId })
+export const taxiFares = (companyId, values) => taxiPost(companyId, '/fares', { values })
+export const taxiMeter = (companyId, body) => taxiPost(companyId, '/rides', body)
+export const taxiStep = (companyId, id, op) => taxiPost(companyId, `/rides/${Number(id)}/${op}`)
 export const staffTrade = () => panelFetch('/staff/trade')
 export const staffTradeSettings = (values) => panelFetch('/staff/trade/settings', { method: 'POST', body: { values } })
 export const staffTradePrices = (sector, values) => panelFetch('/staff/trade/prices', { method: 'POST', body: { sector, values } })
