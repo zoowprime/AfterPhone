@@ -426,7 +426,8 @@ export const cardsWithdraw = (body) => panelFetch('/cards/withdraw', { method: '
 /* ---------- Métiers → Illégal : la tablette (gérant illégal, tablettes) ---------- */
 export const illegalOverview = () => panelFetch('/illegal')
 export const illegalPeople = (q = '') => panelFetch(`/illegal/people?q=${encodeURIComponent(q)}`)
-export const illegalOrder = (quantity) => panelFetch('/illegal/orders', { method: 'POST', body: { quantity } })
+// itemId : contact ou outil ; sans itemId, des tablettes
+export const illegalOrder = (quantity, itemId) => panelFetch('/illegal/orders', { method: 'POST', body: { quantity, itemId } })
 export const illegalCollect = (orderId, to) => panelFetch(`/illegal/orders/${Number(orderId)}/collect`, { method: 'POST', body: { to } })
 export const illegalOffer = (buyerId, price) => panelFetch('/illegal/offers', { method: 'POST', body: { buyerId, price } })
 export const illegalOfferOp = (offerId, op) => panelFetch(`/illegal/offers/${Number(offerId)}/${encodeURIComponent(op)}`, { method: 'POST', body: {} })
@@ -468,9 +469,16 @@ export const staffStreetEvent = (body) => panelFetch('/staff/street/event', { me
 export const heistState = () => panelFetch('/heist')
 export const heistStart = (place) => panelFetch('/heist', { method: 'POST', body: { place, onSite: true } })
 export const heistJoin = (code) => panelFetch('/heist/join', { method: 'POST', body: { code, onSite: true } })
-export const heistPawn = (pawn, quantity) => panelFetch('/heist/pawn', { method: 'POST', body: { pawn, quantity, onSite: true } })
+export const heistPawn = (pawn, item, quantity) => panelFetch('/heist/pawn', { method: 'POST', body: { pawn, item, quantity, onSite: true } })
 // op : search { spot } · search-end { spot } · open { target, method } · finish { target, score | code } · drop · leave
 export const heistOp = (heistId, op, body = {}) => panelFetch(`/heist/${Number(heistId)}/${encodeURIComponent(op)}`, { method: 'POST', body })
 export const staffHeists = () => panelFetch('/staff/heists')
-export const staffHeistOp = (body) => panelFetch('/staff/heists', { method: 'POST', body }) // { stop: id } ou { reopen: lieu }
+export const staffHeistOp = (body) => panelFetch('/staff/heists', { method: 'POST', body }) // { stop: id }, { stopCar: id } ou { reopen: lieu }
+/* ---------- Contacts : cambriolages (kind home) et véhicules volés (kind car) ---------- */
+export const contactsState = () => panelFetch('/contacts')
+export const contactsOrder = (kind, tier) => panelFetch('/contacts/order', { method: 'POST', body: { kind, tier } })
+export const contactsAbandon = (kind) => panelFetch('/contacts/abandon', { method: 'POST', body: { kind } })
+export const contactsBurgle = () => panelFetch('/contacts/burgle', { method: 'POST', body: { onSite: true } })
+// op : begin { onSite } · open { method } · finish { score } · drop · deliver { onSite }
+export const carOp = (op, body = {}) => panelFetch(`/contacts/car/${encodeURIComponent(op)}`, { method: 'POST', body })
 export const illegalCraftOp = (craftId, op, body = {}) => panelFetch(`/illegal/craft/${Number(craftId)}/${encodeURIComponent(op)}`, { method: 'POST', body })

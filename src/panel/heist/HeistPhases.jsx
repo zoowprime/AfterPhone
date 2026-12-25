@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { crowbarScene } from '../../minigames/scenes/burglary'
 import Stage from '../../minigames/engine/Stage'
 import { useClock, useSpace } from '../../minigames/hooks'
-import { AMBER, LIME, RED, bar, clamp01, edgeFlash, glass, label, pill, popTexts, ring, timeBar, useHudWidth } from '../../minigames/hud'
+import { AMBER, LIME, RED, bar, clamp01, edgeFlash, glass, label, popTexts, ring, timeBar, useHudWidth } from '../../minigames/hud'
 import { CART_WADS, HACK, blastScene, codeScene, drillScene, grabScene, hackScene, pryScene, smashScene, threatScene } from '../../minigames/scenes/heist'
+import { PINK, TEAL, TINT, alarmed, pop, say, useEnd } from './phaseKit'
 
 /* =========================================
    BRAQUAGE — les gestes en 3D
@@ -12,32 +14,6 @@ import { CART_WADS, HACK, blastScene, codeScene, drillScene, grabScene, hackScen
      check    code du coffre : async (code) → { ok, left } (le bot vérifie)
    Le rythme reste calme : rien ne demande de réflexe sous la demi-seconde.
    ========================================= */
-
-const TINT = '#170a24'
-const PINK = '#ff6ec7'
-const TEAL = '#4fe3e8'
-const say = (ctx, rig, text, color) => pill(ctx, text, rig.W / 2, rig.H - 48, { tint: TINT, color, max: rig.W - 32 })
-const pop = (list, at, text, good) => list.push({ x: at.x, y: at.y, text, color: good ? '#ffd9f2' : '#ff9a9a', born: performance.now() })
-const alarmed = (alarmAt) => Boolean(alarmAt) && Date.now() >= alarmAt
-
-// Fin du geste : laisse voir l'ouverture, puis rend le score une seule fois
-function useEnd(onDone) {
-  const at = useRef(null)
-  const sent = useRef(false)
-  return {
-    get over() {
-      return at.current !== null
-    },
-    stop(now) {
-      at.current ??= now
-    },
-    tick(now, wait, score) {
-      if (at.current === null || sent.current || now < at.current + wait) return
-      sent.current = true
-      onDone(Math.round(score))
-    },
-  }
-}
 
 /* ---------- Menacer le caissier ---------- */
 
@@ -107,7 +83,8 @@ export function PryPhase({ game, playing, alarmAt, onDone }) {
   const pops = useRef([])
   const view = useRef(null)
   const [zones] = useState(() => Array.from({ length: PRY.tries }, () => 0.2 + Math.random() * 0.6))
-  const build = useMemo(() => pryScene(game.tool), [game.tool])
+  const door = game.game === 'crowbar'
+  const build = useMemo(() => (door ? crowbarScene() : pryScene(game.tool)), [door, game.tool])
   // Va-et-vient régulier de 0 à 1
   const cursorAt = (t) => 0.5 - 0.5 * Math.cos((t / PRY.period) * Math.PI * 2)
 
@@ -132,7 +109,7 @@ export function PryPhase({ game, playing, alarmAt, onDone }) {
     end.tick(now, 1700, score)
     if (t < 0) return
     popTexts(ctx, pops.current, now, 900, 23)
-    if (end.over) return say(ctx, rig, score < 30 ? 'Le tiroir résiste' : 'Tiroir ouvert', score < 30 ? '#ffb3b3' : LIME)
+    if (end.over) return say(ctx, rig, score < 30 ? (door ? 'La porte résiste' : 'Le tiroir résiste') : door ? 'La porte a cédé' : 'Tiroir ouvert', score < 30 ? '#ffb3b3' : LIME)
     const bw = Math.min(520, rig.W - 48)
     const x = (rig.W - bw) / 2
     const y = 26
@@ -403,7 +380,9 @@ function makeGrid() {
   return { cells, target }
 }
 
-export function HackPhase({ playing, alarmAt, onDone }) {
+const HACKED = { door: 'Verrou ouvert', panel: 'Alarme coupée', car: 'Clé copiée', tracker: 'Traceur grillé' }
+
+export function HackPhase({ game, playing, alarmAt, onDone }) {
   const w = useHudWidth()
   const clock = useClock()
   const end = useEnd(onDone)
@@ -413,7 +392,7 @@ export function HackPhase({ playing, alarmAt, onDone }) {
   const wrong = useRef({ cell: -1, at: -9999 })
   const hover = useRef(-1)
   const flash = useRef(0)
-  const build = useMemo(() => hackScene(), [])
+  const build = useMemo(() => hackScene(game.kind), [game.kind])
   const cw = HACK.w / HACK.cols
   const ch = (HACK.h - HACK.top) / HACK.rows
   const cellAt = (p, scene) => {
@@ -488,7 +467,7 @@ export function HackPhase({ playing, alarmAt, onDone }) {
     if (t < 0) return
     edgeFlash(ctx, rig, RED, flash.current * 0.3)
     if (end.over) {
-      say(ctx, rig, ok ? 'Verrou ouvert' : 'Le boîtier a grillé', ok ? LIME : '#ffb3b3')
+      say(ctx, rig, ok ? HACKED[game.target === 'tracker' ? 'tracker' : game.kind] : 'Le boîtier a grillé', ok ? LIME : '#ffb3b3')
       return
     }
     say(ctx, rig, 'Touche les blocs dans l’ordre de la séquence', TEAL)

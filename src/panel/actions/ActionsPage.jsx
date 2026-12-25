@@ -7,6 +7,7 @@ import CarePanel from './CarePanel'
 import CraftPanel from './CraftPanel'
 import FriskPanel from './FriskPanel'
 import RpChat from './RpChat'
+import ContactsPanel from '../heist/ContactsPanel'
 import HeistPanel from '../heist/HeistPanel'
 import WorkScreen from './workActions'
 import PropertiesPanel from '../realestate/PropertiesPanel'
@@ -19,7 +20,7 @@ import './ActionsPage.css'
 /* =========================================
    ONGLET ACTIONS : tout ce que mon personnage fait
    - Actions RP : le chat /me et /do, toujours visible à côté des cartes.
-   - En ville : pour tout le monde (véhicules, propriétés, fouille, ATM, carte bancaire, braquage, soins).
+   - En ville : pour tout le monde (véhicules, propriétés, fouille, ATM, carte bancaire, braquage, contacts, soins).
    - Mon travail : la production de mon entreprise (hôpital, ferme, atelier…).
    - Illégal : la fabrication de ma faction, avec une tablette sur soi.
    Le serveur dit ce que j'ai le droit de voir (AfterBot src/actions/access.js).
@@ -33,6 +34,7 @@ const CITY = {
   atm: { icon: 'cash', title: 'ATM Buckme', text: 'Consulte tes comptes, retire ou dépose du liquide avec ton code ATM.' },
   card: { icon: 'card', title: 'Carte bancaire', text: 'Paie par carte, retire du liquide, vois tes plafonds.' },
   heist: { icon: 'target', title: 'Braquage', text: 'Banques, bijouteries, épiceries. Une arme de poing sur toi, et sur place en jeu.' },
+  contacts: { icon: 'call', title: 'Contacts', text: 'Tito donne des maisons à cambrioler, Marla des véhicules à voler. Leur numéro s’achète en RP.' },
   care: { icon: 'medical', title: 'Soins et factures', text: 'Paie tes factures d’hôpital et retrouve tes ordonnances.' },
 }
 const CRAFT = { icon: 'wrench', title: 'Fabrication', text: 'Transforme les matières de ta faction sur l’établi.' }
@@ -94,7 +96,7 @@ export default function ActionsPage({ live, target, onCashChange, onToast }) {
   if (open) {
     const job = WORK[open]
     const allowed = CITY[open] || (open === 'craft' ? access?.illegal : work?.actions.includes(open))
-    const head = job || (open === 'craft' ? CRAFT : open === 'vehicles' && !params?.vehicleId ? CITY.vehicles : open === 'properties' && !params?.propertyId ? CITY.properties : open === 'heist' ? CITY.heist : null)
+    const head = job || (open === 'craft' ? CRAFT : open === 'vehicles' && !params?.vehicleId ? CITY.vehicles : open === 'properties' && !params?.propertyId ? CITY.properties : ['heist', 'contacts'].includes(open) ? CITY[open] : null)
     return (
       <section className="pn-page pn-staff pn-jobs pn-actions">
         <button type="button" className="pn-mini pn-job-back" onClick={back}>
@@ -124,6 +126,7 @@ export default function ActionsPage({ live, target, onCashChange, onToast }) {
         {open === 'card' && <CardsPanel onCashChange={onCashChange} />}
         {open === 'care' && <CarePanel />}
         {open === 'heist' && <HeistPanel onToast={onToast} onCashChange={onCashChange} />}
+        {open === 'contacts' && <ContactsPanel onToast={onToast} onCashChange={onCashChange} />}
         {open === 'craft' && allowed && <CraftPanel onToast={onToast} params={params} />}
         {job && allowed && <WorkScreen id={open} companyId={work.id} onToast={onToast} params={params} />}
       </section>

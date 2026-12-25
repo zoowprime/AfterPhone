@@ -348,3 +348,8 @@
 .tb-chip.is-miss { background: #fff0ef; color: #b3261e; }
 .tb-bench-banner { border: 1px solid #0a7aff33; }
 .tb-pill:disabled { opacity: .4; cursor: not-allowed; }
+
+/* Import : choix de l'article */
+.tb-good { width: 100%; border: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.tb-good span { flex: 1; }
+.tb-good i { width: 22px; color: #0a7aff; font-style: normal; font-weight: 700; text-align: right; }

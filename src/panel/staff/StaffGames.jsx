@@ -82,6 +82,21 @@ const GROUPS = [
     ],
   },
   {
+    title: 'Cambriolage et vol de véhicule',
+    icon: 'home',
+    games: [
+      { id: 'entry_pick', name: 'Porte d’entrée : crochet', text: 'Quatre goupilles à placer.', type: 'heist', job: { kind: 'entry', method: 'pick', game: 'lock', tool: 'crochet', quiet: true } },
+      { id: 'entry_crowbar', name: 'Porte d’entrée : pied-de-biche', type: 'heist', job: { kind: 'entry', method: 'crowbar', game: 'crowbar', tool: 'pied_de_biche', quiet: true } },
+      { id: 'panel_hack', name: 'Alarme de villa', text: 'Entrer la séquence.', type: 'heist', job: { kind: 'panel', method: 'hack', game: 'hack', tool: 'boitier_piratage', quiet: true } },
+      { id: 'living_rummage', name: 'Fouiller le salon', text: 'À la lampe de poche.', type: 'heist', job: { kind: 'living', method: 'rummage', game: 'rummage', tool: '', quiet: true } },
+      { id: 'bedroom_rummage', name: 'Fouiller la chambre', type: 'heist', job: { kind: 'bedroom', method: 'rummage', game: 'rummage', tool: '', quiet: true } },
+      { id: 'car_pick', name: 'Portière : crochet', type: 'heist', job: { target: 'door', kind: 'car', method: 'pick', game: 'lock', tool: 'crochet', color: 'jaune' } },
+      { id: 'car_glass', name: 'Portière : casser la vitre', text: 'Trois coups au point faible.', type: 'heist', job: { target: 'door', kind: 'car', method: 'glass', game: 'glass', tool: 'marteau', color: 'rouge' } },
+      { id: 'car_hack', name: 'Voiture de luxe : piratage', type: 'heist', job: { target: 'door', kind: 'car', method: 'hack', game: 'hack', tool: 'boitier_piratage', color: 'violet' } },
+      { id: 'car_wires', name: 'Démarrer aux fils', text: 'Relier les couleurs, puis lancer.', type: 'heist', job: { target: 'wires', kind: 'car', method: 'wires', game: 'wires', tool: 'tournevis' } },
+    ],
+  },
+  {
     title: 'Métallurgie',
     icon: 'anvil',
     games: [
@@ -214,7 +229,7 @@ function TestHeist({ game, onClose }) {
   const [codes] = useState(() => [{ name: 'Coffre-fort', code: TEST_CODE }])
   return (
     <HeistGame
-      game={{ ...game.job, target: 'test', name: game.name }}
+      game={{ target: 'test', ...game.job, name: game.name }}
       codes={codes}
       note={NOTE}
       onFinish={async ({ score, code }) => (code && code !== TEST_CODE ? { ok: false, wrong: true, left: 4 } : { ok: true, score })}

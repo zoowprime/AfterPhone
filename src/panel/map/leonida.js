@@ -373,6 +373,15 @@ export function createLeonida(container, { names, places }, { night, onSelect, o
     // offset : où mettre le lieu à l'écran, par rapport au centre (la fiche cache une partie de la carte)
     flyTo: ({ x, y }, { zoom = 7.3, offset = [0, 0], closer = true } = {}) =>
       map.flyTo({ center: toLngLat(x, y), zoom: closer ? Math.max(zoom, map.getZoom()) : zoom, offset, ...flight }),
+    // Point donné par un contact, avec son nom
+    markSpot({ x, y, name }) {
+      const element = document.createElement('div')
+      element.className = 'pn-map-spot'
+      const text = document.createElement('span')
+      text.textContent = name
+      element.append(text)
+      new Marker({ element }).setLngLat(toLngLat(x, y)).addTo(map)
+    },
     zoomBy: (step) => map.easeTo({ zoom: map.getZoom() + step, duration: reduced ? 0 : 260 }),
     showAll: () =>
       map.fitBounds([toLngLat(LEONIDA[0][0], LEONIDA[1][1]), toLngLat(LEONIDA[1][0], LEONIDA[0][1])], { padding: margins, ...flight }),

@@ -118,3 +118,10 @@
 @media (prefers-reduced-motion: reduce) {
   .is-alarm .pn-heist-hero .pn-heist-siren, .pn-heist-note, .pn-heist-loot span { animation: none; }
 }
+
+/* ---------- Cambriolage ---------- */
+
+.pn-heist-home { display: flex; align-items: center; gap: 16px; padding: 12px; border-radius: 22px; background: var(--pn-glass); box-shadow: var(--pn-glass-edge); }
+.pn-heist-home img { flex: none; width: 108px; height: 108px; object-fit: cover; border-radius: 14px; }
+.pn-heist-home p { margin: 0; color: var(--pn-muted); line-height: 1.45; }
+.pn-heist-home strong { color: var(--pn-text); }

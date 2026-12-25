@@ -95,19 +95,42 @@ function ImportApp({ data, now, run }) {
   const shop = data.shop
   const cap = shop.capacity
   const [qty, setQty] = useState(1)
-  const maxQty = Math.max(1, Math.min(shop.maxPerOrder, cap.free, shop.maxPerDay - shop.orderedToday))
+  const [itemId, setItemId] = useState('') // '' : des tablettes, sinon un contact ou un outil
+  const good = (shop.goods || []).find((g) => g.itemId === itemId)
+  const price = good ? good.price : shop.price
+  const maxQty = good ? shop.maxPerOrder : Math.max(1, Math.min(shop.maxPerOrder, cap.free, shop.maxPerDay - shop.orderedToday))
   const pending = data.orders.filter((o) => o.status === 'pending')
   const done = data.orders.filter((o) => o.status !== 'pending').slice(0, 6)
 
   return (
     <>
       <h1 className="tb-large">Import</h1>
-      <p className="tb-sub">Commande des tablettes à l’étranger. Paiement en liquide, livraison en temps réel.</p>
+      <p className="tb-sub">Commande à l’étranger des tablettes, des contacts et des outils, puis revends-les. Paiement en liquide, livraison en temps réel.</p>
+
+      <div className="tb-group" role="radiogroup" aria-label="Article">
+        {[{ itemId: '', name: 'Tablette', price: shop.price }, ...(shop.goods || [])].map((g) => (
+          <button
+            key={g.itemId}
+            type="button"
+            role="radio"
+            aria-checked={itemId === g.itemId}
+            className="tb-row tb-good"
+            onClick={() => {
+              setItemId(g.itemId)
+              setQty(1)
+            }}
+          >
+            <span>{g.name}</span>
+            <strong>{usd(g.price)}</strong>
+            <i aria-hidden="true">{itemId === g.itemId ? '✓' : ''}</i>
+          </button>
+        ))}
+      </div>
 
       <div className="tb-group">
         <div className="tb-row">
-          <span>Prix unitaire</span>
-          <strong>{usd(shop.price)}</strong>
+          <span>Article</span>
+          <strong>{good ? good.name : 'Tablette'}</strong>
         </div>
         <div className="tb-row">
           <span>Délai de livraison</span>
@@ -117,15 +140,19 @@ function ImportApp({ data, now, run }) {
           <span>Liquide sur toi</span>
           <strong>{usd(data.cash)}</strong>
         </div>
-        <div className="tb-row">
-          <span>Place disponible</span>
-          <strong>{cap.free} tablette(s)</strong>
-        </div>
-        <div className="tb-row is-note">
-          Inventaire : {cap.inventory}
-          {cap.companyName ? ` · Stockage ${cap.companyName} : ${cap.storage}` : ''}
-          {cap.pending ? ` · ${cap.pending} en livraison` : ''} · Aujourd’hui : {shop.orderedToday}/{shop.maxPerDay}
-        </div>
+        {!good && (
+          <>
+            <div className="tb-row">
+              <span>Place disponible</span>
+              <strong>{cap.free} tablette(s)</strong>
+            </div>
+            <div className="tb-row is-note">
+              Inventaire : {cap.inventory}
+              {cap.companyName ? ` · Stockage ${cap.companyName} : ${cap.storage}` : ''}
+              {cap.pending ? ` · ${cap.pending} en livraison` : ''} · Aujourd’hui : {shop.orderedToday}/{shop.maxPerDay}
+            </div>
+          </>
+        )}
       </div>
 
       <div className="tb-group">
@@ -139,9 +166,9 @@ function ImportApp({ data, now, run }) {
         </div>
         <div className="tb-row">
           <span>Total</span>
-          <strong>{usd(shop.price * qty)}</strong>
+          <strong>{usd(price * qty)}</strong>
         </div>
-        <button type="button" className="tb-cta" disabled={cap.free < 1} onClick={() => run(() => illegalOrder(qty))}>
+        <button type="button" className="tb-cta" disabled={!good && cap.free < 1} onClick={() => run(() => illegalOrder(qty, itemId || undefined))}>
           Commander
         </button>
       </div>
