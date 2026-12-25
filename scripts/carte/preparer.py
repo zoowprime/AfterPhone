@@ -1,15 +1,12 @@
-"""CARTE DE LEONIDA : prépare public/map/ à partir du projet « Open GTA 6 Map » (CC BY 4.0).
+"""CARTE DE LEONIDA : prépare les lieux de public/map/ à partir du projet « Open GTA 6 Map » (CC BY 4.0).
 
     git clone --depth 1 https://github.com/fbritoferreira/gta6 /tmp/gta6
     python3 scripts/carte/preparer.py /tmp/gta6/public
 
-- public/map/tiles/<z>/<x>-<y>.webp : le fond de carte (1024 px par tuile, 8 niveaux, 0 = tout Leonida).
-  Une tuile vide (mer, plaine) n'est pas copiée : la carte agrandit alors celle du niveau du dessus.
-- public/map/tiles.json : la liste des tuiles présentes.
 - public/map/places.json : boutiques, banques, services publics… et les noms des lieux.
 - public/map/places/<id>.webp : la photo du bâtiment dans le jeu, quand il y en a une.
 Les coordonnées vont de 0 à 1024 (x vers la droite, y vers le bas).
-Demande Pillow (pip install pillow).
+Demande Pillow (pip install pillow). Le fond de carte est fait par fond.py.
 """
 
 import json
@@ -17,15 +14,12 @@ import re
 import shutil
 import statistics
 import sys
-from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
-from PIL import Image, ImageChops
+from PIL import Image
 
 SRC = Path(sys.argv[1]) if len(sys.argv) > 1 else None
 OUT = Path(__file__).resolve().parents[2] / "public" / "map"
-MAX_Z = 7  # chez Open GTA 6 Map, nos niveaux 0 à 7 s'appellent -2 à 5
-FLAT = 6  # écart de couleur (sur 255) sous lequel une tuile n'apporte rien de plus que sa mère
 
 # type de lieu chez Open GTA 6 Map -> catégorie de la carte (src/panel/map/categories.js)
 TYPES = {
@@ -104,47 +98,6 @@ NAMES = [
 ]
 
 
-def tile(z, x, y):
-    z -= 2
-    return SRC / ("tiles" if z >= 0 else "tiles-low") / "day" / str(z) / f"{z},{y},{x}.webp"
-
-
-def keep(job):
-    """Vrai si la tuile montre autre chose que sa mère agrandie."""
-    z, x, y = job
-    parent = tile(z - 1, x // 2, y // 2)
-    if z == 0 or not parent.exists():
-        return job, True
-    small = Image.open(tile(z, x, y)).convert("RGB").resize((256, 256), Image.BOX)
-    corner = (x % 2 * 512, y % 2 * 512)
-    big = Image.open(parent).convert("RGB").crop((*corner, corner[0] + 512, corner[1] + 512)).resize((256, 256), Image.BOX)
-    return job, max(high for _, high in ImageChops.difference(small, big).getextrema()) > FLAT
-
-
-def make_tiles():
-    jobs = []
-    for z in range(MAX_Z + 1):
-        for f in tile(z, 0, 0).parent.glob("*.webp"):
-            _, y, x = map(int, f.stem.split(","))
-            jobs.append((z, x, y))
-    with ProcessPoolExecutor() as pool:
-        kept = {job for job, ok in pool.map(keep, jobs, chunksize=32) if ok}
-    # Une tuile gardée garde toutes ses mères : on remonte toujours d'un seul niveau à la fois
-    for z, x, y in list(kept):
-        while z:
-            z, x, y = z - 1, x // 2, y // 2
-            if tile(z, x, y).exists():
-                kept.add((z, x, y))
-    shutil.rmtree(OUT / "tiles", ignore_errors=True)
-    names = [[] for _ in range(MAX_Z + 1)]
-    for z, x, y in sorted(kept):
-        (OUT / "tiles" / str(z)).mkdir(parents=True, exist_ok=True)
-        shutil.copyfile(tile(z, x, y), OUT / "tiles" / str(z) / f"{x}-{y}.webp")
-        names[z].append(f"{x}-{y}")
-    (OUT / "tiles.json").write_text(json.dumps(names, separators=(",", ":")))
-    print("tuiles :", len(kept), "sur", len(jobs))
-
-
 def make_places():
     locations = json.loads((SRC / "data" / "locations.json").read_text())
     extra = json.loads((SRC / "data" / "places.json").read_text())
@@ -212,4 +165,3 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     OUT.mkdir(parents=True, exist_ok=True)
     make_places()
-    make_tiles()

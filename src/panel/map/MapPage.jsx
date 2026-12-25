@@ -129,7 +129,7 @@ export default function MapPage({ target, onToast }) {
     setSelected(null)
     setSearching(false)
     setPlacing(next)
-    if (next.point) engine.current?.flyTo(next.point, { zoom: 7 })
+    if (next.point) engine.current?.flyTo(next.point, { zoom: 7.3 })
   }, [])
 
   // Arrivée depuis Métiers : l'entreprise demandée
@@ -172,7 +172,7 @@ export default function MapPage({ target, onToast }) {
     }
     if (result.type === 'name') {
       setSelected(null)
-      engine.current?.flyTo(result.item, { zoom: [0, 4.6, 5.6, 5.8][result.item.rank], closer: false })
+      engine.current?.flyTo(result.item, { zoom: [0, 5, 6, 6.2][result.item.rank], closer: false })
       return
     }
     // Un filtre pourrait cacher ce lieu
@@ -355,9 +355,14 @@ export default function MapPage({ target, onToast }) {
         />
       )}
 
-      <a className="pn-map-credit" href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noreferrer">
-        Map data from Open GTA 6 Map (fbritoferreira), CC BY 4.0
-      </a>
+      <p className="pn-map-credit">
+        <a href="https://leonidapedia.wiki/map/" target="_blank" rel="noreferrer">
+          Vue aérienne : LeonidaPedia
+        </a>
+        <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noreferrer">
+          Lieux : Open GTA 6 Map (fbritoferreira), CC BY 4.0
+        </a>
+      </p>
 
       {form && data && (
         <MapForm
