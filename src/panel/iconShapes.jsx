@@ -1,26 +1,26 @@
 /* =========================================
    ICÔNES EN COULEUR DU PANEL (dessinées pour After Story)
-   Une couleur par sujet, et la même construction en couches pour toutes, façon iOS :
+   Une couleur par sujet, et la même construction en couches pour toutes :
      f  : devant, plein            b  : derrière, translucide      d  : détail découpé dessus
      fs, bs, ds : les mêmes, mais en trait
    Le rendu (pastille colorée ou icône seule) est fait par icons.jsx et icons.css.
    Grille de 24 × 24.
    ========================================= */
 
-// [clair, foncé, détail]
+// [clair, foncé] : néons à plat, comme les points d'intérêt de la carte de GTA 6
 const TONES = {
-  violet: ['#CB84FF', '#7A3DF0', '#5A22C4'],
-  indigo: ['#9A97FF', '#5148EA', '#372FBE'],
-  blue: ['#62B6FF', '#2B63F5', '#1C45BE'],
-  cyan: ['#5FE9F7', '#0A9CD8', '#0673A8'],
-  teal: ['#6CF1DA', '#0CA899', '#077468'],
-  green: ['#6FF09C', '#14B25B', '#0B7C3E'],
-  yellow: ['#FFDC55', '#F59708', '#B86700'],
-  gold: ['#FFE39A', '#D6992B', '#8F6010'],
-  orange: ['#FFB861', '#FF6E30', '#C44410'],
-  red: ['#FF8A8A', '#F02E50', '#B21133'],
-  pink: ['#FF86CD', '#E6338E', '#AD1767'],
-  slate: ['#C3CAE4', '#69739A', '#454E73'],
+  violet: ['#D3C4FF', '#AD93FA'],
+  indigo: ['#B4BAFF', '#8890F5'],
+  blue: ['#A0D3FF', '#5CA9F9'],
+  cyan: ['#92F0F8', '#3CCDE6'],
+  teal: ['#80F6E3', '#2AD6C1'],
+  green: ['#9FF6B8', '#48D882'],
+  yellow: ['#FFE484', '#F8C330'],
+  gold: ['#FBE3A8', '#DDB356'],
+  orange: ['#FFC894', '#FF9753'],
+  red: ['#FFA3A3', '#F8606F'],
+  pink: ['#FFA3C8', '#FF6B9D'],
+  slate: ['#F7F4FC', '#CCC6DB'],
 }
 
 const f = (children) => <g className="f">{children}</g>

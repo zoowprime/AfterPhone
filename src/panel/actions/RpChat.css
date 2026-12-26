@@ -35,7 +35,7 @@
 .pn-rp-msg p { margin: 5px 0 0; color: var(--tone); font-size: 14.5px; line-height: 1.45; overflow-wrap: anywhere; }
 .pn-rp-msg.is-me p { font-style: italic; font-synthesis: style; }
 .pn-rp-at { color: var(--pn-cyan); font-weight: 700; }
-.pn-rp-msg.is-for-me { box-shadow: 0 0 0 1px var(--pn-cyan), 0 0 16px rgba(2, 219, 231, 0.3); }
+.pn-rp-msg.is-for-me { box-shadow: 0 0 0 1px var(--pn-cyan), 0 0 16px rgba(47, 227, 206, 0.3); }
 .pn-rp-life { position: absolute; right: 0; bottom: 0; left: 0; height: 3px; background: var(--tone); transform-origin: left; animation: pn-rp-life linear both; }
 @keyframes pn-rp-life { to { transform: scaleX(0); } }
 
@@ -55,12 +55,12 @@
 .pn-rp-tools .pn-link { font-size: 13.5px; }
 .pn-rp-send { margin-left: auto; padding: 8px 16px; border: 0; border-radius: 10px; background: var(--tone); color: #1a0a22; font: inherit; font-weight: 800; cursor: pointer; }
 .pn-rp-send:disabled { opacity: 0.5; cursor: default; }
-.pn-rp-target { display: inline-flex; align-items: center; align-self: flex-start; gap: 6px; padding: 3px 6px 3px 10px; border: 1px solid rgba(2, 219, 231, 0.5); border-radius: 999px; background: rgba(2, 219, 231, 0.12); color: #bff6ff; font-size: 13px; font-weight: 700; }
+.pn-rp-target { display: inline-flex; align-items: center; align-self: flex-start; gap: 6px; padding: 3px 6px 3px 10px; border: 1px solid rgba(47, 227, 206, 0.5); border-radius: 999px; background: rgba(47, 227, 206, 0.12); color: #bff6ff; font-size: 13px; font-weight: 700; }
 .pn-rp-target button { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.1); cursor: pointer; }
 
 .pn-rp-people { display: grid; gap: 2px; max-height: 200px; margin: 0; padding: 6px 0 0; overflow-y: auto; border-top: 1px solid var(--pn-line); list-style: none; font-size: 14px; }
 .pn-rp-people button { width: 100%; padding: 8px 10px; border: 0; border-radius: 8px; background: none; color: var(--pn-text); font: inherit; text-align: left; cursor: pointer; }
-.pn-rp-people button.is-active, .pn-rp-people button:hover { background: rgba(2, 219, 231, 0.14); }
+.pn-rp-people button.is-active, .pn-rp-people button:hover { background: rgba(47, 227, 206, 0.14); }
 
 @media (max-width: 980px) { .pn-rp-list { height: 210px; } }
 @media (prefers-reduced-motion: reduce) { .pn-rp-msg { animation: none; } }

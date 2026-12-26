@@ -6,7 +6,7 @@
 .pn-sg-note svg { flex: none; }
 .pn-sg ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 14px; margin: 0; padding: 0; list-style: none; }
 .pn-sg-card { display: flex; flex-direction: column; border: 1px solid var(--pn-line); border-radius: 16px; background: var(--pn-surface); overflow: hidden; transition: border-color 0.2s, transform 0.2s; }
-.pn-sg-card:hover { border-color: rgba(214, 92, 255, 0.6); transform: translateY(-2px); }
+.pn-sg-card:hover { border-color: rgba(255, 107, 157, 0.6); transform: translateY(-2px); }
 .pn-sg-main { flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 0 0 12px; border: 0; background: none; color: var(--pn-text); font: inherit; text-align: left; cursor: pointer; }
 .pn-sg-main strong, .pn-sg-main small { padding: 0 13px; }
 .pn-sg-main small { color: var(--pn-muted); }
@@ -16,7 +16,7 @@
 .pn-sg-shot i { position: absolute; right: 8px; bottom: 8px; padding: 5px 12px; border-radius: 999px; background: rgba(10, 4, 16, 0.75); font-size: 12px; font-style: normal; font-weight: 700; }
 .pn-sg-steps { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 12px; }
 .pn-sg-steps button { padding: 5px 10px; border: 1px solid var(--pn-line); border-radius: 999px; background: none; color: var(--pn-muted); font: inherit; font-size: 12px; font-weight: 600; cursor: pointer; }
-.pn-sg-steps button:hover { color: var(--pn-text); border-color: rgba(214, 92, 255, 0.6); }
+.pn-sg-steps button:hover { color: var(--pn-text); border-color: rgba(255, 107, 157, 0.6); }
 
 /* Établi : même cadre que la tablette */
 .pn-sg-overlay { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: rgba(6, 3, 10, 0.82); backdrop-filter: blur(8px); }

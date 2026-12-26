@@ -30,7 +30,8 @@ import { askShareSpot } from '../apps/Messages/messagesService'
 import ShownDocuments from './viewer/ShownDocuments'
 import Invoices from './viewer/Invoices'
 import './Panel.css'
-import './Glass.css' // en dernier : la matière « verre » passe par-dessus les styles des pages
+import './Glass.css' // la matière « verre » passe par-dessus les styles des pages
+import './Hud.css' // en dernier : typographie et repères des menus de GTA 6
 import AfterLogo from './AfterLogo'
 import GlassLens from './common/GlassLens'
 import PanelBackdrop from './backdrop/PanelBackdrop'

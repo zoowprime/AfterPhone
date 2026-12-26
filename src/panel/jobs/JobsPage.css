@@ -44,7 +44,7 @@
 .pn-job-card:hover { box-shadow: var(--pn-glow); }
 .pn-job-card > span { display: flex; flex: 1; min-width: 0; flex-direction: column; gap: 2px; }
 .pn-job-card small { overflow: hidden; color: var(--pn-muted); text-overflow: ellipsis; white-space: nowrap; }
-.pn-job-card.is-mine { border-color: rgba(2, 219, 231, 0.45); }
+.pn-job-card.is-mine { border-color: rgba(47, 227, 206, 0.45); }
 .pn-job-card.is-bank { border-color: rgba(226, 194, 122, 0.5); }
 .pn-job-card.is-bank > .pn-tile-icon { color: #e2c27a; }
 
@@ -116,7 +116,7 @@
   text-align: left;
   cursor: pointer;
 }
-.pn-job-pick-item.is-active { border-color: rgba(2, 219, 231, 0.6); background: rgba(2, 219, 231, 0.08); }
+.pn-job-pick-item.is-active { border-color: rgba(47, 227, 206, 0.6); background: rgba(47, 227, 206, 0.08); }
 
 .pn-job-pill { flex: none; }
 /* La pastille Ouvert / Fermé reste sur une ligne, à droite (pas une colonne de texte) */
@@ -150,12 +150,12 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border: 1px solid rgba(214, 92, 255, 0.35);
+  border: 1px solid rgba(255, 107, 157, 0.35);
   border-radius: 13px;
-  background: linear-gradient(135deg, rgba(214, 92, 255, 0.2), rgba(2, 219, 231, 0.1));
+  background: linear-gradient(135deg, rgba(255, 107, 157, 0.2), rgba(47, 227, 206, 0.1));
 }
 .pn-job-card > svg:last-child { opacity: 0.6; }
-.pn-job-card:hover { border-color: rgba(214, 92, 255, 0.55); }
+.pn-job-card:hover { border-color: rgba(255, 107, 157, 0.55); }
 .pn-job-card.is-bank > .pn-tile-icon { border-color: rgba(226, 194, 122, 0.5); background: rgba(226, 194, 122, 0.1); }
 .pn-job-card.is-hospital > .pn-tile-icon { border-color: rgba(63, 224, 197, 0.45); background: rgba(63, 224, 197, 0.1); }
 

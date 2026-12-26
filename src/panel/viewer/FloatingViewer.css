@@ -27,9 +27,9 @@ body.pn-viewer-open { overflow: hidden; }
   border: 1px solid var(--pn-line);
   border-radius: 26px;
   background:
-    radial-gradient(70% 55% at 50% 30%, rgba(214, 92, 255, 0.22), transparent 70%),
+    radial-gradient(70% 55% at 50% 30%, rgba(255, 107, 157, 0.22), transparent 70%),
     rgba(20, 7, 28, 0.82);
-  box-shadow: 0 0 40px rgba(214, 92, 255, 0.25), 0 30px 80px rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 40px rgba(255, 107, 157, 0.25), 0 30px 80px rgba(0, 0, 0, 0.5);
   animation: pn-viewer-pop 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 @keyframes pn-viewer-pop { from { opacity: 0; transform: scale(0.9) translateY(14px); } }
@@ -48,7 +48,7 @@ body.pn-viewer-open { overflow: hidden; }
   background: rgba(16, 6, 22, 0.8);
   cursor: pointer;
 }
-.pn-viewer-close:hover { box-shadow: 0 0 16px rgba(2, 219, 231, 0.45); }
+.pn-viewer-close:hover { box-shadow: 0 0 16px rgba(47, 227, 206, 0.45); }
 
 /* ---------- Scène : l'objet flotte et pivote ---------- */
 
@@ -69,7 +69,7 @@ body.pn-viewer-open { overflow: hidden; }
 }
 .pn-float-spin img {
   display: block;
-  filter: drop-shadow(0 0 18px rgba(214, 92, 255, 0.55)) drop-shadow(0 0 40px rgba(2, 219, 231, 0.25));
+  filter: drop-shadow(0 0 18px rgba(255, 107, 157, 0.55)) drop-shadow(0 0 40px rgba(47, 227, 206, 0.25));
   -webkit-user-drag: none;
   user-select: none;
 }
@@ -82,7 +82,7 @@ body.pn-viewer-open { overflow: hidden; }
   width: min(460px, 78vw);
   height: auto;
   border-radius: 18px;
-  filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 22px rgba(214, 92, 255, 0.4));
+  filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.5)) drop-shadow(0 0 22px rgba(255, 107, 157, 0.4));
 }
 
 .pn-float-shadow {
@@ -91,7 +91,7 @@ body.pn-viewer-open { overflow: hidden; }
   width: 46%;
   height: 16px;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(2, 219, 231, 0.35), transparent);
+  background: radial-gradient(closest-side, rgba(47, 227, 206, 0.35), transparent);
   animation: pn-shadow 3.6s ease-in-out infinite;
 }
 
@@ -128,7 +128,7 @@ body.pn-viewer-open { overflow: hidden; }
   align-items: center;
   gap: 7px;
   padding: 7px 12px;
-  border: 1px solid rgba(214, 92, 255, 0.35);
+  border: 1px solid rgba(255, 107, 157, 0.35);
   border-radius: 999px;
   background: rgba(16, 6, 22, 0.6);
   font-size: 13.5px;

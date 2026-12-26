@@ -9,9 +9,9 @@
   top: 0;
   left: 0;
   box-sizing: border-box;
-  border: 1px solid rgba(214, 92, 255, 0.45);
+  border: 1px solid rgba(255, 107, 157, 0.45);
   border-radius: 12px;
-  background: linear-gradient(135deg, rgba(214, 92, 255, 0.2), rgba(2, 219, 231, 0.12));
+  background: linear-gradient(135deg, rgba(255, 107, 157, 0.2), rgba(47, 227, 206, 0.12));
   box-shadow: var(--pn-glow);
   pointer-events: none;
   transition: transform 0.38s cubic-bezier(0.3, 1.2, 0.4, 1), width 0.38s cubic-bezier(0.3, 1.2, 0.4, 1), height 0.2s, opacity 0.2s;
@@ -19,11 +19,11 @@
 .pn-glider.is-hidden { opacity: 0; }
 .pn-glider.is-still { transition: none; }
 
-.pn-staff-tabs > .pn-glider { border-color: rgba(214, 92, 255, 0.7); border-radius: 999px; }
+.pn-staff-tabs > .pn-glider { border-color: rgba(255, 107, 157, 0.7); border-radius: 999px; }
 .pn-fiche-tabs > .pn-glider {
-  border-color: rgba(2, 219, 231, 0.55);
-  background: linear-gradient(180deg, rgba(214, 92, 255, 0.14), rgba(2, 219, 231, 0.12));
-  box-shadow: 0 6px 14px -8px rgba(2, 219, 231, 0.9), inset 0 0 10px rgba(2, 219, 231, 0.12);
+  border-color: rgba(47, 227, 206, 0.55);
+  background: linear-gradient(180deg, rgba(255, 107, 157, 0.14), rgba(47, 227, 206, 0.12));
+  box-shadow: 0 6px 14px -8px rgba(47, 227, 206, 0.9), inset 0 0 10px rgba(47, 227, 206, 0.12);
 }
 
 /* Les onglets passent au-dessus ; l'onglet ouvert laisse voir le surlignage */
