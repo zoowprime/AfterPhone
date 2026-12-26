@@ -46,7 +46,7 @@
 .pn-hosp-role.is-doctor { border-color: var(--hs-teal-line); color: #b8fff1; }
 .pn-hosp-role.is-nurse { border-color: rgba(120, 170, 255, 0.6); color: #cfe0ff; }
 .pn-hosp-role.is-paramedic { border-color: rgba(255, 120, 120, 0.6); color: #ffd0d0; }
-.pn-hosp-role.is-secretary { border-color: rgba(214, 92, 255, 0.6); color: #f0d0ff; }
+.pn-hosp-role.is-secretary { border-color: rgba(255, 107, 157, 0.6); color: #f0d0ff; }
 .pn-hosp-role.is-none { opacity: 0.6; }
 
 .pn-hosp-emoji { flex: none; width: 28px; font-size: 22px; text-align: center; }

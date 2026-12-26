@@ -65,7 +65,7 @@
 .pn-invoice-pay { display: grid; gap: 8px; width: 100%; margin-top: 6px; }
 .pn-invoice-pay > p { margin: 0; color: var(--pn-muted); font-size: 13px; }
 .pn-invoice-pay button { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border: 1px solid var(--pn-line); border-radius: 14px; background: rgba(255, 255, 255, 0.04); color: var(--pn-text); font: inherit; text-align: left; cursor: pointer; }
-.pn-invoice-pay button:not(:disabled):hover { border-color: rgba(214, 92, 255, 0.6); background: rgba(214, 92, 255, 0.1); }
+.pn-invoice-pay button:not(:disabled):hover { border-color: rgba(255, 107, 157, 0.6); background: rgba(255, 107, 157, 0.1); }
 .pn-invoice-pay button:disabled { opacity: 0.45; cursor: default; }
 .pn-invoice-pay button span { display: flex; flex-direction: column; }
 .pn-invoice-pay button small { color: var(--pn-muted); font-size: 12px; }

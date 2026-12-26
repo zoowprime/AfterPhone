@@ -20,12 +20,12 @@
   max-height: calc(100dvh - 36px);
   display: flex;
   flex-direction: column;
-  border: 1px solid rgba(214, 92, 255, 0.4);
+  border: 1px solid rgba(255, 107, 157, 0.4);
   border-radius: 22px;
   background:
-    radial-gradient(80% 50% at 50% 0%, rgba(214, 92, 255, 0.18), transparent 70%),
+    radial-gradient(80% 50% at 50% 0%, rgba(255, 107, 157, 0.18), transparent 70%),
     rgba(18, 6, 26, 0.96);
-  box-shadow: 0 0 36px rgba(214, 92, 255, 0.25), 0 30px 70px rgba(0, 0, 0, 0.55);
+  box-shadow: 0 0 36px rgba(255, 107, 157, 0.25), 0 30px 70px rgba(0, 0, 0, 0.55);
   animation: pn-dialog-pop 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.15) both;
 }
 .pn-dialog.is-wide { width: min(920px, 100%); }
@@ -76,7 +76,7 @@
   justify-content: flex-end;
   gap: 10px;
   padding: 12px 20px 18px;
-  border-top: 1px solid rgba(214, 92, 255, 0.14);
+  border-top: 1px solid rgba(255, 107, 157, 0.14);
 }
 
 .pn-dialog-error {
@@ -102,12 +102,12 @@
   font-weight: 600;
   cursor: pointer;
 }
-.pn-ghost-button:hover { border-color: rgba(214, 92, 255, 0.55); }
+.pn-ghost-button:hover { border-color: rgba(255, 107, 157, 0.55); }
 .pn-ghost-button:disabled, .pn-button:disabled { opacity: 0.55; cursor: default; transform: none; }
 
 .pn-button.pn-button-danger {
   border-color: rgba(255, 99, 140, 0.7);
-  background: linear-gradient(135deg, rgba(255, 77, 109, 0.4), rgba(214, 92, 255, 0.22));
+  background: linear-gradient(135deg, rgba(255, 77, 109, 0.4), rgba(255, 107, 157, 0.22));
   box-shadow: 0 0 18px rgba(255, 77, 109, 0.35);
 }
 .pn-button.pn-button-danger:hover { box-shadow: 0 0 26px rgba(255, 77, 109, 0.55); }
@@ -117,16 +117,16 @@
   align-items: center;
   gap: 8px;
   padding: 7px 11px;
-  border: 1px solid rgba(2, 219, 231, 0.45);
+  border: 1px solid rgba(47, 227, 206, 0.45);
   border-radius: 999px;
-  background: rgba(2, 219, 231, 0.08);
+  background: rgba(47, 227, 206, 0.08);
   color: var(--pn-text);
   font-size: 12.5px;
   font-weight: 600;
   cursor: pointer;
   white-space: nowrap;
 }
-.pn-chip.is-active { border-color: var(--pn-cyan); background: rgba(2, 219, 231, 0.22); box-shadow: 0 0 12px rgba(2, 219, 231, 0.3); }
+.pn-chip.is-active { border-color: var(--pn-cyan); background: rgba(47, 227, 206, 0.22); box-shadow: 0 0 12px rgba(47, 227, 206, 0.3); }
 
 /* ---------- Champs ---------- */
 
@@ -142,7 +142,7 @@
   width: 100%;
   min-width: 0;
   padding: 11px 13px;
-  border: 1px solid rgba(214, 92, 255, 0.3);
+  border: 1px solid rgba(255, 107, 157, 0.3);
   border-radius: 12px;
   background: rgba(8, 3, 12, 0.6);
   color: var(--pn-text);
@@ -151,7 +151,7 @@
   outline: none;
   resize: vertical;
 }
-.pn-input:focus { border-color: var(--pn-cyan); box-shadow: 0 0 0 3px rgba(2, 219, 231, 0.15); }
+.pn-input:focus { border-color: var(--pn-cyan); box-shadow: 0 0 0 3px rgba(47, 227, 206, 0.15); }
 .pn-input::placeholder { color: rgba(169, 156, 200, 0.55); }
 select.pn-input { cursor: pointer; }
 
@@ -183,9 +183,9 @@ select.pn-input { cursor: pointer; }
   place-items: center;
   flex: none;
   overflow: hidden;
-  border: 1px solid rgba(214, 92, 255, 0.45);
+  border: 1px solid rgba(255, 107, 157, 0.45);
   border-radius: 50%;
-  background: linear-gradient(135deg, rgba(214, 92, 255, 0.35), rgba(2, 219, 231, 0.25));
+  background: linear-gradient(135deg, rgba(255, 107, 157, 0.35), rgba(47, 227, 206, 0.25));
   font-weight: 700;
 }
 .pn-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -214,8 +214,8 @@ select.pn-input { cursor: pointer; }
   text-align: left;
   cursor: pointer;
 }
-.pn-player-row:hover { border-color: rgba(214, 92, 255, 0.45); }
-.pn-player-row.is-selected { border-color: var(--pn-cyan); background: rgba(2, 219, 231, 0.12); box-shadow: 0 0 14px rgba(2, 219, 231, 0.22); }
+.pn-player-row:hover { border-color: rgba(255, 107, 157, 0.45); }
+.pn-player-row.is-selected { border-color: var(--pn-cyan); background: rgba(47, 227, 206, 0.12); box-shadow: 0 0 14px rgba(47, 227, 206, 0.22); }
 .pn-player-names { display: flex; flex-direction: column; min-width: 0; }
 .pn-player-names strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pn-player-names small { overflow: hidden; color: var(--pn-muted); text-overflow: ellipsis; white-space: nowrap; }

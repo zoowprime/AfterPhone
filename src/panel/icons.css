@@ -15,13 +15,13 @@
 .pn-ic-glyph :is(.f, .b, .d) { stroke: none; }
 .pn-ic-glyph .f { fill: var(--ic-front, var(--ic-paint)); }
 .pn-ic-glyph .b { fill: var(--ic-back, var(--ic-light)); opacity: 0.5; }
-.pn-ic-glyph .d { fill: var(--ic-cut, #fff); }
+.pn-ic-glyph .d { fill: var(--ic-cut, var(--hud-ink, #211d2e)); }
 .pn-ic-glyph .fs { stroke: var(--ic-front, var(--ic-paint)); }
 .pn-ic-glyph .bs { stroke: var(--ic-back, var(--ic-light)); opacity: 0.7; }
-.pn-ic-glyph .ds { stroke: var(--ic-cut, #fff); }
+.pn-ic-glyph .ds { stroke: var(--ic-cut, var(--hud-ink, #211d2e)); }
 
-/* Pastille façon app : fond en couleur, objet blanc en couches de verre */
-.pn-icon.is-app { --ic-tile: inline; --ic-scale: 0.64; --ic-grow: 1.3; --ic-front: #fff; --ic-back: #fff; --ic-cut: var(--ic-detail); }
+/* Pastille : fond néon, dessin sombre (points d'intérêt et rail du menu de GTA 6) */
+.pn-icon.is-app { --ic-tile: inline; --ic-scale: 0.64; --ic-grow: 1.3; --ic-front: var(--hud-ink, #211d2e); --ic-back: var(--hud-ink, #211d2e); --ic-cut: var(--ic-dark); }
 
 /* Dans un bouton, une recherche, un message… : l'icône seule */
 :is(
@@ -31,5 +31,12 @@
   )
   .pn-icon.is-app { --ic-tile: none; --ic-scale: 1; --ic-grow: 1.1; --ic-front: initial; --ic-back: initial; --ic-cut: initial; }
 
-/* Sur un fond déjà en couleur : objet blanc */
-:is(.pn-button, .pn-tile-app, .pn-atm, .pn-vehicle-lock, .pn-music) .pn-icon.is-subject { --ic-front: currentColor; --ic-back: currentColor; --ic-cut: rgba(60, 24, 120, 0.85); }
+/* Sur un fond déjà en couleur : l'objet prend la couleur du texte */
+:is(.pn-button, .pn-tile-app, .pn-atm, .pn-vehicle-lock, .pn-music) .pn-icon.is-subject { --ic-front: currentColor; --ic-back: currentColor; --ic-cut: var(--ic-under, rgba(33, 29, 46, 0.85)); }
+:is(.pn-button, .pn-tile-app) { --ic-under: rgba(255, 255, 255, 0.85); }
+
+/* Barres d'onglets, comme le rail du menu pause : dessin blanc, et l'onglet ouvert
+   devient une tuile blanche au dessin sombre */
+:is(.pn-nav-item, .pn-staff-tab, .pn-fiche-tab) .pn-icon.is-app { --ic-tile: none; --ic-scale: 0.88; --ic-front: #fff; --ic-back: #fff; --ic-cut: var(--hud-ink, #211d2e); }
+:is(.pn-nav-item, .pn-staff-tab, .pn-fiche-tab).is-active .pn-icon.is-app { --ic-tile: inline; --ic-scale: 0.68; --ic-front: var(--hud-ink, #211d2e); --ic-back: var(--hud-ink, #211d2e); --ic-cut: #fff; }
+:is(.pn-nav-item, .pn-staff-tab, .pn-fiche-tab) .pn-ic-tile > rect:first-child { fill: #f6f3fb; }

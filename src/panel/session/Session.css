@@ -181,7 +181,7 @@
   width: 70px;
   height: 70px;
   border-radius: 50%;
-  background: rgba(214, 92, 255, 0.12);
+  background: rgba(255, 107, 157, 0.12);
   box-shadow: var(--pn-glow);
 }
 .pn-session-lock h1 {

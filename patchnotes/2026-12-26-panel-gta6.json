@@ -1,0 +1,10 @@
+{
+  "titre": "Le panel passe au style GTA 6",
+  "intro": "Les menus du panel prennent l’allure du jeu, avec le verre et les coins ronds qu’on aime.",
+  "ameliorations": [
+    "**Icônes** : nouvelles couleurs néon et dessins sombres, comme les points de la carte du jeu.",
+    "**Onglets** : textes en capitales façon menu pause. L’onglet ouvert passe en rose, avec son icône dans une tuile blanche.",
+    "**Verre** : reflets plus marqués, bords plus lumineux et fond qui se déforme davantage au bord des cartes.",
+    "**Boutons et fenêtres** : rose, turquoise et or du jeu, avec un liseré de couleur en haut."
+  ]
+}

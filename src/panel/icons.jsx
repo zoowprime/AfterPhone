@@ -5,7 +5,8 @@ import './icons.css'
 /* =========================================
    ICÔNES DU PANEL
    - Sujets (maison, sac, voiture…) : en couleur, dessinés dans iconShapes.jsx.
-     Dès 18 px, ils s'affichent en pastille façon app iOS ; plus petits, ou dans un
+     Dès 18 px, ils s'affichent en pastille : la forme d'une app iOS, les couleurs des
+     menus de GTA 6 (néon à plat, dessin sombre) ; plus petits, ou dans un
      bouton, l'icône seule. Les endroits « sans pastille » sont listés dans icons.css.
    - Repères (fermer, flèche, plus…) : un trait simple, de la couleur du texte.
    Usage : <Icon name="home" size={22} />
@@ -72,7 +73,7 @@ export function Icon({ name, size = 20, className = '', title, app = false }) {
     )
   }
 
-  const [light, dark, detail] = subject?.tone || CONTROL_TONES[name] || CONTROL_TONES.logout
+  const [light, dark] = subject?.tone || CONTROL_TONES[name] || CONTROL_TONES.logout
   return (
     <svg
       className={`pn-icon is-subject ${app || size >= APP_FROM ? 'is-app' : ''} ${className}`}
@@ -80,7 +81,7 @@ export function Icon({ name, size = 20, className = '', title, app = false }) {
       fill="none"
       strokeLinecap="round"
       strokeLinejoin="round"
-      style={{ '--ic-size': `${size}px`, '--ic-paint': `url(#${id})`, '--ic-light': light, '--ic-detail': detail }}
+      style={{ '--ic-size': `${size}px`, '--ic-paint': `url(#${id})`, '--ic-light': light, '--ic-dark': dark }}
       {...label}
     >
       <defs>
@@ -89,14 +90,14 @@ export function Icon({ name, size = 20, className = '', title, app = false }) {
           <stop offset="1" stopColor={dark} />
         </linearGradient>
         <linearGradient id={`${id}s`} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff" stopOpacity="0.42" />
-          <stop offset="0.5" stopColor="#fff" stopOpacity="0.04" />
+          <stop offset="0" stopColor="#fff" stopOpacity="0.5" />
+          <stop offset="0.45" stopColor="#fff" stopOpacity="0" />
           <stop offset="1" stopColor="#fff" stopOpacity="0.12" />
         </linearGradient>
       </defs>
       <g className="pn-ic-tile">
         <rect width="24" height="24" rx="6.4" fill={`url(#${id})`} />
-        <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="6" fill={`url(#${id}s)`} stroke="#fff" strokeOpacity="0.32" strokeWidth="0.7" />
+        <rect x="0.4" y="0.4" width="23.2" height="23.2" rx="6" fill={`url(#${id}s)`} stroke="#fff" strokeOpacity="0.55" strokeWidth="0.7" />
       </g>
       <g className="pn-ic-glyph">{subject ? subject.shape : <g className="fs" strokeWidth="3">{control}</g>}</g>
     </svg>

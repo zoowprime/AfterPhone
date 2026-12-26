@@ -213,7 +213,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 16px;
-  border: 1px solid rgba(214, 92, 255, 0.45);
+  border: 1px solid rgba(255, 107, 157, 0.45);
   border-radius: 18px;
   background: linear-gradient(140deg, rgba(138, 63, 224, 0.35), rgba(24, 8, 32, 0.8));
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
@@ -248,7 +248,7 @@
 /* ---------- Fouille ---------- */
 .pn-frisk-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
 .pn-frisk-items li { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 8px 10px; border: 1px solid var(--pn-line); border-radius: 14px; background: rgba(255, 255, 255, 0.03); }
-.pn-frisk-items li > img, .pn-frisk-items li > span:first-child { display: grid; flex: none; place-items: center; width: 42px; height: 42px; border-radius: 10px; background: rgba(214, 92, 255, 0.12); object-fit: contain; font-size: 13px; font-weight: 700; text-transform: uppercase; }
+.pn-frisk-items li > img, .pn-frisk-items li > span:first-child { display: grid; flex: none; place-items: center; width: 42px; height: 42px; border-radius: 10px; background: rgba(255, 107, 157, 0.12); object-fit: contain; font-size: 13px; font-weight: 700; text-transform: uppercase; }
 .pn-frisk-items li > span:not(:first-child) { display: flex; flex: 1; min-width: 0; flex-direction: column; }
 .pn-frisk-items small { color: var(--pn-muted); }
 .pn-frisk-items .pn-mini { flex: none; }
