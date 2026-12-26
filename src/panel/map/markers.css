@@ -1,5 +1,9 @@
 /* CARTE DE LEONIDA : les épingles posées sur la carte (panel et téléphone, chargé par leonida.js) */
 
+/* Les noms écrits par MapLibre (mapStyle.js) et les titres du HUD */
+@font-face { font-family: 'AS Carte Etroite'; src: url('./fonts/barlow-condensed-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'AS Carte Ronde'; src: url('./fonts/lexend.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+
 .pn-map-marker { z-index: 1; display: grid; justify-items: center; cursor: pointer; outline: 0; }
 .pn-map-marker.is-place { pointer-events: none; }
 .pn-map-pin { display: block; width: 44px; height: 52px; transform-origin: 50% 94%; transition: transform 0.35s var(--pn-spring, cubic-bezier(0.34, 1.56, 0.64, 1)); }
@@ -30,6 +34,11 @@
 .pn-map-end span { position: absolute; bottom: calc(100% + 7px); left: 50%; max-width: 170px; padding: 4px 10px; overflow: hidden; border-radius: 999px; background: #111; color: #fff; font-size: 12px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; transform: translateX(-50%); }
 .pn-map-end.is-to span { background: #d3155c; }
 
+/* Repère (blanc) et destination (rose) du joueur : setMarks */
+.pn-map-flag { z-index: 2; box-sizing: border-box; width: 20px; height: 20px; border: 3px solid #1c1830; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #fff, 0 3px 10px rgba(8, 0, 20, 0.45); pointer-events: none; }
+.pn-map-flag.is-goal { background: #ff6b9d; }
+.pn-map-flag.is-goal::after { content: ''; position: absolute; inset: -5px; border: 3px solid #ff6b9d; border-radius: 50%; animation: pn-map-pulse 1.8s ease-out infinite; }
+
 @media (prefers-reduced-motion: reduce) {
-  .pn-map-marker.is-selected::after { animation: none; }
+  .pn-map-marker.is-selected::after, .pn-map-flag.is-goal::after { animation: none; }
 }

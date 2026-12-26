@@ -38,7 +38,6 @@ export default function TripMap({ trip, pick = null, onPick, onCancel }) {
         setFiles(loaded)
         try {
           map = createLeonida(box.current, loaded, {
-            night: false,
             onSelect: (next) => map.select(next),
             onReady: () => alive && setReady(true),
             onFail: (message) => alive && setError(message),
@@ -146,7 +145,7 @@ export default function TripMap({ trip, pick = null, onPick, onCancel }) {
         <button type="button" onClick={() => engine.current?.zoomBy(1)} aria-label="Zoomer">+</button>
         <button type="button" onClick={() => engine.current?.zoomBy(-1)} aria-label="Dézoomer">−</button>
       </div>
-      <p className="tm-credit">Vue aérienne : LeonidaPedia · Lieux et routes : Open GTA 6 Map, CC BY 4.0</p>
+      <p className="tm-credit">Plan : LeonidaPedia · Lieux et routes : Open GTA 6 Map, CC BY 4.0</p>
     </div>
   )
 }

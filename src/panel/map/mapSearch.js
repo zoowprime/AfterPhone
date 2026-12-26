@@ -1,4 +1,5 @@
 import { CATEGORIES } from './categories'
+import { zoneAt } from './mapFiles'
 
 /* =========================================
    CARTE : CHERCHER ET NOMMER UN ENDROIT (panel et téléphone)
@@ -9,6 +10,20 @@ const plain = (text) => text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').to
 
 // Zoom pour montrer un secteur, un quartier, un lieu-dit (selon rank)
 export const NAME_ZOOM = [0, 5, 6, 6.2]
+
+const KIND_NOTE = {
+  state: 'État',
+  county: 'Comté',
+  subcounty: 'Secteur',
+  city: 'Ville',
+  town: 'Ville',
+  district: 'Quartier',
+  area: 'Lieu-dit',
+  landmark: 'Lieu connu',
+  ocean: 'Mer',
+  water: 'Eau',
+  water_small: 'Eau',
+}
 
 // Résultats : { type: 'point' | 'name' | 'cat' | 'place', item?, cat?, name, note }
 export function searchMap(query, files, data, { categories = true } = {}) {
@@ -21,7 +36,7 @@ export function searchMap(query, files, data, { categories = true } = {}) {
   const hidden = new Set(data?.hidden)
   return [
     ...(data?.points || []).filter((p) => match(p.name, CATEGORIES[p.category].label)).map((p) => ({ type: 'point', item: p, cat: p.category, name: p.name, note: CATEGORIES[p.category].label })),
-    ...files.names.filter((n) => match(n.name)).map((n) => ({ type: 'name', item: n, name: n.name, note: n.rank === 1 ? 'Ville ou secteur' : 'Quartier' })),
+    ...files.names.filter((n) => match(n.name, n.also || '')).map((n) => ({ type: 'name', item: n, name: n.name, note: KIND_NOTE[n.kind] })),
     ...(categories ? Object.entries(CATEGORIES) : []).filter(([id, c]) => match(c.label) && files.places.some((p) => p.cat === id)).map(([id, c]) => ({ type: 'cat', cat: id, name: c.label, note: 'Tout afficher' })),
     ...files.places.filter((p) => !hidden.has(p.id) && match(p.name, p.area, CATEGORIES[p.cat].label)).map((p) => ({ type: 'place', item: p, cat: p.cat, name: p.name, note: [CATEGORIES[p.cat].label, p.area].filter(Boolean).join(', ') })),
   ].slice(0, 14)
@@ -29,7 +44,7 @@ export function searchMap(query, files, data, { categories = true } = {}) {
 
 // 1 = environ 18 mètres dans le jeu
 const ON_IT = 1.2
-const NEARBY = 25
+const FAR = 75
 
 const nearest = (spot, list, within) => {
   let best = null
@@ -44,13 +59,13 @@ const nearest = (spot, list, within) => {
   return best
 }
 
-// Nom proposé pour un point : le lieu qui s'y trouve, sinon le quartier le plus proche
+// Nom proposé pour un point : le lieu qui s'y trouve, sinon le quartier
 export function spotName(spot, files, data) {
   const hidden = new Set(data?.hidden)
   const place =
     nearest(spot, data?.points || [], ON_IT) ||
     nearest(spot, (files?.places || []).filter((p) => !hidden.has(p.id)), ON_IT) ||
-    nearest(spot, (files?.names || []).filter((n) => n.rank > 1), NEARBY) ||
-    nearest(spot, files?.names || [], NEARBY * 3)
+    zoneAt(spot, files?.zones || [], 'district') ||
+    nearest(spot, files?.names || [], FAR)
   return place?.name.slice(0, 60) || 'Point GPS'
 }

@@ -1,7 +1,7 @@
 /* CARTE D'UNE COURSE (TripMap.jsx) : tablette et téléphone. Remplit son parent.
    Les épingles et les bouts du trajet : markers.css */
 
-.tm-map { position: absolute; inset: 0; overflow: hidden; background: #00477e; color: #111; isolation: isolate; }
+.tm-map { position: absolute; inset: 0; overflow: hidden; background: #383572; color: #111; isolation: isolate; }
 .tm-map .tm-canvas { position: absolute; inset: 0; font: inherit; }
 .tm-map button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
 .tm-wait { position: absolute; z-index: 3; inset: 0; display: grid; place-items: center; margin: 0; padding: 20px; color: #fff; text-align: center; }

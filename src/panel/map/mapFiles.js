@@ -9,7 +9,7 @@ export const LAST_LEVEL = 7
 // Le carré des lieux dans l'image du fond : sa taille et son coin en haut à gauche
 export const GROUND = { scale: 0.75, left: 1 / 12, top: 1 / 8 }
 // À changer si les images de public/map changent (elles restent en mémoire dans le navigateur)
-const MAP_VERSION = 2
+const MAP_VERSION = 3
 
 export const placePhoto = (id) => `/map/places/${id}.webp?v=${MAP_VERSION}`
 
@@ -40,15 +40,30 @@ export function findTile(z, x, y) {
   return { up, address: `/map/tiles/${z - up}/${x >> up}-${y >> up}.webp?v=${MAP_VERSION}` }
 }
 
+/* ---------- Le plan dessiné (scripts/carte/plan.py) ---------- */
+
+export const PLAN_LEVEL = 5 // le niveau le plus précis ; au-delà, MapLibre agrandit des formes, toujours nettes
+let plan
+// L'adresse d'une tuile du plan, ou null en pleine mer
+export const planTile = (z, x, y) => (plan[z]?.has(`${x}-${y}`) ? `/map/plan/${z}/${x}-${y}.pbf?v=${MAP_VERSION}` : null)
+
+/* ---------- Lieux, noms et zones ---------- */
+
+// Importance d'un nom, pour la recherche : 1 = ville ou comté, 2 = quartier ou bourg, 3 = lieu-dit, île, eau
+const RANKS = { state: 1, county: 1, subcounty: 1, city: 1, town: 2, district: 2 }
+
 let files
+// { places, names: [{ name, also?, kind, rank, x, y }], zones: [{ name, level, ring }] }
 export function loadMapFiles() {
-  files ??= Promise.all([readJson('places.json'), loadTiles()])
-    .then(([data]) => {
+  files ??= Promise.all([readJson('places.json'), readJson('zones.json'), readJson('plan.json')])
+    .then(([data, { names, zones }, levels]) => {
+      plan = levels.map((tileNames) => new Set(tileNames))
       const places = data.places.map((place) => ({
         ...place,
+        area: zoneAt(place, zones, 'district')?.name || '',
         name: place.cat === 'atm' ? place.name.replace(/^ATM\W*/, 'Distributeur ').replace(/\)|\s*#\d+$/g, '').trim() : place.name,
       }))
-      return { names: data.names, places }
+      return { places, zones, names: names.map((n) => ({ ...n, rank: RANKS[n.kind] || 3 })) }
     })
     .catch((error) => {
       files = null // on pourra réessayer
@@ -56,3 +71,15 @@ export function loadMapFiles() {
     })
   return files
 }
+
+const inside = ({ x, y }, ring) => {
+  let hit = false
+  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+    const [[ax, ay], [bx, by]] = [ring[i], ring[j]]
+    if (ay > y !== by > y && x < ((bx - ax) * (y - ay)) / (by - ay) + ax) hit = !hit
+  }
+  return hit
+}
+
+// La zone sous un point. level : 'county' | 'town' | 'district' (de la plus grande à la plus petite)
+export const zoneAt = (spot, zones, level) => zones.find((zone) => zone.level === level && inside(spot, zone.ring)) || null
