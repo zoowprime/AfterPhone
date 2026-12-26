@@ -85,3 +85,12 @@ label.pn-street-sure { display: flex; flex-direction: row; align-items: center; 
   .pn-street-ring.is-search svg { animation-duration: 6s; }
   .pn-street-gain { animation: none; }
 }
+
+/* Position exacte du vendeur (carte dans la fenêtre) */
+.pn-street-spot { display: flex; align-items: center; gap: 12px; width: 100%; box-sizing: border-box; padding: 11px 14px; border: 1px dashed rgba(255, 255, 255, 0.4); border-radius: 16px; background: rgba(255, 255, 255, 0.06); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pn-street-spot:disabled { opacity: 0.55; cursor: default; }
+.pn-street-spot.is-set { border: 1px solid var(--pn-cyan); }
+.pn-street-spot:focus-visible { outline: 2px solid var(--pn-cyan); outline-offset: 2px; }
+.pn-street-spot span { display: grid; gap: 2px; min-width: 0; }
+.pn-street-spot small { color: var(--pn-muted); }
+.pn-street-map { position: relative; height: min(56dvh, 470px); overflow: hidden; border-radius: 20px; }

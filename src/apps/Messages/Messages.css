@@ -132,6 +132,8 @@
   letter-spacing: 0;
 }
 .ms-avatar.is-group { background: linear-gradient(180deg, #4fc59d, var(--ms-accent-dark)); }
+.ms-avatar.is-police { background: linear-gradient(180deg, #4a86f0, #1f4fb8); }
+.ms-avatar.is-hospital { background: linear-gradient(180deg, #ff6a6a, #d1223a); }
 .ms-avatar img { width: 100%; height: 100%; object-fit: cover; }
 
 /* ---------- Liste des discussions ---------- */

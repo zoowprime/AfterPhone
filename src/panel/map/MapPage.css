@@ -147,6 +147,14 @@
 .pn-map-aim::after { content: ''; position: absolute; z-index: -1; left: 50%; bottom: 0; width: 8px; height: 8px; margin: 0 0 0 -4px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px rgba(130, 60, 220, 0.8); }
 @keyframes pn-map-drop { from { opacity: 0; transform: translateY(-46px) scale(1.25); } }
 .is-placing .pn-map-marker { opacity: 0.55; pointer-events: none; }
+/* Alertes du VDPD */
+.pn-map-waiting { position: absolute; z-index: 5; top: 20px; left: 50%; display: inline-flex; align-items: center; gap: 10px; padding: 11px 18px; border: 1px solid rgba(92, 157, 255, 0.7); border-radius: 99px; background: rgba(14, 28, 70, 0.95); box-shadow: 0 10px 26px rgba(8, 0, 20, 0.35); color: #fff; font: 700 16px/1 var(--hud-font, inherit); letter-spacing: 0.03em; text-transform: uppercase; cursor: pointer; transform: translateX(-50%); }
+.pn-map-waiting i { width: 11px; height: 11px; border: 2px solid #fff; border-radius: 50%; background: #2f7bff; }
+.pn-map-waiting:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.pn-map-dispatch { border-color: rgba(92, 157, 255, 0.7); }
+.pn-map-dispatch .pn-map-info { padding-top: 22px; }
+.pn-map-dispatch header { padding-right: 36px; }
+
 .pn-map-place { position: absolute; z-index: 5; top: 16px; left: 50%; display: flex; align-items: center; gap: 18px; width: max-content; max-width: calc(100% - 32px); padding: 14px 16px 14px 20px; border-radius: 26px; transform: translateX(-50%); }
 .pn-map-place p { max-width: 380px; margin: 0; font-size: 14px; line-height: 1.4; }
 .pn-map-place b { display: block; font-size: 16px; }
@@ -212,6 +220,7 @@
   .pn-map { height: calc(100dvh - 58px - var(--pn-nav-h) - 12px - env(safe-area-inset-top) - env(safe-area-inset-bottom)); border-radius: 0; box-shadow: none; }
   .pn-map-top { top: 10px; left: 10px; right: 10px; flex-direction: column; align-items: stretch; gap: 8px; }
   .pn-map-search { flex: none; }
+  .pn-map-waiting { top: 68px; }
   /* 16 px : en dessous, l'iPhone zoome sur la page quand on écrit */
   .pn-map-field input { font-size: 16px; }
   .pn-hud-left { top: 66px; left: 10px; bottom: 122px; gap: 8px; }

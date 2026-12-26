@@ -50,7 +50,7 @@ function CallScreen({ call, onClosed, onNotify }) {
   const statusText = {
     dialing: 'Mobile · appel…',
     calling: 'Mobile · appel…',
-    ringing: 'Appel entrant…',
+    ringing: call.service ? `Appel pour ${call.service.name} (${call.service.number})` : 'Appel entrant…',
     connecting: 'Connexion…',
     ended: call.endedText || 'Appel terminé',
   }[call.status] || (call.onHold ? 'En attente' : formatDuration(seconds))
@@ -67,7 +67,7 @@ function CallScreen({ call, onClosed, onNotify }) {
       )}
 
       <div className="ph-call-top">
-        {photo && !showKeypad && <Avatar contact={contact} picture={call.picture} size={72} />}
+        {(photo || contact?.service) && !showKeypad && <Avatar contact={contact} picture={call.picture} size={72} />}
         <h1 className="ph-call-name">{contact ? contactName(contact) : call.number}</h1>
         <span className="ph-call-status">{showKeypad && tones ? tones : statusText}</span>
       </div>

@@ -8,7 +8,8 @@ import { Empty, Group, Segments, Switch, day } from './ui'
    ========================================= */
 
 /* ---------- Caisse ---------- */
-export function CashApp({ companyId, run, read, move, text }) {
+// title et children : le compte du VDPD (PoliceApps.jsx) ajoute son virement sous le solde
+export function CashApp({ companyId, run, read, move, text, title = 'Caisse', children }) {
   const [cash, setCash] = useState(null)
   const [error, setError] = useState('')
   const [op, setOp] = useState('in')
@@ -33,7 +34,7 @@ export function CashApp({ companyId, run, read, move, text }) {
     <>
       <header className="dt-head">
         <div>
-          <h1>Caisse</h1>
+          <h1>{title}</h1>
           <p>{text}</p>
         </div>
       </header>
@@ -42,6 +43,7 @@ export function CashApp({ companyId, run, read, move, text }) {
         <strong>{formatMoney(cash.balance)}</strong>
       </div>
       {cash.elsewhere && <p className="dt-note">{cash.elsewhere}</p>}
+      {children}
       {cash.isBoss && (
         <Group title="Mouvement">
           <div className="dt-row">

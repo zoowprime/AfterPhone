@@ -4,12 +4,14 @@ import {
   contactName,
   findContactByNumber,
   formatTyping,
-  normalizeNumber,
+  reachable,
+  serviceContact,
 } from './phoneService'
 import {
   ChevronRightIcon,
   DeleteDigitIcon,
   InfoIcon,
+  MessageIcon,
   OutgoingIcon,
   PhoneIcon,
   PlusIcon,
@@ -121,7 +123,7 @@ export function RecentsTab({ recents, contacts, onCall, onOpenContact, onNewCont
   const [filter, setFilter] = useState('all')
   const list = filter === 'missed' ? recents.filter((r) => r.direction === 'missed') : recents
 
-  const contactFor = (number) => contacts.find((c) => c.phone === number)
+  const contactFor = (number) => serviceContact(number) || contacts.find((c) => c.phone === number)
 
   return (
     <div className="ph-tab">
@@ -170,19 +172,21 @@ export function RecentsTab({ recents, contacts, onCall, onOpenContact, onNewCont
                       {contact ? contactName(contact) : r.number}
                     </span>
                     <span className="ph-row-sub">
-                      {r.direction === 'missed' ? 'Appel manqué' : contact ? 'mobile' : 'inconnu'}
+                      {r.direction === 'missed' ? 'Appel manqué' : contact?.service ? 'service' : contact ? 'mobile' : 'inconnu'}
                     </span>
                   </span>
                   <span className="ph-row-when">{formatWhen(r.at)}</span>
                 </button>
-                <button
-                  type="button"
-                  className="ph-info-button"
-                  onClick={() => (contact ? onOpenContact(contact.id) : onNewContact(r.number))}
-                  aria-label="Informations"
-                >
-                  <InfoIcon />
-                </button>
+                {!contact?.service && (
+                  <button
+                    type="button"
+                    className="ph-info-button"
+                    onClick={() => (contact ? onOpenContact(contact.id) : onNewContact(r.number))}
+                    aria-label="Informations"
+                  >
+                    <InfoIcon />
+                  </button>
+                )}
               </li>
             )
           })}
@@ -196,7 +200,7 @@ export function RecentsTab({ recents, contacts, onCall, onOpenContact, onNewCont
    CONTACTS
    ========================================= */
 
-export function ContactsTab({ contacts, myCard, onOpenContact, onOpenMyCard, onNewContact }) {
+export function ContactsTab({ contacts, services, myCard, onOpenContact, onOpenMyCard, onNewContact, onCall, onMessage }) {
   const [query, setQuery] = useState('')
   const sectionRefs = useRef({})
   const rootRef = useRef(null)
@@ -262,6 +266,35 @@ export function ContactsTab({ contacts, myCard, onOpenContact, onOpenMyCard, onN
             <ChevronRightIcon />
           </span>
         </button>
+      )}
+
+      {!query && services.length > 0 && (
+        <section className="ph-services">
+          <h2 className="ph-section-letter">Services</h2>
+          <ul className="ph-list ph-contacts-group">
+            {services.map((s) => (
+              <li key={s.id} className="ph-contact-row">
+                <Avatar contact={serviceContact(s.number)} size={42} />
+                <span className="ph-row-text">
+                  <span className="ph-contact-name">
+                    <strong>{s.label}</strong>
+                  </span>
+                  <span className="ph-row-sub">
+                    {s.number} · {s.available ? s.text : 'Personne en service, écrivez un message'}
+                  </span>
+                </span>
+                <span className="ph-service-actions">
+                  <button type="button" className="ph-info-button" onClick={() => onMessage(s.number)} aria-label={`Écrire : ${s.label}`}>
+                    <MessageIcon />
+                  </button>
+                  <button type="button" className="ph-info-button" onClick={() => onCall(s.number)} aria-label={`Appeler : ${s.label}`}>
+                    <PhoneIcon size={22} />
+                  </button>
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
       )}
 
       {sections.length === 0 ? (
@@ -347,7 +380,7 @@ export function KeypadTab({ onCall, onNewContact }) {
     setDigits((d) => (d.length >= 7 ? d : d + key))
   }
 
-  const number = normalizeNumber(digits)
+  const number = reachable(digits)
   const known = number && findContactByNumber(number)
 
   return (

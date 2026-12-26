@@ -1,7 +1,7 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Icon } from '../icons'
 import { ConfirmDialog } from '../common/Dialog'
-import { deleteMapPoint, editMapPoint, hideMapPlace, loadMap } from '../panelApi'
+import { deleteMapPoint, editMapPoint, hideMapPlace, loadMap, policeValidate } from '../panelApi'
 import { shareSpot } from '../panelNav'
 import { CATEGORIES, EVERY_CATEGORY, pinSvg } from './categories'
 import { MapActions, MapRail, MapReticle, isAll } from './MapHud'
@@ -25,6 +25,7 @@ import './MapPage.css'
    - Tout le monde aussi : envoyer un lieu ou un point libre dans Messages (shareSpot).
    - Patron : placer SON entreprise, changer sa photo et sa description, la déplacer.
    - Staff : placer et modifier tous les lieux, retirer un lieu du jeu (ou le remettre).
+   - Agent du VDPD : un cercle bleu par alerte, qui clignote jusqu'à ce qu'un agent la valide (alerts).
    Placer = l'épingle reste au centre de l'écran, on déplace la carte dessous, puis on valide.
    ========================================= */
 
@@ -46,7 +47,9 @@ const isPhone = () => window.matchMedia('(max-width: 820px)').matches
 // La fiche s'ouvre à droite (ordinateur) ou en bas (téléphone) : le lieu reste visible à côté
 const besideSheet = () => (isPhone() ? [0, -window.innerHeight * 0.12] : [-180, 0])
 
-export default function MapPage({ target, onToast }) {
+const hour = (at) => new Date(at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+
+export default function MapPage({ target, alerts, onToast }) {
   const box = useRef(null)
   const engine = useRef(null)
   const [files, setFiles] = useState(null) // { names, places }
@@ -57,6 +60,7 @@ export default function MapPage({ target, onToast }) {
   const [selected, setSelected] = useState(null) // { type: 'point' | 'place', id }
   const [shown, setShown] = useState(() => new Set()) // catégories affichées (MapHud.jsx) : aucune à l'ouverture
   const [legend, setLegend] = useState(false)
+  const [alertId, setAlertId] = useState(null) // alerte du VDPD ouverte
   const [aimed, setAimed] = useState(null) // ce que vise le viseur
   const [zone, setZone] = useState(null) // la zone sous le viseur
   const [flat, setFlat] = useState(false) // vue de dessus
@@ -101,6 +105,7 @@ export default function MapPage({ target, onToast }) {
             },
             onSelect: (next) => {
               if (next) playMap('open')
+              setAlertId(null)
               setSelected(next)
               setSearching(false)
               // Téléphone : la fiche couvre le bas de l'écran, on remonte le lieu au-dessus
@@ -153,6 +158,35 @@ export default function MapPage({ target, onToast }) {
     }
   }, [ready, marks])
 
+  // Alertes du VDPD : les cercles suivent le direct du panel
+  const openAlert = useCallback((id) => {
+    playMap('open')
+    setSelected(null)
+    setSearching(false)
+    setAlertId(id)
+  }, [])
+  const circles = JSON.stringify((alerts || []).map(({ id, x, y, done, title, place: at }) => ({ id, x, y, done, title, place: at })))
+  useEffect(() => {
+    if (ready) engine.current.setAlerts(JSON.parse(circles), openAlert)
+  }, [ready, circles, openAlert])
+  const alert = alerts?.find((a) => a.id === alertId) || null
+  const waiting = (alerts || []).filter((a) => !a.done).sort((a, b) => b.lastAt - a.lastAt)
+  const goToAlert = (a) => {
+    openAlert(a.id)
+    engine.current?.flyTo(a, { offset: besideSheet() })
+  }
+  const validate = async () => {
+    setSaving(true)
+    try {
+      onToast({ text: (await policeValidate(alert.id)).message, icon: 'check' })
+      setAlertId(null)
+    } catch (e) {
+      onToast({ text: e.message, icon: 'warning' })
+    } finally {
+      setSaving(false)
+    }
+  }
+
   // Pose un repère ou la destination sous le viseur, ou l'enlève s'il y est déjà
   const mark = (isGoal, at) => {
     const spot = at || aimed?.item || engine.current.center()
@@ -167,9 +201,10 @@ export default function MapPage({ target, onToast }) {
   }
 
   const close = () => {
-    if (!selected && !legend) return
+    if (!selected && !legend && !alertId) return
     playMap('close')
     setSelected(null)
+    setAlertId(null)
     setLegend(false)
   }
 
@@ -202,11 +237,13 @@ export default function MapPage({ target, onToast }) {
   useEffect(() => createControls({ steer: (move) => engine.current?.steer(move), rest: () => engine.current?.rest(), command: (name) => command.current?.(name) }), [])
 
   const show = useCallback((type, item) => {
+    setAlertId(null)
     setSelected({ type, id: item.id })
     engine.current?.flyTo(item, { offset: besideSheet() })
   }, [])
 
   const startPlacing = useCallback((next) => {
+    setAlertId(null)
     setSelected(null)
     setSearching(false)
     setPlacing(next)
@@ -221,6 +258,15 @@ export default function MapPage({ target, onToast }) {
     engine.current?.markSpot(target.spot)
     engine.current?.flyTo(target.spot)
   }, [ready, target])
+
+  // Arrivée depuis une alerte du VDPD
+  useEffect(() => {
+    const wanted = target?.alertId && alerts?.find((a) => a.id === target.alertId)
+    if (!ready || !wanted || arrived.current) return
+    arrived.current = true
+    setAlertId(wanted.id)
+    engine.current?.flyTo(wanted, { offset: besideSheet() })
+  }, [ready, target, alerts])
 
   // Arrivée depuis Métiers : l'entreprise demandée
   useEffect(() => {
@@ -291,7 +337,7 @@ export default function MapPage({ target, onToast }) {
   const minePoint = mine?.pointId ? data.points.find((p) => p.id === mine.pointId) : null
 
   return (
-    <section className={`pn-map ${night ? 'is-night' : ''} ${placing && !placing.share ? 'is-placing' : ''} ${point || place ? 'has-sheet' : ''}`} aria-label="Carte de Leonida">
+    <section className={`pn-map ${night ? 'is-night' : ''} ${placing && !placing.share ? 'is-placing' : ''} ${point || place || alert ? 'has-sheet' : ''}`} aria-label="Carte de Leonida">
       <div ref={box} className="pn-map-canvas" />
 
       {!ready && !error && <p className="pn-map-wait">Ouverture de la carte…</p>}
@@ -361,7 +407,7 @@ export default function MapPage({ target, onToast }) {
           }}
         />
       )}
-      {ready && !placing && <MapReticle aimed={aimed} distance={distance} hideCard={Boolean(point || place)} />}
+      {ready && !placing && <MapReticle aimed={aimed} distance={distance} hideCard={Boolean(point || place || alert)} />}
       {ready && zone && !placing && (
         <p key={zone.name} className="pn-hud-zone">
           {zone.name}
@@ -402,7 +448,45 @@ export default function MapPage({ target, onToast }) {
         )}
       </div>
 
-      {data && !placing && !point && !place && (mine || data.staff) && (
+      {ready && waiting.length > 0 && !placing && !alert && !point && !place && (
+        <button type="button" className="pn-map-waiting" onClick={() => goToAlert(waiting[0])}>
+          <i aria-hidden="true" />
+          {waiting.length > 1 ? `${waiting.length} alertes à valider` : '1 alerte à valider'}
+        </button>
+      )}
+
+      {alert && !placing && (
+        <aside className="pn-map-sheet pn-map-dispatch" aria-label={alert.title}>
+          <button type="button" className="pn-map-close" onClick={close} aria-label="Fermer la fiche">
+            <Icon name="close" size={17} />
+          </button>
+          <div className="pn-map-info">
+            <header>
+              <Icon name="shield" size={34} />
+              <div>
+                <h2>{alert.title}</h2>
+                <p>{alert.place}</p>
+              </div>
+            </header>
+            <p className="pn-map-text">
+              {alert.count > 1 ? `${alert.count} signalements ici, le dernier à ${hour(alert.lastAt)}.` : `Signalé à ${hour(alert.at)}.`} {alert.detail}
+            </p>
+            {alert.done && <p className="pn-map-text">Pris en charge par {alert.doneBy}.</p>}
+            <div className="pn-map-buttons">
+              {!alert.done && (
+                <button type="button" className="pn-button" disabled={saving} onClick={validate}>
+                  <Icon name="check" size={17} /> {saving ? 'Un instant…' : 'Je m’en occupe'}
+                </button>
+              )}
+              <button type="button" className="pn-ghost-button" onClick={() => mark(true, alert)}>
+                <Icon name="target" size={17} /> {marks.some((m) => m.goal && m.x === alert.x && m.y === alert.y) ? 'Enlever la destination' : 'Destination'}
+              </button>
+            </div>
+          </div>
+        </aside>
+      )}
+
+      {data && !placing && !point && !place && !alert && (mine || data.staff) && (
         <div className="pn-map-actions">
           {mine && (
             <button type="button" className={data.staff ? 'pn-ghost-button' : 'pn-button'} disabled={!ready} onClick={() => (minePoint ? show('point', minePoint) : startPlacing(mine))}>

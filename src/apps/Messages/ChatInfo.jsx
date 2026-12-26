@@ -18,7 +18,8 @@ export default function ChatInfo({
   onDelete,
 }) {
   const isGroup = conv.type === 'group'
-  const contact = isGroup ? null : contactFor(conv.number, contacts)
+  const citizen = conv.side === 'citizen' // j'écris au numéro de service
+  const contact = isGroup || citizen ? null : contactFor(conv.number, contacts)
   const [name, setName] = useState(isGroup ? conv.name : '')
   const [newContactName, setNewContactName] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
@@ -57,7 +58,7 @@ export default function ChatInfo({
         {isGroup && <p className="ms-hint">Touchez le nom pour le modifier</p>}
       </div>
 
-      {!isGroup && !contact && (
+      {!isGroup && !citizen && !contact && (
         <>
           <p className="ms-section-label">Numéro non enregistré</p>
           <form

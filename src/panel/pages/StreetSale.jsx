@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
 import { Icon } from '../icons'
@@ -6,9 +6,13 @@ import { Dialog } from '../common/Dialog'
 import { itemIconUrl, streetCancel, streetFinish, streetSectors, streetStart, streetState } from '../panelApi'
 import './StreetSale.css'
 
+// La carte est lourde : chargée seulement quand on place sa position
+const TripMap = lazy(() => import('../map/TripMap'))
+const NO_TRIP = { from: null, to: null, line: null }
+
 /* =========================================
    VENDRE DANS LA RUE (depuis l'inventaire)
-   1. Choisir le secteur où l'on est vraiment, après l'avertissement
+   1. Choisir le secteur où l'on est vraiment, puis l'endroit exact sur la carte
    2. Recherche d'un client : 30 secondes au plus, parfois personne
    3. Échange : l'anneau rose et mauve se remplit en 5 secondes
    4. Une unité en moins, l'argent en poche
@@ -47,7 +51,8 @@ function Ring({ value, spin, children }) {
 }
 
 /* ---------- Où es-tu ? ---------- */
-function ChooseSector({ item, sector, onSector, error, busy, onStart, onClose }) {
+function ChooseSector({ item, sector, onSector, spot, onSpot, error, busy, onStart, onClose }) {
+  const [picking, setPicking] = useState(false)
   const [sectors, setSectors] = useState(null)
   const [failed, setFailed] = useState('')
   const [sure, setSure] = useState(false)
@@ -56,6 +61,27 @@ function ChooseSector({ item, sector, onSector, error, busy, onStart, onClose })
       .then((d) => setSectors(d.sectors))
       .catch((e) => setFailed(e.message))
   }, [])
+  if (picking) {
+    return (
+      <Dialog title="Où es-tu exactement ?" icon="pin" onClose={() => setPicking(false)}>
+        <p>Mets la pointe de l’épingle là où se trouve ton personnage dans le jeu.</p>
+        <div className="pn-street-map">
+          <Suspense fallback={<p className="pn-loading">Ouverture de la carte…</p>}>
+            <TripMap
+              trip={{ ...NO_TRIP, from: spot }}
+              pick="spot"
+              near={sectors?.find((s) => s.id === sector)?.name}
+              onCancel={() => setPicking(false)}
+              onPick={(at) => {
+                onSpot(at)
+                setPicking(false)
+              }}
+            />
+          </Suspense>
+        </div>
+      </Dialog>
+    )
+  }
   return (
     <Dialog
       title={`Vendre : ${item.name}`}
@@ -67,7 +93,7 @@ function ChooseSector({ item, sector, onSector, error, busy, onStart, onClose })
           <button type="button" className="pn-ghost-button" onClick={onClose} disabled={busy}>
             Annuler
           </button>
-          <button type="button" className="pn-button" disabled={!sector || !sure || busy} onClick={onStart}>
+          <button type="button" className="pn-button" disabled={!sector || !spot || !sure || busy} onClick={onStart}>
             {busy ? 'Un instant…' : 'Chercher un client'}
           </button>
         </>
@@ -92,6 +118,14 @@ function ChooseSector({ item, sector, onSector, error, busy, onStart, onClose })
           ))}
         </div>
       )}
+      <span className="pn-input-label">Ta position exacte</span>
+      <button type="button" className={`pn-street-spot ${spot ? 'is-set' : ''}`} disabled={!sector} onClick={() => setPicking(true)}>
+        <Icon name="map" size={22} />
+        <span>
+          <strong>{spot ? spot.name : 'Placer ma position sur la carte'}</strong>
+          <small>{spot ? 'Touche pour la changer' : sector ? 'Obligatoire pour vendre' : 'Choisis d’abord ton secteur'}</small>
+        </span>
+      </button>
       <label className="pn-street-sure">
         <input type="checkbox" checked={sure} onChange={(e) => setSure(e.target.checked)} />
         <span>Je suis sur place et je ne bougerai pas pendant la vente.</span>
@@ -107,6 +141,7 @@ function ChooseSector({ item, sector, onSector, error, busy, onStart, onClose })
 
 export default function StreetSale({ item, onSold, onClose }) {
   const [sector, setSector] = useState('')
+  const [spot, setSpot] = useState(null) // { x, y, name } : là où se trouve le vendeur
   const [sale, setSale] = useState(null) // réponse du bot
   const [left, setLeft] = useState(item.quantity)
   const [busy, setBusy] = useState(false)
@@ -125,7 +160,7 @@ export default function StreetSale({ item, onSold, onClose }) {
     setBusy(true)
     setError('')
     try {
-      show((await streetStart(item.id, sector)).sale)
+      show((await streetStart(item.id, sector, spot)).sale)
     } catch (e) {
       setSale(null)
       setError(e.message)
@@ -207,7 +242,10 @@ export default function StreetSale({ item, onSold, onClose }) {
   }, [status, sale?.id])
 
   if (!sale) {
-    return <ChooseSector item={item} sector={sector} onSector={setSector} error={error} busy={busy} onStart={start} onClose={onClose} />
+    return <ChooseSector item={item} sector={sector} onSector={(id) => {
+      if (id !== sector) setSpot(null)
+      setSector(id)
+    }} spot={spot} onSpot={setSpot} error={error} busy={busy} onStart={start} onClose={onClose} />
   }
 
   const running = status === 'searching' || status === 'deal'
@@ -279,7 +317,7 @@ export default function StreetSale({ item, onSold, onClose }) {
               }}
               disabled={left < 1}
             >
-              Changer de secteur
+              Changer d’endroit
             </button>
             <button type="button" className="pn-button" onClick={start} disabled={busy || left < 1}>
               {status === 'done' ? 'Vendre encore ici' : 'Réessayer ici'}

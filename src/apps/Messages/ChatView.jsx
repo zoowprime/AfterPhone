@@ -17,6 +17,8 @@ import {
 } from './MessagesParts'
 
 function subtitle(conv, contacts) {
+  if (conv.side === 'citizen') return `Numéro de service ${conv.number}`
+  if (conv.side === 'team') return `Message au ${conv.service.number}, visible par toute l’équipe`
   if (conv.type === 'direct') {
     return contactFor(conv.number, contacts) ? conv.number : 'Toucher pour les infos'
   }
@@ -42,8 +44,10 @@ export default function ChatView({ conv, contacts, me, unreadElsewhere, onBack, 
     inputRef.current?.focus()
   }
 
-  const contact = conv.type === 'direct' ? contactFor(conv.number, contacts) : null
+  const contact = conv.type === 'direct' || conv.side === 'team' ? contactFor(conv.number, contacts) : null
   const isGroup = conv.type === 'group'
+  // Numéro de service, côté équipe : les réponses des collègues sont du même côté que les miennes, avec leur nom
+  const team = conv.side === 'team'
 
   return (
     <div className="ms-chat">
@@ -63,7 +67,7 @@ export default function ChatView({ conv, contacts, me, unreadElsewhere, onBack, 
 
       <div className="ms-chat-scroll" ref={scrollRef} style={{ backgroundImage: chatWallpaper }}>
         <div className="ms-chat-notice">
-          🔒 Messages privés entre joueurs d'After Story.
+          {conv.type === 'service' ? `🔒 Toute l’équipe ${team ? '' : `de ${conv.service.name} `}lit cette discussion.` : '🔒 Messages privés entre joueurs d\'After Story.'}
         </div>
 
         {conv.messages.map((m, i) => {
@@ -82,7 +86,7 @@ export default function ChatView({ conv, contacts, me, unreadElsewhere, onBack, 
             )
           }
 
-          const mine = m.from === me
+          const mine = team ? m.from !== conv.number : m.from === me
           // Une « queue » de bulle seulement sur le premier message d'une série
           const firstOfRun = newDay || !prev || prev.from !== m.from
           const lastOfRun = !next || next.from !== m.from || !sameDay(next.at, m.at)
@@ -91,7 +95,7 @@ export default function ChatView({ conv, contacts, me, unreadElsewhere, onBack, 
               {day}
               <div className={`ms-bubble-row ${mine ? 'is-mine' : ''} ${lastOfRun ? 'is-last' : ''}`}>
                 <div className={`ms-bubble ${firstOfRun ? 'has-tail' : ''} ${m.spot ? 'is-spot' : ''}`}>
-                  {isGroup && !mine && firstOfRun && (
+                  {((isGroup && !mine) || (team && mine && m.from !== me)) && firstOfRun && (
                     <span className="ms-bubble-sender" style={{ color: senderColor(m.from) }}>
                       {nameFor(m.from, contacts)}
                     </span>
@@ -103,7 +107,7 @@ export default function ChatView({ conv, contacts, me, unreadElsewhere, onBack, 
                   )}
                   <span className="ms-bubble-meta">
                     {clock(m.at)}
-                    {mine && (
+                    {m.from === me && (
                       <span className={`ms-ticks ${m.status === 'read' ? 'is-delivered' : ''}`}>
                         <TicksIcon double={m.status !== 'sent'} />
                       </span>

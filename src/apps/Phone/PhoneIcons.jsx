@@ -168,3 +168,14 @@ export const OutgoingIcon = ({ size = 13 }) => (
     <path d="M7 17 17 7M9 7h8v8" />
   </svg>
 )
+
+/* Écussons des numéros de service : police (bouclier) et médecins (croix) */
+export const ServiceIcon = ({ service, size = 24 }) => (
+  <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true">
+    {service === 'hospital' ? (
+      <path d="M9.2 3.5h5.6v5.7h5.7v5.6h-5.7v5.7H9.2v-5.7H3.5V9.2h5.7z" />
+    ) : (
+      <path d="M12 2.2 20 5v6.3c0 5-3.3 8.7-8 10.5-4.7-1.8-8-5.5-8-10.5V5zm0 4.6-1.4 2.9-3.2.4 2.3 2.2-.6 3.1L12 13.9l2.9 1.5-.6-3.1 2.3-2.2-3.2-.4z" fillRule="evenodd" />
+    )}
+  </svg>
+)

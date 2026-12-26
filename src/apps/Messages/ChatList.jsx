@@ -10,7 +10,7 @@ function preview(conv, contacts, me) {
   if (!last) return { text: conv.type === 'group' ? 'Groupe créé' : 'Nouvelle discussion' }
   if (last.from === 'system') return { text: last.text }
   if (last.from === me) return { text: last.text, mine: true, status: last.status }
-  if (conv.type === 'group') {
+  if (conv.type === 'group' || (conv.side === 'team' && last.from !== conv.number)) {
     return { text: `${nameFor(last.from, contacts)} : ${last.text}` }
   }
   return { text: last.text }
@@ -62,14 +62,17 @@ export default function ChatList({ conversations, contacts, me, onOpen, onCompos
         <ul className="ms-list">
           {shown.map((conv) => {
             const last = preview(conv, contacts, me)
-            const contact = conv.type === 'direct' ? contactFor(conv.number, contacts) : null
+            const contact = conv.type === 'direct' || conv.side === 'team' ? contactFor(conv.number, contacts) : null
             return (
               <li key={conv.id}>
                 <button type="button" className="ms-chat-row" onClick={() => onOpen(conv.id)}>
                   <MsAvatar conv={conv} contact={contact} size={52} />
                   <span className="ms-chat-row-text">
                     <span className="ms-chat-row-top">
-                      <span className="ms-chat-row-name">{convTitle(conv, contacts)}</span>
+                      <span className="ms-chat-row-name">
+                        {convTitle(conv, contacts)}
+                        {conv.side === 'team' && ` (${conv.service.name})`}
+                      </span>
                       <span className={`ms-chat-row-time ${conv.unread ? 'is-unread' : ''}`}>
                         {listTime(conv.updatedAt)}
                       </span>

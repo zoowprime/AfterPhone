@@ -108,6 +108,7 @@ export function createLeonida(
   let aimed = null
   let zone = null
   let marks = [] // repères et destination du joueur
+  let alerts = [] // cercles du VDPD : { id, element, marker }
   let ends = [] // départ et arrivée d'une course
   let seeTrip = null // cadre toute la course ; refait quand la place de la carte change
 
@@ -435,6 +436,28 @@ export function createLeonida(
         return { ...mark, marker: new Marker({ element }).setLngLat(toLngLat(mark.x, mark.y)).addTo(map) }
       })
       lookAround()
+    },
+    // Alertes du VDPD : un cercle bleu à l'endroit exact, qui clignote tant qu'aucun agent ne l'a validé.
+    // onPick(id) au clic. Un cercle déjà posé garde son animation d'une relecture à l'autre.
+    setAlerts(next, onPick) {
+      const kept = new Map(alerts.map((a) => [a.id, a]))
+      alerts = next.map((alert) => {
+        const old = kept.get(alert.id)
+        kept.delete(alert.id)
+        const element = old?.element || document.createElement('button')
+        const marker = old?.marker || new Marker({ element }).setLngLat(toLngLat(alert.x, alert.y)).addTo(map)
+        if (old) marker.setLngLat(toLngLat(alert.x, alert.y))
+        element.type = 'button'
+        element.classList.add('pn-map-alert')
+        element.classList.toggle('is-done', alert.done)
+        element.setAttribute('aria-label', `${alert.title}, ${alert.place}${alert.done ? ', validée' : ''}`)
+        element.onclick = (event) => {
+          event.stopPropagation()
+          onPick(alert.id)
+        }
+        return { id: alert.id, element, marker }
+      })
+      kept.forEach(({ marker }) => marker.remove())
     },
     // Déplacement au clavier ou à la manette. x, y en pixels ; turn et tilt en degrés
     steer({ x = 0, y = 0, zoom = 0, turn = 0, tilt = 0 }) {

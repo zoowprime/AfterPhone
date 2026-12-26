@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import TheatreViewer from '../hospital/TheatreViewer'
 import { Icon } from '../icons'
-import { friskOp, theatreAnswer } from '../panelApi'
-import { openAction } from '../panelNav'
+import { friskOp, policeTraceOp, policeValidate, theatreAnswer } from '../panelApi'
+import { openAction, openMap } from '../panelNav'
 import { clockText, useSecondsLeft } from './usePanelLive'
 import './LiveLayer.css'
 
@@ -11,9 +11,12 @@ import './LiveLayer.css'
    DEMANDES EN DIRECT (coin de l'écran, même par-dessus le téléphone)
    - Fouille : accepter ou refuser, puis suivre ce qui est pris et y mettre fin.
    - Opération : accepter de la regarder ; elle s'ouvre alors en grand.
-   - Vente de drogue signalée au VCPD : le secteur et l'heure, à chaque vente.
-   - Braquage signalé au VCPD : le lieu, 20 secondes après son début, puis si la salle des coffres saute.
+   - Vente de drogue signalée au VDPD : le secteur et l'heure, à chaque vente.
+   - Braquage signalé au VDPD : le lieu, 20 secondes après son début, puis si la salle des coffres saute.
    - Cambriolage ou véhicule volé signalé : l'adresse, ou le modèle, la plaque et la direction du traceur.
+   Chaque alerte s'ouvre sur la carte et se valide ici ; validée par un agent, sa carte disparaît chez tous.
+   - Position ou appel reçu au numéro du VDPD, placé sur la carte.
+   - Téléphone tracé : consigne hors RP de partager sa position dans GTA 6.
    - Mention dans une action RP, si elle n'a pas déjà été vue dans le chat.
    ========================================= */
 
@@ -38,13 +41,15 @@ function Timer({ expiresAt, now }) {
 }
 
 const hour = (at) => new Date(at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
-// Alerte du VCPD selon ce qui est signalé
+// Alerte du VDPD selon ce qui est signalé
 const REPORT = {
   heist: { icon: 'warning', title: (a) => (a.door ? 'salle des coffres forcée' : 'braquage en cours') },
   burglary: { icon: 'home', title: () => 'cambriolage signalé' },
   car: { icon: 'car', title: (a) => (a.tracking ? 'véhicule volé localisé' : 'véhicule volé') },
   drug: { icon: 'shield', title: (a) => `vente de drogue à ${a.sectorName}` },
 }
+// Une alerte et ses cercles sur la carte partagent la même référence
+const refOf = (a) => (a.kind === 'drug' || !a.kind ? `sale:${a.sector}` : a.sector)
 const reportOf = (a) => REPORT[a.kind] || REPORT.drug
 const what = (t) => (t.cash ? `${t.quantity.toLocaleString('fr-FR')} $` : `${t.quantity} × ${t.name}`)
 
@@ -67,11 +72,37 @@ export default function LiveLayer({ live, onToast }) {
     }
   }
 
-  const { frisk, invites, messages, alerts, me, now, seenId } = live
+  const { frisk, invites, messages, alerts, dispatch, traced, me, now, seenId } = live
+  const circles = dispatch || []
+  const circlesOf = (a) => circles.filter((c) => c.ref === refOf(a))
   const target = frisk?.role === 'target' ? frisk : null
   const mentions = live.watching ? [] : messages.filter((m) => m.id > seenId && m.target?.id === me && !closed.includes(m.id)).slice(-2)
   const shown = invites.filter((i) => i.id !== watchingId)
-  const reports = alerts.filter((a) => closedAlerts[a.sector] !== a.at)
+  // Une alerte dont tous les cercles sont validés n'a plus rien à dire
+  const reports = alerts.filter((a) => closedAlerts[a.sector] !== a.at && (!circlesOf(a).length || circlesOf(a).some((c) => !c.done)))
+  // Positions reçues au numéro du VDPD : pas d'autre alerte que le cercle
+  const calls = circles.filter((c) => c.kind === 'call' && !c.done && closedAlerts[c.id] !== c.lastAt)
+  const closeAlert = (key, at) => setClosedAlerts((all) => ({ ...all, [key]: at }))
+  const alertButtons = (spots, close) => {
+    const todo = spots.filter((c) => !c.done).sort((x, y) => y.lastAt - x.lastAt)
+    return (
+      <>
+        {todo.length > 0 && (
+          <>
+            <button type="button" className="pn-button" onClick={() => openMap({ alertId: todo[0].id })}>
+              Carte
+            </button>
+            <button type="button" className="pn-ghost-button" disabled={busy} onClick={() => act(() => Promise.all(todo.map((c) => policeValidate(c.id))))}>
+              Valider
+            </button>
+          </>
+        )}
+        <button type="button" className="pn-link" onClick={close}>
+          Fermer
+        </button>
+      </>
+    )
+  }
   const closeMention = (id) => setClosed((c) => [...c, id])
 
   const watch = async (invite) => {
@@ -82,6 +113,31 @@ export default function LiveLayer({ live, onToast }) {
     <>
       {createPortal(
         <div className="pn-live" aria-live="polite">
+          {traced && (
+            <Card
+              tone="police"
+              icon="target"
+              title="Hors RP : partage ta position"
+              timer={<Timer expiresAt={traced.expiresAt} now={now} />}
+              actions={
+                traced.status === 'asked' && (
+                  <button type="button" className="pn-button" disabled={busy} onClick={() => act(() => policeTraceOp(traced.id, 'answer'))}>
+                    C’est fait, je partage
+                  </button>
+                )
+              }
+            >
+              {traced.status === 'asked' ? (
+                <p>
+                  Le VDPD localise le téléphone que tu as sur toi. Sur la carte de GTA 6, partage ta position avec <b>{traced.agent}</b> pendant {traced.minutes} minutes. Ton personnage n’en sait rien.
+                </p>
+              ) : (
+                <p>
+                  Garde ta position partagée avec <b>{traced.agent}</b> sur la carte de GTA 6 jusqu’à la fin du compte à rebours. Ton personnage n’en sait rien.
+                </p>
+              )}
+            </Card>
+          )}
           {target?.status === 'asked' && (
             <Card
               tone="frisk"
@@ -109,9 +165,11 @@ export default function LiveLayer({ live, onToast }) {
               title={`${target.other} te fouille`}
               timer={<Timer expiresAt={target.expiresAt} now={now} />}
               actions={
-                <button type="button" className="pn-ghost-button" disabled={busy} onClick={() => act(() => friskOp(target.id, 'close'))}>
-                  Mettre fin à la fouille
-                </button>
+                !target.forced && (
+                  <button type="button" className="pn-ghost-button" disabled={busy} onClick={() => act(() => friskOp(target.id, 'close'))}>
+                    Mettre fin à la fouille
+                  </button>
+                )
               }
             >
               {target.taken.length === 0 ? <p>Rien n’a été pris pour l’instant.</p> : <p>Pris : {target.taken.map(what).join(', ')}.</p>}
@@ -122,12 +180,8 @@ export default function LiveLayer({ live, onToast }) {
               key={`${a.sector}-${a.at}`}
               tone="police"
               icon={reportOf(a).icon}
-              title={`VCPD : ${reportOf(a).title(a)}`}
-              actions={
-                <button type="button" className="pn-link" onClick={() => setClosedAlerts((all) => ({ ...all, [a.sector]: a.at }))}>
-                  Fermer
-                </button>
-              }
+              title={`VDPD : ${reportOf(a).title(a)}`}
+              actions={alertButtons(circlesOf(a), () => closeAlert(a.sector, a.at))}
             >
               {a.kind === 'car' ? (
                 <p>
@@ -142,6 +196,13 @@ export default function LiveLayer({ live, onToast }) {
                   Dernière vente à {hour(a.at)}. {a.count} ventes signalées dans ce secteur.
                 </p>
               )}
+            </Card>
+          ))}
+          {calls.map((c) => (
+            <Card key={c.id} tone="police" icon="pin" title={c.title} actions={alertButtons([c], () => closeAlert(c.id, c.lastAt))}>
+              <p>
+                <b>{c.place}</b>, à {hour(c.lastAt)}. {c.detail}
+              </p>
             </Card>
           ))}
           {shown.map((i) => (

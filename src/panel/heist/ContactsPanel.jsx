@@ -84,7 +84,7 @@ function CarJob({ job, at, onOpen, onDeliver }) {
       </ol>
       {job.reported && (
         <p className="pn-contact-alert" role="status">
-          <Icon name="warning" size={18} /> {job.engineAt && hot ? 'Vol signalé. Le traceur donne ta direction au VCPD.' : 'Le VCPD cherche cette voiture.'}
+          <Icon name="warning" size={18} /> {job.engineAt && hot ? 'Vol signalé. Le traceur donne ta direction au VDPD.' : 'Le VDPD cherche cette voiture.'}
         </p>
       )}
       {job.buyer && (

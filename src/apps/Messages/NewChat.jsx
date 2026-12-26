@@ -2,7 +2,7 @@
    et « Envoyer à » (point GPS venu de la carte du panel) */
 
 import { useState } from 'react'
-import { contactName, normalizeNumber } from '../Phone/phoneService'
+import { contactName, getServices, normalizeNumber, serviceContact } from '../Phone/phoneService'
 import { ChevronLeftIcon } from '../Phone/PhoneIcons'
 import { CheckCircleIcon, CloseSmallIcon, DialIcon, GroupIcon } from './MessagesIcons'
 import { MsAvatar, contactFor, convTitle, nameFor } from './MessagesParts'
@@ -38,6 +38,32 @@ function NumberField({ value, onChange, onSubmit, actionLabel }) {
         {actionLabel}
       </button>
     </form>
+  )
+}
+
+// Police et médecins, dans « Nouvelle discussion » et « Envoyer à »
+function ServiceRows({ hidden = new Set(), disabled = false, onPick }) {
+  const list = getServices().filter((s) => !hidden.has(s.number))
+  if (!list.length) return null
+  return (
+    <>
+      <p className="ms-section-label">Services</p>
+      <ul className="ms-list ms-list-inset">
+        {list.map((s) => (
+          <li key={s.id}>
+            <button type="button" className="ms-pick-row" disabled={disabled} onClick={() => onPick(s.number)}>
+              <MsAvatar contact={serviceContact(s.number)} size={38} />
+              <span className="ms-pick-text">
+                <span>{s.label}</span>
+                <small>
+                  {s.number} · {s.text}
+                </small>
+              </span>
+            </button>
+          </li>
+        ))}
+      </ul>
+    </>
   )
 }
 
@@ -241,6 +267,8 @@ export function NewChatSheet({ contacts, me, onCancel, onPickNumber, onCreateGro
         <p className="ms-section-label">Écrire à un numéro</p>
         <NumberField value={typed} onChange={setTyped} onSubmit={onPickNumber} actionLabel="Écrire" />
 
+        <ServiceRows onPick={onPickNumber} />
+
         <p className="ms-section-label">Contacts</p>
         {list.length === 0 ? (
           <p className="ms-hint">Aucun contact avec un numéro. Ajoutez-en dans l'app Téléphone.</p>
@@ -314,7 +342,7 @@ export function ShareSpotSheet({ spot, conversations, contacts, me, onCancel, on
     await send()
     setBusy(false)
   }
-  const known = new Set(conversations.map((c) => c.number))
+  const known = new Set(conversations.filter((c) => c.side !== 'team').map((c) => c.number))
   const others = usableContacts(contacts, me).filter((c) => !known.has(normalizeNumber(c.phone)))
   return (
     <div className="ms-sheet-body">
@@ -329,6 +357,7 @@ export function ShareSpotSheet({ spot, conversations, contacts, me, onCancel, on
       />
       <div className="ms-sheet-scroll">
         <p className="ms-share-spot">📍 {spot.name}</p>
+        <ServiceRows hidden={known} disabled={busy} onPick={(number) => pick(() => onPickNumber(number))} />
         {conversations.length > 0 && (
           <>
             <p className="ms-section-label">Discussions</p>
@@ -336,7 +365,7 @@ export function ShareSpotSheet({ spot, conversations, contacts, me, onCancel, on
               {conversations.map((c) => (
                 <li key={c.id}>
                   <button type="button" className="ms-pick-row" disabled={busy} onClick={() => pick(() => onPickChat(c.id))}>
-                    <MsAvatar conv={c} contact={c.type === 'direct' ? contactFor(c.number, contacts) : null} size={38} />
+                    <MsAvatar conv={c} contact={c.type === 'group' ? null : contactFor(c.number, contacts)} size={38} />
                     <span className="ms-pick-text">
                       <span>{convTitle(c, contacts)}</span>
                       <small>{c.type === 'group' ? `Groupe, ${c.members.length + 1} participants` : c.number}</small>

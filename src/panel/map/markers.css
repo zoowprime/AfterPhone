@@ -39,6 +39,17 @@
 .pn-map-flag.is-goal { background: #ff6b9d; }
 .pn-map-flag.is-goal::after { content: ''; position: absolute; inset: -5px; border: 3px solid #ff6b9d; border-radius: 50%; animation: pn-map-pulse 1.8s ease-out infinite; }
 
+/* Alerte du VDPD (setAlerts) : petit cercle bleu à l'endroit exact, fixe une fois validé */
+.pn-map-alert { z-index: 6; width: 26px; height: 26px; padding: 0; border: 3px solid #fff; border-radius: 50%; background: #2f7bff; box-shadow: 0 0 0 2px #0f3fae, 0 0 18px rgba(47, 123, 255, 0.9); cursor: pointer; }
+.pn-map-alert::before { content: ''; position: absolute; inset: -12px; border-radius: 50%; }
+.pn-map-alert::after { content: ''; position: absolute; inset: -9px; border: 3px solid #2f7bff; border-radius: 50%; background: rgba(47, 123, 255, 0.28); pointer-events: none; animation: pn-map-pulse 1.3s ease-out infinite; }
+.pn-map-alert:not(.is-done) { animation: pn-map-blink 1.3s ease-in-out infinite; }
+.pn-map-alert.is-done { background: #7fa8ee; box-shadow: 0 0 0 2px #35579c; }
+.pn-map-alert.is-done::after { display: none; }
+.pn-map-alert:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+@keyframes pn-map-blink { 50% { background: #a9caff; } }
+
 @media (prefers-reduced-motion: reduce) {
+  .pn-map-alert:not(.is-done), .pn-map-alert::after { animation: none; }
   .pn-map-marker.is-selected::after, .pn-map-flag.is-goal::after { animation: none; }
 }

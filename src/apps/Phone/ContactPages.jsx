@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { contactName, imageFileToAvatar, normalizeNumber } from './phoneService'
 import {
+  ServiceIcon,
   AirDropIcon,
   ChevronLeftIcon,
   MessageIcon,
@@ -17,6 +18,13 @@ import {
 export function Avatar({ contact, picture, size = 40 }) {
   const photo = picture || contact?.photo
   const initials = `${contact?.firstName?.[0] || ''}${contact?.lastName?.[0] || ''}`.toUpperCase()
+  if (contact?.service) {
+    return (
+      <span className={`ph-avatar is-${contact.service}`} style={{ width: size, height: size }}>
+        <ServiceIcon service={contact.service} size={size * 0.58} />
+      </span>
+    )
+  }
   return (
     <span className="ph-avatar" style={{ width: size, height: size, fontSize: size * 0.4 }}>
       {photo ? (

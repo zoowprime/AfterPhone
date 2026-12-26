@@ -11,14 +11,15 @@ import './TripMap.css'
    trip : { from, to, line }  points { x, y, name } ou null, et le trajet par la route
    pick : 'from' | 'to' | null. En plaçant un point, l'épingle reste au centre et on
           déplace la carte dessous ; onPick({ x, y, name }) valide, onCancel abandonne.
+   pick 'spot' : un seul endroit à indiquer (vente de rue), sans trajet ; near = nom du quartier où ouvrir la carte.
    Le trajet et les kilomètres viennent du serveur : AfterBot src/taxi/roads.js.
    ========================================= */
 
-const PINS = { from: { __html: pinSvg('landmark') }, to: { __html: pinSvg('taxi') } }
-const TEXT = { from: ['Départ', 'Partir d’ici'], to: ['Destination', 'Aller ici'] }
+const PINS = { from: { __html: pinSvg('landmark') }, to: { __html: pinSvg('taxi') }, spot: { __html: pinSvg('landmark') } }
+const TEXT = { from: ['Départ', 'Partir d’ici'], to: ['Destination', 'Aller ici'], spot: ['Ma position', 'Je suis ici'] }
 const ROOM = { top: 85, bottom: 55, left: 65, right: 75 }
 
-export default function TripMap({ trip, pick = null, onPick, onCancel }) {
+export default function TripMap({ trip, pick = null, near = '', onPick, onCancel }) {
   const box = useRef(null)
   const engine = useRef(null)
   const [files, setFiles] = useState(null)
@@ -65,7 +66,7 @@ export default function TripMap({ trip, pick = null, onPick, onCancel }) {
     if (ready && data) engine.current.setPoints(data.points, data.hidden)
   }, [ready, data])
 
-  const target = pick === 'from' ? from : pick === 'to' ? to : null
+  const target = pick === 'from' || pick === 'spot' ? from : pick === 'to' ? to : null
   const drawn = Boolean(line)
   useEffect(() => {
     if (!ready) return
@@ -74,6 +75,10 @@ export default function TripMap({ trip, pick = null, onPick, onCancel }) {
     // Trajet affiché : seulement lui, sans les icônes des lieux
     engine.current.setFilter(drawn && !pick ? { cats: [] } : null)
     if (pick && target) engine.current.flyTo(target)
+    else if (pick && near) {
+      const area = files.names.find((n) => n.name === near || n.also === near)
+      if (area) engine.current.flyTo(area, { zoom: NAME_ZOOM[2], closer: false })
+    }
     // Seulement quand on commence ou finit de placer un point, ou quand le trajet arrive
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, pick, drawn])
