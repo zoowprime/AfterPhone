@@ -9,7 +9,7 @@ import { placePhoto } from './mapFiles'
 
 const STATES = { open: 'Ouvert', closed: 'Fermé' }
 
-export default function MapSheet({ point, place, gone, staff, onClose, onShare, onEdit, onMove, onDelete, onHide }) {
+export default function MapSheet({ point, place, gone, staff, goal, onClose, onGoal, onShare, onEdit, onMove, onDelete, onHide }) {
   const [large, setLarge] = useState(false)
   const [broken, setBroken] = useState(false)
   const item = point || place
@@ -45,6 +45,9 @@ export default function MapSheet({ point, place, gone, staff, onClose, onShare, 
         <div className="pn-map-buttons">
           <button type="button" className={point?.canEdit ? 'pn-ghost-button' : 'pn-button'} onClick={() => onShare(item)}>
             <Icon name="chat" size={17} /> Envoyer par message
+          </button>
+          <button type="button" className="pn-ghost-button" onClick={onGoal}>
+            <Icon name="target" size={17} /> {goal ? 'Enlever la destination' : 'Destination'}
           </button>
         </div>
         {point?.canEdit && (

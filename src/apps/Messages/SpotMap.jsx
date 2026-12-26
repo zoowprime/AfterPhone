@@ -39,7 +39,6 @@ export default function SpotMap({ mode, spot, sender, onBack, onSend }) {
         setFiles(loaded)
         try {
           map = createLeonida(box.current, loaded, {
-            night: false,
             onSelect: (next) => {
               setSearching(false)
               map.select(next)
@@ -164,7 +163,7 @@ export default function SpotMap({ mode, spot, sender, onBack, onSend }) {
             −
           </button>
         </div>
-        <p className="ms-map-credit">Vue aérienne : LeonidaPedia · Lieux : Open GTA 6 Map, CC BY 4.0</p>
+        <p className="ms-map-credit">Plan : LeonidaPedia · Lieux : Open GTA 6 Map, CC BY 4.0</p>
       </div>
 
       {picking ? (

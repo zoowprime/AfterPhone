@@ -14,7 +14,7 @@
   text-align: center;
 }
 
-.ms-map-body { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #00477e; isolation: isolate; }
+.ms-map-body { position: relative; flex: 1; min-height: 0; overflow: hidden; background: #383572; isolation: isolate; }
 .ms-map-body .ms-map-canvas { position: absolute; inset: 0; font: inherit; }
 
 /* La pointe de l'épingle est au centre de la carte */

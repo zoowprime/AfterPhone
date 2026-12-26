@@ -5,7 +5,7 @@ import { shapeOf } from '../iconShapes'
    - CATEGORIES : même liste que src/citymap/citymap.js côté AfterBot.
        icon = sujet de iconShapes.jsx ; from = zoom à partir duquel les lieux du jeu apparaissent
        (nombre entier) ; order = qui reste affiché quand deux icônes se gênent (petit = prioritaire)
-   - GROUPS : les filtres au-dessus de la carte
+   - GROUPS : les catégories du rail, à gauche de la carte
    - pinSvg : l'épingle d'une catégorie, en texte SVG (carte et marqueurs)
    ========================================= */
 
@@ -46,29 +46,33 @@ export const CATEGORIES = {
 // Un patron ne peut les choisir que si c'est son secteur (le serveur vérifie aussi)
 export const OFFICIAL = ['government', 'police', 'fire', 'hospital', 'bank']
 
+// color : fond de l'épingle et du bouton. links : aussi les icônes reliées à une entreprise, quel que soit leur type.
 export const GROUPS = [
-  { id: 'all', label: 'Tout', icon: 'map' },
-  { id: 'companies', label: 'Entreprises', icon: 'building' }, // icônes reliées à une entreprise
-  { id: 'services', label: 'Services publics', icon: 'shield', cats: ['government', 'police', 'fire', 'hospital'] },
-  { id: 'banks', label: 'Banques', icon: 'bank', cats: ['bank', 'atm'] },
-  { id: 'style', label: 'Mode et beauté', icon: 'shirt', cats: ['clothes', 'shoes', 'hair', 'tattoo', 'jewelry', 'gym'] },
-  { id: 'eat', label: 'Restos et bars', icon: 'food', cats: ['food', 'bar'] },
-  { id: 'shops', label: 'Magasins', icon: 'bag', cats: ['grocery', 'liquor', 'electronics', 'pawn', 'guns'] },
-  { id: 'auto', label: 'Auto', icon: 'car', cats: ['cars', 'garage', 'gas'] },
-  { id: 'fun', label: 'Sorties', icon: 'ticket', cats: ['landmark', 'leisure', 'hotel'] },
-  { id: 'transport', label: 'Transports', icon: 'train', cats: ['transport', 'taxi'] },
+  { id: 'companies', label: 'Entreprises', icon: 'building', color: '#c3b0ff', links: true, cats: ['company', 'farm', 'metal', 'estate'] },
+  { id: 'services', label: 'Services publics', icon: 'shield', color: '#9dbaff', cats: ['government', 'police', 'fire', 'hospital'] },
+  { id: 'banks', label: 'Banques', icon: 'bank', color: '#7cf0ac', cats: ['bank', 'atm'] },
+  { id: 'style', label: 'Mode et beauté', icon: 'shirt', color: '#ff9fc4', cats: ['clothes', 'shoes', 'hair', 'tattoo', 'jewelry', 'gym'] },
+  { id: 'eat', label: 'Restos et bars', icon: 'food', color: '#ffd8c0', cats: ['food', 'bar'] },
+  { id: 'shops', label: 'Magasins', icon: 'bag', color: '#f4c543', cats: ['grocery', 'liquor', 'electronics', 'pawn', 'guns'] },
+  { id: 'auto', label: 'Auto', icon: 'car', color: '#2fe3ce', cats: ['cars', 'garage', 'gas'] },
+  { id: 'fun', label: 'Sorties', icon: 'ticket', color: '#e2a4ff', cats: ['landmark', 'leisure', 'hotel'] },
+  { id: 'transport', label: 'Transports', icon: 'train', color: '#86dcff', cats: ['transport', 'taxi'] },
 ]
+export const EVERY_CATEGORY = GROUPS.flatMap((group) => group.cats)
+const COLORS = Object.fromEntries(GROUPS.flatMap((group) => group.cats.map((cat) => [cat, group.color])))
+export const colorOf = (category) => COLORS[category] || GROUPS[0].color
 
 /* ---------- Épingle ---------- */
 
 // Les dessins d'iconShapes.jsx sont des éléments React simples (g, path, rect, circle, ellipse) :
-// on les écrit en texte, avec leurs couleurs, pour en faire aussi des images.
+// on les écrit en texte, à l'encre sombre, pour en faire aussi des images.
+const INK = '#1c1830'
 const layerStyle = (detail) => ({
-  f: 'fill="#fff"',
-  b: 'fill="#fff" opacity=".5"',
+  f: `fill="${INK}"`,
+  b: `fill="${INK}" opacity=".5"`,
   d: `fill="${detail}"`,
-  fs: 'stroke="#fff"',
-  bs: 'stroke="#fff" opacity=".7"',
+  fs: `stroke="${INK}"`,
+  bs: `stroke="${INK}" opacity=".7"`,
   ds: `stroke="${detail}"`,
 })
 
@@ -83,18 +87,18 @@ function toSvg(node, layers) {
   return `<${node.type} ${attributes.join(' ')}>${inside}</${node.type}>`
 }
 
+const drawing = (icon, detail) => `<g fill="none" stroke-linecap="round" stroke-linejoin="round">${toSvg(shapeOf(icon).shape, layerStyle(detail))}</g>`
+
+// Le dessin seul, pour les boutons du rail et la fiche au viseur
+export const glyphSvg = (icon, detail = '#fff') => `<svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true">${drawing(icon, detail)}</svg>`
+
 export const PIN = { width: 44, height: 52 }
-const BODY = 'M14.5 2h15A12.5 12.5 0 0 1 42 14.5v15A12.5 12.5 0 0 1 29.5 42h-2.7l-3.3 5.3a1.8 1.8 0 0 1-3 0L17.2 42h-2.7A12.5 12.5 0 0 1 2 29.5v-15A12.5 12.5 0 0 1 14.5 2z'
-let pins = 0
+const BODY = 'M12.5 2h19A10.5 10.5 0 0 1 42 12.5v19A10.5 10.5 0 0 1 31.5 42h-4.4l-3.6 5.5a1.8 1.8 0 0 1-3 0L16.9 42h-4.4A10.5 10.5 0 0 1 2 31.5v-19A10.5 10.5 0 0 1 12.5 2z'
 
 export function pinSvg(category) {
-  const { tone, shape } = shapeOf((CATEGORIES[category] || CATEGORIES.company).icon)
-  const [light, dark, detail] = tone
-  // Un dégradé par épingle : deux épingles de la page ne partagent jamais le même identifiant
-  const id = `pn-pin-${pins++}`
+  const color = colorOf(category)
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${PIN.width}" height="${PIN.height}" viewBox="0 0 ${PIN.width} ${PIN.height}">
-<defs><linearGradient id="${id}" x1="8" y1="2" x2="36" y2="46" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${light}"/><stop offset="1" stop-color="${dark}"/></linearGradient></defs>
-<path d="${BODY}" transform="translate(0 2.5)" fill="#12041c" opacity=".32"/>
-<path d="${BODY}" fill="url(#${id})" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
-<g transform="translate(10 10)" fill="none" stroke-linecap="round" stroke-linejoin="round">${toSvg(shape, layerStyle(detail))}</g></svg>`
+<path d="${BODY}" transform="translate(0 2.5)" fill="#0b0722" opacity=".35"/>
+<path d="${BODY}" fill="${color}" stroke="${INK}" stroke-width="2.4" stroke-linejoin="round"/>
+<g transform="translate(9.4 9.4) scale(1.05)">${drawing((CATEGORIES[category] || CATEGORIES.company).icon, color)}</g></svg>`
 }

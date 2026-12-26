@@ -3,10 +3,13 @@ import { Icon } from '../icons'
 import { ConfirmDialog } from '../common/Dialog'
 import { deleteMapPoint, editMapPoint, hideMapPlace, loadMap } from '../panelApi'
 import { shareSpot } from '../panelNav'
-import { CATEGORIES, GROUPS, pinSvg } from './categories'
+import { CATEGORIES, EVERY_CATEGORY, pinSvg } from './categories'
+import { MapActions, MapRail, MapReticle, isAll } from './MapHud'
+import { createControls } from './mapControls'
 import { createLeonida } from './leonida'
 import { loadMapFiles } from './mapFiles'
 import { NAME_ZOOM, searchMap, spotName } from './mapSearch'
+import { mapMuted, playMap, setMapMuted } from './mapSounds'
 import MapForm from './MapForm'
 import MapSheet from './MapSheet'
 import '../staff/StaffPage.css'
@@ -14,7 +17,11 @@ import './MapPage.css'
 
 /* =========================================
    CARTE DE LEONIDA
-   - Tout le monde : regarder, chercher, filtrer, ouvrir la fiche d'un lieu.
+   - Comme la carte de GTA 6 : un viseur au centre, la zone visée entourée, le HUD (MapHud.jsx),
+     souris, doigts, clavier ou manette (mapControls.js), couleurs de jour ou de nuit (mapStyle.js).
+   - Aucune icône à l'ouverture : chacun choisit ses catégories dans le rail.
+   - Repères et destination : gardés sur l'appareil du joueur, personne d'autre ne les voit.
+   - Tout le monde : regarder, chercher, ouvrir la fiche d'un lieu.
    - Tout le monde aussi : envoyer un lieu ou un point libre dans Messages (shareSpot).
    - Patron : placer SON entreprise, changer sa photo et sa description, la déplacer.
    - Staff : placer et modifier tous les lieux, retirer un lieu du jeu (ou le remettre).
@@ -22,13 +29,16 @@ import './MapPage.css'
    ========================================= */
 
 const REFRESH_MS = 30000 // ouvert ou fermé, nouvelles icônes
-const NIGHT_KEY = 'pn-map-night'
+const MARKS_KEY = 'pn-map-marks'
+const MOST_MARKS = 20
+const KM = 0.018 // une unité de la carte = 18 mètres dans le jeu
 
-const savedNight = () => {
+const savedMarks = () => {
   try {
-    return localStorage.getItem(NIGHT_KEY) === '1'
+    const list = JSON.parse(localStorage.getItem(MARKS_KEY))
+    return Array.isArray(list) ? list.filter((m) => Number.isFinite(m?.x) && Number.isFinite(m?.y)) : []
   } catch {
-    return false
+    return []
   }
 }
 
@@ -43,9 +53,17 @@ export default function MapPage({ target, onToast }) {
   const [data, setData] = useState(null) // réponse du serveur
   const [ready, setReady] = useState(false)
   const [error, setError] = useState('')
-  const [night, setNight] = useState(savedNight)
+  const [night, setNight] = useState(false)
   const [selected, setSelected] = useState(null) // { type: 'point' | 'place', id }
-  const [filter, setFilter] = useState({ group: 'all' }) // { group } ou { cat }
+  const [shown, setShown] = useState(() => new Set()) // catégories affichées (MapHud.jsx) : aucune à l'ouverture
+  const [legend, setLegend] = useState(false)
+  const [aimed, setAimed] = useState(null) // ce que vise le viseur
+  const [zone, setZone] = useState(null) // la zone sous le viseur
+  const [flat, setFlat] = useState(false) // vue de dessus
+  const [marks, setMarks] = useState(savedMarks) // [{ id, x, y, goal }]
+  const [muted, setMuted] = useState(mapMuted)
+  const distance = useRef(null)
+  const goal = useRef(null)
   const [query, setQuery] = useState('')
   const [searching, setSearching] = useState(false)
   const [placing, setPlacing] = useState(null) // { link?, category } nouvelle icône, { point } à déplacer, ou { share } point GPS à envoyer
@@ -64,8 +82,25 @@ export default function MapPage({ target, onToast }) {
         setFiles(loaded)
         try {
           map = createLeonida(box.current, loaded, {
-            night: savedNight(),
+            explore: true,
+            onNight: (next) => alive && setNight(next),
+            onAim: (next) => {
+              setAimed(next)
+              if (next) playMap('icon')
+            },
+            onZone: (next) => {
+              setZone(next)
+              if (next) playMap('zone')
+            },
+            onFlat: setFlat,
+            onZoom: () => playMap('zoom'),
+            onCenter: (spot) => {
+              // À chaque image : on écrit directement, sans redessiner la page
+              const far = goal.current && Math.hypot(goal.current.x - spot.x, goal.current.y - spot.y) * KM
+              if (distance.current) distance.current.textContent = far > 0.03 ? `${far.toFixed(far < 10 ? 2 : 1).replace('.', ',')} km` : ''
+            },
             onSelect: (next) => {
+              if (next) playMap('open')
               setSelected(next)
               setSearching(false)
               // Téléphone : la fiche couvre le bas de l'écran, on remonte le lieu au-dessus
@@ -100,10 +135,8 @@ export default function MapPage({ target, onToast }) {
     if (ready && data) engine.current.setPoints(placing?.point ? data.points.filter((p) => p.id !== placing.point.id) : data.points, data.hidden)
   }, [ready, data, placing])
   useEffect(() => {
-    if (!ready) return
-    const group = GROUPS.find((g) => g.id === filter.group)
-    engine.current.setFilter(filter.cat ? { cats: [filter.cat] } : group.id === 'all' ? null : group.cats ? { cats: group.cats } : { companies: true })
-  }, [ready, filter])
+    if (ready) engine.current.setFilter({ cats: EVERY_CATEGORY.filter((cat) => shown.has(cat)), companies: shown.has('links'), calm: isAll(shown) })
+  }, [ready, shown])
   useEffect(() => {
     if (ready) engine.current.select(selected)
   }, [ready, selected])
@@ -111,17 +144,62 @@ export default function MapPage({ target, onToast }) {
     if (ready) engine.current.setPlacing(Boolean(placing), { snap: Boolean(placing?.share) })
   }, [ready, placing])
   useEffect(() => {
-    if (ready) engine.current.setNight(night)
-  }, [ready, night])
-
-  const toggleNight = () => {
+    goal.current = marks.find((m) => m.goal) || null
+    if (ready) engine.current.setMarks(marks)
     try {
-      localStorage.setItem(NIGHT_KEY, night ? '0' : '1')
+      localStorage.setItem(MARKS_KEY, JSON.stringify(marks))
     } catch {
-      // Navigation privée : le choix ne sera pas gardé
+      // Navigation privée : les repères ne seront pas gardés
     }
-    setNight(!night)
+  }, [ready, marks])
+
+  // Pose un repère ou la destination sous le viseur, ou l'enlève s'il y est déjà
+  const mark = (isGoal, at) => {
+    const spot = at || aimed?.item || engine.current.center()
+    const there = marks.find((m) => Boolean(m.goal) === isGoal && Math.hypot(m.x - spot.x, m.y - spot.y) < 0.6)
+    if (!there && !isGoal && marks.filter((m) => !m.goal).length >= MOST_MARKS) {
+      onToast({ text: `${MOST_MARKS} repères au plus : enlèves-en un d’abord.`, icon: 'pin' })
+      return
+    }
+    playMap(there ? 'off' : 'mark')
+    if (there) setMarks(marks.filter((m) => m !== there))
+    else setMarks([...marks.filter((m) => !isGoal || !m.goal), { id: `m${Date.now()}`, x: spot.x, y: spot.y, goal: isGoal }])
   }
+
+  const close = () => {
+    if (!selected && !legend) return
+    playMap('close')
+    setSelected(null)
+    setLegend(false)
+  }
+
+  const run = {
+    recenter: () => engine.current?.showAll(),
+    view: () => {
+      playMap(flat ? 'on' : 'off')
+      engine.current?.setFlat(!flat)
+      setFlat(!flat)
+    },
+    mark: () => mark(false),
+    goal: () => mark(true),
+    share: () => startPlacing({ share: true, category: 'landmark' }),
+    legend: () => {
+      playMap(legend ? 'close' : 'open')
+      setLegend(!legend)
+    },
+    info: () => {
+      if (!aimed || aimed.type === 'mark') return
+      playMap('open')
+      show(aimed.type, aimed.item)
+    },
+    back: close,
+  }
+  // En plaçant un lieu, seuls les déplacements servent
+  const command = useRef(null)
+  useEffect(() => {
+    command.current = (name) => ready && !placing && !form && !confirm && run[name]?.()
+  })
+  useEffect(() => createControls({ steer: (move) => engine.current?.steer(move), rest: () => engine.current?.rest(), command: (name) => command.current?.(name) }), [])
 
   const show = useCallback((type, item) => {
     setSelected({ type, id: item.id })
@@ -135,19 +213,19 @@ export default function MapPage({ target, onToast }) {
     if (next.point) engine.current?.flyTo(next.point, { zoom: 7.3 })
   }, [])
 
-  const aimed = useRef(false)
+  const arrived = useRef(false)
   // Arrivée depuis un contact : un point précis, entouré
   useEffect(() => {
-    if (!ready || !target?.spot || aimed.current) return
-    aimed.current = true
+    if (!ready || !target?.spot || arrived.current) return
+    arrived.current = true
     engine.current?.markSpot(target.spot)
     engine.current?.flyTo(target.spot)
   }, [ready, target])
 
   // Arrivée depuis Métiers : l'entreprise demandée
   useEffect(() => {
-    if (!ready || !data || !target?.companyId || aimed.current) return
-    aimed.current = true
+    if (!ready || !data || !target?.companyId || arrived.current) return
+    arrived.current = true
     const point = data.points.find((p) => p.companyId === target.companyId)
     if (point) show('point', point)
     else if (data.mine?.link === `company:${target.companyId}`) startPlacing(data.mine)
@@ -163,7 +241,7 @@ export default function MapPage({ target, onToast }) {
     setSearching(false)
     if (result.type === 'cat') {
       setSelected(null)
-      setFilter({ cat: result.cat })
+      setShown(new Set([result.cat]))
       engine.current?.showAll()
       return
     }
@@ -172,8 +250,6 @@ export default function MapPage({ target, onToast }) {
       engine.current?.flyTo(result.item, { zoom: NAME_ZOOM[result.item.rank], closer: false })
       return
     }
-    // Un filtre pourrait cacher ce lieu
-    setFilter({ group: 'all' })
     show(result.type, result.item)
   }
 
@@ -271,41 +347,63 @@ export default function MapPage({ target, onToast }) {
               </ul>
             )}
           </div>
-          <div className="pn-map-filters" role="group" aria-label="Filtrer la carte">
-            {filter.cat && (
-              <button type="button" className="is-on" onClick={() => setFilter({ group: 'all' })}>
-                <Icon name={CATEGORIES[filter.cat].icon} size={16} /> {CATEGORIES[filter.cat].label} <Icon name="close" size={13} />
-              </button>
-            )}
-            {GROUPS.map((g) => (
-              <button key={g.id} type="button" className={filter.group === g.id ? 'is-on' : ''} aria-pressed={filter.group === g.id} onClick={() => setFilter({ group: g.id })}>
-                <Icon name={g.icon} size={16} /> {g.label}
-              </button>
-            ))}
-          </div>
         </div>
       )}
 
-      <div className="pn-map-tools">
-        <button type="button" onClick={() => engine.current?.zoomBy(1)} aria-label="Zoomer" title="Zoomer">
-          <Icon name="plus" size={18} />
-        </button>
-        <button type="button" onClick={() => engine.current?.zoomBy(-1)} aria-label="Dézoomer" title="Dézoomer">
-          <Icon name="minus" size={18} />
-        </button>
-        <button type="button" onClick={() => engine.current?.showAll()} aria-label="Voir toute la carte" title="Voir toute la carte">
-          <Icon name="globe" size={17} />
-        </button>
-        <button type="button" onClick={toggleNight} aria-label={night ? 'Carte de jour' : 'Carte de nuit'} title={night ? 'Carte de jour' : 'Carte de nuit'}>
-          <Icon name={night ? 'sun' : 'moon'} size={17} />
-        </button>
+      {ready && !placing && (
+        <MapRail
+          shown={shown}
+          open={legend}
+          onOpen={run.legend}
+          onChange={(next, on) => {
+            playMap(on ? 'on' : 'off')
+            setShown(next)
+          }}
+        />
+      )}
+      {ready && !placing && <MapReticle aimed={aimed} distance={distance} hideCard={Boolean(point || place)} />}
+      {ready && zone && !placing && (
+        <p key={zone.name} className="pn-hud-zone">
+          {zone.name}
+        </p>
+      )}
+
+      <div className="pn-hud-right">
+        <div className="pn-map-tools">
+          <button type="button" onClick={() => engine.current?.zoomBy(-1)} aria-label="Dézoomer" title="Dézoomer">
+            <Icon name="minus" size={18} />
+          </button>
+          <button type="button" onClick={() => engine.current?.zoomBy(1)} aria-label="Zoomer" title="Zoomer">
+            <Icon name="plus" size={18} />
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMapMuted(!muted)
+              setMuted(!muted)
+              playMap('on')
+            }}
+            aria-label={muted ? 'Remettre les sons de la carte' : 'Couper les sons de la carte'}
+            title={muted ? 'Remettre les sons' : 'Couper les sons'}
+          >
+            <Icon name={muted ? 'mute' : 'sound'} size={18} />
+          </button>
+        </div>
+        {ready && !placing && (
+          <MapActions
+            actions={[
+              { id: 'recenter', label: 'Recentrer', hint: 'R', icon: 'globe', run: run.recenter },
+              { id: 'view', label: flat ? 'Vue 3D' : 'Vue 2D', hint: 'V', icon: flat ? 'building' : 'map', run: run.view },
+              { id: 'mark', label: aimed?.type === 'mark' && !aimed.item.goal ? 'Enlever le repère' : 'Ajouter un repère', hint: 'F', icon: 'pin', run: run.mark },
+              { id: 'goal', label: aimed?.item.goal ? 'Enlever la destination' : 'Définir une destination', hint: 'Entrée', icon: 'target', run: run.goal },
+              { id: 'share', label: 'Envoyer un point GPS', hint: 'G', icon: 'chat', run: run.share },
+            ]}
+          />
+        )}
       </div>
 
-      {data && !placing && !point && !place && (
+      {data && !placing && !point && !place && (mine || data.staff) && (
         <div className="pn-map-actions">
-          <button type="button" className="pn-ghost-button" disabled={!ready} onClick={() => startPlacing({ share: true, category: 'landmark' })}>
-            <Icon name="pin" size={17} /> Envoyer un point GPS
-          </button>
           {mine && (
             <button type="button" className={data.staff ? 'pn-ghost-button' : 'pn-button'} disabled={!ready} onClick={() => (minePoint ? show('point', minePoint) : startPlacing(mine))}>
               <Icon name="building" size={17} /> {minePoint ? 'Voir mon entreprise' : 'Placer mon entreprise'}
@@ -353,7 +451,9 @@ export default function MapPage({ target, onToast }) {
           place={place}
           gone={gone}
           staff={data?.staff}
-          onClose={() => setSelected(null)}
+          onClose={close}
+          goal={marks.some((m) => m.goal && m.x === (point || place).x && m.y === (point || place).y)}
+          onGoal={() => mark(true, point || place)}
           onShare={({ x, y, name }) => shareSpot({ x, y, name })}
           onEdit={() => setForm({ point })}
           onMove={() => startPlacing({ point })}
@@ -364,7 +464,7 @@ export default function MapPage({ target, onToast }) {
 
       <p className="pn-map-credit">
         <a href="https://leonidapedia.wiki/map/" target="_blank" rel="noreferrer">
-          Vue aérienne : LeonidaPedia
+          Plan : LeonidaPedia, d’après le jeu
         </a>
         <a href="https://github.com/fbritoferreira/gta6" target="_blank" rel="noreferrer">
           Lieux : Open GTA 6 Map (fbritoferreira), CC BY 4.0
@@ -380,7 +480,6 @@ export default function MapPage({ target, onToast }) {
             done(answer)
             setForm(null)
             setPlacing(null)
-            setFilter({ group: 'all' })
             show('point', answer.map.points.find((p) => p.id === answer.id))
           }}
         />

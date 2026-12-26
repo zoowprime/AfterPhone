@@ -3,7 +3,7 @@
     git clone --depth 1 https://github.com/fbritoferreira/gta6 /tmp/gta6
     python3 scripts/carte/preparer.py /tmp/gta6/public
 
-- public/map/places.json : boutiques, banques, services publics… et les noms des lieux.
+- public/map/places.json : boutiques, banques, services publics… Le quartier de chacun est trouvé par le site, avec zones.json.
 - public/map/places/<id>.webp : la photo du bâtiment dans le jeu, quand il y en a une.
 Les coordonnées vont de 0 à 1024 (x vers la droite, y vers le bas).
 Demande Pillow (pip install pillow). Le fond de carte est fait par fond.py.
@@ -12,7 +12,6 @@ Demande Pillow (pip install pillow). Le fond de carte est fait par fond.py.
 import json
 import re
 import shutil
-import statistics
 import sys
 from pathlib import Path
 
@@ -74,50 +73,9 @@ FRENCH = {"Police Station": "Poste de police", "Hair salon": "Salon de coiffure"
 MOVED = {"Vice City Courthouse": "government", "Leonida Penitentiary": "police"}
 SKIP = re.compile(r"dilapidated|cal's house|isolated|trash island|wavy|sandbar|nudist|dexter|garage$|lighthouse \(north\)|underwater|secret|mandy|psychic|roadhouse sign|leonida keys$", re.I)
 
-# Noms écrits sur la carte : [nom, x, y, rang]. Rang 1 : villes ; 2 : quartiers et petites villes ; 3 : îles, clés, lieux.
-# None : position calculée (milieu des lieux connus de ce quartier).
-NAMES = [
-    ("Vice City", 478, 498, 1), ("Vice Beach", 557, 478, 1), ("Port Gellhorn", 305.8, 379.8, 1),
-    ("Ambrosia", 415.8, 380.8, 1), ("Hamlet", 421.4, 610.6, 1), ("Key Lento", 437, 700.4, 1),
-    ("Capri", 289.3, 506.8, 1), ("Watson Bay", 358.9, 619.5, 1), ("Waning Sands", 503.1, 387.4, 1),
-    ("Gloriana Key", 533.3, 557, 1),
-    ("Downtown", None, None, 2), ("Crosstown", None, None, 2), ("Rockridge", None, None, 2),
-    ("Southside", None, None, 2), ("Stockyard", None, None, 2), ("Salton", None, None, 2),
-    ("Tequesta", None, None, 2), ("Decor District", 504.5, 442.7, 2), ("Little Cuba", None, None, 2),
-    ("La Perle", None, None, 2), ("Bayside", 499.4, 479, 2), ("Shoreline", None, None, 2),
-    ("Balsero", None, None, 2), ("Peacock Bay", 472.6, 568.7, 2), ("Tisha-Wocka", None, None, 2),
-    ("Ocean Beach", 565, 493, 2), ("Washington Beach", 563.8, 449.4, 2), ("Leaf Links", None, None, 2),
-    ("Rialto Islands", None, None, 2), ("Port Vice City", None, None, 2), ("Catalan Key", None, None, 2),
-    ("Vice City International Airport", 436.2, 528.8, 2),
-    ("Belville", 469.7, 421, 2), ("Millport", 485, 311, 2), ("Draper Island", None, None, 2),
-    ("Redhill", None, None, 2), ("Buckskin", None, None, 2), ("Emerald Springs", 384.6, 431.1, 2),
-    ("Yorktown", None, None, 3), ("Moreau", None, None, 3), ("Bluegrass", None, None, 3),
-    ("Goose Key", None, None, 3), ("Maroon Key", None, None, 3), ("Bobcat Key", None, None, 3),
-    ("Abismo Key", None, None, 3), ("Starfish Island", None, None, 3), ("Tequesta Retreat", None, None, 3),
-    ("Peregrine Bay", None, None, 3),
-]
-
-
 def make_places():
     locations = json.loads((SRC / "data" / "locations.json").read_text())
     extra = json.loads((SRC / "data" / "places.json").read_text())
-    names = []
-    for name, x, y, rank in NAMES:
-        if x is None:
-            spots = [p for p in locations + extra if name in [a.strip() for a in (p.get("area") or "").split(",")]]
-            x = statistics.median(p["x"] for p in spots)
-            y = statistics.median(p["y"] for p in spots)
-        names.append({"name": name, "x": round(x, 2), "y": round(y, 2), "rank": rank})
-
-    ranks = {n["name"]: n["rank"] for n in names}
-
-    def area(p):
-        """Quartier ou ville écrit par Open GTA 6 Map : le plus précis d'abord, vide si inconnu."""
-        parts = [a.strip().replace("Vice Decor District", "Decor District") for a in (p.get("area") or "").split(",")]
-        known = sorted((a for a in parts if a in ranks), key=lambda a: -ranks[a])
-        # « Lombank - Bayside » : le quartier est dans le nom
-        return next((n for n in ranks if ranks[n] > 1 and n in p["name"]), known[0] if known else "")
-
     out = []
     shutil.rmtree(OUT / "places", ignore_errors=True)
     (OUT / "places").mkdir(parents=True)
@@ -125,7 +83,7 @@ def make_places():
     def add(p, cat):
         name = re.sub(r"\s*\(GTA\+\)", "", p["name"]).strip()
         name = FRENCH.get(name, name)
-        item = {"id": p["id"], "cat": cat, "name": name, "x": round(p["x"], 2), "y": round(p["y"], 2), "area": area(p)}
+        item = {"id": p["id"], "cat": cat, "name": name, "x": round(p["x"], 2), "y": round(p["y"], 2)}
         shot = p.get("screenshot")
         if shot and (SRC / shot).exists():
             im = Image.open(SRC / shot).convert("RGB")
@@ -156,7 +114,7 @@ def make_places():
     for f in (OUT / "places").glob("*.webp"):
         if f.stem not in ids:
             f.unlink()
-    (OUT / "places.json").write_text(json.dumps({"names": names, "places": unique}, ensure_ascii=False, separators=(",", ":")))
+    (OUT / "places.json").write_text(json.dumps({"places": unique}, ensure_ascii=False, separators=(",", ":")))
     print("lieux :", len(unique), "dont avec photo :", sum(1 for p in unique if p.get("photo")))
 
 
