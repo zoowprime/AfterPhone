@@ -1,0 +1,20 @@
+{
+  "titre": "Le VDPD prend son service",
+  "intro": "Le Vice Dale Police Department a maintenant sa tablette, sa radio, ses cellules et son numéro d’urgence.",
+  "ajouts": [
+    "**Tablette de police** : identités, casiers judiciaires, plaques, amendes, avis de recherche, saisies, cellules et équipe au même endroit.",
+    "**Grades** : de Cadet à Chief of Police. Chaque grade ouvre de nouveaux droits.",
+    "**Alertes sur la carte** : un cercle bleu clignote à l’endroit exact, jusqu’à ce qu’un agent le valide.",
+    "**Menottes** : les agents les commandent à la métallurgie. Menotté, ton téléphone et tes actions sur le panel sont bloqués.",
+    "**Cellule** : l’agent choisit la durée et le panel reste bloqué jusqu’à la sortie.",
+    "**Saisies et casiers** : les objets pris sur un suspect vont au dépôt, et chaque agent a son casier personnel.",
+    "**Radio** : les agents se parlent à la voix sur plusieurs canaux, avec les codes radio et les droits Miranda sous la main.",
+    "**911 et 912** : la police et les médecins sont dans Contacts, rubrique Services. Appelle, écris ou envoie ta position : le premier disponible décroche.",
+    "**Traçage** : la police peut localiser un téléphone allumé, avec un partage de position dans GTA 6.",
+    "**Compte du VDPD** : la police a son propre compte bancaire, qui reçoit les amendes."
+  ],
+  "ameliorations": [
+    "**Vente de rue** : place ta position exacte sur la carte avant de vendre.",
+    "**Nom de la police** : VCPD devient VDPD partout."
+  ]
+}

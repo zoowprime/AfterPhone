@@ -22,7 +22,7 @@ function ItemIcon({ icon, name }) {
   return icon ? <img src={itemIconUrl(icon)} alt="" loading="lazy" /> : <span aria-hidden="true">{name.slice(0, 2)}</span>
 }
 
-function Items({ title, items, from, empty, onTake, onLook }) {
+function Items({ title, items, from, empty, canSeize, onTake, onLook }) {
   return (
     <section className="pn-staff-card">
       <header>
@@ -41,6 +41,11 @@ function Items({ title, items, from, empty, onTake, onLook }) {
                   <strong>{i.name}</strong>
                   <small>{paper ? 'Papier personnel' : amount(i)}</small>
                 </span>
+                {!paper && canSeize && (
+                  <button type="button" className="pn-mini" onClick={() => onTake({ ...i, from, seize: true })}>
+                    Saisir
+                  </button>
+                )}
                 {(!paper || from === 'pockets') && (
                   <button type="button" className="pn-mini" onClick={() => (paper ? onLook(i) : onTake({ ...i, from }))}>
                     {paper ? 'Regarder' : 'Prendre'}
@@ -60,6 +65,7 @@ function TakeDialog({ item, owner, onClose, onTake }) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const many = item.stackable && item.quantity > 1
+  const verb = item.seize ? 'Saisir' : 'Prendre'
   const take = async () => {
     setBusy(true)
     try {
@@ -71,7 +77,7 @@ function TakeDialog({ item, owner, onClose, onTake }) {
   }
   return (
     <Dialog
-      title={`Prendre : ${item.name}`}
+      title={`${verb} : ${item.name}`}
       icon="bag"
       onClose={onClose}
       busy={busy}
@@ -81,12 +87,12 @@ function TakeDialog({ item, owner, onClose, onTake }) {
             Annuler
           </button>
           <button type="button" className="pn-button" onClick={take} disabled={busy}>
-            {busy ? 'Un instant…' : 'Prendre'}
+            {busy ? 'Un instant…' : verb}
           </button>
         </>
       }
     >
-      <p>L’objet passe dans ton inventaire. {owner} voit ce que tu prends.</p>
+      <p>{item.seize ? 'L’objet part au dépôt des saisies du VDPD, au nom du suspect.' : 'L’objet passe dans ton inventaire.'} {owner} voit ce que tu prends.</p>
       {many && <QuantityField value={quantity} max={item.quantity} onChange={setQuantity} label={item.cash ? 'Montant' : 'Quantité'} unit={item.cash ? ' $' : ''} />}
       {error && <p className="pn-dialog-error">{error}</p>}
     </Dialog>
@@ -108,13 +114,13 @@ function Search({ frisk, now, onToast, onEnd }) {
   if (!data) return <p className="pn-loading">Tu commences la fouille…</p>
 
   const take = async (item, quantity) => {
-    const out = await friskOp(frisk.id, 'take', { from: item.from, slotId: item.id, quantity })
+    const out = await friskOp(frisk.id, 'take', { from: item.from, slotId: item.id, quantity, seize: Boolean(item.seize) })
     setData(out.frisk)
     setTaking(null)
     onToast(out.message)
   }
   const look = (item) => friskOp(frisk.id, 'look', { slotId: item.id }).catch((e) => onToast(e.message))
-  const list = { onTake: setTaking, onLook: look }
+  const list = { onTake: setTaking, onLook: look, canSeize: data.canSeize }
 
   return (
     <>

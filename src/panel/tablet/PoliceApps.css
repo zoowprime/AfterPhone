@@ -1,0 +1,26 @@
+/* APPS DU VDPD (PoliceApps.jsx) : tablette d'entreprise */
+
+.dt-state.is-red { background: rgba(215, 0, 21, 0.12); color: #b3000c; }
+.dt-screen .pl-back { display: inline-flex; align-items: center; gap: 4px; margin-bottom: 8px; }
+.pl-person { display: flex; align-items: center; gap: 20px; }
+.pl-person > div:last-child { min-width: 0; }
+.pl-person h1 { font-size: 32px; line-height: 1.1; letter-spacing: -0.03em; overflow-wrap: anywhere; }
+.pl-person p { margin-top: 3px; color: var(--dim); }
+.pl-photo { flex: none; display: grid; place-items: center; width: 112px; height: 136px; overflow: hidden; border-radius: 20px; background: linear-gradient(180deg, #a8b0c0, #7f889b); color: #fff; font-size: 46px; font-weight: 600; }
+.pl-photo img { width: 100%; height: 100%; object-fit: cover; }
+.pl-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.pl-item { flex: none; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; background: #2a2838; color: #fff; }
+.pl-item img { width: 34px; height: 34px; object-fit: contain; }
+
+.pl-form { display: grid; gap: 14px; }
+.pl-form h2 { padding-right: 50px; font-size: 28px; letter-spacing: -0.03em; }
+.pl-form > :is(.dt-row, .dt-buyers) { border-radius: 18px; background: var(--card); }
+.pl-form > .dt-segments { justify-self: start; }
+.pl-field { display: grid; gap: 6px; }
+.pl-field span { color: var(--dim); font-size: 14px; }
+.dt-screen .pl-field :is(input, textarea) { width: 100%; box-sizing: border-box; padding: 12px 15px; border: 0; border-radius: 16px; background: var(--card); font-size: 16px; resize: vertical; }
+.pl-quick { display: flex; flex-wrap: wrap; gap: 8px; }
+.dt-screen .pl-quick button { min-height: 40px; padding: 0 16px; border-radius: 99px; background: var(--card); font-weight: 600; }
+.dt-screen .pl-quick .is-on { background: var(--blue); color: #fff; }
+
+@container (max-width: 600px) { .pl-person { align-items: flex-start; } .pl-photo { width: 84px; height: 104px; } .pl-person h1 { font-size: 26px; } }

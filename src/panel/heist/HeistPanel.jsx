@@ -54,7 +54,7 @@ function Prepare({ state, onState, onToast, onCashChange }) {
     <>
       <div className="pn-heist-top">
         <p className="pn-muted">
-          Une arme de poing sur toi, quatre braqueurs au plus. L’alarme prévient le VCPD 20 secondes après le début.
+          Une arme de poing sur toi, quatre braqueurs au plus. L’alarme prévient le VDPD 20 secondes après le début.
         </p>
         <div className="pn-staff-buttons">
           <button type="button" className="pn-mini" onClick={() => setJoining(true)}>
@@ -256,7 +256,7 @@ function Live({ heist, now, act, onOpenTarget, searching, onSearch }) {
         <dl>
           <div className="pn-heist-siren" aria-live="polite">
             <dt>{home ? (alarm > 0 ? 'Les voisins appellent dans' : 'Voisins') : alarm > 0 ? 'Alarme dans' : 'Alarme'}</dt>
-            <dd>{alarm <= 0 ? 'VCPD prévenu' : home ? clock(alarm) : `${Math.ceil(alarm / 1000)} s`}</dd>
+            <dd>{alarm <= 0 ? 'VDPD prévenu' : home ? clock(alarm) : `${Math.ceil(alarm / 1000)} s`}</dd>
           </div>
           <div>
             <dt>Temps restant</dt>
@@ -290,7 +290,7 @@ function Live({ heist, now, act, onOpenTarget, searching, onSearch }) {
           <img src={`/contacts/${encodeURIComponent(heist.place.key)}.webp`} alt="Vue aérienne du logement" width="440" height="440" />
           <p>
             <strong>{heist.inside ? 'Tu es à l’intérieur.' : 'Reste devant la porte, en jeu.'}</strong>{' '}
-            {alarm > 0 ? 'Le bruit rapproche l’appel des voisins. Repars avant, et personne ne saura rien.' : 'Le VCPD a reçu l’adresse. Prends ce que tu peux et file.'}
+            {alarm > 0 ? 'Le bruit rapproche l’appel des voisins. Repars avant, et personne ne saura rien.' : 'Le VDPD a reçu l’adresse. Prends ce que tu peux et file.'}
           </p>
         </div>
       )}
@@ -399,7 +399,7 @@ export default function HeistPanel({ onToast, onCashChange }) {
       setGame(null)
       setSearching(null)
       const { place, alarmAt } = was.current
-      toast.current(place.home ? (next.now < alarmAt ? 'Personne n’a rien vu. Le prêteur sur gages rachète ce que tu as pris.' : 'Cambriolage terminé. Le VCPD connaît l’adresse, ne traîne pas.') : 'Braquage terminé. Disparais avant que le VCPD boucle le quartier.')
+      toast.current(place.home ? (next.now < alarmAt ? 'Personne n’a rien vu. Le prêteur sur gages rachète ce que tu as pris.' : 'Cambriolage terminé. Le VDPD connaît l’adresse, ne traîne pas.') : 'Braquage terminé. Disparais avant que le VDPD boucle le quartier.')
     }
     was.current = next.heist
     setState(next)

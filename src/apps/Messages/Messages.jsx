@@ -8,7 +8,7 @@
 
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import './Messages.css'
-import { getContacts, saveContact } from '../Phone/phoneService'
+import { getContacts, loadServices, saveContact } from '../Phone/phoneService'
 import * as service from './messagesService'
 import { nameFor } from './MessagesParts'
 import ChatList from './ChatList'
@@ -97,6 +97,7 @@ function Messages() {
   useEffect(() => {
     const off = service.subscribe(refresh)
     service.loadConversations().catch((err) => notify(err.message))
+    loadServices().catch(() => {})
     return off
   }, [refresh, notify])
 

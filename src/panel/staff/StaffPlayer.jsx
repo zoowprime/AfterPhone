@@ -346,6 +346,32 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
                       {player.session.needs.hunger} % · {player.session.needs.thirst} %
                       {player.session.needs.weakened ? ' (affaibli)' : ''}
                     </dd>
+                    {(player.session.custody?.jail || player.session.custody?.cuffed) && (
+                      <>
+                        <dt>VDPD</dt>
+                        <dd>
+                          {player.session.custody.jail ? `En cellule jusqu’au ${formatWhen(player.session.custody.jail.endsAt)}` : 'Menotté'}{' '}
+                          {can.phone && (
+                            <button
+                              type="button"
+                              className="pn-mini"
+                              onClick={() =>
+                                confirm({
+                                  title: 'Libérer ce joueur',
+                                  icon: 'key',
+                                  confirmLabel: 'Libérer',
+                                  motif: 'required',
+                                  text: `${name} sort de cellule et n’a plus de menottes. À utiliser en cas de problème : normalement, c’est le VDPD qui libère.`,
+                                  action: 'custody/release',
+                                })
+                              }
+                            >
+                              Libérer
+                            </button>
+                          )}
+                        </dd>
+                      </>
+                    )}
                   </>
                 )}
               </dl>

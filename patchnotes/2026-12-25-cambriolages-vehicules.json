@@ -4,13 +4,13 @@
   "ajouts": [
     "**Tito** : envoie-lui de l'argent, il te donne une maison ou une villa au hasard à Vice City ou Vice Beach, avec sa photo vue du ciel.",
     "**Cambriolage** : reste devant la porte en jeu, puis crochète ou force la serrure et fouille les pièces depuis le panel. Seul ou jusqu'à quatre.",
-    "**Discrétion** : chaque bruit rapproche l'appel des voisins au VCPD. Repars avant, et personne ne saura rien.",
+    "**Discrétion** : chaque bruit rapproche l'appel des voisins au VDPD. Repars avant, et personne ne saura rien.",
     "**Marla** : elle te trouve un véhicule à voler, de gamme moyenne ou de luxe. Ouvre-le, démarre-le, puis livre-le à l'acheteur.",
-    "**Véhicules de luxe** : ils rapportent plus, mais un traceur renseigne le VCPD tant qu'il est actif.",
+    "**Véhicules de luxe** : ils rapportent plus, mais un traceur renseigne le VDPD tant qu'il est actif.",
     "**Cinq nouvelles animations** : serrure, pied-de-biche, fouille à la lampe de poche, vitre à casser et fils à brancher."
   ],
   "ameliorations": [
     "**Prêteurs sur gages** : ils rachètent aussi l'électronique volée.",
-    "**VCPD** : les cambriolages et les véhicules volés signalés arrivent dans vos alertes."
+    "**VDPD** : les cambriolages et les véhicules volés signalés arrivent dans vos alertes."
   ]
 }

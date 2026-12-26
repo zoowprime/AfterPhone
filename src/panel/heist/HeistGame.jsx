@@ -158,9 +158,9 @@ const FAILED = { lock: 'La serrure a tenu bon.', crowbar: 'La porte a tenu bon.'
 
 // Vol de véhicule : ce que l'étape réussie change
 const CAR_DONE = {
-  door: ['La portière est ouverte', 'Il reste à démarrer. Si quelqu’un a vu ou entendu, le VCPD le saura bientôt.'],
+  door: ['La portière est ouverte', 'Il reste à démarrer. Si quelqu’un a vu ou entendu, le VDPD le saura bientôt.'],
   wires: ['Le moteur tourne', 'L’adresse du garage vient d’arriver.'],
-  tracker: ['Traceur grillé', 'Le VCPD ne te suit plus.'],
+  tracker: ['Traceur grillé', 'Le VDPD ne te suit plus.'],
 }
 
 function Loot({ result, game, note }) {
@@ -209,8 +209,8 @@ function Loot({ result, game, note }) {
       <p>
         {!result.ok && (result.step === 'door' && game.game === 'hack' ? 'La portière n’a pas cédé et le boîtier a grillé.' : FAILED[game.game])}
         {result.step && result.ok && CAR_DONE[result.step][1]}
-        {game.kind === 'panel' && result.ok && (result.silenced ? 'Tu as retrouvé du temps avant l’appel des voisins.' : 'Le VCPD était déjà prévenu.')}
-        {result.door && (game.kind === 'entry' ? 'La porte d’entrée est ouverte. Fais vite.' : 'La salle des coffres est ouverte. Le VCPD reçoit une nouvelle alerte.')}
+        {game.kind === 'panel' && result.ok && (result.silenced ? 'Tu as retrouvé du temps avant l’appel des voisins.' : 'Le VDPD était déjà prévenu.')}
+        {result.door && (game.kind === 'entry' ? 'La porte d’entrée est ouverte. Fais vite.' : 'La salle des coffres est ouverte. Le VDPD reçoit une nouvelle alerte.')}
         {result.ok && !result.door && !result.step && game.kind !== 'panel' && 'C’est dans ton inventaire.'}
         {result.broken && ` Ton outil s’est cassé : ${result.broken}.`}
       </p>

@@ -62,6 +62,27 @@ export function normalizeNumber(input) {
   return null
 }
 
+/* ---------- Numéros de service (911, 912…) ----------
+   Police et médecins : le premier qui décroche a l'appel, toute l'équipe lit les messages.
+   { id, number, label, text, name, available } ; la liste vient d'AfterBot src/phone/services.js. */
+let services = []
+export const getServices = () => services
+export async function loadServices() {
+  services = (await apiFetch('/services')).services
+  changed()
+}
+const serviceNumber = (input) => {
+  const digits = String(input || '').replace(/\D/g, '')
+  return services.some((s) => s.number === digits) ? digits : null
+}
+// Numéro qu'on peut appeler ou à qui on peut écrire : un service, sinon 555-XXXX
+export const reachable = (input) => serviceNumber(input) || normalizeNumber(input)
+// Le service se présente comme un contact (nom sur l'écran d'appel, dans Récents, dans Messages)
+export function serviceContact(number) {
+  const s = services.find((x) => x.number === number)
+  return s ? { firstName: '', lastName: '', company: s.name, phone: s.number, service: s.id } : null
+}
+
 // Affichage pendant la saisie au clavier :
 // 4 chiffres => « 555-1234 » (préfixe implicite), 5 à 7 => « 555-12… »
 export function formatTyping(digits) {
@@ -162,6 +183,8 @@ export function deleteContact(id) {
 }
 
 export function findContactByNumber(number) {
+  const service = serviceContact(number)
+  if (service) return service
   const normalized = normalizeNumber(number)
   if (!normalized) return null
   return getContacts().find((c) => c.phone === normalized) || null

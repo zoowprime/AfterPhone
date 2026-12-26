@@ -279,6 +279,14 @@
 .ph-contact-name { font-size: 17px; }
 .ph-contact-row strong { font-weight: 600; }
 
+/* Numéros de service (police, médecins) */
+.ph-avatar.is-police { background: linear-gradient(180deg, #4a86f0, #1f4fb8); }
+.ph-avatar.is-hospital { background: linear-gradient(180deg, #ff6a6a, #d1223a); }
+.ph-services .ph-contact-row { padding-right: 6px !important; }
+.ph-services .ph-row-text { flex: 1; }
+.ph-service-actions { display: flex; }
+.ph-service-actions .ph-info-button { min-width: 44px; justify-content: center; }
+
 .ph-contacts-count {
   margin: 22px 0 0;
   text-align: center;

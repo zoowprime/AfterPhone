@@ -10,7 +10,7 @@
    (phoneService.js) : rien n'est dupliqué ici.
    ========================================= */
 
-import { contactName, findContactByNumber, getMyCard, normalizeNumber } from '../Phone/phoneService'
+import { contactName, findContactByNumber, getMyCard, normalizeNumber, reachable } from '../Phone/phoneService'
 import { notify } from '../../system/systemService'
 import { apiFetch } from '../../system/api'
 import { onLive } from '../../system/live'
@@ -116,6 +116,8 @@ onLive('messages', (data) => {
 })
 
 /* ---------- Lecture (forme utilisée par les écrans) ----------
+   Service (police, médecins) : type 'service', side 'citizen' (j'écris au service, number = 911) ou
+     'team' (j'en fais partie, number = la personne qui écrit), service: { id, number, name }
    Conversation : { id, type: 'direct' | 'group', number (direct), name (groupe),
      members: ['555-1234', …] (groupe, sans moi), messages, unread, createdAt, updatedAt }
    Message : { id, from: '555-XXXX' | 'system', text, at, status: 'sent' | 'delivered' | 'read',
@@ -138,6 +140,8 @@ function systemText(event) {
       return event.target === me ? `${actor} vous a retiré` : `${actor} ${you ? 'avez' : 'a'} retiré ${target}`
     case 'leave':
       return `${actor} ${you ? 'avez' : 'a'} quitté le groupe`
+    case 'missed_call':
+      return you ? 'Votre appel n’a pas eu de réponse' : `Appel manqué de ${actor}`
     default:
       return ''
   }
@@ -162,10 +166,10 @@ export function getConversation(id) {
 
 // Ouvre (ou crée) la discussion avec un numéro. 4 chiffres => 555-XXXX.
 export async function openDirect(input) {
-  const number = normalizeNumber(input)
+  const number = reachable(input)
   if (!number) throw new Error('Numéro invalide')
   if (number === myNumber()) throw new Error('Vous ne pouvez pas vous écrire à vous-même')
-  const existing = conversations.find((c) => c.type === 'direct' && c.number === number)
+  const existing = conversations.find((c) => (c.type === 'direct' || c.side === 'citizen') && c.number === number)
   if (existing) return existing
   return store((await apiFetch('/messages/direct', { method: 'POST', body: { number } })).conversation)
 }

@@ -4,14 +4,15 @@ import { rpLive } from '../panelApi'
 /* =========================================
    EN DIRECT DANS LE PANEL (joueur en jeu)
    Un seul appel qui attend les nouveautés : messages /me et /do, invitations
-   à regarder une opération, fouille en cours, alertes du VCPD (AfterBot panelActionRoutes.js).
+   à regarder une opération, fouille en cours, alertes du VDPD (AfterBot panelActionRoutes.js).
    - now()        heure du serveur (l'horloge du joueur peut être décalée)
    - unseen       messages des autres pas encore vus (pastille sur Actions)
    - seenId       dernier message vu dans le chat
    - setWatching  le chat est affiché : ses messages comptent comme vus
    ========================================= */
 
-const EMPTY = { messages: [], invites: [], frisk: null, alerts: [], me: '', lifeMs: 45000 }
+// dispatch : cercles de la carte du VDPD (null si le joueur n'est pas agent) ; custody : { jail, cuffed } ; traced : mon téléphone est localisé
+const EMPTY = { messages: [], invites: [], frisk: null, alerts: [], dispatch: null, custody: null, traced: null, me: '', lifeMs: 45000 }
 
 export function usePanelLive(enabled) {
   const [data, setData] = useState(EMPTY)
@@ -50,10 +51,10 @@ export function usePanelLive(enabled) {
 
   // Ce qui expire disparaît à l'heure, même sans nouvelle du serveur
   const [, expire] = useState(0)
-  const { frisk, messages, alerts } = data
+  const { frisk, messages, alerts, traced } = data
   useEffect(() => {
     const at = now()
-    const next = Math.min(...[frisk, ...messages, ...alerts].filter((x) => x && x.expiresAt > at).map((x) => x.expiresAt))
+    const next = Math.min(...[frisk, traced, ...messages, ...alerts].filter((x) => x && x.expiresAt > at).map((x) => x.expiresAt))
     if (!Number.isFinite(next)) return undefined
     const t = setTimeout(() => expire((n) => n + 1), next - at + 30)
     return () => clearTimeout(t)
@@ -70,6 +71,7 @@ export function usePanelLive(enabled) {
     messages: alive,
     alerts: alerts.filter((a) => a.expiresAt > now()),
     frisk: frisk && frisk.expiresAt > now() ? frisk : null,
+    traced: traced && traced.expiresAt > now() ? traced : null,
     now,
     seenId,
     watching,

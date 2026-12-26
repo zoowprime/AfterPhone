@@ -2,7 +2,7 @@ import { waitingClients } from './ClientOrders'
 
 /* =========================================
    APPS DE LA TABLETTE D'ENTREPRISE : icônes, noms, et qui voit quoi
-   Écrans : TradeCatalogue.jsx, TradeDesk.jsx, OfficeApps.jsx, GarageApps.jsx, TaxiApps.jsx.
+   Écrans : TradeCatalogue.jsx, TradeDesk.jsx, OfficeApps.jsx, GarageApps.jsx, TaxiApps.jsx, PoliceApps.jsx.
    ========================================= */
 
 export const ICONS = {
@@ -17,14 +17,32 @@ export const ICONS = {
   rides: <path d="M5 17v-4l2-4.8A2 2 0 0 1 8.9 7h6.2A2 2 0 0 1 17 8.2l2 4.8v4H5zM5.5 13h13M7 17v2M17 17v2M8 15h.1M16 15h.1M10 7V4.5h4V7" />,
   meter: <path d="M4 17a8 8 0 1 1 16 0M12 17l4-5.5M12 9v1.2M6.2 14.4l1 .5M17.8 14.4l-1 .5M4 17h16" />,
   ranking: <path d="M8 4.5h8V10a4 4 0 0 1-8 0V4.5zM8 6H4.8c0 3 1 4.7 3.4 5M16 6h3.2c0 3-1 4.7-3.4 5M12 14v3.5M8.5 19.5h7M10 17.5h4v2h-4z" />,
+  alerts: <path d="M6 16.5V11a6 6 0 0 1 12 0v5.5M4 16.5h16V20H4v-3.5zM12 2.2v1.2M4.6 5l.9.9M19.4 5l-.9.9M12 8.4v4.4" />,
+  people: <path d="M4 5h16v14H4V5zM9 12a2.1 2.1 0 1 0 0-4.2A2.1 2.1 0 0 0 9 12zM5.9 16.4c.3-1.7 1.5-2.6 3.1-2.6s2.8.9 3.1 2.6M14.5 9h3M14.5 12h3M14.5 15h2" />,
+  radio: <path d="M8 8.5h8.5a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1V9.5a1 1 0 0 1 1-1zM9.2 8.5V2.8M10 11.5h4.5v3H10zM10 17.3h.1M12.3 17.3h.1M14.5 17.3h.1" />,
+  evidence: <path d="M4 9h16v11H4V9zM4 9l2-4h12l2 4M10 5v4h4V5M9 14.5l2.2 2.2 4-4.2" />,
+  locker: <path d="M6 3.5h12v16.5H6V3.5zM9 7h6M9 9.5h6M14.8 13v2.4M7.5 20v1M16.5 20v1" />,
+  cells: <path d="M4 4.5h16M4 19.5h16M6 4.5v15M10 4.5v15M14 4.5v15M18 4.5v15" />,
+  trace: <path d="M12 13.5a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2zM12 13.5V20M8.4 15.4a5 5 0 0 1 0-7M15.6 8.4a5 5 0 0 1 0 7M5.8 18a8.6 8.6 0 0 1 0-12.2M18.2 5.8a8.6 8.6 0 0 1 0 12.2" />,
   cash: <path d="M4 7.5h16v10H4v-10zM12 15a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6.5 10v.1M17.5 15v.1" />,
   team: <path d="M9 11.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM3.5 19c.3-3.2 2.5-5 5.5-5s5.2 1.8 5.5 5M15.5 5.5a3 3 0 0 1 0 5.7M17 14.2c2 .5 3.3 2.2 3.5 4.8" />,
 }
 
 const isGarage = (d) => d.company.sector === 'garage'
 const isTaxi = (d) => d.company.sector === 'taxi'
+const isPolice = (d) => d.company.sector === 'police'
+export const POLICE_APPS = ['alerts', 'people', 'radio', 'evidence', 'locker', 'cells', 'trace', 'officers', 'account']
 export const TAXI_APPS = ['rides', 'meter', 'ranking', 'fares']
 const APPS = [
+  { id: 'alerts', label: 'Alertes', tone: 'is-rose', when: isPolice },
+  { id: 'people', label: 'Fichier', tone: 'is-blue', when: isPolice },
+  { id: 'radio', label: 'Radio', tone: 'is-night', when: isPolice },
+  { id: 'evidence', label: 'Saisies', tone: 'is-orange', when: isPolice },
+  { id: 'locker', label: 'Mon casier', tone: 'is-grey', when: isPolice },
+  { id: 'cells', label: 'Cellules', tone: 'is-indigo', when: isPolice },
+  { id: 'trace', label: 'Traçage', tone: 'is-green', when: isPolice },
+  { id: 'officers', label: 'Agents', tone: 'is-brown', when: isPolice },
+  { id: 'account', label: 'Compte', tone: 'is-mint', when: (d) => isPolice(d) && d.me.isLead },
   { id: 'rides', label: 'Courses', tone: 'is-rose', when: isTaxi },
   { id: 'meter', label: 'Compteur', tone: 'is-night', when: isTaxi },
   { id: 'ranking', label: 'Classement', tone: 'is-orange', when: (d) => isTaxi(d) && d.me.isLead },
@@ -37,19 +55,21 @@ const APPS = [
   { id: 'requests', label: 'Commandes', tone: 'is-rose', when: (d) => d.sells || d.items.some((i) => i.pro) || d.requests.length > 0 },
   { id: 'sale', label: 'Vente', tone: 'is-indigo', when: (d) => d.sells },
   { id: 'prices', label: 'Tarifs', tone: 'is-brown', when: (d) => isGarage(d) && d.me.isLead },
-  { id: 'cash', label: 'Caisse', tone: 'is-mint', when: (d) => d.me.isLead },
-  { id: 'team', label: 'Équipe', tone: 'is-blue', when: (d) => d.me.isBoss && d.company.sector !== 'hospital' },
+  { id: 'cash', label: 'Caisse', tone: 'is-mint', when: (d) => d.me.isLead && !isPolice(d) },
+  { id: 'team', label: 'Équipe', tone: 'is-blue', when: (d) => d.me.isBoss && !['hospital', 'police'].includes(d.company.sector) },
 ]
-export const DOCK = ['rides', 'meter', 'ranking', 'customs', 'requests', 'stock', 'suppliers', 'sale', 'catalogue']
+export const DOCK = ['alerts', 'people', 'radio', 'evidence', 'rides', 'meter', 'ranking', 'customs', 'requests', 'stock', 'suppliers', 'sale', 'catalogue']
 
+const SAME_ICON = { fares: 'prices', officers: 'team', account: 'cash' }
 const waiting = (list) => list.filter((x) => x.status === 'pending').length
 export function appsOf(data) {
-  const badges = { rides: data.taxi?.waiting, requests: waiting(data.requests) + waitingClients(data), sale: waiting(data.sales), suppliers: data.orders.filter((o) => o.status === 'shipped').length }
-  return APPS.filter((a) => a.when(data)).map(({ when, ...a }) => ({ ...a, icon: ICONS[a.id === 'fares' ? 'prices' : a.id], badge: badges[a.id] })) // eslint-disable-line no-unused-vars
+  const badges = { alerts: data.police?.alerts, rides: data.taxi?.waiting, requests: waiting(data.requests) + waitingClients(data), sale: waiting(data.sales), suppliers: data.orders.filter((o) => o.status === 'shipped').length }
+  return APPS.filter((a) => a.when(data)).map(({ when, ...a }) => ({ ...a, icon: ICONS[SAME_ICON[a.id] || a.id], badge: badges[a.id] })) // eslint-disable-line no-unused-vars
 }
 
 // Widget de l'accueil : ce qu'il y a à faire d'abord, sinon la prochaine livraison
 export function widgetOf(data) {
+  if (data.police) return { title: data.company.name, value: data.police.alerts, text: data.police.alerts > 1 ? 'alertes à valider' : 'alerte à valider' }
   if (data.taxi?.waiting) return { title: data.company.name, value: data.taxi.waiting, text: `course${data.taxi.waiting > 1 ? 's' : ''} à prendre` }
   if (data.taxi?.best) return { title: 'Meilleur coursier', value: `${data.taxi.best.total.toLocaleString('fr-FR')} $`, text: `${data.taxi.best.name}, ${data.taxi.best.rides} course${data.taxi.best.rides > 1 ? 's' : ''} cette semaine` }
   const todo = waiting(data.requests) + waitingClients(data)

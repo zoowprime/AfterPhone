@@ -5,10 +5,11 @@ import { CashApp, TeamApp } from './OfficeApps'
 import TabletShell from './Shell'
 import TradeCatalogue from './TradeCatalogue'
 import { RequestsApp, SaleApp, StockApp, SuppliersApp } from './TradeDesk'
-import { DOCK, TAXI_APPS, appsOf, widgetOf } from './tradeApps'
+import { DOCK, POLICE_APPS, TAXI_APPS, appsOf, widgetOf } from './tradeApps'
 
 // La carte est lourde : chargée seulement pour Rydeme
 const TaxiApps = lazy(() => import('./TaxiApps'))
+const PoliceApps = lazy(() => import('./PoliceApps')) // seulement pour le VDPD
 
 /* =========================================
    LA TABLETTE DE TOUTES LES ENTREPRISES (sauf concessionnaire : ../dealership/Tablet.jsx)
@@ -38,6 +39,11 @@ export default function TradeTablet({ companyId, client = false, onClose }) {
             {TAXI_APPS.includes(open) && (
               <Suspense fallback={<p className="dt-note">Chargement…</p>}>
                 <TaxiApps app={open} show={show} {...common} />
+              </Suspense>
+            )}
+            {POLICE_APPS.includes(open) && (
+              <Suspense fallback={<p className="dt-note">Chargement…</p>}>
+                <PoliceApps key={`${open}-${preset}`} app={open} show={show} onClose={onClose} {...common} />
               </Suspense>
             )}
             {open === 'cash' && data.me.isLead && (

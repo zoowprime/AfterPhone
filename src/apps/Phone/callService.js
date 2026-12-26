@@ -19,12 +19,13 @@ import { onLive } from '../../system/live'
 import { isSilent, notify } from '../../system/systemService'
 import { getRingtone } from '../Settings/settingsService'
 import { playRingtone } from '../Settings/ringtones'
-import { contactName, findContactByNumber, loadRecents } from './phoneService'
+import { contactName, findContactByNumber, loadRecents, loadServices } from './phoneService'
 
 const EVENT = 'afterphone:call'
 
 // État affiché : null, ou
 // { id, number, direction: 'out' | 'in', status, muted, onHold, answeredAt, endedText }
+// service : { number, name } quand l'appel arrive sur un numéro de service (police, médecins)
 // status : 'dialing' | 'calling' | 'ringing' (entrant) | 'connecting' | 'active' | 'ended'
 let call = null
 let pc = null
@@ -253,24 +254,26 @@ export function toggleHold() {
 
 /* ---------- Évènements du serveur ---------- */
 
-function incoming(callId, from, picture) {
+function incoming(callId, from, picture, service) {
   if (call && call.status !== 'ended') {
     // Déjà en ligne : l'autre entend « occupé »
     apiFetch(`/calls/${callId}/end`, { method: 'POST' }).catch(() => {})
     return
   }
-  call = { key: Date.now(), id: callId, number: from, picture, direction: 'in', status: 'ringing', muted: false, onHold: false }
+  call = { key: Date.now(), id: callId, number: from, picture, service, direction: 'in', status: 'ringing', muted: false, onHold: false }
   changed()
   startRinging()
 }
 
 onLive('call', async (data) => {
-  if (data.kind === 'incoming') return incoming(data.callId, data.from, data.avatar)
+  if (data.kind === 'incoming') return incoming(data.callId, data.from, data.avatar, data.service)
   if (data.kind === 'missed') {
     notify({ app: 'phone', title: 'Appel manqué', body: nameOf(data.from), avatar: data.avatar, from: data.from })
     return
   }
   if (!call || data.callId !== call.id) return
+  // Menotté ou mis en cellule : l'appel est coupé
+  if (data.kind === 'dropped') return showEnded('Appel coupé')
   try {
     if (data.kind === 'answered' && call.direction === 'out') {
       set({ status: 'connecting' })
@@ -281,8 +284,9 @@ onLive('call', async (data) => {
     } else if (data.kind === 'signal') {
       await onSignal(data.signal || {})
     } else if (data.kind === 'ended') {
-      const text = { declined: 'Appel refusé', missed: 'Pas de réponse', busy: 'Occupé' }[data.reason]
-      if (call.direction === 'in' && call.status === 'ringing') {
+      const text = { declined: 'Appel refusé', missed: 'Pas de réponse', busy: 'Occupé', taken: 'Pris par un collègue' }[data.reason]
+      // Numéro de service : l'appel manqué s'écrit dans la discussion de l'équipe
+      if (call.direction === 'in' && call.status === 'ringing' && !call.service) {
         notify({ app: 'phone', title: 'Appel manqué', body: nameOf(call.number), avatar: call.picture, from: call.number })
       }
       showEnded(text || 'Appel terminé')
@@ -294,10 +298,11 @@ onLive('call', async (data) => {
 
 // Téléphone rouvert pendant qu'on m'appelle : on affiche l'appel
 onLive('reset', async () => {
+  loadServices().catch(() => {})
   try {
     const r = await apiFetch('/calls/config')
     iceServers = r.iceServers
-    if (r.ringing && !call) incoming(r.ringing.callId, r.ringing.from, r.ringing.avatar)
+    if (r.ringing && !call) incoming(r.ringing.callId, r.ringing.from, r.ringing.avatar, r.ringing.service)
   } catch {
     // serveur injoignable : rien à faire
   }

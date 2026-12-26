@@ -184,7 +184,7 @@ export default function JobsPage({ bankAccess }) {
               <span className="pn-tile-icon"><Icon name={companyIcon(mine)} size={22} /></span>
               <span>
                 <strong>{mine.name}</strong>
-                <small>{mine.role === 'boss' ? 'Patron' : 'Employé'}</small>
+                <small>{mine.rank || (mine.role === 'boss' ? 'Patron' : 'Employé')}</small>
               </span>
               <Icon name="chevron" size={18} />
             </button>
@@ -465,7 +465,7 @@ function CompanyView({ companyId, onBack, onToast }) {
           <Icon name={companyIcon(c)} size={28} />
           {c.name}
         </h1>
-        <span className="pn-badge is-gold">{boss ? 'Patron' : 'Employé'}</span>
+        <span className="pn-badge is-gold">{c.rank || (boss ? 'Patron' : 'Employé')}</span>
       </header>
 
       <div className="pn-job-service">

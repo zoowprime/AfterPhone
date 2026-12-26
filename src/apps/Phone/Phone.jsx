@@ -52,6 +52,7 @@ function Phone({ onMessage }) {
   const [contacts, setContacts] = useState(service.getContacts)
   const [myCard, setMyCard] = useState(service.getMyCard)
   const [recents, setRecents] = useState(service.getRecents)
+  const [services, setServices] = useState(service.getServices)
   const [voicemails] = useState(service.getVoicemails)
   // Page empilée par-dessus l'onglet : { type: 'contact', id } ou { type: 'me' }
   const [page, setPage] = useState(null)
@@ -65,6 +66,7 @@ function Phone({ onMessage }) {
     setContacts(service.getContacts())
     setMyCard(service.getMyCard())
     setRecents(service.getRecents())
+    setServices(service.getServices())
     setInbox(service.airdropInbox())
   }, [])
 
@@ -83,6 +85,7 @@ function Phone({ onMessage }) {
     const off = service.subscribe(refresh)
     service.loadRecents().catch(() => {})
     service.loadAirdrops().catch(() => {})
+    service.loadServices().catch(() => {})
     return off
   }, [refresh])
 
@@ -105,7 +108,7 @@ function Phone({ onMessage }) {
   }
 
   const call = (number) => {
-    const normalized = service.normalizeNumber(number)
+    const normalized = service.reachable(number)
     if (!normalized) return notify('Numéro invalide')
     if (normalized === myCard.phone) return notify("Vous ne pouvez pas vous appeler vous-même")
     // L'écran d'appel s'ouvre par-dessus tout le téléphone (CallOverlay)
@@ -178,6 +181,9 @@ function Phone({ onMessage }) {
           {tab === 'contacts' && (
             <ContactsTab
               contacts={contacts}
+              services={services}
+              onCall={call}
+              onMessage={onMessage}
               myCard={myCard}
               onOpenContact={openContact}
               onOpenMyCard={openMyCard}

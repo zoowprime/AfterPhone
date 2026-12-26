@@ -37,6 +37,8 @@ import GlassLens from './common/GlassLens'
 import PanelBackdrop from './backdrop/PanelBackdrop'
 import { usePanelMusic } from './music/usePanelMusic'
 import MusicControl from './music/MusicControl'
+import { CuffedBanner, JailScreen } from './police/Custody'
+import RadioDock from './police/RadioDock'
 
 // Le moteur de la carte est lourd : chargé seulement quand on l'ouvre
 const MapPage = lazy(() => import('./map/MapPage'))
@@ -57,6 +59,8 @@ const PHONE_LOCK = {
   character: 'Crée ton personnage pour débloquer ton téléphone.',
   telephone: 'Ton téléphone s’active : recharge la page dans un instant.',
   lost: 'Tu n’as plus ton téléphone sur toi.',
+  jail: 'Tu es en cellule : ton téléphone est bloqué jusqu’à ta libération.',
+  cuffed: 'Tu es menotté : ton téléphone est bloqué.',
   session: 'Clique sur « Je suis en jeu » dans l’accueil pour débloquer ton téléphone.',
 }
 
@@ -163,15 +167,23 @@ function Panel() {
 
   const sessionFx = useSessionFx(Boolean(me), inGame)
 
-  const phoneLock = !me?.character ? 'character' : !inGame ? 'session' : !me?.phone ? 'telephone' : session.phone === 'lost' ? 'lost' : null
+  // En cellule ou menotté par le VDPD
+  const jail = session?.custody?.jail || null
+  const cuffed = Boolean(session?.custody?.cuffed)
+  const phoneLock = !me?.character ? 'character' : jail ? 'jail' : inGame && cuffed ? 'cuffed' : !inGame ? 'session' : !me?.phone ? 'telephone' : session.phone === 'lost' ? 'lost' : null
 
   // Chat des actions RP, demandes de fouille, opérations à regarder
-  const live = usePanelLive(auth === 'in' && inGame && Boolean(me?.character))
+  const live = usePanelLive(auth === 'in' && inGame && !jail && Boolean(me?.character))
   // On vient de me prendre un objet (peut-être mon téléphone) : état relu tout de suite
   const stolen = live.frisk?.role === 'target' ? live.frisk.taken.length : 0
   useEffect(() => {
     if (stolen) syncSession()
   }, [stolen, syncSession])
+  // On vient de me menotter, de me libérer ou de me mettre en cellule
+  const held = live.custody ? `${Boolean(live.custody.jail)}-${live.custody.cuffed}` : ''
+  useEffect(() => {
+    if (held) syncSession()
+  }, [held, syncSession])
   const say = useCallback((text) => showToast({ text, icon: 'bolt' }), [showToast])
 
   // Action ouverte directement (openAction) : { id, params, n }
@@ -235,7 +247,7 @@ function Panel() {
       return showToast({ text: PHONE_LOCK.session })
     }
     if (phoneLock === 'lost') return setLostOpen(true)
-    if (phoneLock) return showToast({ text: PHONE_LOCK.telephone })
+    if (phoneLock) return showToast({ text: PHONE_LOCK[phoneLock] })
     return openPhone()
   }
 
@@ -333,6 +345,8 @@ function Panel() {
   const current = pages.find((p) => p.id === page)
   // « Mes papiers » et le Memoji s'ouvrent depuis l'accueil : l'onglet Accueil reste allumé
   const navPage = ['character', 'memoji'].includes(page) ? 'home' : page
+  // En cellule, tout le panel est fermé, sauf l'onglet du staff
+  const jailed = Boolean(jail) && page !== 'staff'
   const rpLock = !inGame && RP_PAGES[page]
 
   return (
@@ -408,6 +422,9 @@ function Panel() {
       <main className="pn-main" key={`${page}-${reload}`} style={{ '--pn-from': `${direction * 28}px` }}>
         {/* Une page qui plante affiche un message (la navigation reste là) */}
         <PanelErrorBoundary onBack={() => goTo('home')}>
+          {jailed && <JailScreen jail={jail} onEnd={syncSession} />}
+          {cuffed && inGame && !jail && page !== 'map' && <CuffedBanner />}
+          {!jailed && (<>
           {page === 'home' && (
             <HomePage
               me={me}
@@ -445,20 +462,23 @@ function Panel() {
           {page === 'actions' && !rpLock && <ActionsPage key={action?.n || 0} live={live} target={action} onCashChange={refresh} onToast={say} />}
           {page === 'map' && (
             <Suspense fallback={<p className="pn-loading">Ouverture de la carte…</p>}>
-              <MapPage key={mapTarget?.n || 0} target={mapTarget} onToast={showToast} />
+              <MapPage key={mapTarget?.n || 0} target={mapTarget} alerts={live.dispatch} onToast={showToast} />
             </Suspense>
           )}
           {current && !['home', 'inventory', 'staff', 'jobs', 'actions', 'map'].includes(page) && <SoonPage page={current} />}
+          </>)}
         </PanelErrorBoundary>
       </main>
 
       {/* Papiers montrés par un autre joueur (pas par-dessus le téléphone ouvert) */}
-      {!phoneOpen && inGame && <ShownDocuments />}
+      {!phoneOpen && inGame && !jail && <ShownDocuments />}
       {/* Factures papier reçues (ferme) : s'affichent comme un document montré */}
-      {!phoneOpen && inGame && <Invoices />}
+      {!phoneOpen && inGame && !jail && <Invoices />}
 
       {/* Demandes en direct : fouille, opération à regarder, mention RP */}
-      {inGame && <LiveLayer live={live} onToast={say} />}
+      {inGame && !jail && <LiveLayer live={live} onToast={say} />}
+      {/* Agents du VDPD : radio, codes et droits Miranda toujours à portée de clic */}
+      {inGame && !jail && !cuffed && live.dispatch && <RadioDock />}
 
       {/* « Toujours en jeu ? » (sans réponse : dépointé par le serveur) */}
       {asking && <StillThere session={session} onConfirm={confirmGame} onStop={stopGame} busy={sessionBusy} />}

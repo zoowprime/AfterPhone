@@ -1,19 +1,20 @@
 /* Petits morceaux partagés par les écrans de Messages :
    noms affichés, avatars, dates. */
 
-import { contactName } from '../Phone/phoneService'
+import { contactName, serviceContact } from '../Phone/phoneService'
+import { ServiceIcon } from '../Phone/PhoneIcons'
 import { GroupIcon } from './MessagesIcons'
 
 export const contactFor = (number, contacts) => contacts.find((c) => c.phone === number) || null
 
 // Nom d'un numéro : le contact enregistré, sinon le numéro lui-même
 export const nameFor = (number, contacts) => {
-  const contact = contactFor(number, contacts)
+  const contact = serviceContact(number) || contactFor(number, contacts)
   return contact ? contactName(contact) : number
 }
 
 export const convTitle = (conv, contacts) =>
-  conv.type === 'group' ? conv.name : nameFor(conv.number, contacts)
+  conv.type === 'group' ? conv.name : conv.side === 'citizen' ? conv.service.name : nameFor(conv.number, contacts)
 
 // Couleur stable pour chaque membre d'un groupe (nom au-dessus des bulles)
 const SENDER_COLORS = ['#d9480f', '#1c7ed6', '#ae3ec9', '#2b8a3e', '#c2255c', '#5f3dc4', '#e67700', '#0b7285']
@@ -31,6 +32,14 @@ export function MsAvatar({ conv, contact, picture = conv?.pictures?.[conv.number
     return (
       <span className="ms-avatar is-group" style={style}>
         <GroupIcon size={size * 0.55} />
+      </span>
+    )
+  }
+  const service = conv?.side === 'citizen' ? conv.service.id : contact?.service
+  if (service) {
+    return (
+      <span className={`ms-avatar is-${service}`} style={style}>
+        <ServiceIcon service={service} size={size * 0.58} />
       </span>
     )
   }

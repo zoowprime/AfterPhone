@@ -34,7 +34,8 @@ async function panelFetch(path, { method = 'GET', body, signal } = {}) {
     throw Object.assign(new Error(OUTDATED_BOT), { status: 404, code: 'outdated_bot' })
   }
   // Verrou RP : le joueur n'est plus pointé « en jeu » (dépointé automatiquement…)
-  if (response.status === 423 && data.code === 'not_in_session') {
+  // ou il vient d'être mis en cellule, ou menotté
+  if (response.status === 423 && ['not_in_session', 'in_jail', 'cuffed'].includes(data.code)) {
     window.dispatchEvent(new CustomEvent('pn-session-lost'))
   }
   if (isDown(response)) linkLost()
@@ -136,7 +137,7 @@ export const staffAction = (id, action, body = {}) =>
 
 // Icône d'un objet servie par AfterBot (même icône que dans Discord)
 // Le navigateur garde les icônes en mémoire : augmenter ce numéro quand les images changent
-const ICONS_VERSION = 3
+const ICONS_VERSION = 4
 export const itemIconUrl = (iconId) => `/api/panel/icons/${encodeURIComponent(iconId)}.png?v=${ICONS_VERSION}`
 
 // Carte d'identité / permis du joueur, dessinés par le bot
@@ -352,6 +353,28 @@ export const taxiDuty = (companyId, on, vehicleId) => taxiPost(companyId, '/duty
 export const taxiFares = (companyId, values) => taxiPost(companyId, '/fares', { values })
 export const taxiMeter = (companyId, body) => taxiPost(companyId, '/rides', body)
 export const taxiStep = (companyId, id, op) => taxiPost(companyId, `/rides/${Number(id)}/${op}`)
+
+/* ---------- VDPD (tablette, carte et radio des agents) : AfterBot src/api/policeRoutes.js ---------- */
+const policePost = (path, body = {}) => panelFetch(`/police${path}`, { method: 'POST', body })
+export const policeHome = () => panelFetch('/police')
+export const policeSearch = (q) => panelFetch(`/police/search?q=${encodeURIComponent(q)}`)
+export const policeProfile = (id) => panelFetch(`/police/people/${encodeURIComponent(id)}`)
+export const policePhotoUrl = (id) => `/api/panel/police/people/${encodeURIComponent(id)}/photo`
+export const policePerson = (id, op, body) => policePost(`/people/${encodeURIComponent(id)}/${op}`, body)
+export const policeErase = (recordId) => policePost(`/records/${Number(recordId)}/erase`)
+export const policeValidate = (alertId) => policePost(`/alerts/${encodeURIComponent(alertId)}/validate`)
+export const policeDepot = () => panelFetch('/police/evidence')
+export const policeDeposit = (body) => policePost('/evidence', body)
+export const policeEvidence = (id, op) => policePost(`/evidence/${Number(id)}/${op}`)
+export const policeLocker = (op, id, quantity) => policePost(`/locker/${op}`, { id, quantity })
+export const policeRank = (memberId, rank) => policePost('/ranks', { memberId, rank })
+export const policeTransfer = (body) => policePost('/transfer', body)
+export const policeTrace = (number) => policePost('/trace', { number })
+export const policeTraceOp = (id, op) => policePost(`/trace/${encodeURIComponent(id)}/${op}`)
+export const policeRadio = ({ session, after, known }, signal) =>
+  panelFetch(`/police/radio?session=${encodeURIComponent(session)}&after=${after}&known=${known}`, { signal })
+export const policeRadioOp = (op, body) => policePost(`/radio/${op}`, body)
+
 export const staffTrade = () => panelFetch('/staff/trade')
 export const staffTradeSettings = (values) => panelFetch('/staff/trade/settings', { method: 'POST', body: { values } })
 export const staffTradePrices = (sector, values) => panelFetch('/staff/trade/prices', { method: 'POST', body: { sector, values } })
@@ -469,7 +492,8 @@ export const staffIllegalTestKit = (business) => panelFetch('/staff/illegal/test
 export const illegalCraftStart = (recipeId, name) => panelFetch('/illegal/craft', { method: 'POST', body: { recipeId, name } })
 /* ---------- Vente de drogue dans la rue (inventaire) ---------- */
 export const streetSectors = () => panelFetch('/street')
-export const streetStart = (slotId, sector) => panelFetch('/street', { method: 'POST', body: { slotId, sector, onSite: true } })
+// spot : l'endroit exact, placé sur la carte { x, y, name }
+export const streetStart = (slotId, sector, spot) => panelFetch('/street', { method: 'POST', body: { slotId, sector, spot, onSite: true } })
 export const streetState = (saleId) => panelFetch(`/street/${Number(saleId)}`)
 export const streetFinish = (saleId) => panelFetch(`/street/${Number(saleId)}/finish`, { method: 'POST', body: {} })
 export const streetCancel = (saleId) => panelFetch(`/street/${Number(saleId)}/cancel`, { method: 'POST', body: {} })
