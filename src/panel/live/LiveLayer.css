@@ -30,6 +30,8 @@
 .pn-live-card.is-theatre { --tone: #3fe0c5; }
 .pn-live-card.is-police { --tone: #5c9dff; }
 .pn-live-card.is-medical { --tone: #2fd47a; }
+.pn-live-card.is-gov { --tone: #fbe3a8; }
+.pn-live-card.is-gov-urgent { --tone: #ff5d73; }
 .is-medical .pn-live-actions .pn-button { white-space: nowrap; }
 .pn-live-card.is-me { --tone: var(--pn-rp-me); }
 .pn-live-card.is-do { --tone: var(--pn-rp-do); }

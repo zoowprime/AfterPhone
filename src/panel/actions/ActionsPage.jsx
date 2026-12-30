@@ -9,6 +9,7 @@ import CraftPanel from './CraftPanel'
 import FriskPanel from './FriskPanel'
 import RpChat from './RpChat'
 import ContactsPanel from '../heist/ContactsPanel'
+import GovernmentPanel from '../government/GovernmentPanel'
 import HeistPanel from '../heist/HeistPanel'
 import WorkScreen from './workActions'
 import PropertiesPanel from '../realestate/PropertiesPanel'
@@ -21,7 +22,7 @@ import './ActionsPage.css'
 /* =========================================
    ONGLET ACTIONS : tout ce que mon personnage fait
    - Actions RP : le chat /me et /do, toujours visible à côté des cartes.
-   - En ville : pour tout le monde (véhicules, propriétés, fouille, coma, ATM, carte bancaire, braquage, contacts, soins).
+   - En ville : pour tout le monde (véhicules, propriétés, fouille, coma, ATM, carte bancaire, gouvernement, braquage, contacts, soins).
    - Mon travail : la production de mon entreprise (hôpital, ferme, atelier…).
    - Illégal : la fabrication de ma faction, avec une tablette sur soi.
    Le serveur dit ce que j'ai le droit de voir (AfterBot src/actions/access.js).
@@ -35,6 +36,7 @@ const CITY = {
   coma: { icon: 'bed', title: 'Mettre dans le coma', text: 'Place l’endroit sur la carte, choisis le joueur et la raison. Les médecins sont prévenus.' },
   atm: { icon: 'cash', title: 'ATM Buckme', text: 'Consulte tes comptes, retire ou dépose du liquide avec ton code ATM.' },
   card: { icon: 'card', title: 'Carte bancaire', text: 'Paie par carte, retire du liquide, vois tes plafonds.' },
+  government: { icon: 'gavel', title: 'Gouvernement', text: 'Lis les lois et les annonces, demande une licence d’entreprise.' },
   heist: { icon: 'target', title: 'Braquage', text: 'Banques, bijouteries, épiceries. Une arme de poing sur toi, et sur place en jeu.' },
   contacts: { icon: 'call', title: 'Contacts', text: 'Tito donne des maisons à cambrioler, Marla des véhicules à voler. Leur numéro s’achète en RP.' },
   care: { icon: 'medical', title: 'Soins et factures', text: 'Paie tes factures d’hôpital et retrouve tes ordonnances.' },
@@ -98,7 +100,7 @@ export default function ActionsPage({ live, target, onCashChange, onToast }) {
   if (open) {
     const job = WORK[open]
     const allowed = CITY[open] || (open === 'craft' ? access?.illegal : work?.actions.includes(open))
-    const head = job || (open === 'craft' ? CRAFT : open === 'vehicles' && !params?.vehicleId ? CITY.vehicles : open === 'properties' && !params?.propertyId ? CITY.properties : ['heist', 'contacts', 'coma'].includes(open) ? CITY[open] : null)
+    const head = job || (open === 'craft' ? CRAFT : open === 'vehicles' && !params?.vehicleId ? CITY.vehicles : open === 'properties' && !params?.propertyId ? CITY.properties : ['heist', 'contacts', 'coma', 'government'].includes(open) ? CITY[open] : null)
     return (
       <section className="pn-page pn-staff pn-jobs pn-actions">
         <button type="button" className="pn-mini pn-job-back" onClick={back}>
@@ -125,6 +127,7 @@ export default function ActionsPage({ live, target, onCashChange, onToast }) {
         {open === 'properties' && <PropertiesPanel key={target?.n} params={params} onToast={onToast} />}
         {open === 'frisk' && <FriskPanel live={live} onToast={onToast} />}
         {open === 'coma' && <ComaPanel onToast={onToast} />}
+        {open === 'government' && <GovernmentPanel params={params} onToast={onToast} />}
         {open === 'atm' && <AtmMachine onQuit={back} onCashChange={onCashChange} />}
         {open === 'card' && <CardsPanel onCashChange={onCashChange} />}
         {open === 'care' && <CarePanel />}

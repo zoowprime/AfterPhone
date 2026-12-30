@@ -12,8 +12,9 @@ import { rpLive } from '../panelApi'
    ========================================= */
 
 // dispatch : cercles de la carte du VDPD (null si le joueur n'est pas agent) ; custody : { jail, cuffed } ; traced : mon téléphone est localisé
+// news : annonces du gouvernement et nouvelles lois des 6 dernières heures
 // emergencies : urgences de l'hôpital (null si je n'y travaille pas) ; coma : je suis dans le coma ; awake : je viens d'en sortir
-const EMPTY = { messages: [], invites: [], frisk: null, alerts: [], dispatch: null, custody: null, traced: null, emergencies: null, coma: null, awake: null, me: '', lifeMs: 45000 }
+const EMPTY = { messages: [], invites: [], frisk: null, alerts: [], dispatch: null, custody: null, traced: null, emergencies: null, coma: null, awake: null, news: [], me: '', lifeMs: 45000 }
 
 export function usePanelLive(enabled) {
   const [data, setData] = useState(EMPTY)

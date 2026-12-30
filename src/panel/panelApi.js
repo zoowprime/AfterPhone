@@ -540,3 +540,19 @@ export const contactsBurgle = () => panelFetch('/contacts/burgle', { method: 'PO
 // op : begin { onSite } · open { method } · finish { score } · drop · deliver { onSite }
 export const carOp = (op, body = {}) => panelFetch(`/contacts/car/${encodeURIComponent(op)}`, { method: 'POST', body })
 export const illegalCraftOp = (craftId, op, body = {}) => panelFetch(`/illegal/craft/${Number(craftId)}/${encodeURIComponent(op)}`, { method: 'POST', body })
+
+/* ---------- Gouvernement : AfterBot src/api/governmentRoutes.js ---------- */
+const govPost = (path, body = {}) => panelFetch(`/government${path}`, { method: 'POST', body })
+export const govPublic = () => panelFetch('/government/public')
+export const govAsk = (body) => govPost('/requests', body)
+export const govWithdraw = (id) => govPost(`/requests/${Number(id)}/withdraw`)
+export const govHome = () => panelFetch('/government')
+export const govPropose = (body) => govPost('/laws', body)
+export const govLaw = (id, op, body) => govPost(`/laws/${Number(id)}/${op}`, body)
+export const govDecide = (id, accept, answer) => govPost(`/requests/${Number(id)}/decide`, { accept, answer })
+export const govPermit = (companyId, on, reason) => govPost(`/permits/${Number(companyId)}`, { on, reason })
+export const govNews = (body) => govPost('/news', body)
+export const govPostOf = (memberId, post) => govPost('/posts', { memberId, post })
+export const staffGov = () => panelFetch('/staff/government')
+export const staffGovRepeal = (id, motif) => panelFetch(`/staff/government/laws/${Number(id)}/repeal`, { method: 'POST', body: { motif } })
+export const staffGovPermit = (companyId, on, motif) => panelFetch(`/staff/government/permits/${Number(companyId)}`, { method: 'POST', body: { on, motif } })

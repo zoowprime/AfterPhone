@@ -80,5 +80,7 @@ export const COMPANY_LOG_LABELS = {
   rename: 'Renommée',
   boss: 'Nouveau patron',
   sector: 'Secteur changé',
+  law: 'Loi',
+  permit: 'Licence',
   delete: 'Fermeture',
 }
