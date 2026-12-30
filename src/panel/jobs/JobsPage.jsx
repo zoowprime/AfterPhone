@@ -22,7 +22,6 @@ import {
   itemIconUrl,
   jobsAction,
   jobsApply,
-  jobsBankOpen,
   jobsCompany,
   jobsDecide,
   jobsList,
@@ -38,10 +37,11 @@ import './JobsPage.css'
 
 /* =========================================
    MÉTIERS
-   Tout ce qui touche au travail est ici, la Banque comprise :
-   - Mon métier : mon entreprise (équipe, stock, candidatures, journal) et la banque
-     pour les banquiers.
-   - Annuaire : toutes les entreprises (ajoutées dès leur création) et la banque.
+   Tout ce qui touche au travail est ici, seulement selon mon métier RP
+   (les outils du staff sont dans l'onglet Staff) :
+   - Mon métier : mon entreprise (équipe, stock, candidatures, journal). La banque est
+     une entreprise comme les autres, avec un onglet « Banque ».
+   - Annuaire : toutes les entreprises (ajoutées dès leur création).
      Un joueur qui n'y travaille pas voit seulement si elle est ouverte ou fermée,
      et peut envoyer une candidature.
    - Illégal : offres de tablette reçues et la tablette (gérant illégal, factions…).
@@ -56,7 +56,7 @@ const STATUS = {
 }
 
 // Icône d'une entreprise selon son secteur
-const companyIcon = (entry) => (entry.kind === 'bank' ? 'bank' : sectorIcon(entry.sector))
+const companyIcon = (entry) => sectorIcon(entry.sector)
 
 // « Aucune ouverte », « 1 ouverte », « 3 ouvertes »
 const openLabel = (n) => (n === 0 ? 'Aucune ouverte' : `${n} ouverte${n > 1 ? 's' : ''}`)
@@ -79,7 +79,7 @@ function useToast() {
 const SEARCH_FROM = 7
 const plain = (text) => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
-export default function JobsPage({ bankAccess }) {
+export default function JobsPage() {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [view, setView] = useState({ kind: 'list' })
@@ -106,12 +106,12 @@ export default function JobsPage({ bankAccess }) {
   if (error) return <section className="pn-page"><div className="pn-notice"><p>{error}</p></div></section>
   if (!data) return <section className="pn-page"><p className="pn-loading">Chargement des métiers…</p></section>
 
-  // Banque : l'espace complet pour les banquiers
-  if (view.kind === 'bank' && data.job.bank && bankAccess) {
+  // Ancien banquier qui travaille ailleurs : il garde les outils de la banque
+  if (view.kind === 'bank' && data.job.bank) {
     return (
       <>
-        <BankBar job={data.job} bankOpen={data.bankOpen} onBack={back} onToast={setToast} onChanged={load} />
-        <BankPage access={bankAccess} />
+        <BankBar job={data.job} onBack={back} />
+        <BankPage access={data.job.bank} />
         {toast && <Toast text={toast} onClose={() => setToast(null)} />}
       </>
     )
@@ -139,17 +139,6 @@ export default function JobsPage({ bankAccess }) {
       </section>
     )
   }
-  if (view.kind === 'bankPublic') {
-    const bankEntry = data.directory.find((d) => d.key === 'bank')
-    const mine = data.applications.find((a) => a.target === 'bank' && a.status === 'pending')
-    return (
-      <section className="pn-page pn-staff pn-jobs">
-        <PublicCard entry={bankEntry} myApplication={mine} onBack={back} onApply={() => setDialog({ kind: 'apply', entry: bankEntry })} onWithdraw={(a) => setDialog({ kind: 'withdraw', a })} />
-        {dialog && <JobDialogs dialog={dialog} onClose={() => setDialog(null)} onDone={(m) => { setDialog(null); setToast(m); load() }} />}
-        {toast && <Toast text={toast} onClose={() => setToast(null)} />}
-      </section>
-    )
-  }
 
   const mine = data.job.company
   // Ouvertes d'abord : ce sont celles où on peut aller tout de suite
@@ -157,10 +146,6 @@ export default function JobsPage({ bankAccess }) {
   const directory = data.directory
     .filter((d) => !words || plain(`${d.name} ${d.activity || ''}`).includes(words))
     .sort((a, b) => Number(b.open) - Number(a.open))
-  const openEntry = (entry) => {
-    if (entry.key === 'bank') return setView({ kind: data.job.bank && bankAccess ? 'bank' : 'bankPublic' })
-    setView({ kind: 'company', id: entry.id })
-  }
 
   return (
     <section className="pn-page pn-staff pn-jobs">
@@ -181,7 +166,7 @@ export default function JobsPage({ bankAccess }) {
         {!mine && !data.job.bank && !data.job.health && <p className="pn-muted">Tu ne travailles nulle part pour l’instant. Postule dans une entreprise ci-dessous.</p>}
         <div className="pn-job-mine">
           {mine && (
-            <button type="button" className={`pn-job-card is-mine ${mine.sector === 'hospital' ? 'is-hospital' : ''}`} onClick={() => setView({ kind: 'company', id: mine.id })}>
+            <button type="button" className={`pn-job-card is-mine ${mine.sector === 'hospital' ? 'is-hospital' : ''} ${mine.sector === 'bank' ? 'is-bank' : ''}`} onClick={() => setView({ kind: 'company', id: mine.id })}>
               <span className="pn-tile-icon"><Icon name={companyIcon(mine)} size={22} /></span>
               <span>
                 <strong>{mine.name}</strong>
@@ -213,19 +198,6 @@ export default function JobsPage({ bankAccess }) {
         </div>
       </section>
 
-      {/* ---------- CV pour la banque (staff) ---------- */}
-      {data.bankApplications.length > 0 && (
-        <section className="pn-staff-card">
-          <header>
-            <h3>
-              <Icon name="bank" size={20} /> Candidatures pour la banque
-            </h3>
-            <span className="pn-badge">{data.bankApplications.length}</span>
-          </header>
-          <ApplicationList list={data.bankApplications} onDecide={(a, accept) => setDialog({ kind: 'decide', a, accept })} />
-        </section>
-      )}
-
       {/* ---------- Annuaire ---------- */}
       <section className="pn-staff-card">
         <header>
@@ -243,7 +215,7 @@ export default function JobsPage({ bankAccess }) {
         {directory.length === 0 && <p className="pn-muted pn-empty-line">Aucune entreprise à ce nom.</p>}
         <div className="pn-job-grid">
           {directory.map((d) => (
-            <button key={d.key} type="button" className={`pn-job-card ${d.kind === 'bank' ? 'is-bank' : ''} ${d.sector === 'hospital' ? 'is-hospital' : ''}`} onClick={() => openEntry(d)}>
+            <button key={d.key} type="button" className={`pn-job-card ${d.sector === 'bank' ? 'is-bank' : ''} ${d.sector === 'hospital' ? 'is-hospital' : ''}`} onClick={() => setView({ kind: 'company', id: d.id })}>
               <span className="pn-tile-icon"><Icon name={companyIcon(d)} size={22} /></span>
               <span>
                 <strong>{d.name}</strong>
@@ -324,29 +296,12 @@ function BackButton({ onBack }) {
   )
 }
 
-/* ---------- Barre de la banque (au-dessus de l'espace banque) ---------- */
-function BankBar({ job, bankOpen, onBack, onToast, onChanged }) {
-  const [open, setOpen] = useState(bankOpen.open)
+/* ---------- Barre au-dessus de la banque (ancien banquier qui travaille ailleurs) ---------- */
+function BankBar({ job, onBack }) {
   const [billing, setBilling] = useState(false)
-  const toggle = async () => {
-    try {
-      const out = await jobsBankOpen(!open)
-      setOpen(out.bankOpen.open)
-      onToast(out.message)
-      onChanged()
-    } catch (e) {
-      onToast(e.message)
-    }
-  }
   return (
     <div className="pn-page pn-job-bankbar">
       <BackButton onBack={onBack} />
-      <OpenPill open={open} />
-      {job.bank.canOpen && (
-        <button type="button" className="pn-mini" onClick={toggle}>
-          {open ? 'Fermer la banque' : 'Ouvrir la banque'}
-        </button>
-      )}
       {job.bank.billing && (
         <button type="button" className="pn-mini" onClick={() => setBilling(true)}>
           <Icon name="card" size={16} /> Facturer un client
@@ -452,6 +407,7 @@ function CompanyView({ companyId, onBack, onToast }) {
   const dealership = c.sector === 'dealership'
   const estate = c.sector === 'realestate'
   const tabs = [
+    ...(c.bank ? [{ id: 'bank', label: 'Banque', icon: 'bank' }] : []),
     ...(hospital ? [{ id: 'hospital', label: 'Hôpital', icon: 'medical' }] : []),
     ...(farm ? [{ id: 'farm', label: 'Ferme', icon: 'leaf' }] : []),
     ...(metal ? [{ id: 'metal', label: 'Atelier', icon: 'anvil' }] : []),
@@ -537,6 +493,7 @@ function CompanyView({ companyId, onBack, onToast }) {
         ))}
       </nav>
 
+      {current === 'bank' && <BankPage key={c.bank.role} embedded access={c.bank} />}
       {current === 'hospital' && <HospitalSpace companyId={c.id} onToast={onToast} />}
       {current === 'farm' && <FarmSpace companyId={c.id} onToast={onToast} onStockChange={load} />}
       {current === 'metal' && (
@@ -571,7 +528,7 @@ function CompanyView({ companyId, onBack, onToast }) {
                 <span className="pn-staff-thumb">{String(e.name).slice(0, 2).toUpperCase()}</span>
                 <span className="pn-player-names">
                   <strong>{e.name}</strong>
-                  <small>Employé · depuis le {formatWhen(e.hiredAt)}</small>
+                  <small>{e.rank || 'Employé'} · depuis le {formatWhen(e.hiredAt)}</small>
                 </span>
                 {boss && (
                   <button type="button" className="pn-mini is-danger" onClick={() => setDialog({ kind: 'fire', e })}>
@@ -581,7 +538,7 @@ function CompanyView({ companyId, onBack, onToast }) {
               </li>
             ))}
           </ul>
-          <p className="pn-muted pn-staff-hint">Pour recruter : les joueurs postulent depuis l’onglet Métiers, tu réponds dans « Candidatures ».</p>
+          <p className="pn-muted pn-staff-hint">Pour recruter : les joueurs postulent depuis l’onglet Métiers, tu réponds dans « Candidatures ».{c.bank ? ' Les rangs se changent dans Banque > Banquiers.' : ''}</p>
           {!boss && (
             <button type="button" className="pn-mini is-danger" onClick={() => setDialog({ kind: 'quit' })}>
               Quitter l’entreprise
@@ -772,9 +729,7 @@ function JobDialogs({ dialog, onClose, onDone }) {
       >
         <p>
           {accept
-            ? a.target === 'bank'
-              ? `${a.name} devient Conseiller à la Banque Winchester et reçoit son code banquier en MP.`
-              : `${a.name} rejoint ${a.targetName}. Ses autres candidatures sont closes.`
+            ? `${a.name} rejoint ${a.targetName}. Ses autres candidatures sont closes.`
             : `${a.name} est prévenu(e) en MP.`}
         </p>
       </ConfirmDialog>

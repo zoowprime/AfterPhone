@@ -11,6 +11,7 @@ import StaffFastfood from './StaffFastfood'
 import StaffMetal from './StaffMetal'
 import StaffDealership from './StaffDealership'
 import StaffEstate from './StaffEstate'
+import BankPage from '../bank/BankPage'
 import StaffTrade from './StaffTrade'
 import StaffGames from './StaffGames'
 import StaffPlayer from './StaffPlayer'
@@ -22,6 +23,7 @@ import './StaffPage.css'
    - Joueurs : recherche + fiche (actions selon le grade)
    - Historique : toutes les actions staff faites depuis le panel
    - Illégal : gérants illégaux, réglages des tablettes, journal
+   - Banque : tous les outils de la banque, selon le grade (sans métier RP)
    - Animations : tester chaque mini-jeu sans métier ni objets
    - Bannis : bannis du serveur Discord (Resp. staff et Admin)
    ========================================= */
@@ -56,6 +58,7 @@ function StaffPage({ staff }) {
     { id: 'metal', label: 'Métallurgies', icon: 'anvil' },
     { id: 'dealership', label: 'Concessionnaires', icon: 'car' },
     { id: 'realestate', label: 'Immobilier', icon: 'home' },
+    staff.bank && { id: 'bank', label: 'Banque', icon: 'bank' },
     { id: 'trade', label: 'Commerce', icon: 'briefcase' },
     { id: 'games', label: 'Animations', icon: 'gamepad' },
     can.ban && { id: 'bans', label: 'Bannis', icon: 'gavel' },
@@ -127,6 +130,7 @@ function StaffPage({ staff }) {
       {tab === 'metal' && <StaffMetal can={can} onToast={onToast} />}
       {tab === 'dealership' && <StaffDealership can={can} onToast={onToast} />}
       {tab === 'realestate' && <StaffEstate can={can} onToast={onToast} />}
+      {tab === 'bank' && staff.bank && <BankPage embedded staff access={staff.bank} />}
       {tab === 'trade' && <StaffTrade can={can} onToast={onToast} />}
       {tab === 'games' && <StaffGames />}
       {tab === 'bans' && can.ban && <BansTab onOpen={open} />}

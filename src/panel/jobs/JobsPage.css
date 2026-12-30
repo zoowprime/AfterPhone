@@ -51,7 +51,6 @@
 .pn-job-back { margin-bottom: 14px; }
 .pn-job-back-arrow { display: inline-flex; transform: rotate(180deg); }
 .pn-job-bankbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding-bottom: 0; margin-bottom: 14px; }
-.pn-job-bankbar > .pn-job-pill { margin-left: auto; }
 .pn-job-bankbar .pn-job-back { margin-bottom: 0; }
 
 .pn-job-service { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0 8px; }

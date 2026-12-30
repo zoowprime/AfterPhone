@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import TabGlider from '../common/TabGlider'
 import { Icon } from '../icons'
-import { bankClients, bankOverview } from '../panelApi'
+import { bankClients, bankOverview, openBankDoor } from '../panelApi'
 import BankAudit from './BankAudit'
 import BankBankers from './BankBankers'
 import BankClient from './BankClient'
@@ -12,21 +12,26 @@ import BankPilot from './BankPilot'
 import BankPlans from './BankPlans'
 import { FILTERS, PLAN_SHORT, PLAN_TONES, formatMoney } from './bankText'
 import '../staff/StaffPage.css'
+import '../hospital/Hospital.css'
 import './BankPage.css'
 
 /* =========================================
-   CATÉGORIE BANQUE — Banque Winchester
-   Visible par les Resp. staff / Admins (Directeur d'office) et par les
-   banquiers ajoutés par le staff (Conseiller, Banquier senior, Directeur).
+   LA BANQUE
+   Une seule banque : l'entreprise du secteur « bank ». Ses outils s'ouvrent à trois endroits :
+   - Métiers > la banque > onglet « Banque » (embedded) : son équipe, selon son poste ;
+   - Staff > Banque (embedded + staff) : l'équipe After Story, selon son grade ;
+   - Métiers, en page entière : un ancien banquier qui travaille ailleurs.
    - Tableau : les chiffres de la banque, calculés par le bot
    - Clients : une ligne par client + la fiche avec tous ses comptes
    - Crédits : une ligne par crédit (statut OK / Retard), retards, saisies, liste noire
    - Formules : Buck Me, Premium, Impérial, Pro, Corporate (modifiables par le Directeur)
-   - Banquiers : qui a accès et à quel rang (géré par le staff)
+   - Banquiers : qui a accès et à quel rang (géré par le patron et le staff)
    - Journal : chaque action faite ici
    ========================================= */
 
-function BankPage({ access }) {
+function BankPage({ access, embedded = false, staff = false }) {
+  // Avant tout chargement : les appels partent par la bonne porte
+  useState(() => openBankDoor(staff))
   const [tab, setTab] = useState('overview')
   const [selected, setSelected] = useState(null)
 
@@ -58,26 +63,31 @@ function BankPage({ access }) {
   ]
 
   return (
-    <section className="pn-page pn-staff pn-bank">
-      <header className="pn-page-head">
-        <h1 className="pn-title pn-title-sm">
-          <Icon name="bank" size={28} />
-          Banque Winchester
-        </h1>
-        <span className="pn-badge is-gold">{access.label}</span>
-      </header>
+    <section className={embedded ? 'pn-bank' : 'pn-page pn-staff pn-bank'}>
+      {!embedded && (
+        <header className="pn-page-head">
+          <h1 className="pn-title pn-title-sm">
+            <Icon name="bank" size={28} />
+            Banque Winchester
+          </h1>
+          <span className="pn-badge is-gold">{access.label}</span>
+        </header>
+      )}
+      {staff && !access.can.operate && (
+        <p className="pn-muted pn-staff-hint">Tu consultes toute la banque. Les opérations sur les comptes sont réservées aux Resp. staff et aux Admins.</p>
+      )}
 
-      <nav className="pn-staff-tabs" aria-label="Sections de la banque">
-        <TabGlider animateBelow />
+      <nav className={embedded ? 'pn-hosp-nav' : 'pn-staff-tabs'} aria-label="Sections de la banque">
+        {!embedded && <TabGlider animateBelow />}
         {tabs.map((t) => (
           <button
             key={t.id}
             type="button"
-            className={`pn-staff-tab ${tab === t.id ? 'is-active' : ''}`}
+            className={`${embedded ? '' : 'pn-staff-tab'} ${tab === t.id ? 'is-active' : ''}`}
             onClick={() => setTab(t.id)}
             aria-current={tab === t.id ? 'page' : undefined}
           >
-            <Icon name={t.icon} size={18} />
+            <Icon name={t.icon} size={embedded ? 16 : 18} />
             {t.label}
           </button>
         ))}
@@ -90,7 +100,7 @@ function BankPage({ access }) {
       {tab === 'pilot' && <BankPilot access={access} onOpenClient={openClient} onToast={onToast} />}
       {tab === 'ritual' && <BankRitual access={access} onOpenClient={openClient} onToast={onToast} />}
       {tab === 'plans' && <BankPlans access={access} onToast={onToast} />}
-      {tab === 'bankers' && <BankBankers access={access} onToast={onToast} />}
+      {tab === 'bankers' && <BankBankers access={access} staff={staff} onToast={onToast} />}
       {tab === 'audit' && <BankAudit onOpen={openClient} />}
 
       {toast && (

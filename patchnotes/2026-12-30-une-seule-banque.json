@@ -1,0 +1,12 @@
+{
+  "titre": "Une seule banque en ville",
+  "intro": "La banque devient une vraie entreprise, avec son patron et ses banquiers.",
+  "ameliorations": [
+    "**Banque** : clients, crédits, formules et services sont maintenant dans l'entreprise de la banque, onglet Métiers.",
+    "**Patron de la banque** : il répond aux candidatures et choisit le rang de chaque banquier.",
+    "**Banquiers** : le bouton « Mon code » donne ton code pour l'Espace banquier du téléphone."
+  ],
+  "corrections": [
+    "La banque n'apparaît plus deux fois dans les métiers. Tes comptes, cartes, crédits et soldes n'ont pas bougé."
+  ]
+}
