@@ -444,7 +444,7 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
                     <dt>Liquide</dt>
                     <dd>{formatMoney(inv.cash * 100)}</dd>
                   </dl>
-                  <p className="pn-muted pn-staff-hint">Ouvrir, geler, créditer ou débiter : tout se fait dans la catégorie Banque.</p>
+                  <p className="pn-muted pn-staff-hint">Ouvrir, geler, créditer ou débiter : tout se fait dans Staff, onglet Banque.</p>
                 </>
               ) : (
                 <p className="pn-muted pn-empty-line">Pas de compte : le joueur n’a pas encore de téléphone. Liquide : {formatMoney(inv.cash * 100)}</p>

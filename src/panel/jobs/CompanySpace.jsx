@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { formatMoney } from '../../apps/Buckme/buckmeService'
+import { BANK_TABS, BankSections } from '../bank/BankPage'
 import { ConfirmDialog } from '../common/Dialog'
 import FarmSpace from '../farm/FarmSpace'
 import HealthOffice from '../hospital/HealthOffice'
@@ -7,14 +7,15 @@ import HospitalSpace from '../hospital/HospitalSpace'
 import { useEmergencies } from '../hospital/emergencyFeed'
 import { Icon } from '../icons'
 import { MetalManage } from '../metal/MetalSpace'
-import { formatCount, formatKg, hospitalOverview, itemIconUrl, jobsAction, jobsCompany, metalOverview } from '../panelApi'
+import { formatCount, hospitalOverview, jobsAction, jobsCompany, metalOverview } from '../panelApi'
 import { openMap } from '../panelNav'
 import { formatWhen } from '../staff/staffText'
-import { ActivityDialog, ApplicationList, DepositDialog, JobDialogs, QuantityDialog } from './JobDialogs'
+import { ActivityDialog, ApplicationList, JobDialogs } from './JobDialogs'
 import { BackButton, JobBanner, JobSpace, OpenPill, ServiceSwitch } from './JobFrame'
 import JobHome from './JobHome'
 import { companyIcon, jobColors, jobSector, jobStyle } from './jobStyles'
 import { CompanyTablet } from './jobTablets'
+import StockRoom from './StockRoom'
 
 /* =========================================
    FICHE D'UNE ENTREPRISE
@@ -105,17 +106,18 @@ export default function CompanySpace({ companyId, health, onBack, onToast }) {
   }
 
   const boss = c.role === 'boss'
-  const tabs = [
+  // La banque : son tableau de bord sert d'accueil, ses écrans gardent leurs groupes
+  const tabs = (c.bank ? BANK_TABS : [
     { id: 'home', label: jobStyle(c.sector).home, icon: companyIcon(c) },
     ...(SECTOR_TABS[c.sector]?.(access, emergencies.waiting) || []),
     ...(c.sector === 'government' && health ? [{ id: 'health', label: 'Santé publique', icon: 'medical' }] : []),
-  ].map((t) => ({ ...t, group: JOB })).concat([
+  ].map((t) => ({ ...t, group: JOB }))).concat([
     { id: 'team', label: 'Équipe', icon: 'users' },
     { id: 'stock', label: 'Stock', icon: 'bag' },
     ...(boss ? [{ id: 'cv', label: 'Candidatures', icon: 'idcard', badge: c.applications.length }] : []),
     { id: 'logs', label: 'Journal', icon: 'history' },
   ].map((t) => ({ ...t, group: COMPANY })))
-  const current = tabs.some((t) => t.id === tab) ? tab : 'home'
+  const current = tabs.some((t) => t.id === tab) ? tab : tabs[0].id
   const toggleService = (open) => run('open', { open }).catch((e) => onToast(e.message))
 
   return (
@@ -162,6 +164,7 @@ export default function CompanySpace({ companyId, health, onBack, onToast }) {
           ),
         }}
       >
+        {c.bank && BANK_TABS.some((t) => t.id === current) && <BankSections tab={current} onTab={setTab} access={c.bank} />}
         {current === 'home' && <JobHome c={c} onTablet={(start) => setTablet({ start })} onTab={setTab} />}
         {['emergencies', 'patients', 'pharmacy', 'finance', 'post'].includes(current) && <HospitalSpace companyId={c.id} view={current} onToast={onToast} />}
         {c.sector === 'farm' && ['products', 'sales'].includes(current) && <FarmSpace companyId={c.id} view={current} onToast={onToast} onStockChange={load} />}
@@ -189,7 +192,7 @@ export default function CompanySpace({ companyId, health, onBack, onToast }) {
                   <span className="pn-staff-thumb">{String(e.name).slice(0, 2).toUpperCase()}</span>
                   <span className="pn-player-names">
                     <strong>{e.name}</strong>
-                    <small>Employé · depuis le {formatWhen(e.hiredAt)}</small>
+                    <small>{e.rank || 'Employé'} · depuis le {formatWhen(e.hiredAt)}</small>
                   </span>
                   {boss && (
                     <button type="button" className="pn-mini is-danger" onClick={() => setDialog({ kind: 'fire', e })}>
@@ -199,7 +202,7 @@ export default function CompanySpace({ companyId, health, onBack, onToast }) {
                 </li>
               ))}
             </ul>
-            <p className="pn-muted pn-staff-hint">Pour recruter : les joueurs postulent depuis l’onglet Métiers, tu réponds dans « Candidatures ».</p>
+            <p className="pn-muted pn-staff-hint">Pour recruter : les joueurs postulent depuis l’onglet Métiers, tu réponds dans « Candidatures ».{c.bank ? ' Les rangs se changent dans « Banquiers ».' : ''}</p>
             {!boss && (
               <button type="button" className="pn-mini is-danger" onClick={() => setDialog({ kind: 'quit' })}>
                 Quitter l’entreprise
@@ -208,51 +211,7 @@ export default function CompanySpace({ companyId, health, onBack, onToast }) {
           </section>
         )}
 
-        {current === 'stock' && (
-          <section className="pn-staff-card">
-            <header>
-              <h3>
-                <Icon name="bag" size={20} /> Stock · {formatKg(c.stock.weight)} / {formatKg(c.stock.maxWeight)}
-              </h3>
-              <div className="pn-staff-card-actions">
-                <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'deposit' })}>
-                  <Icon name="plus" size={16} /> Déposer
-                </button>
-                {boss && (
-                  <button type="button" className="pn-mini" onClick={() => run('withdraw-lock', { open: !c.withdrawOpen })}>
-                    {c.withdrawOpen ? 'Bloquer les retraits' : 'Autoriser les retraits'}
-                  </button>
-                )}
-              </div>
-            </header>
-            <div className="pn-company-gauge" aria-hidden="true">
-              <span style={{ width: `${Math.min(100, (c.stock.weight / c.stock.maxWeight) * 100)}%` }} />
-            </div>
-            {c.stock.slots.length === 0 ? (
-              <p className="pn-muted">Stock vide.</p>
-            ) : (
-              <ul className="pn-staff-items">
-                {c.stock.slots.map((s) => (
-                  <li key={s.id}>
-                    <span className="pn-staff-thumb">{s.icon ? <img src={itemIconUrl(s.icon)} alt="" loading="lazy" /> : s.name.slice(0, 2).toUpperCase()}</span>
-                    <span className="pn-player-names">
-                      <strong>{s.name}</strong>
-                      <small>
-                        {s.cash ? formatMoney(s.quantity * 100) : `x${formatCount(s.quantity)}`} · {formatKg(s.weight)}
-                      </small>
-                    </span>
-                    {(boss || c.withdrawOpen) && (
-                      <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'take', s })}>
-                        Prendre
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            )}
-            {!boss && !c.withdrawOpen && <p className="pn-muted pn-staff-hint">Le patron a bloqué les retraits du stock.</p>}
-          </section>
-        )}
+        {current === 'stock' && <StockRoom c={c} run={run} onToast={onToast} />}
 
         {current === 'cv' && boss && (
           <section className="pn-staff-card">
@@ -331,8 +290,6 @@ export default function CompanySpace({ companyId, health, onBack, onToast }) {
         </ConfirmDialog>
       )}
       {dialog?.kind === 'activity' && <ActivityDialog c={c} onClose={() => setDialog(null)} onSave={(activity) => run('activity', { activity })} />}
-      {dialog?.kind === 'take' && <QuantityDialog title={`Prendre · ${dialog.s.name}`} max={dialog.s.quantity} stackable={dialog.s.stackable} onClose={() => setDialog(null)} onSave={(quantity) => run('withdraw', { stockId: dialog.s.id, quantity })} />}
-      {dialog?.kind === 'deposit' && <DepositDialog onClose={() => setDialog(null)} onSave={(slotId, quantity) => run('deposit', { slotId, quantity })} />}
       {dialog?.kind === 'decide' && <JobDialogs dialog={dialog} onClose={() => setDialog(null)} onDone={(m) => { setDialog(null); onToast(m); load() }} />}
     </>
   )

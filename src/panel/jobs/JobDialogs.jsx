@@ -1,12 +1,11 @@
-import { useEffect, useState } from 'react'
-import { formatMoney } from '../../apps/Buckme/buckmeService'
+import { useState } from 'react'
 import { ConfirmDialog, Dialog } from '../common/Dialog'
 import { Icon } from '../icons'
-import { formatCount, itemIconUrl, jobsApply, jobsDecide, jobsWithdrawApplication, loadPanelInventory } from '../panelApi'
+import { jobsApply, jobsDecide, jobsWithdrawApplication } from '../panelApi'
 import { formatWhen } from '../staff/staffText'
 
 /* =========================================
-   MÉTIERS : liste de CV et fenêtres (postuler, décider, activité, stock)
+   MÉTIERS : liste de CV et fenêtres (postuler, décider, activité)
    ========================================= */
 
 /* ---------- Liste de CV ---------- */
@@ -73,9 +72,7 @@ export function JobDialogs({ dialog, onClose, onDone }) {
       >
         <p>
           {accept
-            ? a.target === 'bank'
-              ? `${a.name} devient Conseiller à la Banque Winchester et reçoit son code banquier en MP.`
-              : `${a.name} rejoint ${a.targetName}. Ses autres candidatures sont closes.`
+            ? `${a.name} rejoint ${a.targetName}. Ses autres candidatures sont closes.`
             : `${a.name} est prévenu(e) en MP.`}
         </p>
       </ConfirmDialog>
@@ -155,95 +152,5 @@ export function ActivityDialog({ c, onClose, onSave }) {
     >
       <p className="pn-muted">Tous les joueurs la voient dans l’onglet Métiers.</p>
     </ConfirmDialog>
-  )
-}
-
-export function QuantityDialog({ title, max, stackable, onClose, onSave }) {
-  const [qty, setQty] = useState('1')
-  return (
-    <ConfirmDialog
-      title={title}
-      icon="bag"
-      confirmLabel="Valider"
-      motifAutoFocus={false}
-      onClose={onClose}
-      onConfirm={() => onSave(Number(qty) || 1)}
-      extra={
-        stackable !== false && max > 1 ? (
-          <label className="pn-input-wrap">
-            <span className="pn-input-label">Quantité (max {formatCount(max)})</span>
-            <input className="pn-input" inputMode="numeric" autoFocus value={qty} onChange={(e) => setQty(e.target.value.replace(/[^\d]/g, ''))} />
-          </label>
-        ) : null
-      }
-    >
-      <p className="pn-muted">L’objet va dans ton inventaire (selon le poids que tu peux porter).</p>
-    </ConfirmDialog>
-  )
-}
-
-export function DepositDialog({ onClose, onSave }) {
-  const [items, setItems] = useState(null)
-  const [pick, setPick] = useState(null)
-  const [qty, setQty] = useState('1')
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  useEffect(() => {
-    loadPanelInventory()
-      .then((d) => setItems(d.items.filter((i) => !i.document)))
-      .catch((e) => setError(e.message))
-  }, [])
-  const save = async () => {
-    setBusy(true)
-    setError('')
-    try {
-      await onSave(pick.id, pick.stackable ? Number(qty) || 1 : 1)
-    } catch (e) {
-      setError(e.message)
-      setBusy(false)
-    }
-  }
-  return (
-    <Dialog
-      title="Déposer au stock"
-      icon="plus"
-      onClose={onClose}
-      busy={busy}
-      footer={
-        <>
-          <button type="button" className="pn-mini" onClick={onClose} disabled={busy}>
-            Annuler
-          </button>
-          <button type="button" className="pn-button" disabled={!pick || busy} onClick={save}>
-            Déposer
-          </button>
-        </>
-      }
-    >
-      {!items && !error && <p className="pn-loading">Chargement de ton inventaire…</p>}
-      {items?.length === 0 && <p className="pn-muted pn-empty-line">Rien à déposer.</p>}
-      {items && items.length > 0 && (
-        <ul className="pn-staff-items pn-job-pick">
-          {items.map((i) => (
-            <li key={i.id}>
-              <button type="button" className={`pn-job-pick-item ${pick?.id === i.id ? 'is-active' : ''}`} onClick={() => { setPick(i); setQty(String(i.quantity)) }}>
-                <span className="pn-staff-thumb">{i.icon ? <img src={itemIconUrl(i.icon)} alt="" loading="lazy" /> : i.name.slice(0, 2).toUpperCase()}</span>
-                <span className="pn-player-names">
-                  <strong>{i.name}</strong>
-                  <small>{i.cash ? formatMoney(i.quantity * 100) : `x${formatCount(i.quantity)}`}</small>
-                </span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {pick?.stackable && pick.quantity > 1 && (
-        <label className="pn-input-wrap">
-          <span className="pn-input-label">Quantité (max {formatCount(pick.quantity)})</span>
-          <input className="pn-input" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value.replace(/[^\d]/g, ''))} />
-        </label>
-      )}
-      {error && <p className="pn-dialog-error">{error}</p>}
-    </Dialog>
   )
 }

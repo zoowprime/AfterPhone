@@ -179,48 +179,58 @@ export function shrinkPhoto(file, maxSide = 900) {
 
 /* ---------- Catégorie Banque (le serveur revérifie le rang à chaque appel) ---------- */
 
-export const bankOverview = () => panelFetch('/bank/overview')
+// Deux portes : Métiers (mon poste à la banque) ou Staff (mon grade, même hors jeu).
+// BankPage choisit la sienne en s'ouvrant.
+let bankDoor = ''
+export const openBankDoor = (staff) => {
+  bankDoor = staff ? '/staff' : ''
+}
+const bankFetch = (path, options) => panelFetch(`${bankDoor}${path}`, options)
+
+export const bankOverview = () => bankFetch('/bank/overview')
 export const bankClients = (q = '', filter = 'all') =>
-  panelFetch(`/bank/clients?q=${encodeURIComponent(q)}&filter=${encodeURIComponent(filter)}`)
-export const bankClient = (id) => panelFetch(`/bank/clients/${encodeURIComponent(id)}`)
+  bankFetch(`/bank/clients?q=${encodeURIComponent(q)}&filter=${encodeURIComponent(filter)}`)
+export const bankClient = (id) => bankFetch(`/bank/clients/${encodeURIComponent(id)}`)
 // action : open, close, savings, plan, freeze, move, pro, pro-code, imperial
 export const bankClientAction = (id, action, body = {}) =>
-  panelFetch(`/bank/clients/${encodeURIComponent(id)}/${action}`, { method: 'POST', body })
-export const bankPlans = () => panelFetch('/bank/plans')
-export const bankUpdatePlan = (plan, changes) => panelFetch(`/bank/plans/${plan}`, { method: 'POST', body: { changes } })
-export const bankResetPlan = (plan) => panelFetch(`/bank/plans/${plan}/reset`, { method: 'POST', body: {} })
+  bankFetch(`/bank/clients/${encodeURIComponent(id)}/${action}`, { method: 'POST', body })
+export const bankPlans = () => bankFetch('/bank/plans')
+export const bankUpdatePlan = (plan, changes) => bankFetch(`/bank/plans/${plan}`, { method: 'POST', body: { changes } })
+export const bankResetPlan = (plan) => bankFetch(`/bank/plans/${plan}/reset`, { method: 'POST', body: {} })
 export const bankAudit = (target = '', before = 0) =>
-  panelFetch(`/bank/audit?target=${encodeURIComponent(target)}&before=${before || 0}`)
-export const bankBankers = () => panelFetch('/bank/bankers')
-export const bankPlayers = (q = '') => panelFetch(`/bank/players?q=${encodeURIComponent(q)}`)
-export const bankAddBanker = (id, role, note) => panelFetch('/bank/bankers', { method: 'POST', body: { id, role, note } })
+  bankFetch(`/bank/audit?target=${encodeURIComponent(target)}&before=${before || 0}`)
+export const bankBankers = () => bankFetch('/bank/bankers')
+export const bankPlayers = (q = '') => bankFetch(`/bank/players?q=${encodeURIComponent(q)}`)
+export const bankAddBanker = (id, role, note) => bankFetch('/bank/bankers', { method: 'POST', body: { id, role, note } })
 export const bankBankerAction = (id, action, body = {}) =>
-  panelFetch(`/bank/bankers/${encodeURIComponent(id)}/${action}`, { method: 'POST', body })
-export const bankLoans = (filter = 'current') => panelFetch(`/bank/loans?filter=${encodeURIComponent(filter)}`)
-export const bankLoan = (id) => panelFetch(`/bank/loans/${Number(id)}`)
-export const bankSimulate = (body) => panelFetch('/bank/simulate', { method: 'POST', body })
-export const bankCreateLoan = (body) => panelFetch('/bank/loans', { method: 'POST', body })
-export const bankLoanAction = (id, action, body = {}) => panelFetch(`/bank/loans/${Number(id)}/${action}`, { method: 'POST', body })
-export const bankBlacklist = () => panelFetch('/bank/blacklist')
-export const bankRitual = () => panelFetch('/bank/ritual')
-export const bankRunRitual = (body) => panelFetch('/bank/ritual', { method: 'POST', body })
-export const bankServices = () => panelFetch('/bank/business')
-export const bankBusiness = (key) => panelFetch(`/bank/business/${encodeURIComponent(key)}`)
-export const bankBusinessAction = (key, service, body) => panelFetch(`/bank/business/${encodeURIComponent(key)}/${service}`, { method: 'POST', body })
-export const bankEscrow = (body) => panelFetch('/bank/escrow', { method: 'POST', body })
-export const bankEscrowAction = (id, op, body = {}) => panelFetch(`/bank/escrow/${Number(id)}/${op}`, { method: 'POST', body })
-export const bankPilot = (all = false) => panelFetch(`/bank/pilot${all ? '?all=1' : ''}`)
-export const bankCrisis = (body) => panelFetch('/bank/pilot/crisis', { method: 'POST', body })
-export const bankThresholds = (body) => panelFetch('/bank/pilot/thresholds', { method: 'POST', body })
-export const bankDismissAlert = (body) => panelFetch('/bank/pilot/alerts/dismiss', { method: 'POST', body })
-export const bankSetScore = (id, body) => panelFetch(`/bank/clients/${encodeURIComponent(id)}/score`, { method: 'POST', body })
-export const bankSendStatement = (id) => panelFetch(`/bank/clients/${encodeURIComponent(id)}/statement`, { method: 'POST', body: {} })
+  bankFetch(`/bank/bankers/${encodeURIComponent(id)}/${action}`, { method: 'POST', body })
+export const bankVault = () => bankFetch('/bank/vault')
+export const bankVaultCash = (body) => bankFetch('/bank/vault/cash', { method: 'POST', body })
+export const bankMyCode = () => bankFetch('/bank/my-code', { method: 'POST', body: {} })
+export const bankLoans = (filter = 'current') => bankFetch(`/bank/loans?filter=${encodeURIComponent(filter)}`)
+export const bankLoan = (id) => bankFetch(`/bank/loans/${Number(id)}`)
+export const bankSimulate = (body) => bankFetch('/bank/simulate', { method: 'POST', body })
+export const bankCreateLoan = (body) => bankFetch('/bank/loans', { method: 'POST', body })
+export const bankLoanAction = (id, action, body = {}) => bankFetch(`/bank/loans/${Number(id)}/${action}`, { method: 'POST', body })
+export const bankBlacklist = () => bankFetch('/bank/blacklist')
+export const bankRitual = () => bankFetch('/bank/ritual')
+export const bankRunRitual = (body) => bankFetch('/bank/ritual', { method: 'POST', body })
+export const bankServices = () => bankFetch('/bank/business')
+export const bankBusiness = (key) => bankFetch(`/bank/business/${encodeURIComponent(key)}`)
+export const bankBusinessAction = (key, service, body) => bankFetch(`/bank/business/${encodeURIComponent(key)}/${service}`, { method: 'POST', body })
+export const bankEscrow = (body) => bankFetch('/bank/escrow', { method: 'POST', body })
+export const bankEscrowAction = (id, op, body = {}) => bankFetch(`/bank/escrow/${Number(id)}/${op}`, { method: 'POST', body })
+export const bankPilot = (all = false) => bankFetch(`/bank/pilot${all ? '?all=1' : ''}`)
+export const bankCrisis = (body) => bankFetch('/bank/pilot/crisis', { method: 'POST', body })
+export const bankThresholds = (body) => bankFetch('/bank/pilot/thresholds', { method: 'POST', body })
+export const bankDismissAlert = (body) => bankFetch('/bank/pilot/alerts/dismiss', { method: 'POST', body })
+export const bankSetScore = (id, body) => bankFetch(`/bank/clients/${encodeURIComponent(id)}/score`, { method: 'POST', body })
+export const bankSendStatement = (id) => bankFetch(`/bank/clients/${encodeURIComponent(id)}/statement`, { method: 'POST', body: {} })
 
 /* ---------- Métiers (entreprises, banque, candidatures) ---------- */
 export const jobsList = () => panelFetch('/jobs')
 export const jobsCompany = (id) => panelFetch(`/jobs/companies/${id}`)
 export const jobsAction = (id, action, body = {}) => panelFetch(`/jobs/companies/${id}/${action}`, { method: 'POST', body })
-export const jobsBankOpen = (open) => panelFetch('/jobs/bank/open', { method: 'POST', body: { open } })
 export const jobsApply = (body) => panelFetch('/jobs/apply', { method: 'POST', body })
 export const jobsWithdrawApplication = (id) => panelFetch(`/jobs/applications/${id}/withdraw`, { method: 'POST', body: {} })
 export const jobsDecide = (id, body) => panelFetch(`/jobs/applications/${id}/decide`, { method: 'POST', body })
