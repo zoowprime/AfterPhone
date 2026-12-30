@@ -26,7 +26,10 @@ export function StockApp({ data, companyId, run }) {
   const [query, setQuery] = useState('')
   const [sheet, setSheet] = useState(null) // 'add' ou la ligne à retirer
   const words = plain(query.trim())
-  const shown = stock.slots.filter((s) => matches(words, s))
+  const [category, setCategory] = useState('')
+  const categories = [...new Map(stock.slots.map((s) => [s.category, s.categoryName])).entries()]
+  const chosen = categories.some(([id]) => id === category) ? category : '' // la catégorie vient de se vider
+  const shown = stock.slots.filter((s) => (!chosen || s.category === chosen) && matches(words, s))
   return (
     <>
       <header className="dt-head">
@@ -47,25 +50,27 @@ export function StockApp({ data, companyId, run }) {
         </div>
       )}
       {!stock.slots.length && <Empty title="Le stock est vide">Ajoute ce que tu as sur toi, ou commande chez un fournisseur.</Empty>}
-      {stock.slots.length > 0 && (
-        <Group note={me.canTake ? '' : 'Le patron a bloqué les retraits du stock.'}>
-          {!shown.length && <p className="dt-note">Rien à ce nom dans le stock.</p>}
-          {shown.map((s) => (
-            <div key={s.stockId} className="dt-row">
-              <Thumb item={s} />
-              <span className="dt-row-text">
-                <strong>{s.name}</strong>
-                <small>{s.cash ? formatMoney(s.quantity * 100) : `${count(s.quantity)} en stock`}, {formatKg(s.weight)}</small>
-              </span>
-              {me.canTake && (
-                <button type="button" className="dt-link" onClick={() => setSheet(s)}>
-                  Retirer
-                </button>
-              )}
-            </div>
+      {categories.length > 1 && (
+        <div className="dt-chips">
+          {[['', 'Tout'], ...categories].map(([id, name]) => (
+            <button key={id || 'all'} type="button" className={chosen === id ? 'is-on' : ''} aria-pressed={chosen === id} onClick={() => setCategory(id)}>{name}</button>
           ))}
-        </Group>
+        </div>
       )}
+      {stock.slots.length > 0 && !shown.length && <p className="dt-note">Rien à ce nom dans le stock.</p>}
+      {shown.length > 0 && (
+        <div className="dt-stock">
+          {shown.map((s) => (
+            <button key={s.stockId} type="button" disabled={!me.canTake} aria-label={`Retirer du stock : ${s.name}`} onClick={() => setSheet(s)}>
+              <ItemImage id={s.itemId} category={s.category} />
+              <b className="dt-count">{s.cash ? formatMoney(s.quantity * 100) : count(s.quantity)}</b>
+              <strong>{s.name}</strong>
+              {!s.cash && <small>{formatKg(s.weight)}</small>}
+            </button>
+          ))}
+        </div>
+      )}
+      {stock.slots.length > 0 && <p className="dt-note">{me.canTake ? 'Touche un produit pour le retirer du stock.' : 'Le patron a bloqué les retraits du stock.'}</p>}
       {sheet === 'add' && <AddSheet onClose={() => setSheet(null)} onAdd={(slotId, quantity) => run(() => tradeStock(companyId, 'deposit', { slotId, quantity }))} />}
       {sheet && sheet !== 'add' && (
         <MoveSheet item={sheet} title="Retirer du stock" action="Mettre dans mon inventaire" onClose={() => setSheet(null)}
