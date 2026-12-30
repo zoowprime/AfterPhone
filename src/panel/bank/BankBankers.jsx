@@ -2,13 +2,13 @@ import { useEffect, useState } from 'react'
 import { ConfirmDialog, Dialog } from '../common/Dialog'
 import PlayerPicker from '../common/PlayerPicker'
 import { Icon } from '../icons'
-import { bankAddBanker, bankBankerAction, bankBankers, bankPlayers } from '../panelApi'
+import { bankAddBanker, bankBankerAction, bankBankers, bankMyCode, bankPlayers } from '../panelApi'
 import { formatWhen } from '../staff/staffText'
 
 /* =========================================
    BANQUIERS
-   Les Resp. staff et Admins sont Directeurs d'office (rien à faire).
-   Le staff ajoute ici des joueurs et choisit leur rang :
+   C'est l'équipe de l'entreprise « banque ». Son patron est Directeur d'office.
+   Le patron et le staff choisissent le rang de chacun ; le staff peut aussi embaucher ici :
      Conseiller : consulte les dossiers, le journal et les formules
      Banquier senior : + toutes les opérations sur les comptes
      Directeur : + modifie les formules
@@ -21,11 +21,12 @@ const ROLE_HELP = {
   directeur: 'Tout, plus la modification des formules.',
 }
 
-function BankBankers({ access, onToast }) {
+function BankBankers({ access, staff, onToast }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [dialog, setDialog] = useState(null)
   const [code, setCode] = useState(null)
+  const [codeMine, setCodeMine] = useState(false)
 
   const load = () =>
     bankBankers()
@@ -36,6 +37,7 @@ function BankBankers({ access, onToast }) {
   }, [])
 
   const done = (out) => {
+    setCodeMine(dialog?.kind === 'mine')
     setDialog(null)
     onToast(out.message)
     if (out.code) setCode(out.code)
@@ -54,15 +56,21 @@ function BankBankers({ access, onToast }) {
             <Icon name="shield" size={20} />
             Équipe de la banque
           </h3>
-          {manage && (
+          {(!staff || manage) && (
             <div className="pn-staff-card-actions">
-              <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'add' })}>
-                <Icon name="plus" size={16} /> Ajouter un banquier
-              </button>
+              {staff ? (
+                <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'add' })}>
+                  <Icon name="plus" size={16} /> Ajouter un banquier
+                </button>
+              ) : (
+                <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'mine' })}>
+                  <Icon name="lock" size={16} /> Mon code
+                </button>
+              )}
             </div>
           )}
         </header>
-        <p className="pn-muted pn-staff-hint">Les Resp. staff et les Admins ont accès d’office, comme Directeurs.</p>
+        <p className="pn-muted pn-staff-hint">{staff ? 'Un banquier ajouté ici est embauché dans l’entreprise de la banque.' : 'Le patron embauche avec les candidatures et choisit le rang de chacun.'}</p>
         {data.bankers.length === 0 ? (
           <p className="pn-muted pn-empty-line">Aucun banquier pour le moment.</p>
         ) : (
@@ -76,7 +84,7 @@ function BankBankers({ access, onToast }) {
                     {b.addedBy && ` (par ${b.addedBy})`}
                   </small>
                 </span>
-                {manage && (
+                {manage && !b.boss && (
                   <span className="pn-staff-buttons">
                     <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'role', banker: b })}>
                       Rang
@@ -115,6 +123,17 @@ function BankBankers({ access, onToast }) {
           <p>Un nouveau code pour l’espace banquier de l’app part en MP à {dialog.banker.name}. L’ancien ne marchera plus.</p>
         </ConfirmDialog>
       )}
+      {dialog?.kind === 'mine' && (
+        <ConfirmDialog
+          title="Mon code banquier"
+          icon="lock"
+          confirmLabel="Recevoir un code"
+          onClose={() => setDialog(null)}
+          onConfirm={async () => done(await bankMyCode())}
+        >
+          <p>Il ouvre l’Espace banquier de Buck Me Imperial sur ton téléphone. Ton ancien code ne marchera plus.</p>
+        </ConfirmDialog>
+      )}
       {dialog?.kind === 'remove' && (
         <ConfirmDialog
           title="Retirer ce banquier"
@@ -125,7 +144,7 @@ function BankBankers({ access, onToast }) {
           onClose={() => setDialog(null)}
           onConfirm={async (note) => done(await bankBankerAction(dialog.banker.id, 'remove', { note }))}
         >
-          <p>{dialog.banker.name} n’aura plus accès à la catégorie Banque ni à l’espace banquier de l’app.</p>
+          <p>{dialog.banker.name} quitte l’équipe de la banque et n’a plus accès à ses outils, ni à l’espace banquier de l’app.</p>
         </ConfirmDialog>
       )}
       {code && (
@@ -139,7 +158,7 @@ function BankBankers({ access, onToast }) {
             </button>
           }
         >
-          <p>Les MP de ce joueur sont fermés. Donne-lui ce code en privé :</p>
+          <p>{codeMine ? 'Tes MP sont fermés. Note ce code :' : 'Les MP de ce joueur sont fermés. Donne-lui ce code en privé :'}</p>
           <p className="pn-staff-code">{code}</p>
         </Dialog>
       )}

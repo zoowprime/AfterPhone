@@ -30,7 +30,7 @@ const JOBS = {
   garage: { a: '#7fd6ff', b: '#ff9753', pattern: 'hazard', home: 'Atelier', stock: 'Le magasin de pièces', tablet: ['La tablette du garage', 'Customs, outils, devis et commandes.'], todo: ORDERS, apps: ['customs', 'tools', 'billing', 'requests', 'sale', 'stock', 'suppliers', 'catalogue'], bossApps: ['prices', 'cash'] },
   dealership: { a: '#c3ccff', b: '#6f7cf2', pattern: 'speed', home: 'Showroom', stock: 'La réserve du showroom', tablet: ['La tablette de la concession', 'Catalogue, parc, commandes et cartes grises.'], todo: ORDERS, apps: ['catalogue', 'stock', 'orders', 'sale', 'registry', 'billing', 'supplies', 'reserve'], bossApps: ['cash'] },
   realestate: { a: '#80f0dd', b: '#f0c78a', pattern: 'skyline', home: 'Agence', stock: 'Le local de l’agence', tablet: ['La tablette de l’agence', 'Biens, demandes des clients, clés et serrures.'], todo: ['demande à traiter', 'demandes à traiter'], apps: ['holdings', 'deals', 'keys', 'state', 'catalogue', 'billing', 'supplies', 'reserve'], bossApps: ['cash'] },
-  bank: { a: '#f0d79c', b: '#b88a3c', pattern: 'columns', home: 'Tableau', tablet: null, apps: [], bossApps: [] },
+  bank: { a: '#f0d79c', b: '#b88a3c', pattern: 'columns', home: 'Tableau', stock: 'La réserve de la banque', tablet: null, apps: [], bossApps: [] },
 }
 const CLASSIC = { a: '#ff9dbf', b: '#b7a1f5', pattern: 'plain', home: 'Accueil', stock: 'Le stock', tablet: ['La tablette de l’entreprise', 'Factures, stock et fournisseurs.'], todo: ORDERS, apps: ['billing', 'stock', 'suppliers', 'requests'], bossApps: ['cash'] }
 
@@ -38,5 +38,5 @@ export const jobStyle = (sector) => JOBS[sector] || CLASSIC
 // Les couleurs du métier, à poser sur son cadre
 export const jobColors = (sector) => ({ '--job-a': jobStyle(sector).a, '--job-b': jobStyle(sector).b })
 // Icône d'une entreprise de l'annuaire
-export const companyIcon = (entry) => (entry.kind === 'bank' ? 'bank' : sectorIcon(entry.sector))
-export const jobSector = (entry) => (entry.kind === 'bank' ? 'bank' : entry.sector)
+export const companyIcon = (entry) => sectorIcon(entry.sector)
+export const jobSector = (entry) => entry.sector
