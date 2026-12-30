@@ -432,7 +432,9 @@ function Firms({ data, can, act, onAsk }) {
             <span className="pn-player-names">
               <strong>{c.name}</strong>
               <small>{c.trade}, {c.staff} employés</small>
-              <small>{formatMoney(c.cash)}</small>
+              <small>{formatMoney(c.cash)}{c.loan > 0 ? `, doit ${formatMoney(c.loan)} à la banque` : ''}</small>
+              {c.state === 'trouble' && <small className="pn-npc-crisis">En difficulté : {formatMoney(c.raised)} sur {formatMoney(c.need)}, avant le {formatWhen(c.until)}</small>}
+              {c.state === 'closed' && <small className="pn-npc-crisis">En faillite, reprise le {formatWhen(c.until)}</small>}
             </span>
             {can.company && (
               <span className="pn-npc-firm-actions">
@@ -447,7 +449,7 @@ function Firms({ data, can, act, onAsk }) {
         ))}
       </ul>
       {renaming && (
-        <Dialog title="Renommer l’entreprise" icon="building" onClose={() => setRenaming(null)} footer={<button type="button" className="pn-button" onClick={rename}>Enregistrer</button>}>
+        <Dialog title="Renommer l’entreprise" icon="building" onClose={() => { setRenaming(null); setError('') }} footer={<button type="button" className="pn-button" onClick={rename}>Enregistrer</button>}>
           <input className="pn-input" maxLength={40} value={renaming.name} onChange={(e) => setRenaming((r) => ({ ...r, name: e.target.value }))} aria-label="Nom de l’entreprise" />
           {error && <p className="pn-dialog-error" role="alert">{error}</p>}
         </Dialog>

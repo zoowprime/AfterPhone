@@ -262,6 +262,8 @@ function Shop({ data, supplier, onSend, onSent }) {
                   {usd(i.price)}{imported ? '' : i.stock ? `, ${count(i.stock)} en stock` : ', épuisé'}
                   {have.get(i.id) ? ` (tu en as ${count(have.get(i.id))})` : ''}
                 </small>
+                {i.crisis && <small className="dt-error">Pénurie : {i.crisis} a fait faillite, le prix a monté.</small>}
+                {i.helps && <small>En commander aide {i.helps}, en difficulté.</small>}
               </span>
               {isLead && <Amount value={cart[i.id] || 0} min={0} max={full && !cart[i.id] ? 0 : 500} label={i.name} onChange={(n) => setCart((c) => ({ ...c, [i.id]: n }))} />}
             </div>

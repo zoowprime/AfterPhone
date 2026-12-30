@@ -18,3 +18,4 @@
 .pn-npc-firm-actions .pn-mini { margin-left: 0; }
 /* Le flou ne traverse pas le voile animé derrière la fenêtre : un fond presque opaque garde la fiche lisible */
 .pn-dialog:has(.pn-npc-head) { background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(120, 110, 220, 0.12)), rgba(28, 22, 40, 0.97); }
+.pn-npc-crisis { color: var(--hud-gold); }

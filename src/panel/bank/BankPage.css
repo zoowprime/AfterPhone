@@ -341,3 +341,5 @@
 .pn-bank-residents { grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); margin-top: 12px; }
 .pn-bank-resident-actions { display: flex; flex: none; gap: 6px; margin-left: auto; }
 .pn-bank-resident-actions .pn-mini { margin-left: 0; }
+.pn-bank .pn-npc-set { align-items: center; }
+.pn-bank .pn-npc-set .pn-input { width: 120px; }

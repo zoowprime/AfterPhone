@@ -1,0 +1,9 @@
+{
+  "titre": "Pénuries et faillites",
+  "intro": "Les entreprises des habitants peuvent aller mal, et toute la ville le sent.",
+  "ajouts": [
+    "**Faillites** : une entreprise en difficulté est annoncée à tous. Commandes au grossiste, aide du gouvernement ou prêt de la banque peuvent la sauver.",
+    "**Pénuries** : si elle ferme, ses produits coûtent plus cher au Grossiste du port, le temps d'une reprise.",
+    "**Confiance** : les habitants bien servis reviennent plus souvent. Ceux que tu laisses attendre finissent par aller ailleurs."
+  ]
+}

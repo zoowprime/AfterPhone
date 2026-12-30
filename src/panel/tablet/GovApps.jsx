@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
-import { govBudget, govDecide, govGrant, govHome, govLaw, govNews, govPermit, govPostOf, govPropose, govSalary, govTax, govIncomeTax } from '../panelApi'
+import { govFirmHelp, govBudget, govDecide, govGrant, govHome, govLaw, govNews, govPermit, govPostOf, govPropose, govSalary, govTax, govIncomeTax } from '../panelApi'
 import { lawPenalty, matchLaw } from '../government/laws'
 import { Empty, Glyph, Group, SearchField, Segments, Sheet, day, left, plain, usd } from './ui'
 import './PoliceApps.css'
@@ -288,7 +288,7 @@ function PermitsApp({ home, act, me }) {
 
 /* ---------- Annonces ---------- */
 
-const KIND = { urgent: 'Urgent', law: 'Loi', tax: 'Taxe' }
+const KIND = { urgent: 'Urgent', law: 'Loi', tax: 'Taxe', economy: 'Économie' }
 function NewsApp({ home, act, me }) {
   const [kind, setKind] = useState('info')
   const [title, setTitle] = useState('')
@@ -433,8 +433,23 @@ function TreasuryBudgets({ t, act, offset }) {
           </WeeklyRow>
         ))}
       </Group>
+      {t.firm && !t.firm.closed && <FirmHelp key={t.firm.id} f={t.firm} act={act} offset={offset} />}
       {giving && <GrantSheet b={giving} max={t.budgetMax} act={act} onClose={() => setGiving(null)} />}
     </>
+  )
+}
+
+// Une entreprise de PNJ au bord de la faillite (AfterBot src/npc/firms.js)
+function FirmHelp({ f, act, offset }) {
+  const [amount, setAmount] = useState(String(Math.ceil((f.need - f.raised) / 100)))
+  return (
+    <Group title={`${f.name} est en difficulté`} note={`Sans aide avant le ${when(f.until - offset)}, elle fait faillite et ${f.supplies} vont manquer en ville.`}>
+      <div className="dt-row is-wrap">
+        <span className="dt-row-text"><strong>Aide de l’État</strong><small>{formatMoney(f.raised)} réunis sur {formatMoney(f.need)}</small></span>
+        <span className="dt-money"><input inputMode="numeric" value={amount} aria-label="Montant de l’aide" onChange={(e) => setAmount(e.target.value.replace(/\D/g, '').slice(0, 6))} />$</span>
+        <button type="button" className="dt-button is-soft gv-save" disabled={!Number(amount)} onClick={() => act(() => govFirmHelp(f.id, Number(amount)))}>Verser</button>
+      </div>
+    </Group>
   )
 }
 

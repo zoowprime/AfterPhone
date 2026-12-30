@@ -46,6 +46,7 @@ export const AUDIT_LABELS = {
   account_open: 'Compte ouvert',
   account_close: 'Compte clôturé',
   account_refused: 'Ouverture refusée',
+  firm_loan: 'Prêt à une entreprise en difficulté',
   savings_open: 'Livret ouvert',
   savings_close: 'Livret verrouillé',
   plan_change: 'Formule changée',

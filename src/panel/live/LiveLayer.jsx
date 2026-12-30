@@ -282,7 +282,7 @@ export default function LiveLayer({ live, onToast }) {
             <Card
               key={`gov-${n.id}`}
               tone={n.kind === 'urgent' ? 'gov-urgent' : 'gov'}
-              icon="gavel"
+              icon={n.kind === 'economy' ? 'building' : 'gavel'}
               title={n.title}
               actions={
                 <>
