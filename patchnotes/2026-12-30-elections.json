@@ -1,0 +1,11 @@
+{
+  "titre": "Élisez le gouverneur de Leonida",
+  "intro": "La ville choisit maintenant qui la dirige.",
+  "ajouts": [
+    "**Candidatures** : quand une élection s'ouvre, tu as 5 jours pour te présenter avec un slogan et un programme, dans Actions, Gouvernement, Élections.",
+    "**Vote secret** : 48 heures pour voter, une voix par joueur. Personne ne voit ton choix.",
+    "**Résultat** : le gagnant devient tout de suite gouverneur et nomme son équipe. Les voix de chaque candidat s'affichent sur le panel.",
+    "**Annonces** : le panel te prévient à l'ouverture, au début du vote et le dernier jour.",
+    "**À savoir** : un patron doit d'abord confier son entreprise pour se présenter. Un employé quitte son métier s'il gagne."
+  ]
+}

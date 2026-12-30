@@ -36,7 +36,7 @@ const CITY = {
   coma: { icon: 'bed', title: 'Mettre dans le coma', text: 'Place l’endroit sur la carte, choisis le joueur et la raison. Les médecins sont prévenus.' },
   atm: { icon: 'cash', title: 'ATM Buckme', text: 'Consulte tes comptes, retire ou dépose du liquide avec ton code ATM.' },
   card: { icon: 'card', title: 'Carte bancaire', text: 'Paie par carte, retire du liquide, vois tes plafonds.' },
-  government: { icon: 'gavel', title: 'Gouvernement', text: 'Lis les lois et les annonces, demande une licence d’entreprise.' },
+  government: { icon: 'gavel', title: 'Gouvernement', text: 'Lis les lois, vote aux élections, demande une licence d’entreprise.' },
   heist: { icon: 'target', title: 'Braquage', text: 'Banques, bijouteries, épiceries. Une arme de poing sur toi, et sur place en jeu.' },
   contacts: { icon: 'call', title: 'Contacts', text: 'Tito donne des maisons à cambrioler, Marla des véhicules à voler. Leur numéro s’achète en RP.' },
   care: { icon: 'medical', title: 'Soins et factures', text: 'Paie tes factures d’hôpital et retrouve tes ordonnances.' },
