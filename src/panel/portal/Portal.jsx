@@ -7,13 +7,14 @@ import { ProjectPage, StatusCard } from './Apply'
 import Artwork from './Artwork'
 import Review from './Review'
 import { RuleCategory, RulesHome } from './Rules'
+import { HallOfFame, Lore } from './Story'
 import { loadPortal, loadRules } from './portalApi'
 import './Portal.css'
 
 /* =========================================
    ESPACE CANDIDATURE ET WIKI
    - standalone : page entière avec son propre menu, sans les onglets du panel
-     (arrivant, recruteur pas whitelisté, ou visiteur pas connecté : règlement seul)
+     (arrivant, recruteur pas whitelisté, ou visiteur pas connecté : règlement, lore et Hall of Fame)
    - sinon : l'onglet Wiki du panel
    ========================================= */
 
@@ -23,6 +24,8 @@ function menuOf(data) {
     data?.applicant && { id: 'candidature', label: 'Candidature', icon: 'user' },
     data?.review.length > 0 && { id: 'review', label: data.review.length > 1 ? 'Candidatures et dossiers' : 'Candidatures', icon: 'shield', badge: data.waiting },
     { id: 'rules', label: 'Règlement', icon: 'book' },
+    { id: 'lore', label: 'Lore', icon: 'globe' },
+    { id: 'hall', label: 'Hall of Fame', icon: 'star' },
     data && { id: 'entreprise', label: 'Créer une entreprise', icon: 'briefcase' },
     data && { id: 'groupe', label: 'Créer un groupe', icon: 'users' },
   ].filter(Boolean)
@@ -104,7 +107,7 @@ export default function Portal({ standalone = false, data: given, onData, start,
       </aside>
 
       <div className="pn-portal-body" key={`${page}-${view?.rule || ''}`}>
-        {error && !(rules && (data || guest)) && (
+        {error && !['lore', 'hall'].includes(page) && !(rules && (data || guest)) && (
           <div className="pn-notice">
             <p>{error}</p>
             <button type="button" className="pn-ghost-button" onClick={load}>
@@ -123,6 +126,8 @@ export default function Portal({ standalone = false, data: given, onData, start,
             <Review forms={data.forms} commentMax={data.commentMax} onWaiting={waiting} />
           </>
         )}
+        {page === 'lore' && <Lore />}
+        {page === 'hall' && <HallOfFame />}
         {page === 'rules' && !rules && !error && <p className="pn-loading">Chargement…</p>}
         {page === 'rules' &&
           rules &&
