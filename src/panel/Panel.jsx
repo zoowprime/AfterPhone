@@ -494,7 +494,7 @@ function Panel() {
             <MemojiPage onBack={() => goTo('home')} onChange={(url) => setMe((current) => ({ ...current, memoji: url }))} />
           )}
           {page === 'staff' && me.staff && <StaffPage staff={me.staff} />}
-          {page === 'jobs' && !rpLock && <JobsPage key={`${me.company?.id || 'none'}-${jobsTarget}`} bankAccess={me.bank} companyId={jobsTarget ? me.company?.id : null} />}
+          {page === 'jobs' && !rpLock && <JobsPage key={`${me.company?.id || 'none'}-${jobsTarget}`} companyId={jobsTarget ? me.company?.id : null} />}
           {page === 'actions' && !rpLock && <ActionsPage key={action?.n || 0} live={live} target={action} onCashChange={refresh} onToast={say} />}
           {page === 'map' && (
             <Suspense fallback={<p className="pn-loading">Ouverture de la carte…</p>}>
