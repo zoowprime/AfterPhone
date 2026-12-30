@@ -1,8 +1,21 @@
 import { Icon } from '../icons'
+import Artwork from './Artwork'
 import RichText from './RichText'
 import { chapters, legends } from './wikiContent'
 
 /* Pages Lore et Hall of Fame du wiki. Contenu : dossier wiki/. */
+
+function Banner({ art, title, children }) {
+  return (
+    <header className="pn-hero is-short">
+      <Artwork name={art} />
+      <div className="pn-hero-text">
+        <h1>{title}</h1>
+        <p>{children}</p>
+      </div>
+    </header>
+  )
+}
 
 function Soon({ icon, title, children }) {
   return (
@@ -17,10 +30,9 @@ function Soon({ icon, title, children }) {
 export function Lore() {
   return (
     <>
-      <header className="pn-portal-head">
-        <h1 className="pn-title pn-title-sm">Lore</h1>
-        <p>L’histoire de Leonida et de ceux qui y vivent.</p>
-      </header>
+      <Banner art="lore" title="Lore">
+        L’histoire de Leonida et de ceux qui y vivent.
+      </Banner>
       {chapters.length ? (
         <div className="pn-rule-list pn-lore">
           {chapters.map((c) => (
@@ -44,10 +56,9 @@ export function Lore() {
 export function HallOfFame() {
   return (
     <>
-      <header className="pn-portal-head">
-        <h1 className="pn-title pn-title-sm">Hall of Fame</h1>
-        <p>Les personnages qui ont marqué le RP, et dont l’histoire est terminée.</p>
-      </header>
+      <Banner art="hall" title="Hall of Fame">
+        Les personnages qui ont marqué le RP, et dont l’histoire est terminée.
+      </Banner>
       {legends.length ? (
         <ul className="pn-legends">
           {legends.map((l) => (
