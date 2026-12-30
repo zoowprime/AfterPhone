@@ -1,0 +1,8 @@
+{
+  "titre": "Petites corrections à la banque",
+  "corrections": [
+    "**Comptes des habitants** : la page ne plante plus si un gel ou une clôture échoue après la fermeture de la fenêtre.",
+    "**Prêts aux entreprises en difficulté** : le montant proposé suit ce qu'il reste à réunir après chaque prêt.",
+    "**Habitants** : un enfant qui perd ses parents est toujours recueilli par quelqu'un qui vit en ville."
+  ]
+}

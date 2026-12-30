@@ -34,14 +34,16 @@ export default function BankResidents({ access, onToast }) {
     setData(out)
     onToast(out.message)
   }
-  const confirm = () =>
+  const confirm = () => {
+    setAsking((a) => ({ ...a, busy: true, error: '' }))
     act(asking.p.id, asking.op, asking.note)
       .then(() => setAsking(null))
-      .catch((e) => setAsking((a) => ({ ...a, error: e.message })))
+      .catch((e) => setAsking((a) => a && { ...a, busy: false, error: e.message })) // fenêtre peut-être déjà fermée
+  }
 
   return (
     <>
-    {data.firm && !data.firm.closed && <FirmLoan key={data.firm.id} f={data.firm} can={access.can.operate} onDone={(out) => { setData(out); onToast(out.message) }} />}
+    {data.firm && !data.firm.closed && <FirmLoan key={`${data.firm.id}-${data.firm.raised}`} f={data.firm} can={access.can.operate} onDone={(out) => { setData(out); onToast(out.message) }} />}
     <section className="pn-staff-card">
       <header><h3><Icon name="users" size={20} /> Comptes des habitants ({data.clients.length})</h3></header>
       <p className="pn-muted">
@@ -70,7 +72,7 @@ export default function BankResidents({ access, onToast }) {
       </ul>
       {asking && (
         <Dialog title={`${ASK[asking.op].title} de ${asking.p.name}`} icon="lock" onClose={() => setAsking(null)}
-          footer={<button type="button" className="pn-button" disabled={asking.note.trim().length < 3} onClick={confirm}>{ASK[asking.op].label}</button>}>
+          footer={<button type="button" className="pn-button" disabled={asking.busy || asking.note.trim().length < 3} onClick={confirm}>{ASK[asking.op].label}</button>}>
           <p>{ASK[asking.op].text}</p>
           <input className="pn-input" maxLength={200} value={asking.note} placeholder="Motif" aria-label="Motif" onChange={(e) => setAsking((a) => ({ ...a, note: e.target.value }))} />
           {asking.error && <p className="pn-dialog-error" role="alert">{asking.error}</p>}
