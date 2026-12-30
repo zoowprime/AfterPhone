@@ -1,0 +1,77 @@
+/* =========================================
+   STOCK D'UNE ENTREPRISE (StockRoom.jsx)
+   Couleurs du métier : --job-a et --job-b. Les cases sont celles de l'inventaire.
+   ========================================= */
+
+.pn-stock { display: grid; gap: 18px; }
+.pn-jobs .pn-stock .pn-staff-card { min-width: 0; margin: 0; }
+
+.pn-stock-title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+.pn-staff-card .pn-stock-title h3 { margin: 0; font-size: 28px; line-height: 1.1; }
+.pn-stock-bar { height: 14px; margin: 14px 0 10px; border-radius: 99px; background: rgba(6, 0, 16, 0.5); overflow: hidden; }
+.pn-stock-bar i { display: block; height: 100%; min-width: 5px; border-radius: inherit; background: linear-gradient(90deg, var(--job-a), var(--job-b)); transition: width 0.4s; }
+.pn-stock-head.is-full .pn-stock-bar i { background: #ff5f6d; }
+.pn-stock-head p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 6px; margin: 0; color: rgba(255, 255, 255, 0.78); font-variant-numeric: tabular-nums; }
+.pn-stock-head p strong { color: #fff; font-size: 20px; }
+.pn-stock-head p span { margin-left: auto; }
+
+.pn-trunk-sides.pn-stock-sides { display: none; }
+.pn-stock-board { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 18px; align-items: start; }
+.pn-stock-mine { display: grid; gap: 18px; min-width: 0; }
+.pn-stock-board [data-drop] { transition: box-shadow 0.15s; }
+.pn-stock-board [data-drop-state='ok'] { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--job-a) 55%, transparent); }
+.pn-stock-board [data-drop-state='over'] { box-shadow: inset 0 0 0 2px var(--job-a), 0 0 26px color-mix(in srgb, var(--job-a) 38%, transparent); }
+
+.pn-stock-tools { display: flex; gap: 10px; }
+.pn-stock-tools .pn-search { flex: 1; min-width: 0; }
+.pn-stock-tools select.pn-input { flex: none; width: auto; }
+.pn-stock-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.pn-stock-chips button { flex: none; padding: 7px 14px; border: 0; border-radius: 99px; background: rgba(255, 255, 255, 0.1); color: #fff; font: inherit; font-size: 14px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.pn-stock-chips [aria-pressed='true'] { background: var(--job-a); color: var(--hud-ink); }
+.pn-stock-chips button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Une étagère prend la largeur de ses objets : les petites se rangent côte à côte */
+.pn-stock-racks { --cols: 5; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 20px 9px; margin-top: 18px; }
+.pn-stock-racks:empty { display: none; }
+.pn-stock-shelf { --span: 1; grid-column: span var(--span); min-width: 0; }
+.pn-stock-shelf[data-span='2'] { --span: 2; }
+.pn-stock-shelf[data-span='3'] { --span: 3; }
+.pn-stock-shelf[data-span='4'] { --span: 4; }
+.pn-stock-shelf[data-span='5'] { --span: 5; }
+.pn-stock-shelf h4 span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-stock-shelf h4 { display: flex; align-items: baseline; gap: 6px; margin: 0; padding-bottom: 7px; border-bottom: 2px solid color-mix(in srgb, var(--job-a) 45%, transparent); font-size: 16px; font-weight: 600; }
+.pn-stock-shelf h4 small { color: var(--pn-muted); font-weight: 600; }
+.pn-stock .pn-stock-shelf .pn-trunk-grid { grid-template-columns: repeat(var(--span), minmax(0, 1fr)); }
+.pn-stock .pn-stock-mine .pn-trunk-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+.pn-stock-blank { padding: 30px 12px; text-align: center; }
+.pn-stock-blank strong { font-size: 18px; }
+.pn-stock-blank p { margin: 5px auto 0; max-width: 340px; color: rgba(255, 255, 255, 0.78); }
+
+.pn-stock-moves ul { display: grid; gap: 11px; margin: 10px 0 0; padding: 0; list-style: none; }
+.pn-stock-moves li { display: flex; align-items: center; gap: 12px; }
+.pn-stock-moves b { flex: none; min-width: 46px; padding: 5px 7px; box-sizing: border-box; border-radius: 99px; background: rgba(255, 255, 255, 0.12); font-size: 14px; text-align: center; font-variant-numeric: tabular-nums; }
+.pn-stock-moves .is-in b { background: color-mix(in srgb, var(--job-a) 85%, #fff); color: var(--hud-ink); }
+.pn-stock-moves li > span { display: grid; min-width: 0; }
+.pn-stock-moves small { color: rgba(255, 255, 255, 0.75); }
+
+@media (min-width: 821px) and (max-width: 1070px) {
+  .pn-stock-racks { --cols: 3; }
+  .pn-stock-shelf:is([data-span='4'], [data-span='5']) { --span: 3; }
+  .pn-stock .pn-stock-mine .pn-trunk-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 820px) {
+  .pn-stock { gap: 14px; }
+  .pn-staff-card .pn-stock-title h3 { font-size: 23px; }
+  .pn-stock-title .pn-jobswitch { height: 38px; font-size: 16px; }
+  .pn-trunk-sides.pn-stock-sides { display: flex; }
+  .pn-stock-sides button { flex: 1; }
+  .pn-stock-board { grid-template-columns: minmax(0, 1fr); }
+  .pn-stock[data-side='stock'] .pn-stock-mine,
+  .pn-stock[data-side='me'] .pn-stock-shelves { display: none; }
+  .pn-stock-racks { --cols: 4; }
+  .pn-stock-shelf[data-span='5'] { --span: 4; }
+  .pn-stock .pn-stock-mine .pn-trunk-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .pn-stock-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .pn-stock-help span { display: none; }
+}

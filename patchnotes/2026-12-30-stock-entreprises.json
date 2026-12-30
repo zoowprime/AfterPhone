@@ -1,0 +1,12 @@
+{
+  "titre": "De vrais menus de stock pour les entreprises",
+  "intro": "Ranger et retrouver les affaires de ton entreprise devient simple et rapide.",
+  "ajouts": [
+    "**Onglet Stock** : les étagères de l'entreprise rangées par catégorie, face à ce que tu as sur toi.",
+    "**Glisser-déposer** : fais passer une pile d'un côté à l'autre, ou touche un objet pour choisir combien.",
+    "**Recherche, tri et derniers mouvements** : trouve un objet et vois qui a déposé ou pris quoi."
+  ],
+  "ameliorations": [
+    "**Stock sur la tablette** : les produits en images, avec un filtre par catégorie."
+  ]
+}
