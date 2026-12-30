@@ -11,6 +11,7 @@ import DealershipTablet from '../dealership/Tablet'
 import AgencySpace from '../realestate/AgencySpace'
 import AgencyTablet from '../realestate/Tablet'
 import TradeTablet from '../tablet/TradeTablet'
+import { BillingTablet } from '../tablet/BillingApp'
 import IllegalSection from '../illegal/IllegalSection'
 import { ConfirmDialog, Dialog } from '../common/Dialog'
 import TabGlider from '../common/TabGlider'
@@ -326,6 +327,7 @@ function BackButton({ onBack }) {
 /* ---------- Barre de la banque (au-dessus de l'espace banque) ---------- */
 function BankBar({ job, bankOpen, onBack, onToast, onChanged }) {
   const [open, setOpen] = useState(bankOpen.open)
+  const [billing, setBilling] = useState(false)
   const toggle = async () => {
     try {
       const out = await jobsBankOpen(!open)
@@ -345,6 +347,12 @@ function BankBar({ job, bankOpen, onBack, onToast, onChanged }) {
           {open ? 'Fermer la banque' : 'Ouvrir la banque'}
         </button>
       )}
+      {job.bank.billing && (
+        <button type="button" className="pn-mini" onClick={() => setBilling(true)}>
+          <Icon name="card" size={16} /> Facturer un client
+        </button>
+      )}
+      {billing && <BillingTablet companyId={job.bank.billing} onClose={() => setBilling(false)} />}
     </div>
   )
 }
@@ -500,7 +508,7 @@ function CompanyView({ companyId, onBack, onToast }) {
               La tablette de l’entreprise
               {c.requests > 0 && <span className="pn-badge is-gold">{c.requests} {c.sector === 'taxi' ? 'course' : 'commande'}{c.requests > 1 ? 's' : ''} {c.sector === 'taxi' ? 'à prendre' : 'à préparer'}</span>}
             </h3>
-            <p className="pn-muted">Catalogue, stock, fournisseurs, commandes et ventes.</p>
+            <p className="pn-muted">Factures, stock, fournisseurs, commandes et ventes.</p>
           </div>
           <button type="button" className="pn-button" onClick={() => setTablet(true)}>
             <Icon name="grid" size={18} /> Prendre la tablette

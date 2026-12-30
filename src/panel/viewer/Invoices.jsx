@@ -6,7 +6,7 @@ import FloatingViewer from './FloatingViewer'
 import './Invoices.css'
 
 /* =========================================
-   FACTURES PAPIER REÇUES (ventes des fermes et des métallurgies)
+   FACTURES PAPIER REÇUES (de tous les métiers)
    Un vendeur fait une facture : elle s'affiche ici en grand, comme un papier
    qu'on montre. « Payer » : liquide ou Buckme (choix du compte s'il y en a
    plusieurs). Fermer sans payer : la facture reste à payer, on la retrouve
