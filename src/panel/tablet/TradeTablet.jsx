@@ -1,6 +1,7 @@
 import { Suspense, lazy, useCallback } from 'react'
 import { tradeCash, tradeCashMove, tradeCatalogue, tradeManager, tradeWork } from '../panelApi'
 import BillingApp from './BillingApp'
+import BuckmeApp from './BuckmeApp'
 import { CustomsApp, PricesApp, ToolsApp } from './GarageApps'
 import { CashApp, TeamApp } from './OfficeApps'
 import TabletShell from './Shell'
@@ -17,7 +18,7 @@ const GovApps = lazy(() => import('./GovApps')) // seulement pour le gouvernemen
    LA TABLETTE DE TOUTES LES ENTREPRISES (sauf concessionnaire : ../dealership/Tablet.jsx)
    Client  : le catalogue, sans les quantités.
    Équipe  : catalogue, stock, fournisseurs, commandes reçues, vente, factures ; caisse pour la
-             direction, équipe pour le patron. Les apps suivent ce que fait le secteur.
+             direction, équipe pour le patron, Buckme si le compte de l'entreprise est ouvert. Les apps suivent ce que fait le secteur.
    Qui vend quoi à qui : AfterBot src/trade/market.js. Droits vérifiés par le serveur.
    ========================================= */
 
@@ -36,6 +37,7 @@ export default function TradeTablet({ companyId, client = false, start, theme, o
             {open === 'requests' && <RequestsApp {...common} />}
             {open === 'sale' && <SaleApp key={preset} {...common} />}
             {open === 'billing' && <BillingApp companyId={companyId} run={run} />}
+            {open === 'buckme' && data.buckme && <BuckmeApp companyId={companyId} run={run} />}
             {open === 'customs' && <CustomsApp {...common} />}
             {open === 'tools' && <ToolsApp {...common} />}
             {open === 'prices' && <PricesApp {...common} />}

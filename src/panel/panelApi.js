@@ -343,6 +343,10 @@ export const tradeBill = (companyId, body) => tradePost(companyId, '/invoices', 
 export const tradeBillCancel = (companyId, id) => tradePost(companyId, `/invoices/${Number(id)}/cancel`)
 export const tradeCash = (companyId) => panelFetch(tradePath(companyId, '/cash'))
 export const tradeCashMove = (companyId, op, body) => tradePost(companyId, `/cash/${encodeURIComponent(op)}`, body)
+// Compte bancaire de l'entreprise (app Buckme) : AfterBot src/trade/account.js
+export const companyAccount = (companyId) => panelFetch(tradePath(companyId, '/account'))
+export const companyAccountHolder = (companyId, number) => panelFetch(tradePath(companyId, `/account/holder/${encodeURIComponent(number)}`))
+export const companyAccountPost = (companyId, path, body) => tradePost(companyId, `/account${path}`, body)
 export const tradeManager = (companyId, memberId, on) => tradePost(companyId, '/managers', { memberId, on })
 export const tradeWorkshop = (companyId) => panelFetch(tradePath(companyId, '/workshop'))
 export const tradeCraftStart = (companyId, itemId) => tradePost(companyId, '/workshop', { itemId })

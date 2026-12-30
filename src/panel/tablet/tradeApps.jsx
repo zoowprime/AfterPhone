@@ -1,4 +1,5 @@
 import { waitingClients } from './ClientOrders'
+import { buckmeApps } from './buckmeEntry'
 
 /* =========================================
    APPS DE LA TABLETTE D'ENTREPRISE : icônes, noms, et qui voit quoi
@@ -84,7 +85,8 @@ export const tradeApp = (id) => {
 }
 export function appsOf(data) {
   const badges = { laws: data.government?.laws, permits: data.government?.requests, alerts: data.police?.alerts, rides: data.taxi?.waiting, requests: waiting(data.requests) + waitingClients(data), sale: waiting(data.sales), suppliers: data.orders.filter((o) => o.status === 'shipped').length }
-  return APPS.filter((a) => a.when(data)).map(({ when, ...a }) => ({ ...a, icon: iconOf(a.id), group: groupOf(a.id), badge: badges[a.id] })) // eslint-disable-line no-unused-vars
+  const own = APPS.filter((a) => a.when(data)).map(({ when, ...a }) => ({ ...a, icon: iconOf(a.id), group: groupOf(a.id), badge: badges[a.id] })) // eslint-disable-line no-unused-vars
+  return [...own, ...buckmeApps(data)]
 }
 
 // Widget de l'accueil : ce qu'il y a à faire d'abord, sinon la prochaine livraison
