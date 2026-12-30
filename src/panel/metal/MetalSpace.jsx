@@ -16,19 +16,18 @@ import './Metal.css'
    - Direction   classement, prix, coffre, co-patrons (Lead.jsx)
    Deux entrées, mêmes props { companyId, onToast, onStockChange } :
      MetalWork    les gestes : production et assemblage (onglet Actions)
-     MetalManage  la gestion : ventes et direction (Métiers, onglet Atelier)
+     MetalManage  la gestion : un seul écran, view = 'sales' ou 'lead' (onglets de Métiers)
    Tout ce qui est produit va dans le stockage de l'entreprise (onglet Stock).
    Les règles sont vérifiées par le bot (src/metal/).
    ========================================= */
 
 const WORK = ['work', 'packs']
-const MANAGE = ['sales', 'lead']
 
 export function MetalWork(props) {
   return <Board {...props} views={WORK} />
 }
-export function MetalManage(props) {
-  return <Board {...props} views={MANAGE} />
+export function MetalManage({ view, ...props }) {
+  return <Board {...props} views={[view]} />
 }
 
 function Board({ companyId, onToast, onStockChange, views }) {
@@ -55,7 +54,7 @@ function Board({ companyId, onToast, onStockChange, views }) {
     { id: 'sales', label: 'Ventes', icon: 'cash' },
     { id: 'lead', label: 'Direction', icon: 'shield' },
   ].filter((t) => views.includes(t.id) && (t.id !== 'lead' || data.me.isLead))
-  const current = tabs.some((t) => t.id === tab) ? tab : tabs[0].id
+  const current = tabs.some((t) => t.id === tab) ? tab : tabs[0]?.id
   const changed = () => {
     load()
     onStockChange?.()
