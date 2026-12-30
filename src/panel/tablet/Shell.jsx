@@ -1,20 +1,24 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { reducedMotion, useExitFade } from '../common/motion'
+import { jobColors } from '../jobs/jobStyles'
 import './Tablet.css'
 
 /* =========================================
-   LA TABLETTE D'ENTREPRISE (façon iPad : écran d'accueil, widgets, dock)
+   LA TABLETTE D'ENTREPRISE (façon iPad : écran d'accueil rangé, widgets, apps à gauche)
    Coquille commune à tous les secteurs. Le contenu vient de l'appelant :
      load      promesse des données (relues toutes les 10 s pour l'équipe)
-     apps      data => [{ id, label, tone, icon, badge }] ; dock : 4 ids au plus
+     apps      data => [{ id, label, tone, icon, badge, group }]
      widget    (data, now) => { title, value, text }
      children  ({ open, data, run, now, preset, show }) => contenu de l'app ouverte
+     start     id de l'app ouverte tout de suite ; theme : le métier, pour les couleurs du fond
      client    un seul écran, sans accueil : l'app « catalogue », ou celle dont on donne l'id
    run(fn) lance une action serveur { message, view } : view remplace les données.
    Utilisée par dealership/Tablet.jsx et TradeTablet.jsx.
    ========================================= */
 
+// Rangement de l'écran d'accueil, le même dans tous les métiers
+const GROUPS = ['Le métier', 'Commerce', 'Direction']
 const EVERY_MS = 10000
 const CLOSE_MS = 260
 
@@ -27,14 +31,14 @@ function useNow() {
   return now
 }
 
-function AppIcon({ app, onOpen, bare = false }) {
+function AppIcon({ app, onOpen }) {
   return (
     <button type="button" className="dt-app" onClick={(e) => onOpen(app.id, e.currentTarget.firstElementChild)} aria-label={app.label}>
       <span className={`dt-app-icon ${app.tone}`}>
         <svg viewBox="0 0 24 24" aria-hidden="true">{app.icon}</svg>
         {app.badge > 0 && <b>{app.badge}</b>}
       </span>
-      {!bare && <span className="dt-app-label">{app.label}</span>}
+      <span className="dt-app-label">{app.label}</span>
     </button>
   )
 }
@@ -58,19 +62,20 @@ function StatusBar({ now }) {
   )
 }
 
-export default function TabletShell({ label, load: read, apps: appsOf, dock = [], widget, client = false, onClose, children }) {
+export default function TabletShell({ label, load: read, apps: appsOf, widget, client = false, start = null, theme, onClose, children }) {
   const layer = useRef(null)
   const screen = useRef(null)
   useExitFade(layer)
   const now = useNow()
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
-  const [open, setOpen] = useState(client === true ? 'catalogue' : client || null)
+  const [open, setOpen] = useState(client === true ? 'catalogue' : client || start)
   const [preset, setPreset] = useState(null) // produit choisi depuis une autre app
   const [closing, setClosing] = useState(false)
   const [toast, setToast] = useState(null)
   const [busy, setBusy] = useState(false)
   const working = useRef(false)
+  const pending = useRef(start) // app demandée à l'ouverture : son accès n'est connu qu'avec les données
 
   const load = useCallback(() => {
     read()
@@ -78,9 +83,11 @@ export default function TabletShell({ label, load: read, apps: appsOf, dock = []
         if (working.current) return // une action vient de partir : sa réponse est plus récente
         setData({ ...d, offset: d.now ? d.now - Date.now() : 0 })
         setError('')
+        if (pending.current && !appsOf(d).some((a) => a.id === pending.current)) setOpen(null)
+        pending.current = null
       })
       .catch((e) => setError(e.message))
-  }, [read])
+  }, [read, appsOf])
   useEffect(() => {
     load()
     if (client) return undefined
@@ -147,7 +154,7 @@ export default function TabletShell({ label, load: read, apps: appsOf, dock = []
   const info = data && !client ? widget(data, serverNow) : null
 
   return createPortal(
-    <div ref={layer} className="dt-layer" role="presentation" onClick={onClose}>
+    <div ref={layer} className="dt-layer" style={jobColors(theme)} role="presentation" onClick={onClose}>
       <div className="dt-device" role="dialog" aria-modal="true" aria-label={label} onClick={(e) => e.stopPropagation()}>
         <span className="dt-camera" aria-hidden="true" />
         <div ref={screen} className={`dt-screen ${open && !closing ? 'is-app' : ''}`}>
@@ -168,14 +175,16 @@ export default function TabletShell({ label, load: read, apps: appsOf, dock = []
                   </div>
                 )}
               </div>
-              <div className="dt-grid">
-                {apps.map((a) => <AppIcon key={a.id} app={a} onOpen={show} />)}
+              <div className="dt-groups">
+                {GROUPS.map((g) => ({ g, list: apps.filter((a) => (a.group || GROUPS[0]) === g) })).filter((x) => x.list.length).map(({ g, list }) => (
+                  <section key={g} aria-label={g}>
+                    <h2>{g}</h2>
+                    <div className="dt-grid">
+                      {list.map((a) => <AppIcon key={a.id} app={a} onOpen={show} />)}
+                    </div>
+                  </section>
+                ))}
               </div>
-              {data && (
-                <div className="dt-dock">
-                  {dock.map((id) => apps.find((a) => a.id === id)).filter(Boolean).slice(0, 4).map((a) => <AppIcon key={a.id} app={a} onOpen={show} bare />)}
-                </div>
-              )}
             </div>
           )}
           {error && !data && (
@@ -186,6 +195,18 @@ export default function TabletShell({ label, load: read, apps: appsOf, dock = []
           )}
           {data && open && (
             <div className={`dt-view ${closing ? 'is-closing' : ''} ${client ? 'is-still' : ''}`}>
+              {!client && (
+                <nav className="dt-rail" aria-label="Apps de la tablette">
+                  {apps.map((a) => (
+                    <button key={a.id} type="button" className={a.id === open ? 'is-on' : ''} aria-current={a.id === open ? 'page' : undefined} aria-label={a.label} title={a.label} onClick={() => show(a.id)}>
+                      <span className={`dt-app-icon ${a.tone}`}>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">{a.icon}</svg>
+                        {a.badge > 0 && <b>{a.badge}</b>}
+                      </span>
+                    </button>
+                  ))}
+                </nav>
+              )}
               <div key={open} className={`dt-scroll ${busy ? 'is-busy' : ''}`}>
                 {children({ open, data, run, now: serverNow, preset, show })}
               </div>

@@ -6,7 +6,7 @@ import { CashApp, TeamApp } from './OfficeApps'
 import TabletShell from './Shell'
 import TradeCatalogue from './TradeCatalogue'
 import { RequestsApp, SaleApp, StockApp, SuppliersApp } from './TradeDesk'
-import { DOCK, POLICE_APPS, TAXI_APPS, appsOf, widgetOf } from './tradeApps'
+import { POLICE_APPS, TAXI_APPS, appsOf, widgetOf } from './tradeApps'
 
 // La carte est lourde : chargée seulement pour Rydeme
 const TaxiApps = lazy(() => import('./TaxiApps'))
@@ -20,10 +20,10 @@ const PoliceApps = lazy(() => import('./PoliceApps')) // seulement pour le VDPD
    Qui vend quoi à qui : AfterBot src/trade/market.js. Droits vérifiés par le serveur.
    ========================================= */
 
-export default function TradeTablet({ companyId, client = false, onClose }) {
+export default function TradeTablet({ companyId, client = false, start, theme, onClose }) {
   const load = useCallback(() => (client ? tradeCatalogue : tradeWork)(companyId), [client, companyId])
   return (
-    <TabletShell label="Tablette de l’entreprise" load={load} apps={appsOf} dock={DOCK} widget={widgetOf} client={client} onClose={onClose}>
+    <TabletShell label="Tablette de l’entreprise" load={load} apps={appsOf} widget={widgetOf} client={client} start={start} theme={theme} onClose={onClose}>
       {({ open, show, ...app }) => {
         const { data, preset, run } = app
         const common = { ...app, companyId }

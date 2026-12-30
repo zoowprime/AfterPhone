@@ -60,13 +60,21 @@ const APPS = [
   { id: 'cash', label: 'Caisse', tone: 'is-mint', when: (d) => d.me.isLead && !isPolice(d) },
   { id: 'team', label: 'Équipe', tone: 'is-blue', when: (d) => d.me.isBoss && !['hospital', 'police'].includes(d.company.sector) },
 ]
-export const DOCK = ['alerts', 'people', 'radio', 'evidence', 'rides', 'meter', 'ranking', 'customs', 'requests', 'stock', 'suppliers', 'sale', 'billing', 'catalogue']
 
 const SAME_ICON = { fares: 'prices', officers: 'team', account: 'cash' }
 const waiting = (list) => list.filter((x) => x.status === 'pending').length
+const OFFICE = ['ranking', 'fares', 'officers', 'account', 'prices', 'cash', 'team']
+const JOB = [...POLICE_APPS, ...TAXI_APPS, 'customs', 'tools']
+const groupOf = (id) => (OFFICE.includes(id) ? 'Direction' : JOB.includes(id) ? 'Le métier' : 'Commerce')
+const iconOf = (id) => ICONS[SAME_ICON[id] || id]
+// Une app par son id : raccourcis de Métiers (jobs/JobHome.jsx)
+export const tradeApp = (id) => {
+  const app = APPS.find((a) => a.id === id)
+  return app && { ...app, icon: iconOf(id) }
+}
 export function appsOf(data) {
   const badges = { alerts: data.police?.alerts, rides: data.taxi?.waiting, requests: waiting(data.requests) + waitingClients(data), sale: waiting(data.sales), suppliers: data.orders.filter((o) => o.status === 'shipped').length }
-  return APPS.filter((a) => a.when(data)).map(({ when, ...a }) => ({ ...a, icon: ICONS[SAME_ICON[a.id] || a.id], badge: badges[a.id] })) // eslint-disable-line no-unused-vars
+  return APPS.filter((a) => a.when(data)).map(({ when, ...a }) => ({ ...a, icon: iconOf(a.id), group: groupOf(a.id), badge: badges[a.id] })) // eslint-disable-line no-unused-vars
 }
 
 // Widget de l'accueil : ce qu'il y a à faire d'abord, sinon la prochaine livraison

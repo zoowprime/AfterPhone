@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useState } from 'react'
-import WorkLinks from '../actions/WorkLinks'
 import { Icon } from '../icons'
 import { farmCompostOp, farmCompostStart, farmOverview } from '../panelApi'
 import { formatWhen } from '../staff/staffText'
@@ -11,7 +10,8 @@ import './Farm.css'
 
 /* =========================================
    ESPACE FERME (entreprise du secteur Ferme)
-   view = 'manage'    Métiers, onglet Ferme : produits du stockage et ventes
+   view = 'products'  Métiers : produits du stockage
+          'sales'     Métiers : factures et caisse
           'fields'    Actions : parcelles et fournil
           'livestock' Actions : animaux
           'compost'   Actions : lots d'engrais (mini-jeu)
@@ -24,7 +24,7 @@ function minutes(ms) {
   return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`
 }
 
-export default function FarmSpace({ companyId, onToast, onStockChange, view = 'manage' }) {
+export default function FarmSpace({ companyId, onToast, onStockChange, view }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [game, setGame] = useState(null)
@@ -69,8 +69,7 @@ export default function FarmSpace({ companyId, onToast, onStockChange, view = 'm
 
   return (
     <div className="pn-farm">
-      {view === 'manage' && <WorkLinks actions={['fields', 'livestock', 'compost']} />}
-      {view === 'manage' && <section className="pn-staff-card pn-farm-products">
+      {view === 'products' && <section className="pn-staff-card pn-farm-products">
         <header>
           <h3>
             <Icon name="leaf" size={20} /> Production de la ferme
@@ -88,11 +87,11 @@ export default function FarmSpace({ companyId, onToast, onStockChange, view = 'm
           ))}
         </ul>
         <p className="pn-muted">
-          Tout ce que la ferme produit est rangé dans le stockage de l’entreprise (onglet Stock). Pour vendre, voir « Ventes » juste en dessous.
+          Tout ce que la ferme produit est rangé dans le stockage de l’entreprise (onglet Stock). Pour la vendre, passe par l’onglet Ventes.
         </p>
       </section>}
 
-      {view === 'manage' && <Sales companyId={companyId} isBoss={data.me.isBoss} onToast={onToast} />}
+      {view === 'sales' && <Sales companyId={companyId} isBoss={data.me.isBoss} onToast={onToast} />}
 
       {view === 'fields' && <Fields companyId={companyId} data={data.fields} isBoss={data.me.isBoss} onToast={onToast} onChange={() => { load(); onStockChange?.() }} />}
 

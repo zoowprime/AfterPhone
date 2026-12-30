@@ -53,12 +53,12 @@
   color: #fff;
   font: 400 15px/1.35 -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', 'Segoe UI', sans-serif;
   letter-spacing: -0.01em;
+  /* Fond : les couleurs du métier (jobs/jobStyles.js), assez sombres pour les textes blancs */
   background:
-    radial-gradient(70% 60% at 12% 100%, #ff8a4c 0%, transparent 65%),
-    radial-gradient(60% 60% at 60% 95%, #f0477e 0%, transparent 65%),
-    radial-gradient(80% 70% at 100% 70%, #7b3ff2 0%, transparent 65%),
-    radial-gradient(70% 60% at 80% 0%, #1b9be0 0%, transparent 70%),
-    linear-gradient(180deg, #14306e, #4b1f7a);
+    radial-gradient(75% 65% at 8% 100%, color-mix(in srgb, var(--job-b) 72%, #1a0f2e) 0%, transparent 68%),
+    radial-gradient(70% 60% at 62% 100%, color-mix(in srgb, var(--job-a) 34%, #3a1450) 0%, transparent 66%),
+    radial-gradient(80% 70% at 100% 0%, color-mix(in srgb, var(--job-a) 66%, #10203a) 0%, transparent 70%),
+    linear-gradient(170deg, #14244e, #241036);
 }
 .dt-screen :is(button, input, select, textarea) { font: inherit; letter-spacing: inherit; color: inherit; }
 .dt-screen button { cursor: pointer; border: 0; background: none; padding: 0; }
@@ -79,20 +79,25 @@
 .dt-screen.is-app .dt-bar::after { background: #111; }
 
 /* ---------- Écran d'accueil ---------- */
-.dt-home { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 4cqw; padding: 58px 7cqw 30px; transition: transform 0.3s, filter 0.3s; }
+.dt-home { position: absolute; inset: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); align-content: start; align-items: start; gap: 34px; overflow: hidden auto; padding: 62px 56px 40px; scrollbar-width: none; transition: transform 0.3s, filter 0.3s; }
 .dt-screen.is-app .dt-home { transform: scale(0.94); filter: blur(6px); }
-.dt-widgets { display: flex; gap: 20px; }
+.dt-widgets { display: flex; flex-direction: column; gap: 18px; }
 .dt-widget {
-  display: flex; flex-direction: column; box-sizing: border-box; width: 168px; height: 168px; padding: 18px;
+  display: flex; flex-direction: column; box-sizing: border-box; width: 100%; height: 168px; padding: 18px;
   border-radius: 30px; background: rgba(255, 255, 255, 0.16); backdrop-filter: blur(22px) saturate(1.6);
   box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.45), inset 1px 1.5px 1px -0.5px rgba(255, 255, 255, 0.7), 0 10px 30px rgba(0, 0, 0, 0.16);
 }
-.dt-widget:not(.is-date) { width: 250px; }
 .dt-widget span { font-size: 14px; font-weight: 600; text-transform: capitalize; }
 .dt-widget.is-date span { color: #ffd1cf; }
 .dt-widget strong { font-size: 58px; font-weight: 300; line-height: 1.1; letter-spacing: -0.04em; }
 .dt-widget small { margin-top: auto; font-size: 14px; font-weight: 500; opacity: 0.9; }
-.dt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 3.2cqw 1.5cqw; }
+/* Les apps rangées par usage : le métier, le commerce, la direction */
+.dt-groups { display: grid; gap: 16px; min-width: 0; }
+.dt-groups section { padding: 14px 18px 18px; border-radius: 30px; background: rgba(255, 255, 255, 0.13); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.35), inset 1px 1.5px 1px -0.5px rgba(255, 255, 255, 0.55); }
+.dt-groups h2 { margin: 0 0 12px 6px; font-size: 14px; font-weight: 600; opacity: 0.92; }
+.dt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 18px 4px; }
+/* Dans une app, les autres restent à portée de clic (écran large seulement) */
+.dt-rail { display: none; }
 .dt-app { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .dt-app-icon { position: relative; display: grid; place-items: center; width: 70px; height: 70px; border-radius: 17px; box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.35), inset 1px 1px 1px -0.5px rgba(255, 255, 255, 0.6), 0 5px 14px rgba(0, 0, 0, 0.22); transition: transform 0.15s, filter 0.15s; }
 .dt-app:active .dt-app-icon { transform: scale(0.92); filter: brightness(0.8); }
@@ -108,7 +113,6 @@
 .is-rose { background: linear-gradient(180deg, #ff7eb0, #e0316f); }
 .is-brown { background: linear-gradient(180deg, #c79a6b, #8a5a2e); }
 .is-blue { background: linear-gradient(180deg, #4db3ff, #0a68f0); }
-.dt-dock { align-self: center; display: flex; gap: 18px; margin-top: auto; padding: 13px 16px; border-radius: 32px; background: rgba(255, 255, 255, 0.2); backdrop-filter: blur(24px) saturate(1.7); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.4), inset 1px 1.5px 1px -0.5px rgba(255, 255, 255, 0.7); }
 
 /* ---------- App ouverte ---------- */
 .dt-view { position: absolute; inset: 0; z-index: 4; overflow: hidden; border-radius: 27px; background: var(--page); color: var(--ink); transform-origin: var(--from-x, 50%) var(--from-y, 60%); animation: dt-open 0.36s cubic-bezier(0.2, 0.85, 0.25, 1); }
@@ -302,6 +306,18 @@
 .dt-toast.is-error { background: rgba(200, 22, 32, 0.93); }
 @keyframes dt-drop { from { transform: translate(-50%, -140%); } }
 
+@container (min-width: 900px) {
+  .dt-rail { position: absolute; inset: 0 auto 0 0; z-index: 5; display: flex; flex-direction: column; gap: 9px; width: 78px; box-sizing: border-box; padding: 46px 0 30px; overflow: hidden auto; scrollbar-width: none; background: color-mix(in srgb, var(--job-a) 20%, #e6e6ee); box-shadow: 0.5px 0 0 var(--line); }
+  .dt-rail::before, .dt-rail::after { content: ''; margin: auto; }
+  .dt-rail button { flex: none; position: relative; }
+  .dt-rail .dt-app-icon { width: 42px; height: 42px; margin: 0 auto; border-radius: 12px; color: #fff; transition: transform 0.15s; }
+  .dt-rail .dt-app-icon svg { width: 27px; }
+  .dt-rail .dt-app-icon b { top: -5px; right: -7px; min-width: 19px; height: 19px; padding: 0 5px; font-size: 11.5px; }
+  .dt-rail .is-on::before { content: ''; position: absolute; top: 5px; bottom: 5px; left: 5px; width: 4px; border-radius: 9px; background: #111; }
+  .dt-rail button:hover .dt-app-icon { transform: scale(1.07); }
+  .dt-rail + .dt-scroll { margin-left: 78px; }
+}
+
 /* ---------- Petits écrans : la tablette se tient debout ---------- */
 @media (max-width: 760px) {
   .dt-layer { padding: calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom)); gap: 8px; }
@@ -311,17 +327,18 @@
 }
 @container (max-width: 700px) {
   .dt-status { padding-inline: 18px; }
-  .dt-home { padding: 50px 18px 28px; gap: 30px; }
-  .dt-widgets { gap: 12px; }
+  .dt-home { grid-template-columns: minmax(0, 1fr); padding: 48px 14px 34px; gap: 16px; }
+  .dt-widgets { flex-direction: row; gap: 12px; }
   .dt-widget { width: 132px; height: 148px; padding: 14px; border-radius: 26px; }
   .dt-widget:not(.is-date) { flex: 1; width: auto; min-width: 0; }
   .dt-widget strong { font-size: 44px; }
   .dt-widget small { font-size: 13px; }
-  .dt-grid { grid-template-columns: repeat(4, 1fr); gap: 22px 4px; }
+  .dt-groups { gap: 12px; }
+  .dt-groups section { padding: 12px 8px 14px; border-radius: 26px; }
+  .dt-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 2px; }
   .dt-app-icon { width: 60px; height: 60px; border-radius: 15px; }
   .dt-app-icon svg { width: 38px; }
   .dt-app-label { font-size: 12px; }
-  .dt-dock { gap: 12px; padding: 11px 13px; }
   .dt-scroll { padding: 42px 14px 40px; }
   .dt-head h1 { font-size: 31px; }
   .dt-chips { margin-inline: -14px; padding-inline: 14px; }

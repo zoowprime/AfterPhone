@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import TabGlider from '../common/TabGlider'
 import { Icon } from '../icons'
 import { bankClients, bankOverview } from '../panelApi'
 import BankAudit from './BankAudit'
@@ -11,6 +10,7 @@ import BankServicesTab from './BankBusiness'
 import BankPilot from './BankPilot'
 import BankPlans from './BankPlans'
 import { FILTERS, PLAN_SHORT, PLAN_TONES, formatMoney } from './bankText'
+import { JobSpace } from '../jobs/JobFrame'
 import '../staff/StaffPage.css'
 import './BankPage.css'
 
@@ -26,7 +26,10 @@ import './BankPage.css'
    - Journal : chaque action faite ici
    ========================================= */
 
-function BankPage({ access }) {
+const DESK = 'Au guichet'
+const OFFICE = 'Direction'
+
+function BankPage({ access, actions }) {
   const [tab, setTab] = useState('overview')
   const [selected, setSelected] = useState(null)
 
@@ -46,52 +49,37 @@ function BankPage({ access }) {
   }
 
   const tabs = [
-    { id: 'overview', label: 'Tableau', icon: 'grid' },
-    { id: 'clients', label: 'Clients', icon: 'user' },
-    { id: 'loans', label: 'Crédits', icon: 'cash' },
-    { id: 'services', label: 'Services', icon: 'briefcase' },
-    { id: 'pilot', label: 'Pilotage', icon: 'shield' },
-    { id: 'ritual', label: 'Dimanche', icon: 'hourglass' },
-    { id: 'plans', label: 'Formules', icon: 'card' },
-    { id: 'bankers', label: 'Banquiers', icon: 'shield' },
-    { id: 'audit', label: 'Journal', icon: 'history' },
+    { id: 'overview', label: 'Tableau', icon: 'bank', group: DESK },
+    { id: 'clients', label: 'Clients', icon: 'user', group: DESK },
+    { id: 'loans', label: 'Crédits', icon: 'cash', group: DESK },
+    { id: 'services', label: 'Services', icon: 'briefcase', group: DESK },
+    { id: 'pilot', label: 'Pilotage', icon: 'shield', group: OFFICE },
+    { id: 'ritual', label: 'Dimanche', icon: 'hourglass', group: OFFICE },
+    { id: 'plans', label: 'Formules', icon: 'card', group: OFFICE },
+    { id: 'bankers', label: 'Banquiers', icon: 'users', group: OFFICE },
+    { id: 'audit', label: 'Journal', icon: 'history', group: OFFICE },
   ]
 
   return (
     <section className="pn-page pn-staff pn-bank">
-      <header className="pn-page-head">
-        <h1 className="pn-title pn-title-sm">
-          <Icon name="bank" size={28} />
-          Banque Winchester
-        </h1>
-        <span className="pn-badge is-gold">{access.label}</span>
-      </header>
-
-      <nav className="pn-staff-tabs" aria-label="Sections de la banque">
-        <TabGlider animateBelow />
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            className={`pn-staff-tab ${tab === t.id ? 'is-active' : ''}`}
-            onClick={() => setTab(t.id)}
-            aria-current={tab === t.id ? 'page' : undefined}
-          >
-            <Icon name={t.icon} size={18} />
-            {t.label}
-          </button>
-        ))}
-      </nav>
-
-      {tab === 'overview' && <Overview onOpen={openClient} onFilter={() => setTab('clients')} />}
-      {tab === 'clients' && <Clients access={access} selected={selected} onSelect={setSelected} onToast={onToast} />}
-      {tab === 'loans' && <BankLoansTab access={access} onOpenClient={openClient} onToast={onToast} />}
-      {tab === 'services' && <BankServicesTab access={access} onOpenClient={openClient} onToast={onToast} />}
-      {tab === 'pilot' && <BankPilot access={access} onOpenClient={openClient} onToast={onToast} />}
-      {tab === 'ritual' && <BankRitual access={access} onOpenClient={openClient} onToast={onToast} />}
-      {tab === 'plans' && <BankPlans access={access} onToast={onToast} />}
-      {tab === 'bankers' && <BankBankers access={access} onToast={onToast} />}
-      {tab === 'audit' && <BankAudit onOpen={openClient} />}
+      <JobSpace
+        sector="bank"
+        label="Sections de la banque"
+        tabs={tabs}
+        current={tab}
+        onTab={setTab}
+        banner={{ icon: 'bank', name: 'Banque Winchester', text: 'Comptes, cartes, crédits et services aux entreprises.', badges: <span className="pn-badge">{access.label}</span>, actions }}
+      >
+        {tab === 'overview' && <Overview onOpen={openClient} onFilter={() => setTab('clients')} />}
+        {tab === 'clients' && <Clients access={access} selected={selected} onSelect={setSelected} onToast={onToast} />}
+        {tab === 'loans' && <BankLoansTab access={access} onOpenClient={openClient} onToast={onToast} />}
+        {tab === 'services' && <BankServicesTab access={access} onOpenClient={openClient} onToast={onToast} />}
+        {tab === 'pilot' && <BankPilot access={access} onOpenClient={openClient} onToast={onToast} />}
+        {tab === 'ritual' && <BankRitual access={access} onOpenClient={openClient} onToast={onToast} />}
+        {tab === 'plans' && <BankPlans access={access} onToast={onToast} />}
+        {tab === 'bankers' && <BankBankers access={access} onToast={onToast} />}
+        {tab === 'audit' && <BankAudit onOpen={openClient} />}
+      </JobSpace>
 
       {toast && (
         <div className="pn-toast" role="status">
