@@ -449,7 +449,7 @@ function Firms({ data, can, act, onAsk }) {
         ))}
       </ul>
       {renaming && (
-        <Dialog title="Renommer l’entreprise" icon="building" onClose={() => setRenaming(null)} footer={<button type="button" className="pn-button" onClick={rename}>Enregistrer</button>}>
+        <Dialog title="Renommer l’entreprise" icon="building" onClose={() => { setRenaming(null); setError('') }} footer={<button type="button" className="pn-button" onClick={rename}>Enregistrer</button>}>
           <input className="pn-input" maxLength={40} value={renaming.name} onChange={(e) => setRenaming((r) => ({ ...r, name: e.target.value }))} aria-label="Nom de l’entreprise" />
           {error && <p className="pn-dialog-error" role="alert">{error}</p>}
         </Dialog>
