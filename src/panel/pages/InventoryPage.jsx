@@ -245,6 +245,12 @@ function ItemViewer({ item, onClose, onAction, acting, canBag }) {
         </p>
       )}
 
+      {item.tablet && !item.tablet.blocked && (
+        <p className="pn-viewer-note">
+          {item.tablet.own ? 'C’est ton AfterPad : il affiche tout ton AfterPhone.' : 'Ce n’est pas ton AfterPad. Son propriétaire peut le verrouiller à distance.'}
+        </p>
+      )}
+
       {item.inBag ? (
         <>
           <div className="pn-viewer-actions">
@@ -281,6 +287,12 @@ function ItemViewer({ item, onClose, onAction, acting, canBag }) {
             <button type="button" className="pn-action" onClick={() => onAction('phone', item)} disabled={acting}>
               <Icon name="phone" size={20} />
               {item.phone.own ? 'Ouvrir mon téléphone' : 'Ouvrir ce téléphone'}
+            </button>
+          )}
+          {item.tablet && !item.tablet.blocked && (
+            <button type="button" className="pn-action" onClick={() => onAction('pad', item)} disabled={acting}>
+              <Icon name="pad" size={20} />
+              {item.tablet.own ? 'Ouvrir mon AfterPad' : 'Ouvrir cet AfterPad'}
             </button>
           )}
           {item.vehicle && (
@@ -396,7 +408,7 @@ function minutesLeft(expiresAt, now) {
   return min <= 1 ? 'moins d’une minute' : `${min} min`
 }
 
-function InventoryPage({ session, onNeeds, onChange, onOpenPhone }) {
+function InventoryPage({ session, onNeeds, onChange, onOpenPhone, onOpenPad }) {
   const [selected, setSelected] = useState(null)
   const closeViewer = useCallback(() => setSelected(null), [])
   const [data, setData] = useState(null)
@@ -474,6 +486,11 @@ function InventoryPage({ session, onNeeds, onChange, onOpenPhone }) {
     if (kind === 'phone') {
       setSelected(null)
       onOpenPhone(item.phone)
+      return
+    }
+    if (kind === 'pad') {
+      setSelected(null)
+      onOpenPad(item.tablet)
       return
     }
     const many = item.stackable && item.quantity > 1

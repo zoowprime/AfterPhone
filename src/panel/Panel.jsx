@@ -1,7 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import App from '../App'
 import { checkSession, forgetPhoneData, logout, onAuthChange } from '../system/api'
-import { PHONE_GONE, otherPhoneUrl } from '../system/handset'
+import { PAD_CHANGED, PAD_OPEN, PHONE_GONE, otherPhoneUrl, padUrl, quietFrame, setQuiet } from '../system/handset'
 import LostPhoneDialog from './phone/LostPhoneDialog'
 import CharacterPage from './character/CharacterPage'
 import { BootDoors } from './common/Boot'
@@ -142,6 +142,7 @@ function Panel() {
   /* ---------- Navigation et téléphone ---------- */
   const [page, setPage] = useState(wikiLink ? 'wiki' : 'home')
   const [phoneOpen, setPhoneOpen] = useState(false)
+  const [padOpen, setPadOpen] = useState(false)
   const [phoneLoaded, setPhoneLoaded] = useState(false)
   const [phoneStarting, setPhoneStarting] = useState(false)
   /* ---------- Pointage « En session » ---------- */
@@ -240,6 +241,7 @@ function Panel() {
     setJobsTarget(0)
     setPage(id)
     setPhoneOpen(false)
+    setPadOpen(false)
     window.scrollTo({ top: 0 })
   }
 
@@ -287,6 +289,7 @@ function Panel() {
 
   const togglePhone = () => {
     if (phoneOpen) return setPhoneOpen(false)
+    setPadOpen(false)
     if (phoneLock === 'character') {
       goTo('character')
       return showToast({ text: PHONE_LOCK.character })
@@ -299,6 +302,39 @@ function Panel() {
     if (phoneLock) return showToast({ text: PHONE_LOCK[phoneLock] })
     return openPhone()
   }
+
+  /* ---------- AfterPad (la tablette du joueur) ----------
+     Dans sa propre fenêtre, gardée chargée comme le téléphone. Il marche même si le
+     téléphone est perdu, mais pas en cellule, menotté, dans le coma ou hors session. */
+  const tablet = session?.tablet || null
+  const padLock = phoneLock && phoneLock !== 'lost' ? phoneLock : null
+  const padReady = Boolean(tablet?.held && !tablet.locked && !padLock)
+  const [padLoaded, setPadLoaded] = useState(null) // n° de la tablette chargée
+  const padFrame = useRef(null)
+  const padShown = padReady && padLoaded === tablet.id
+  const togglePad = () => {
+    if (padOpen) return setPadOpen(false)
+    if (padLock === 'character' || padLock === 'session') goTo(padLock === 'session' ? 'home' : 'character')
+    if (padLock) return showToast({ text: PHONE_LOCK[padLock].replaceAll('ton téléphone', 'ton AfterPad') })
+    if (!tablet) return undefined
+    if (tablet.locked) return showToast({ text: 'Ton AfterPad est en mode perdu. Réactive-le dans Réglages, sur ton téléphone.' })
+    if (!tablet.held) return showToast({ text: 'Tu n’as plus ton AfterPad sur toi.' })
+    setPhoneOpen(false)
+    setPadLoaded(tablet.id)
+    setPadOpen(true)
+  }
+  useEffect(() => {
+    if (padReady) return
+    setPadOpen(false)
+    setPadLoaded(null)
+  }, [padReady])
+  // Un seul des deux sonne : celui qui est ouvert, sinon le téléphone
+  const quietPad = !padOpen && phoneLoaded
+  const applyQuiet = () => quietFrame(padFrame.current, quietPad)
+  useEffect(() => {
+    setQuiet(padOpen)
+    quietFrame(padFrame.current, quietPad)
+  }, [padOpen, quietPad])
 
   // Point GPS choisi sur la carte : le téléphone s'ouvre sur « Envoyer à »
   // (téléphone verrouillé : on le dit, sans quitter la carte)
@@ -322,8 +358,8 @@ function Panel() {
 
   /* ---------- Téléphone volé ou perdu ---------- */
   const [lostOpen, setLostOpen] = useState(false)
-  // Téléphone d'un autre joueur, ouvert depuis l'inventaire (dans sa propre fenêtre)
-  const [otherPhone, setOtherPhone] = useState(null)
+  // Téléphone ou AfterPad d'un autre joueur, ouvert depuis l'inventaire (dans sa propre fenêtre)
+  const [otherPhone, setOtherPhone] = useState(null) // { url, pad }
   const otherFrame = useRef(null)
   const [bagVersion, setBagVersion] = useState(0) // l'inventaire se relit quand un appareil est bloqué
   useEffect(() => {
@@ -331,15 +367,27 @@ function Panel() {
     const onMine = () => syncSession()
     // Celui de l'autre joueur non plus : bloqué, rendu, repris…
     const onOther = (event) => {
-      if (event.origin !== window.location.origin || event.source !== otherFrame.current?.contentWindow) return
-      if (event.data?.type !== PHONE_GONE) return
+      if (event.origin !== window.location.origin || !event.source) return
+      if (event.source === padFrame.current?.contentWindow) {
+        if (event.data?.type === PAD_CHANGED) syncSession()
+        if (event.data?.type !== PHONE_GONE) return
+        // Mon AfterPad ne s'ouvre plus : volé, rangé, verrouillé…
+        setPadOpen(false)
+        setPadLoaded(null)
+        syncSession()
+        showToast({ text: event.data.message || 'Ton AfterPad ne s’ouvre plus.' })
+        return
+      }
+      if (event.source !== otherFrame.current?.contentWindow || event.data?.type !== PHONE_GONE) return
       setOtherPhone(null)
       setBagVersion((n) => n + 1)
-      showToast({ text: event.data.message || 'Ce téléphone ne s’ouvre plus.' })
+      showToast({ text: event.data.message || 'Cet appareil ne s’ouvre plus.' })
     }
     window.addEventListener(PHONE_GONE, onMine)
+    window.addEventListener(PAD_CHANGED, onMine)
     window.addEventListener('message', onOther)
     return () => {
+      window.removeEventListener(PAD_CHANGED, onMine)
       window.removeEventListener(PHONE_GONE, onMine)
       window.removeEventListener('message', onOther)
     }
@@ -347,13 +395,23 @@ function Panel() {
   useEffect(() => {
     if (!inGame) setOtherPhone(null)
   }, [inGame])
-  const openPhoneItem = (phone) => (phone.own ? togglePhone() : setOtherPhone(phone.id))
+  const openPhoneItem = (phone) => (phone.own ? togglePhone() : setOtherPhone({ url: otherPhoneUrl(phone.id) }))
+  const openPadItem = (pad) => (pad.own ? togglePad() : setOtherPhone({ url: padUrl(pad), pad: true }))
+  // « Ouvrir » dans l'After Store ou les Réglages du téléphone
+  useEffect(() => {
+    const open = () => {
+      if (!padOpen) togglePad()
+    }
+    window.addEventListener(PAD_OPEN, open)
+    return () => window.removeEventListener(PAD_OPEN, open)
+  })
+  const deviceOpen = phoneOpen || padOpen || Boolean(otherPhone)
 
   // Pas de défilement du panel derrière le téléphone
   useEffect(() => {
-    document.body.classList.toggle('pn-phone-open', phoneOpen || Boolean(otherPhone))
+    document.body.classList.toggle('pn-phone-open', deviceOpen)
     return () => document.body.classList.remove('pn-phone-open')
-  }, [phoneOpen, otherPhone])
+  }, [deviceOpen])
 
   // Déconnexion : on demande d'abord (le bouton est vite touché sans faire exprès)
   const [leaving, setLeaving] = useState(false)
@@ -384,7 +442,7 @@ function Panel() {
   const direction = useSlideDirection(page, pageIndex === -1 ? 0.5 : pageIndex)
 
   // Musique de fond (coupée tant que le téléphone est ouvert)
-  const music = usePanelMusic({ paused: phoneOpen || Boolean(otherPhone) || auth !== 'in' || !me })
+  const music = usePanelMusic({ paused: deviceOpen || auth !== 'in' || !me })
 
   const onWaiting = useCallback((applications) => setMe((current) => (current ? { ...current, applications } : current)), [])
 
@@ -495,6 +553,8 @@ function Panel() {
               me={me}
               onOpen={goTo}
               onPhone={togglePhone}
+              onPad={togglePad}
+              pad={tablet}
               phoneLock={phoneLock}
               rpLocked={!inGame}
               session={{ state: session, start: startGame, stop: stopGame, busy: sessionBusy }}
@@ -516,6 +576,7 @@ function Panel() {
               onNeeds={(needs) => setSession({ ...session, needs })}
               onChange={syncSession}
               onOpenPhone={openPhoneItem}
+              onOpenPad={openPadItem}
             />
           )}
           {page === 'character' && <CharacterPage me={me} onCreated={setMe} onOpen={goTo} />}
@@ -537,9 +598,9 @@ function Panel() {
       </main>
 
       {/* Papiers montrés par un autre joueur (pas par-dessus le téléphone ouvert) */}
-      {!phoneOpen && inGame && !jail && <ShownDocuments />}
+      {!phoneOpen && !padOpen && inGame && !jail && <ShownDocuments />}
       {/* Factures papier reçues (ferme) : s'affichent comme un document montré */}
-      {!phoneOpen && inGame && !jail && <Invoices />}
+      {!phoneOpen && !padOpen && inGame && !jail && <Invoices />}
 
       {/* Demandes en direct : fouille, opération à regarder, mention RP */}
       {inGame && !jail && <LiveLayer live={live} onToast={say} />}
@@ -591,13 +652,28 @@ function Panel() {
         />
       )}
 
-      {/* Téléphone d'un autre joueur : fenêtre à part, rien ne se mélange avec le mien */}
+      {/* Téléphone ou AfterPad d'un autre joueur : fenêtre à part, rien ne se mélange avec le mien */}
       {otherPhone && (
         <div className="pn-phone-layer pn-other-phone is-open">
-          <iframe ref={otherFrame} src={otherPhoneUrl(otherPhone)} title="Téléphone d’un autre joueur" allow="microphone; autoplay" />
-          <button type="button" className="pn-phone-close" onClick={() => setOtherPhone(null)} aria-label="Fermer le téléphone">
+          <iframe ref={otherFrame} src={otherPhone.url} title={otherPhone.pad ? 'AfterPad d’un autre joueur' : 'Téléphone d’un autre joueur'} allow="microphone; autoplay" />
+          <button type="button" className="pn-phone-close" onClick={() => setOtherPhone(null)} aria-label={otherPhone.pad ? 'Fermer l’AfterPad' : 'Fermer le téléphone'}>
             <Icon name="close" size={20} />
           </button>
+        </div>
+      )}
+
+      {/* Mon AfterPad. Caché (pas démonté) quand on le ferme. */}
+      {padShown && (
+        <div className={`pn-phone-layer pn-other-phone ${padOpen ? 'is-open' : ''}`} inert={!padOpen}>
+          <iframe ref={padFrame} src={padUrl({ ...tablet, own: true })} title="Mon AfterPad" allow="microphone; autoplay" onLoad={applyQuiet} />
+          <button type="button" className="pn-phone-close" onClick={togglePad} aria-label="Fermer l’AfterPad">
+            <Icon name="close" size={20} />
+          </button>
+          {!phoneLock && (
+            <button type="button" className="pn-phone-close pn-device-switch" onClick={togglePhone} aria-label="Passer sur mon téléphone" title="Passer sur mon téléphone">
+              <Icon name="phone" size={20} />
+            </button>
+          )}
         </div>
       )}
 
@@ -607,6 +683,11 @@ function Panel() {
           <button type="button" className="pn-phone-close" onClick={togglePhone} aria-label="Fermer le téléphone">
             <Icon name="close" size={20} />
           </button>
+          {padReady && (
+            <button type="button" className="pn-phone-close pn-device-switch" onClick={togglePad} aria-label="Passer sur mon AfterPad" title="Passer sur mon AfterPad">
+              <Icon name="pad" size={20} />
+            </button>
+          )}
           <App />
         </div>
       )}

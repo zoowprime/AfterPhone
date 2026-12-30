@@ -4,6 +4,8 @@ import { contactName, deleteMemoji, getMyCard, loadMemoji, saveMemoji, subscribe
 import * as settings from './settingsService'
 import { CUSTOM_ID, WALLPAPERS, customWallpaper, wallpaperById } from './wallpapers'
 import WallpaperCropper from './WallpaperCropper'
+import { PAD_COLORS, useMyPad } from '../../system/tablet'
+import { PAD_OPEN, isPad, tellPanel } from '../../system/handset'
 import { RINGTONES, playRingtone } from './ringtones'
 
 /* ---------- Petites icônes ---------- */
@@ -32,6 +34,9 @@ const ICONS = {
   ),
   sounds: (
     <svg viewBox="0 0 24 24"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#fff" /><path d="M16 8.5a5 5 0 010 7M18.5 6a8.5 8.5 0 010 12" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinecap="round" /></svg>
+  ),
+  pad: (
+    <svg viewBox="0 0 24 24"><rect x="3" y="5.5" width="18" height="13" rx="2.6" fill="none" stroke="#fff" strokeWidth="1.9" /><path d="M9.5 16h5" stroke="#fff" strokeWidth="1.5" strokeLinecap="round" /></svg>
   ),
 }
 
@@ -241,21 +246,74 @@ function SoundsPage({ ringtone, onChoose }) {
   )
 }
 
+/* ---------- Page : Mon AfterPad ---------- */
+
+const padState = (tablet) => (!tablet ? 'Aucun' : tablet.locked ? 'Mode perdu' : tablet.held ? 'Sur toi' : 'Pas sur toi')
+
+function PadPage({ pad, onOpenApp, onToast }) {
+  const [busy, setBusy] = useState(false)
+  const tablet = pad.offer.tablet
+
+  const toggle = async () => {
+    setBusy(true)
+    try {
+      await pad.setLocked(!tablet.locked)
+      onToast(tablet.locked ? 'AfterPad réactivé' : 'AfterPad verrouillé')
+    } catch (error) {
+      onToast(error.message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (!tablet) {
+    return (
+      <div className="st-page-inner">
+        <p className="st-footnote st-center st-pad-none">Tu n’as pas encore d’AfterPad. Il affiche tout ton AfterPhone sur un grand écran.</p>
+        <button type="button" className="st-primary" onClick={() => onOpenApp?.('afterstore')}>Voir dans l’After Store</button>
+      </div>
+    )
+  }
+  return (
+    <div className="st-page-inner">
+      <div className="st-group">
+        <p className="st-row st-row-plain"><span className="st-row-label">État</span><span className="st-row-value">{padState(tablet)}</span></p>
+        <p className="st-row st-row-plain"><span className="st-row-label">Couleur</span><span className="st-row-value">{PAD_COLORS[tablet.color]}</span></p>
+        {tablet.held && !tablet.locked && !isPad && (
+          <button type="button" className="st-row st-row-plain" onClick={() => tellPanel(PAD_OPEN)}><span className="st-row-label st-link">Ouvrir mon AfterPad</span></button>
+        )}
+      </div>
+      <div className="st-group">
+        <button type="button" className="st-row st-row-plain" role="switch" aria-checked={tablet.locked} disabled={busy} onClick={toggle}>
+          <span className="st-row-label">Mode perdu</span>
+          <span className="st-switch" />
+        </button>
+      </div>
+      <p className="st-footnote">
+        L’AfterPad se verrouille à distance : celui qui l’a ne peut plus l’ouvrir. Tes données restent sur ton AfterPhone, et tu peux le réactiver quand tu veux.
+        {isPad && !tablet.locked && ' Attention : tu es dessus, il va se fermer. Tu le réactiveras depuis ton AfterPhone.'}
+      </p>
+    </div>
+  )
+}
+
 /* ---------- Application ---------- */
 
 const PAGES = {
   wallpaper: 'Fond d’écran',
   avatar: 'Mon Memoji',
   sounds: 'Sons et sonneries',
+  pad: 'Mon AfterPad',
 }
 
-function Settings() {
+function Settings({ onOpenApp }) {
+  const pad = useMyPad()
   const [myCard, setMyCard] = useState(getMyCard)
   // Photo changée ici, dans Téléphone ou depuis le panel
   useEffect(() => subscribe(() => setMyCard(getMyCard())), [])
   const [choice, setChoice] = useState(settings.getWallpaperChoice)
   const [ringtone, setRingtoneState] = useState(settings.getRingtone)
-  const [page, setPage] = useState(null)
+  const [page, setPage] = useState(isPad ? 'wallpaper' : null) // AfterPad : la page de droite n'est jamais vide
   const [leaving, setLeaving] = useState(false)
   const [toast, setToast] = useState(null)
 
@@ -297,7 +355,13 @@ function Settings() {
           <Row icon={ICONS.sounds} color="#ff375f" label="Sons et sonneries" value={ringName} onClick={() => openPage('sounds')} />
         </div>
 
-        <p className="st-footnote st-center">After Phone · After Story</p>
+        {pad.offer && (
+          <div className="st-group">
+            <Row icon={ICONS.pad} color="#5e5ce6" label="Mon AfterPad" value={padState(pad.offer.tablet)} onClick={() => openPage('pad')} />
+          </div>
+        )}
+
+        <p className="st-footnote st-center">{isPad ? 'AfterPad' : 'After Phone'} · After Story</p>
       </div>
 
       {page && (
@@ -324,6 +388,7 @@ function Settings() {
               />
             )}
             {page === 'avatar' && <MemojiPage />}
+            {page === 'pad' && pad.offer && <PadPage pad={pad} onOpenApp={onOpenApp} onToast={setToast} />}
             {page === 'sounds' && (
               <SoundsPage
                 ringtone={ringtone}

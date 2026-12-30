@@ -8,18 +8,16 @@
    La connexion se fait avec Discord (cookie sécurisé, rien à stocker ici).
    ========================================= */
 
-import { API_BASE, isOtherPhone, reportPhoneGone } from './handset'
-import { isLinked, linkStorage, skipSetup, unlinkStorage } from './phoneStorage'
+import { API_BASE, isOtherPhone, isPad, reportPhoneGone, toDevicePaths } from './handset'
+import { DEVICE, isLinked, linkStorage, skipSetup, unlinkStorage } from './phoneStorage'
 
 const listeners = new Set()
 let profile = null // { discordId, firstName, lastName, phone, accountNumber }
 
-// Réponse du serveur en JSON. Téléphone d'un autre joueur : les images qu'il cite
-// (« /api/pictures/… ») passent aussi par l'adresse de cet appareil.
+// Réponse du serveur en JSON (images : voir toDevicePaths dans handset.js)
 async function readJson(response) {
   try {
-    const text = await response.text()
-    return JSON.parse(isOtherPhone ? text.replaceAll('"/api/', `"${API_BASE}/`) : text)
+    return JSON.parse(toDevicePaths(await response.text()))
   } catch {
     return {}
   }
@@ -87,6 +85,8 @@ export async function checkSession() {
     setProfile(data.player)
     return 'in'
   }
+  // Tablette d'un autre ouverte comme la mienne : on ne mélange rien avec ce navigateur
+  if (isPad && data.own === false) throw new Error('Cet AfterPad n’est pas le tien.')
   if (await wipeIfNewOwner(data.player)) {
     // Téléphone vidé : on redémarre pour refaire la configuration
     window.location.reload()
@@ -108,7 +108,11 @@ async function loadPhoneData() {
   if (isLinked()) return
   try {
     const { state } = await apiFetch('/phone/state')
-    linkStorage(state || {}, (key, value) => apiFetch('/phone/state', { method: 'POST', body: { key, value } }))
+    linkStorage(
+      state || {},
+      (key, value) => apiFetch('/phone/state', { method: 'POST', body: { key, value, from: DEVICE } }),
+      async (key) => (await apiFetch(key ? `/phone/state?key=${encodeURIComponent(key)}` : '/phone/state')).state || {},
+    )
   } catch (error) {
     if (error.status !== 404) throw error
   }

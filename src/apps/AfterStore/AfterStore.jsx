@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import './AfterStore.css'
 import { CATALOG, appById } from './storeCatalog'
+import PadPage, { PadCard } from './PadPage'
+import { useMyPad } from '../../system/tablet'
 import { getInstalledApps, installApp, onStoreChange, uninstallApp } from './storeService'
 
 /* =========================================
@@ -9,6 +11,7 @@ import { getInstalledApps, installApp, onStoreChange, uninstallApp } from './sto
    Toucher une app ouvre sa fiche (glisse depuis la droite).
    ========================================= */
 
+const PAD = 'afterpad' // la fiche de la tablette (un objet, pas une app)
 const INSTALL_TIME = 1600 // durée (ms) du faux téléchargement
 
 const TABS = [
@@ -150,6 +153,7 @@ function AfterStore({ onOpenApp, onAuthorizeInstall }) {
   const [leaving, setLeaving] = useState(false)
   const [confirm, setConfirm] = useState(null) // id de l'app à supprimer
   const timers = useRef([])
+  const pad = useMyPad()
 
   useEffect(() => onStoreChange(() => setInstalled(getInstalledApps())), [])
   useEffect(() => () => timers.current.forEach(clearTimeout), [])
@@ -200,6 +204,8 @@ function AfterStore({ onOpenApp, onAuthorizeInstall }) {
             <p className="as-date">{todayLabel}</p>
             <h1 className="as-large-title">Aujourd’hui</h1>
 
+            <div className="as-cards">
+            {pad.offer && <PadCard onShow={() => showDetail(PAD)} />}
             <button type="button" className="as-card as-card-dark" onClick={() => showDetail(featured.id)}>
               <span className="as-card-kicker">Accès sur invitation</span>
               <span className="as-card-title">Parlez sans laisser de traces</span>
@@ -225,6 +231,7 @@ function AfterStore({ onOpenApp, onAuthorizeInstall }) {
                 </span>
               </span>
             </button>
+            </div>
 
             <h3 className="as-section-title">Toutes les nouveautés</h3>
             <div className="as-list">
@@ -272,13 +279,17 @@ function AfterStore({ onOpenApp, onAuthorizeInstall }) {
             <BackButton onClick={() => setLeaving(true)} />
           </div>
           <div className="as-page-scroll">
-            <AppDetail
-              app={appById(detail)}
-              state={stateOf(appById(detail))}
-              onGet={handleGet}
-              onOpen={handleOpen}
-              onRemove={setConfirm}
-            />
+            {detail === PAD ? (
+              pad.offer && <PadPage pad={pad} onAuthorize={onAuthorizeInstall} />
+            ) : (
+              <AppDetail
+                app={appById(detail)}
+                state={stateOf(appById(detail))}
+                onGet={handleGet}
+                onOpen={handleOpen}
+                onRemove={setConfirm}
+              />
+            )}
           </div>
         </div>
       )}

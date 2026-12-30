@@ -21,6 +21,8 @@ const PHONE_NOTES = {
   coma: 'Tu es dans le coma',
 }
 
+const PAD_READY = 'Ta tablette'
+
 // place : rang dans la grille (les cadenas s'ouvrent l'un après l'autre)
 // lockable : cette tuile peut être verrouillée, son cadenas est donc prêt à s'animer
 function Tile({ id, place, icon, label, note, lockable = false, locked = false, onClick }) {
@@ -38,7 +40,7 @@ function Tile({ id, place, icon, label, note, lockable = false, locked = false, 
   )
 }
 
-function HomePage({ me, onOpen, onPhone, phoneLock, rpLocked, session }) {
+function HomePage({ me, onOpen, onPhone, onPad, pad, phoneLock, rpLocked, session }) {
   const character = me.character
   const memojiLabel = me.memoji ? 'Modifier mon Memoji' : 'Créer mon Memoji'
   const notes = {
@@ -50,6 +52,8 @@ function HomePage({ me, onOpen, onPhone, phoneLock, rpLocked, session }) {
     staff: 'Outils de l’équipe',
   }
 
+  // Téléphone perdu : l'AfterPad marche encore
+  const padNote = phoneLock && phoneLock !== 'lost' ? PHONE_NOTES[phoneLock] : pad?.locked ? 'Mode perdu' : pad?.held ? PAD_READY : 'Pas sur toi'
   const menus = PAGES.filter((p) => p.id !== 'home' && (p.id !== 'staff' || me.staff))
   const first = character ? 1 : 0 // « Mes papiers » est devant
 
@@ -116,6 +120,18 @@ function HomePage({ me, onOpen, onPhone, phoneLock, rpLocked, session }) {
           locked={Boolean(phoneLock)}
           onClick={onPhone}
         />
+        {pad && (
+          <Tile
+            id="pad"
+            place={first + menus.length + 1}
+            lockable
+            icon="pad"
+            label="AfterPad"
+            note={padNote}
+            locked={padNote !== PAD_READY}
+            onClick={onPad}
+          />
+        )}
       </nav>
     </section>
   )

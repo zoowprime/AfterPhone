@@ -1,0 +1,64 @@
+/* AfterPad dans l'After Store : dessin de la tablette, carte et fiche d'achat */
+
+.as-pad {
+  --metal: #2a2b31;
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 1.42;
+  padding: 2.4%;
+  box-sizing: border-box;
+  border-radius: 7% / 10%;
+  background: #08080a;
+  box-shadow: 0 0 0 3px var(--metal), 0 26px 50px rgba(20, 5, 40, .35);
+}
+.as-pad.is-argent { --metal: #c2c5cc; }
+.as-pad.is-lilas { --metal: #b496db; }
+.as-pad.is-ocean { --metal: #6fa4cc; }
+.as-pad-screen {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  align-content: start;
+  gap: 5.5% 4.5%;
+  height: 100%;
+  padding: 7% 11%;
+  box-sizing: border-box;
+  position: relative;
+  border-radius: 4.5% / 6.5%;
+  background: linear-gradient(135deg, #242448, #603779 42%, #bb387e 75%, #e78388);
+}
+.as-pad-widget { grid-column: span 2; aspect-ratio: 1.75; border-radius: 14%/22%; background: rgba(255, 255, 255, .82); }
+.as-pad-widget:nth-child(3) { background: linear-gradient(135deg, #2a0f52, #8b34c9); }
+.as-pad-app { aspect-ratio: 1; border-radius: 25%; background: #34c759; }
+.as-pad-app:nth-child(4n) { background: #ff9f0a; }
+.as-pad-app:nth-child(4n + 1) { background: #0a84ff; }
+.as-pad-app:nth-child(4n + 2) { background: #fff; }
+.as-pad-dock { position: absolute; bottom: 5%; left: 27%; right: 27%; height: 13%; border-radius: 18px; border-radius: 12% / 40%; background: rgba(255, 255, 255, .4); }
+
+.as-card-pad { background: linear-gradient(150deg, #efe3ff, #c9b3f2 55%, #f4b7d6); color: #2a1746; }
+.as-card-pad .as-pad { position: absolute; left: 50%; top: 104px; width: 84%; transform: translateX(-50%); }
+
+.as-pad-page { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.as-pad-page > .as-pad { width: 82%; margin: 6px 0 26px; }
+.as-pad-page h2 { margin: 0; font-size: 32px; font-weight: 700; letter-spacing: -.8px; }
+.as-pad-tag { margin: 4px 0 18px; color: #6b6b72; font-size: 16px; }
+.as-pad-colors { display: flex; gap: 6px; }
+.as-pad-colors button { display: grid; justify-items: center; gap: 6px; width: 68px; padding: 6px 0; font-size: 13px; color: #6b6b72; }
+.as-pad-colors i { width: 32px; height: 32px; border-radius: 50%; background: #2a2b31; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .15); }
+.as-pad-colors .is-argent i { background: #d3d5da; }
+.as-pad-colors .is-lilas i { background: #b496db; }
+.as-pad-colors .is-ocean i { background: #6fa4cc; }
+.as-pad-colors .is-on { color: #000; font-weight: 600; }
+.as-pad-colors .is-on i { outline: 2.5px solid var(--as-blue); outline-offset: 3px; }
+.as-pad-price { margin: 16px 0 12px; font-size: 24px; font-weight: 700; }
+.as-pad-pay { display: grid; gap: 10px; width: 100%; max-width: 420px; margin-top: 4px; }
+.as-app .as-pad-pay button { display: grid; gap: 1px; padding: 11px; border-radius: 16px; background: var(--as-blue); color: #fff; font-size: 17px; font-weight: 600; }
+.as-app .as-pad-pay button + button { background: #e9eaf0; color: #000; }
+.as-pad-pay button:disabled { opacity: .45; cursor: default; }
+.as-pad-pay small { font-size: 13px; font-weight: 400; }
+.as-pad-page .as-notice { max-width: 420px; box-sizing: border-box; margin: 0 0 12px; text-align: left; }
+.as-pad-error { margin: 12px 0 0; color: #d70015; font-size: 15px; }
+.as-pad-owned { display: grid; justify-items: center; gap: 4px; }
+.as-pad-owned p { margin: 0 0 12px; color: #6b6b72; font-size: 15px; }
+.as-pad-facts { display: grid; gap: 16px; width: 100%; margin: 32px 0 0; padding: 0; list-style: none; text-align: left; font-size: 15px; line-height: 1.4; color: #55555c; }
+.as-pad-facts strong { display: block; color: #000; font-size: 16px; }

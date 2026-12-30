@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { isPad } from './handset'
 
 /* =========================================
    CENTRE DE CONTRÔLE
@@ -112,8 +113,8 @@ function ControlCenter({
         </div>
 
         <div className="cc-block cc-now">
-          <span className="cc-now-title">After Phone</span>
-          <span className="cc-now-sub">Réseau 5G · Batterie 100 %</span>
+          <span className="cc-now-title">{isPad ? 'AfterPad' : 'After Phone'}</span>
+          <span className="cc-now-sub">{isPad ? 'Wi-Fi' : 'Réseau 5G'} · Batterie 100 %</span>
         </div>
 
         <Toggle on={rotation} onClick={() => setRotation((r) => !r)} icon={ICONS.rotate} label="Verrouillage de la rotation" color="red" />
