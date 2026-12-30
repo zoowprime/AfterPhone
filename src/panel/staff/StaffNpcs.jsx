@@ -432,7 +432,9 @@ function Firms({ data, can, act, onAsk }) {
             <span className="pn-player-names">
               <strong>{c.name}</strong>
               <small>{c.trade}, {c.staff} employés</small>
-              <small>{formatMoney(c.cash)}</small>
+              <small>{formatMoney(c.cash)}{c.loan > 0 ? `, doit ${formatMoney(c.loan)} à la banque` : ''}</small>
+              {c.state === 'trouble' && <small className="pn-npc-crisis">En difficulté : {formatMoney(c.raised)} sur {formatMoney(c.need)}, avant le {formatWhen(c.until)}</small>}
+              {c.state === 'closed' && <small className="pn-npc-crisis">En faillite, reprise le {formatWhen(c.until)}</small>}
             </span>
             {can.company && (
               <span className="pn-npc-firm-actions">

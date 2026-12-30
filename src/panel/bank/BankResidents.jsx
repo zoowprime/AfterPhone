@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react'
 import { avatarDataUrl } from '../../apps/Settings/avatar'
 import { Avatar, Dialog } from '../common/Dialog'
 import { Icon } from '../icons'
-import { bankResidentAct, bankResidents } from '../panelApi'
+import { formatWhen } from '../staff/staffText'
+import { bankFirmLoan, bankResidentAct, bankResidents } from '../panelApi'
 import { formatMoney } from './bankText'
 
 /* =========================================
@@ -39,6 +40,8 @@ export default function BankResidents({ access, onToast }) {
       .catch((e) => setAsking((a) => ({ ...a, error: e.message })))
 
   return (
+    <>
+    {data.firm && !data.firm.closed && <FirmLoan key={data.firm.id} f={data.firm} can={access.can.operate} onDone={(out) => { setData(out); onToast(out.message) }} />}
     <section className="pn-staff-card">
       <header><h3><Icon name="users" size={20} /> Comptes des habitants ({data.clients.length})</h3></header>
       <p className="pn-muted">
@@ -73,6 +76,36 @@ export default function BankResidents({ access, onToast }) {
           {asking.error && <p className="pn-dialog-error" role="alert">{asking.error}</p>}
         </Dialog>
       )}
+    </section>
+    </>
+  )
+}
+
+// Une entreprise de PNJ au bord de la faillite demande un prêt (AfterBot src/npc/firms.js)
+function FirmLoan({ f, can, onDone }) {
+  const [amount, setAmount] = useState(String(Math.ceil((f.need - f.raised) / 100)))
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const send = () => {
+    setBusy(true)
+    bankFirmLoan(f.id, Number(amount))
+      .then(onDone)
+      .catch((e) => setError(e.message))
+      .finally(() => setBusy(false))
+  }
+  return (
+    <section className="pn-staff-card">
+      <header><h3><Icon name="building" size={20} /> {f.name} demande un prêt</h3></header>
+      <p className="pn-muted">
+        {formatMoney(f.raised)} réunis sur {formatMoney(f.need)}, avant le {formatWhen(f.until)}. Le prêt sort du coffre. Elle rembourse un peu chaque jour, avec 5 % d’intérêt. Si elle fait faillite, la banque perd le reste.
+      </p>
+      {can && (
+        <div className="pn-staff-buttons pn-npc-set">
+          <input className="pn-input" type="number" min="1" max={f.helpMax} value={amount} aria-label="Montant du prêt ($)" onChange={(e) => setAmount(e.target.value)} />
+          <button type="button" className="pn-mini" disabled={busy || !Number(amount)} onClick={send}>Prêter</button>
+        </div>
+      )}
+      {error && <p className="pn-dialog-error" role="alert">{error}</p>}
     </section>
   )
 }

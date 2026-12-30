@@ -61,3 +61,7 @@
   .pn-live { top: calc(66px + env(safe-area-inset-top)); bottom: auto; left: 12px; }
 }
 @media (prefers-reduced-motion: reduce) { .pn-live-card { animation: none; } }
+
+/* Ce que l'habitant pense de l'entreprise */
+.pn-live-mood.is-regular { color: #7ee2a8; }
+.pn-live-mood.is-wary { color: #ffb45c; }

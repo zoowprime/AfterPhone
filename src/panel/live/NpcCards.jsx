@@ -10,6 +10,9 @@ import { clockText, useSecondsLeft } from './usePanelLive'
    Une fois acceptée : la scène se joue en RP, puis « Encaisser » quand le temps du service est passé.
    ========================================= */
 
+// Ce que l'habitant pense de l'entreprise : AfterBot src/npc/trust.js
+const MOOD = { regular: 'Vient souvent et te fait confiance', wary: 'Se méfie de ton entreprise' }
+
 function NpcCard({ r, now, onToast }) {
   const [busy, setBusy] = useState(false)
   const [price, setPrice] = useState(null) // négociation ouverte
@@ -43,6 +46,7 @@ function NpcCard({ r, now, onToast }) {
       <div className="pn-live-text">
         <strong>{r.name}</strong>
         <p>{r.job}, {r.district}</p>
+        {MOOD[r.trust] && <p className={`pn-live-mood is-${r.trust}`}>{MOOD[r.trust]}</p>}
         <p className="pn-live-quote">
           <b>{r.title}.</b> « {r.text} »
         </p>
