@@ -16,6 +16,7 @@ import BankPage from '../bank/BankPage'
 import StaffTrade from './StaffTrade'
 import StaffGames from './StaffGames'
 import StaffApplications from './StaffApplications'
+import StaffNpcs from './StaffNpcs'
 import StaffPlayer from './StaffPlayer'
 import './StaffPage.css'
 
@@ -24,6 +25,7 @@ import './StaffPage.css'
    Visible seulement avec un grade (Modérateur, Resp. staff, Admin).
    - Joueurs : recherche + fiche (actions selon le grade)
    - Candidatures : arrivants, dossiers d'entreprise et de groupe (le même écran que dans le Wiki)
+   - PNJ : combien sont actifs, leur argent, leurs fiches, leurs entreprises
    - Historique : toutes les actions staff faites depuis le panel
    - Illégal : gérants illégaux, réglages des tablettes, journal
    - Gouvernement : entreprises à créer, lois, licences
@@ -56,6 +58,7 @@ function StaffPage({ staff, onWaiting }) {
   const tabs = [
     { id: 'players', label: 'Joueurs', icon: 'user' },
     { id: 'applications', label: 'Candidatures', icon: 'book' },
+    { id: 'npcs', label: 'PNJ', icon: 'users' },
     { id: 'history', label: 'Historique', icon: 'history' },
     { id: 'illegal', label: 'Illégal', icon: 'ban' },
     { id: 'farm', label: 'Fermes', icon: 'leaf' },
@@ -131,6 +134,7 @@ function StaffPage({ staff, onWaiting }) {
 
       {tab === 'history' && <HistoryTab onOpen={open} />}
       {tab === 'applications' && <StaffApplications onWaiting={onWaiting} />}
+      {tab === 'npcs' && <StaffNpcs can={can} onToast={onToast} />}
       {tab === 'illegal' && <StaffIllegal can={can} onOpen={open} onToast={onToast} />}
       {tab === 'farm' && <StaffFarm can={can} onToast={onToast} />}
       {tab === 'fastfood' && <StaffFastfood can={can} onToast={onToast} />}

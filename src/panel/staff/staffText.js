@@ -25,6 +25,7 @@ export const ACTION_LABELS = {
   ban: 'Ban Discord',
   unban: 'Débannissement',
   map: 'Carte de Leonida',
+  npcs: 'PNJ de Leonida',
 }
 
 // Icône de chaque action dans l'historique
@@ -45,6 +46,7 @@ export const ACTION_ICONS = {
   ban: 'gavel',
   unban: 'check',
   map: 'map',
+  npcs: 'users',
 }
 
 // « 07/12 à 01:24 »
