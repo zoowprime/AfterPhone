@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
-import { govDecide, govHome, govLaw, govNews, govPermit, govPostOf, govPropose } from '../panelApi'
+import { govBudget, govDecide, govGrant, govHome, govLaw, govNews, govPermit, govPostOf, govPropose, govSalary, govTax } from '../panelApi'
 import { lawPenalty, matchLaw } from '../government/laws'
 import { Empty, Glyph, Group, SearchField, Segments, Sheet, day, left, plain, usd } from './ui'
 import './PoliceApps.css'
@@ -288,6 +288,7 @@ function PermitsApp({ home, act, me }) {
 
 /* ---------- Annonces ---------- */
 
+const KIND = { urgent: 'Urgent', law: 'Loi', tax: 'Taxe' }
 function NewsApp({ home, act, me }) {
   const [kind, setKind] = useState('info')
   const [title, setTitle] = useState('')
@@ -314,7 +315,7 @@ function NewsApp({ home, act, me }) {
         {home.news.map((n) => (
           <div key={n.id} className="dt-row">
             <span className="dt-row-text"><strong>{n.title}</strong><small>{n.body}</small><small>{n.author}, {when(n.at)}</small></span>
-            {n.kind !== 'info' && <span className={`dt-state ${n.kind === 'urgent' ? 'is-red' : ''}`}>{n.kind === 'urgent' ? 'Urgent' : 'Loi'}</span>}
+            {KIND[n.kind] && <span className={`dt-state ${n.kind === 'urgent' ? 'is-red' : ''}`}>{KIND[n.kind]}</span>}
           </div>
         ))}
       </Group>
@@ -354,22 +355,97 @@ function MembersApp({ home, act, me }) {
 
 /* ---------- Trésor ---------- */
 
-function TreasuryApp({ home }) {
+function TreasuryApp({ home, act }) {
+  const [view, setView] = useState('account')
   if (!home.treasury) return <Empty title="Réservé au Trésor et à la direction" />
-  const { balance, ledger } = home.treasury
+  const t = home.treasury
   return (
     <>
-      <Head title="Trésor" text="L’argent public. Il paie les commandes du gouvernement." />
-      <div className="dt-balance gv-balance"><small>Dans les caisses de l’État</small><strong>{formatMoney(balance)}</strong></div>
+      <Head title="Trésor" text="L’argent public : taxe, budgets, salaires et commandes">
+        <Segments value={view} onChange={setView} options={[{ id: 'account', label: 'Compte' }, { id: 'budgets', label: 'Taxe et budgets' }, { id: 'salaries', label: 'Salaires' }]} />
+      </Head>
+      {view === 'account' && <TreasuryAccount t={t} />}
+      {view === 'budgets' && <TreasuryBudgets t={t} act={act} offset={home.offset} />}
+      {view === 'salaries' && (
+        <Group title="Salaire par semaine" note={`${t.payday ? `Prochaine paie : ${when(t.payday - home.offset)}. ` : ''}Tous les membres sont payés le même jour, sur leur compte Buckme. Au plus ${usd(t.salaryMax)} par poste.`}>
+          {t.salaries.map((s) => <WeeklyRow key={`${s.post}-${s.weekly}`} label={s.label} value={s.weekly} onSave={(n) => act(() => govSalary(s.post, n))} />)}
+        </Group>
+      )}
+    </>
+  )
+}
+
+function TreasuryAccount({ t }) {
+  const a = t.accounts
+  return (
+    <>
+      <div className="dt-balance gv-balance"><small>Dans les caisses de l’État</small><strong>{formatMoney(t.balance)}</strong></div>
+      <Group title="30 derniers jours" note="Tous les joueurs voient ce bilan dans Actions, Gouvernement.">
+        {!a.lines.length && <p className="dt-note">Aucune recette ni dépense.</p>}
+        {a.lines.map((l) => <Money key={l.id} label={l.label} amount={l.amount} />)}
+      </Group>
       <Group title="Derniers mouvements">
-        {!ledger.length && <p className="dt-note">Rien pour l’instant.</p>}
-        {ledger.map((l) => (
-          <div key={l.id} className="dt-row">
-            <span className="dt-row-text"><strong>{l.label}</strong><small>{day(l.at)}{l.actor ? `, ${l.actor}` : ''}</small></span>
-            <span className={l.amount > 0 ? 'dt-plus' : 'dt-muted'}>{l.amount > 0 ? '+' : ''}{formatMoney(l.amount)}</span>
-          </div>
-        ))}
+        {!t.ledger.length && <p className="dt-note">Rien pour l’instant.</p>}
+        {t.ledger.map((l) => <Money key={l.id} label={l.label} text={`${day(l.at)}${l.actor ? `, ${l.actor}` : ''}`} amount={l.amount} />)}
       </Group>
     </>
+  )
+}
+
+const Money = ({ label, text, amount }) => (
+  <div className="dt-row">
+    <span className="dt-row-text"><strong>{label}</strong>{text && <small>{text}</small>}</span>
+    <span className={amount > 0 ? 'dt-plus' : 'dt-muted'}>{amount > 0 ? '+' : ''}{formatMoney(amount)}</span>
+  </div>
+)
+
+// Un montant à changer, avec son bouton : il n'est actif que si le montant a bougé
+function WeeklyRow({ label, text, value, unit = '$', digits = 7, disabled = false, onSave, children }) {
+  const [draft, setDraft] = useState(String(value))
+  const changed = draft !== '' && Number(draft) !== value
+  return (
+    <div className="dt-row is-wrap">
+      <span className="dt-row-text"><strong>{label}</strong>{text && <small>{text}</small>}</span>
+      <span className="dt-money"><input inputMode="numeric" value={draft} disabled={disabled} aria-label={label} onChange={(e) => setDraft(e.target.value.replace(/\D/g, '').slice(0, digits))} />{unit}</span>
+      <button type="button" className="dt-button is-soft gv-save" disabled={disabled || !changed} onClick={() => onSave(Number(draft))}>Enregistrer</button>
+      {children}
+    </div>
+  )
+}
+
+function TreasuryBudgets({ t, act, offset }) {
+  const [giving, setGiving] = useState(null)
+  const next = (b) => (!b.company ? 'Ce service n’existe pas encore' : !b.weekly ? 'Aucun budget' : b.nextAt ? `Prochain versement : ${when(b.nextAt - offset)}` : 'En attente : le trésor est trop bas')
+  return (
+    <>
+      <Group title="Taxe des entreprises" note="Prise sur chaque facture payée, dans la caisse de l’entreprise. Le client ne paie rien de plus. La police, l’hôpital et la banque ne la paient pas.">
+        <WeeklyRow key={t.tax.rate} label="Taux de la taxe" value={t.tax.rate} unit="%" digits={2} disabled={Boolean(t.tax.changeAt)}
+          text={t.tax.changeAt ? `Tu pourras le changer le ${when(t.tax.changeAt - offset)}` : `De 0 à ${t.tax.max} %, une fois par 24 heures. Les joueurs sont prévenus.`} onSave={(n) => act(() => govTax(n))} />
+      </Group>
+      <Group title="Budget par semaine" note="Le premier versement part tout de suite, puis un par semaine. Mets 0 pour l’arrêter.">
+        {t.budgets.map((b) => (
+          <WeeklyRow key={`${b.sector}-${b.weekly}`} label={b.company || b.label} text={next(b)} value={b.weekly} disabled={!b.company} onSave={(n) => act(() => govBudget(b.sector, n))}>
+            {b.company && <button type="button" className="dt-link" onClick={() => setGiving(b)}>Verser une somme</button>}
+          </WeeklyRow>
+        ))}
+      </Group>
+      {giving && <GrantSheet b={giving} max={t.budgetMax} act={act} onClose={() => setGiving(null)} />}
+    </>
+  )
+}
+
+function GrantSheet({ b, max, act, onClose }) {
+  const [amount, setAmount] = useState('')
+  const [reason, setReason] = useState('')
+  return (
+    <Sheet label="Verser une somme" onClose={onClose}>
+      <div className="dt-sheet-body pl-form">
+        <h2>Verser une somme</h2>
+        <p className="dt-muted">{b.company}, en plus de son budget. Au plus {usd(max)}.</p>
+        <label className="dt-row"><span className="dt-row-text">Montant</span><span className="dt-money"><input inputMode="numeric" value={amount} placeholder="0" onChange={(e) => setAmount(e.target.value.replace(/\D/g, '').slice(0, 7))} />$</span></label>
+        <label className="pl-field"><span>Motif</span><input value={reason} maxLength={80} placeholder="Exemple : nouveaux véhicules" onChange={(e) => setReason(e.target.value)} /></label>
+        <button type="button" className="dt-button is-full" disabled={!Number(amount) || reason.trim().length < 3} onClick={async () => (await act(() => govGrant(b.sector, Number(amount), reason))) && onClose()}>Verser</button>
+      </div>
+    </Sheet>
   )
 }

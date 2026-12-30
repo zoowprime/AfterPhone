@@ -49,7 +49,7 @@ export default function BillingApp({ companyId, run }) {
       <header className="dt-head">
         <div>
           <h1>Factures</h1>
-          <p>Un service, une prestation, un déplacement : écris-le, le client paie sur son panel</p>
+          <p>{data.taxRate > 0 ? `L’État prend ${data.taxRate} % de chaque facture payée, dans ta caisse. ` : ''}Un service, une prestation, un déplacement : écris-le, le client paie sur son panel</p>
         </div>
         <Segments value={tab} onChange={setTab} options={[{ id: 'new', label: 'Nouvelle' }, { id: 'list', label: 'Envoyées', count: data.invoices.filter((i) => i.status === 'unpaid').length }]} />
       </header>

@@ -1,0 +1,11 @@
+{
+  "titre": "L'argent public se met à tourner",
+  "intro": "Les entreprises paient une taxe, et le gouvernement finance la ville avec.",
+  "ajouts": [
+    "**Taxe des entreprises** : 5 % de chaque facture payée vont au trésor. Les prix pour les clients ne changent pas. La police, l'hôpital et la banque ne la paient pas.",
+    "**Taux** : le gouvernement peut le changer une fois par jour, et tous les joueurs en jeu sont prévenus.",
+    "**Budgets** : le gouvernement verse de l'argent chaque semaine à la police et à l'hôpital, ou une somme en plus quand il faut.",
+    "**Salaires** : les membres du gouvernement sont payés chaque semaine sur leur compte Buckme.",
+    "**Bilan public** : dans Actions, Gouvernement, Budget, tout le monde voit les recettes et les dépenses de l'État."
+  ]
+}
