@@ -29,6 +29,8 @@
 .pn-live-card.is-frisk { --tone: #ff8a5c; }
 .pn-live-card.is-theatre { --tone: #3fe0c5; }
 .pn-live-card.is-police { --tone: #5c9dff; }
+.pn-live-card.is-medical { --tone: #2fd47a; }
+.is-medical .pn-live-actions .pn-button { white-space: nowrap; }
 .pn-live-card.is-me { --tone: var(--pn-rp-me); }
 .pn-live-card.is-do { --tone: var(--pn-rp-do); }
 .pn-live-icon { margin-top: 1px; }

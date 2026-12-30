@@ -1,0 +1,9 @@
+/* DANS LE COMA (Coma.jsx) */
+
+.pn-coma { display: flex; align-items: center; gap: 16px; margin: 0 auto 18px; width: fit-content; max-width: 680px; box-sizing: border-box; padding: 14px 22px; border: 1px solid rgba(47, 212, 122, 0.65); border-radius: 24px; background: rgba(8, 38, 24, 0.95); }
+.pn-coma .pn-icon { flex: none; }
+.pn-coma strong { font: 700 23px/1.1 var(--hud-font, inherit); letter-spacing: 0.02em; text-transform: uppercase; }
+.pn-coma p { margin: 4px 0 0; color: #cfe8da; line-height: 1.45; }
+.pn-coma-clock { flex: none; color: #8ff0b8; font: 700 38px/1 var(--hud-font, inherit); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 820px) { .pn-coma { gap: 12px; margin: 0 0 16px; padding: 12px 16px; } .pn-coma-clock { font-size: 32px; } }

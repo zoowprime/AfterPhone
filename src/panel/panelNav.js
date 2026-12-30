@@ -3,7 +3,8 @@
    openAction('surgery', { fileId }) ouvre l'onglet Actions sur cette action.
    openMap({ companyId }) ouvre la carte de Leonida sur cette entreprise (le patron la place si elle n'y est pas).
    openMap({ spot: { x, y, name } }) l'ouvre sur un point précis.
-   openMap({ alertId }) l'ouvre sur une alerte du VDPD (agents).
+   openMap({ alertId }) l'ouvre sur une alerte du VDPD (agents) ou une urgence (hôpital, « coma-<id> »).
+   openEmergencies() ouvre Métiers sur l'onglet Urgences de mon hôpital.
    shareSpot({ x, y, name }) ouvre Messages sur le téléphone, pour choisir à qui envoyer ce point.
    Panel.jsx écoute l'événement ; ActionsPage.jsx connaît les identifiants.
    ========================================= */
@@ -16,3 +17,6 @@ export const openMap = (target = {}) => window.dispatchEvent(new CustomEvent(OPE
 
 export const SHARE_SPOT = 'pn-share-spot'
 export const shareSpot = (spot) => window.dispatchEvent(new CustomEvent(SHARE_SPOT, { detail: spot }))
+
+export const OPEN_EMERGENCIES = 'pn-open-emergencies'
+export const openEmergencies = () => window.dispatchEvent(new CustomEvent(OPEN_EMERGENCIES))

@@ -12,11 +12,12 @@ import './TripMap.css'
    pick : 'from' | 'to' | null. En plaçant un point, l'épingle reste au centre et on
           déplace la carte dessous ; onPick({ x, y, name }) valide, onCancel abandonne.
    pick 'spot' : un seul endroit à indiquer (vente de rue), sans trajet ; near = nom du quartier où ouvrir la carte.
+   pick 'coma' : pareil, pour l'endroit où quelqu'un tombe dans le coma.
    Le trajet et les kilomètres viennent du serveur : AfterBot src/taxi/roads.js.
    ========================================= */
 
-const PINS = { from: { __html: pinSvg('landmark') }, to: { __html: pinSvg('taxi') }, spot: { __html: pinSvg('landmark') } }
-const TEXT = { from: ['Départ', 'Partir d’ici'], to: ['Destination', 'Aller ici'], spot: ['Ma position', 'Je suis ici'] }
+const PINS = { from: { __html: pinSvg('landmark') }, to: { __html: pinSvg('taxi') }, spot: { __html: pinSvg('landmark') }, coma: { __html: pinSvg('hospital') } }
+const TEXT = { from: ['Départ', 'Partir d’ici'], to: ['Destination', 'Aller ici'], spot: ['Ma position', 'Je suis ici'], coma: ['Lieu du coma', 'C’est ici'] }
 const ROOM = { top: 85, bottom: 55, left: 65, right: 75 }
 
 export default function TripMap({ trip, pick = null, near = '', onPick, onCancel }) {
@@ -66,7 +67,7 @@ export default function TripMap({ trip, pick = null, near = '', onPick, onCancel
     if (ready && data) engine.current.setPoints(data.points, data.hidden)
   }, [ready, data])
 
-  const target = pick === 'from' || pick === 'spot' ? from : pick === 'to' ? to : null
+  const target = ['from', 'spot', 'coma'].includes(pick) ? from : pick === 'to' ? to : null
   const drawn = Boolean(line)
   useEffect(() => {
     if (!ready) return

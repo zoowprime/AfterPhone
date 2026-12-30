@@ -1,7 +1,7 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { Icon } from '../icons'
 import { ConfirmDialog } from '../common/Dialog'
-import { deleteMapPoint, editMapPoint, hideMapPlace, loadMap, policeValidate } from '../panelApi'
+import { deleteMapPoint, editMapPoint, emergencyTake, hideMapPlace, loadMap, policeValidate } from '../panelApi'
 import { shareSpot } from '../panelNav'
 import { CATEGORIES, EVERY_CATEGORY, pinSvg } from './categories'
 import { MapActions, MapRail, MapReticle, isAll } from './MapHud'
@@ -26,6 +26,7 @@ import './MapPage.css'
    - Patron : placer SON entreprise, changer sa photo et sa description, la déplacer.
    - Staff : placer et modifier tous les lieux, retirer un lieu du jeu (ou le remettre).
    - Agent du VDPD : un cercle bleu par alerte, qui clignote jusqu'à ce qu'un agent la valide (alerts).
+   - Équipe de l'hôpital : un cercle vert par personne dans le coma (medical) ; prise en charge, elle quitte la carte.
    Placer = l'épingle reste au centre de l'écran, on déplace la carte dessous, puis on valide.
    ========================================= */
 
@@ -165,7 +166,7 @@ export default function MapPage({ target, alerts, onToast }) {
     setSearching(false)
     setAlertId(id)
   }, [])
-  const circles = JSON.stringify((alerts || []).map(({ id, x, y, done, title, place: at }) => ({ id, x, y, done, title, place: at })))
+  const circles = JSON.stringify((alerts || []).map(({ id, x, y, done, title, medical, place: at }) => ({ id, x, y, done, title, medical, place: at })))
   useEffect(() => {
     if (ready) engine.current.setAlerts(JSON.parse(circles), openAlert)
   }, [ready, circles, openAlert])
@@ -178,7 +179,7 @@ export default function MapPage({ target, alerts, onToast }) {
   const validate = async () => {
     setSaving(true)
     try {
-      onToast({ text: (await policeValidate(alert.id)).message, icon: 'check' })
+      onToast({ text: (await (alert.medical ? emergencyTake(alert.emergencyId) : policeValidate(alert.id))).message, icon: 'check' })
       setAlertId(null)
     } catch (e) {
       onToast({ text: e.message, icon: 'warning' })
@@ -449,20 +450,20 @@ export default function MapPage({ target, alerts, onToast }) {
       </div>
 
       {ready && waiting.length > 0 && !placing && !alert && !point && !place && (
-        <button type="button" className="pn-map-waiting" onClick={() => goToAlert(waiting[0])}>
+        <button type="button" className={`pn-map-waiting ${waiting[0].medical ? 'is-medical' : ''}`} onClick={() => goToAlert(waiting[0])}>
           <i aria-hidden="true" />
-          {waiting.length > 1 ? `${waiting.length} alertes à valider` : '1 alerte à valider'}
+          {waiting[0].medical ? `${waiting.length} urgence${waiting.length > 1 ? 's' : ''}` : waiting.length > 1 ? `${waiting.length} alertes à valider` : '1 alerte à valider'}
         </button>
       )}
 
       {alert && !placing && (
-        <aside className="pn-map-sheet pn-map-dispatch" aria-label={alert.title}>
+        <aside className={`pn-map-sheet pn-map-dispatch ${alert.medical ? 'is-medical' : ''}`} aria-label={alert.title}>
           <button type="button" className="pn-map-close" onClick={close} aria-label="Fermer la fiche">
             <Icon name="close" size={17} />
           </button>
           <div className="pn-map-info">
             <header>
-              <Icon name="shield" size={34} />
+              <Icon name={alert.medical ? 'medical' : 'shield'} size={34} />
               <div>
                 <h2>{alert.title}</h2>
                 <p>{alert.place}</p>
@@ -471,6 +472,7 @@ export default function MapPage({ target, alerts, onToast }) {
             <p className="pn-map-text">
               {alert.count > 1 ? `${alert.count} signalements ici, le dernier à ${hour(alert.lastAt)}.` : `Signalé à ${hour(alert.at)}.`} {alert.detail}
             </p>
+            {alert.medical && <p className="pn-map-text">Si tu t’en occupes, l’alerte disparaît de la carte de toute l’équipe. Le lieu reste dans l’onglet Urgences.</p>}
             {alert.done && <p className="pn-map-text">Pris en charge par {alert.doneBy}.</p>}
             <div className="pn-map-buttons">
               {!alert.done && (
