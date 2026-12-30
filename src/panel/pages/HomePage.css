@@ -58,14 +58,12 @@
 }
 .pn-tile { grid-column: span 2; }
 /* Dernière ligne toujours pleine : 7 tuiles = 3 + 2 + 2, 5 tuiles = 3 + 2, 4 tuiles = 2 + 2 */
-@media (min-width: 821px) {
-  .pn-tile:nth-child(4):nth-last-child(4),
-  .pn-tile:nth-child(4):nth-last-child(4) ~ .pn-tile,
-  .pn-tile:nth-child(4):nth-last-child(2),
-  .pn-tile:nth-child(5):last-child,
-  .pn-tile:first-child:nth-last-child(4),
-  .pn-tile:first-child:nth-last-child(4) ~ .pn-tile { grid-column: span 3; }
-}
+.pn-tile:nth-child(4):nth-last-child(4),
+.pn-tile:nth-child(4):nth-last-child(4) ~ .pn-tile,
+.pn-tile:nth-child(4):nth-last-child(2),
+.pn-tile:nth-child(5):last-child,
+.pn-tile:first-child:nth-last-child(4),
+.pn-tile:first-child:nth-last-child(4) ~ .pn-tile { grid-column: span 3; }
 
 .pn-tile {
   position: relative;
@@ -179,12 +177,15 @@
 .pn-create-cta .pn-tile-text small { color: var(--pn-text); white-space: normal; }
 
 @media (max-width: 820px) {
-  .pn-home-me { gap: 16px; margin: 14px 0 22px; }
-  .pn-memoji { width: 128px; height: 128px; }
-  .pn-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  .pn-tiles .pn-tile { grid-column: auto; min-height: 146px; padding: 18px; border-radius: 28px; }
-  /* Nombre impair : la dernière prend toute la largeur, à l'horizontale */
-  .pn-tiles .pn-tile:nth-child(odd):last-child { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: flex-start; gap: 16px; min-height: 0; }
+  .pn-home-me { gap: 14px; margin: 10px 0 18px; }
+  .pn-session { margin-bottom: 26px; }
+  /* Même grille que sur ordinateur, en plus serré : tous les menus se voient sans défiler */
+  .pn-tiles { gap: 12px; }
+  .pn-tile { justify-content: flex-start; gap: 16px; min-height: 138px; padding: 15px; border-radius: 26px; }
+  .pn-tile-app { width: 50px; height: 50px; border-radius: 15px; }
+  .pn-tile-app .pn-icon { width: 24px; height: 24px; }
+  .pn-tile-text small { font-size: 13px; line-height: 1.25; white-space: normal; }
+  .pn-tile-lock { top: 16px; right: 16px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pn-tile, .pn-memoji, .pn-tile-app::before { transition: none; }

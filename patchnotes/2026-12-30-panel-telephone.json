@@ -1,0 +1,15 @@
+{
+  "titre": "Le panel s'affine sur téléphone",
+  "intro": "Tout est plus petit et mieux rangé sur mobile, comme sur ordinateur.",
+  "ameliorations": [
+    "**Toutes les pages** : textes, cartes et boutons plus fins, on voit bien plus de choses d'un coup.",
+    "**Accueil** : les menus passent à trois par ligne, comme sur ordinateur.",
+    "**Actions** : les mêmes cartes que sur ordinateur, deux par ligne.",
+    "**Inventaire** : le personnage prend moins de place, tes objets se voient tout de suite.",
+    "**Carte** : elle descend jusqu'en bas de l'écran et ses boutons en cachent moins."
+  ],
+  "corrections": [
+    "Un menu de l'accueil ne reste plus rempli de couleur après l'avoir touché.",
+    "Sur iPhone, le haut de la tablette d'entreprise ne passe plus sous l'heure."
+  ]
+}

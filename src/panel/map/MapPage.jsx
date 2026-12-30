@@ -45,7 +45,7 @@ const savedMarks = () => {
 
 const isPhone = () => window.matchMedia('(max-width: 820px)').matches
 // La fiche s'ouvre à droite (ordinateur) ou en bas (téléphone) : le lieu reste visible à côté
-const besideSheet = () => (isPhone() ? [0, -window.innerHeight * 0.12] : [-180, 0])
+const besideSheet = () => (isPhone() ? [0, -window.innerHeight * 0.22] : [-180, 0])
 
 const hour = (at) => new Date(at).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
 
