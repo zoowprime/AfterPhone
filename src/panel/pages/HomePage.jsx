@@ -46,6 +46,7 @@ function HomePage({ me, onOpen, onPhone, phoneLock, rpLocked, session }) {
     jobs: me.company?.name || 'Sans métier',
     actions: 'ATM, soins, chat RP',
     map: 'Quartiers et entreprises',
+    wiki: me.applications ? `${me.applications} ${me.applications > 1 ? 'demandes' : 'demande'} à lire` : 'Règlement et dossiers',
     staff: 'Outils de l’équipe',
   }
 

@@ -13,10 +13,10 @@ export const isDown = (error) => error.status === 0 || (error.status >= 502 && e
 const linkLost = () => window.dispatchEvent(new CustomEvent(LINK_LOST))
 
 // Appel au serveur. En cas d'échec : Error avec .status (401, 403…) et .code
-async function panelFetch(path, { method = 'GET', body, signal } = {}) {
+export async function panelFetch(path, { method = 'GET', body, signal, base = '/api/panel' } = {}) {
   let response
   try {
-    response = await fetch(`/api/panel${path}`, {
+    response = await fetch(`${base}${path}`, {
       method,
       credentials: 'same-origin',
       // Une image part telle quelle, le reste en JSON
@@ -44,6 +44,7 @@ async function panelFetch(path, { method = 'GET', body, signal } = {}) {
     throw Object.assign(new Error(data.error || fallback), {
       status: response.status,
       code: data.code,
+      fields: data.fields, // formulaire : { champ: message }
       // ATM : session expirée, essais restants, blocage
       expired: Boolean(data.expired),
       left: data.left,

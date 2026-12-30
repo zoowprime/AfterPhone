@@ -125,6 +125,7 @@
 .pn-tile.is-jobs { --app-a: #ffc894; --app-b: #ff9753; }
 .pn-tile.is-actions { --app-a: #ffe484; --app-b: #f8c330; }
 .pn-tile.is-map { --app-a: #80f6e3; --app-b: #2ad6c1; }
+.pn-tile.is-wiki { --app-a: #b4baff; --app-b: #8890f5; }
 .pn-tile.is-staff { --app-a: #a0d3ff; --app-b: #5ca9f9; }
 .pn-tile.is-phone { --app-a: #9ff6b8; --app-b: #48d882; }
 

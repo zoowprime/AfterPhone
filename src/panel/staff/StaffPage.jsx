@@ -15,6 +15,7 @@ import StaffEstate from './StaffEstate'
 import BankPage from '../bank/BankPage'
 import StaffTrade from './StaffTrade'
 import StaffGames from './StaffGames'
+import StaffApplications from './StaffApplications'
 import StaffPlayer from './StaffPlayer'
 import './StaffPage.css'
 
@@ -22,6 +23,7 @@ import './StaffPage.css'
    ONGLET STAFF
    Visible seulement avec un grade (Modérateur, Resp. staff, Admin).
    - Joueurs : recherche + fiche (actions selon le grade)
+   - Candidatures : arrivants, dossiers d'entreprise et de groupe (le même écran que dans le Wiki)
    - Historique : toutes les actions staff faites depuis le panel
    - Illégal : gérants illégaux, réglages des tablettes, journal
    - Gouvernement : entreprises à créer, lois, licences
@@ -30,7 +32,7 @@ import './StaffPage.css'
    - Bannis : bannis du serveur Discord (Resp. staff et Admin)
    ========================================= */
 
-function StaffPage({ staff }) {
+function StaffPage({ staff, onWaiting }) {
   const can = staff.can
   const [tab, setTab] = useState('players')
   const [selected, setSelected] = useState(null)
@@ -53,6 +55,7 @@ function StaffPage({ staff }) {
 
   const tabs = [
     { id: 'players', label: 'Joueurs', icon: 'user' },
+    { id: 'applications', label: 'Candidatures', icon: 'book' },
     { id: 'history', label: 'Historique', icon: 'history' },
     { id: 'illegal', label: 'Illégal', icon: 'ban' },
     { id: 'farm', label: 'Fermes', icon: 'leaf' },
@@ -127,6 +130,7 @@ function StaffPage({ staff }) {
       )}
 
       {tab === 'history' && <HistoryTab onOpen={open} />}
+      {tab === 'applications' && <StaffApplications onWaiting={onWaiting} />}
       {tab === 'illegal' && <StaffIllegal can={can} onOpen={open} onToast={onToast} />}
       {tab === 'farm' && <StaffFarm can={can} onToast={onToast} />}
       {tab === 'fastfood' && <StaffFastfood can={can} onToast={onToast} />}

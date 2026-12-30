@@ -1,0 +1,11 @@
+{
+  "titre": "Le règlement et les candidatures arrivent au panel",
+  "intro": "Tout ce qu'il faut pour commencer son histoire à Leonida est maintenant au même endroit.",
+  "ajouts": [
+    "**Wiki** : tout le règlement est dans le panel, par catégorie et dans l'ordre, avec une recherche. Il se lit même sans être connecté.",
+    "**Candidature** : les arrivants la remplissent dans le panel. La réponse arrive sur la page et en message privé Discord, avec le commentaire du staff. 17 ans minimum.",
+    "**Entreprises et groupes illégaux** : le Wiki explique comment les créer, étape par étape, et le dossier se dépose sur place."
+  ],
+  "ameliorations": ["**En-tête du panel** : plus léger, avec le nouvel onglet Wiki."],
+  "suppressions": ["Le règlement sur Discord : un seul message y renvoie vers le panel."]
+}
