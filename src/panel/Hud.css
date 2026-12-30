@@ -118,3 +118,21 @@
 @media (min-width: 821px) and (max-width: 1070px) {
   .pn-nav-item { padding-inline: 9px; font-size: 16px; }
 }
+
+/* ---------- En-tête allégé (ordinateur) : le logo, les noms des menus, puis trois boutons ronds ---------- */
+
+.pn-topbar .pn-brand-name { display: none; }
+@media (min-width: 821px) {
+  .pn-nav-item:not(.pn-nav-phone) { gap: 0; padding: 10px 17px; }
+  /* Sans son icône, un menu verrouillé garde son cadenas, et les pastilles restent visibles */
+  .pn-nav-item:not(.pn-nav-phone) .pn-nav-icon > .pn-icon { display: none; }
+  .pn-nav-item:not(.pn-nav-phone) .pn-nav-icon { order: 2; align-self: center; }
+  .pn-nav-item:not(.pn-nav-phone) .pn-nav-icon > .pn-lock:not(.is-closed) { display: none; }
+  .pn-nav-item:not(.pn-nav-phone) .pn-nav-icon > .pn-lock { position: static; margin-left: 6px; }
+  .pn-nav-item:not(.pn-nav-phone) .pn-nav-badge { position: static; margin-left: 7px; }
+  .pn-nav-phone { gap: 0; padding: 9px 13px; }
+  .pn-nav-phone > span:last-child { display: none; }
+}
+@media (min-width: 821px) and (max-width: 1070px) {
+  .pn-nav-item:not(.pn-nav-phone) { padding-inline: 11px; font-size: 17px; }
+}

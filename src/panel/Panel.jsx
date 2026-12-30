@@ -15,6 +15,8 @@ import { confirmSession, loadPanelMe, loadSession, startSession, stopSession } f
 import { SessionLock, StillThere } from './session/Session'
 import PanelErrorBoundary from './PanelErrorBoundary'
 import PanelLogin from './PanelLogin'
+import Portal from './portal/Portal'
+import { loadPortal } from './portal/portalApi'
 import { PAGES } from './panelPages'
 import HomePage from './pages/HomePage'
 import MemojiPage from './pages/MemojiPage'
@@ -72,9 +74,13 @@ const RP_PAGES = { inventory: ['Inventaire', 'bag'], jobs: ['Métiers', 'briefca
 
 function Panel() {
   /* ---------- Connexion et profil ---------- */
-  // 'loading' | 'offline' | 'out' | 'denied' (pas whitelisté) | 'in'
+  // 'loading' | 'offline' | 'out' | 'denied' (pas sur le Discord) | 'portal' (arrivant : candidature et wiki seulement) | 'in'
   const [auth, setAuth] = useState('loading')
   const [me, setMe] = useState(null)
+  const [portal, setPortal] = useState(null)
+  // ?page=wiki : le règlement s'ouvre directement, même sans connexion
+  const [wikiLink] = useState(() => new URLSearchParams(window.location.search).get('page') === 'wiki')
+  const [guestWiki, setGuestWiki] = useState(wikiLink)
   const refresh = useCallback(() => {
     loadPanelMe()
       .then((next) => {
@@ -83,8 +89,14 @@ function Panel() {
       })
       .catch((error) => {
         if (error.status === 401) setAuth('out')
-        else if (error.code === 'not_whitelisted') setAuth('denied')
-        else setAuth((current) => (current === 'in' ? current : 'offline'))
+        else if (error.code === 'not_whitelisted') {
+          loadPortal()
+            .then((next) => {
+              setPortal(next)
+              setAuth('portal')
+            })
+            .catch((e) => setAuth((current) => (e.code === 'no_access' ? 'denied' : current === 'portal' ? current : 'offline')))
+        } else setAuth((current) => (current === 'in' ? current : 'offline'))
       })
   }, [])
   useEffect(() => {
@@ -110,6 +122,13 @@ function Panel() {
     }
   }, [auth, refresh])
 
+  // Arrivant : la réponse du staff, puis la whitelist, arrivent sans recharger la page
+  useEffect(() => {
+    if (auth !== 'portal') return undefined
+    const timer = setInterval(() => document.visibilityState === 'visible' && refresh(), 30000)
+    return () => clearInterval(timer)
+  }, [auth, refresh])
+
   /* ---------- Petit message en bas (téléphone verrouillé…) ---------- */
   const [toast, setToast] = useState(null) // { text, icon? }
   const toastTimer = useRef(null)
@@ -121,7 +140,7 @@ function Panel() {
   useEffect(() => () => clearTimeout(toastTimer.current), [])
 
   /* ---------- Navigation et téléphone ---------- */
-  const [page, setPage] = useState('home')
+  const [page, setPage] = useState(wikiLink ? 'wiki' : 'home')
   const [phoneOpen, setPhoneOpen] = useState(false)
   const [phoneLoaded, setPhoneLoaded] = useState(false)
   const [phoneStarting, setPhoneStarting] = useState(false)
@@ -367,7 +386,11 @@ function Panel() {
   // Musique de fond (coupée tant que le téléphone est ouvert)
   const music = usePanelMusic({ paused: phoneOpen || Boolean(otherPhone) || auth !== 'in' || !me })
 
-  if (auth !== 'in' || !me) return <PanelLogin status={auth} onRetry={refresh} onSignOut={signOut} />
+  const onWaiting = useCallback((applications) => setMe((current) => (current ? { ...current, applications } : current)), [])
+
+  if (auth === 'portal' && portal) return <Portal standalone data={portal} onData={setPortal} onSignOut={signOut} />
+  if (guestWiki && (auth === 'out' || auth === 'denied')) return <Portal standalone start="rules" onLogin={() => setGuestWiki(false)} />
+  if (auth !== 'in' || !me) return <PanelLogin status={auth} onRetry={refresh} onSignOut={signOut} onWiki={() => setGuestWiki(true)} />
 
   // Onglet Staff : seulement avec un grade (Modérateur, Resp. staff, Admin)
   // Onglet Banque : Resp. staff, Admin, ou banquier ajouté par le staff
@@ -418,6 +441,11 @@ function Panel() {
                       {live.unseen}
                     </span>
                   )}
+                  {p.id === 'wiki' && me.applications > 0 && (
+                    <span className="pn-nav-badge" title="Candidatures et dossiers à lire">
+                      {me.applications}
+                    </span>
+                  )}
                   {p.id === 'jobs' && !locked && feed.waiting > 0 && (
                     <span className="pn-nav-badge is-medical" title="Urgences à prendre en charge">
                       {feed.waiting}
@@ -430,6 +458,7 @@ function Panel() {
           })}
           <button
             type="button"
+            aria-label="Téléphone"
             className={`pn-nav-item pn-nav-phone ${phoneOpen ? 'is-active' : ''} ${phoneLock ? 'is-locked' : ''}`}
             style={{ '--i': pages.length }}
             aria-pressed={phoneOpen}
@@ -454,7 +483,7 @@ function Panel() {
         </button>
       </header>
 
-      <main className="pn-main" key={`${page}-${reload}`} style={{ '--pn-from': `${direction * 28}px` }}>
+      <main className={`pn-main ${page === 'wiki' ? 'is-wide' : ''}`} key={`${page}-${reload}`} style={{ '--pn-from': `${direction * 28}px` }}>
         {/* Une page qui plante affiche un message (la navigation reste là) */}
         <PanelErrorBoundary onBack={() => goTo('home')}>
           {jailed && <JailScreen jail={jail} onEnd={syncSession} />}
@@ -493,7 +522,7 @@ function Panel() {
           {page === 'memoji' && (
             <MemojiPage onBack={() => goTo('home')} onChange={(url) => setMe((current) => ({ ...current, memoji: url }))} />
           )}
-          {page === 'staff' && me.staff && <StaffPage staff={me.staff} />}
+          {page === 'staff' && me.staff && <StaffPage onWaiting={onWaiting} staff={me.staff} />}
           {page === 'jobs' && !rpLock && <JobsPage key={`${me.company?.id || 'none'}-${jobsTarget}`} companyId={jobsTarget ? me.company?.id : null} />}
           {page === 'actions' && !rpLock && <ActionsPage key={action?.n || 0} live={live} target={action} onCashChange={refresh} onToast={say} />}
           {page === 'map' && (
@@ -501,7 +530,8 @@ function Panel() {
               <MapPage key={mapTarget?.n || 0} target={mapTarget} alerts={mapAlerts} onToast={showToast} />
             </Suspense>
           )}
-          {current && !['home', 'inventory', 'staff', 'jobs', 'actions', 'map'].includes(page) && <SoonPage page={current} />}
+          {page === 'wiki' && <Portal onWaiting={onWaiting} />}
+          {current && !['home', 'inventory', 'wiki', 'staff', 'jobs', 'actions', 'map'].includes(page) && <SoonPage page={current} />}
           </EmergencyContext.Provider>)}
         </PanelErrorBoundary>
       </main>
