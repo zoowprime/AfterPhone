@@ -346,11 +346,11 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
                       {player.session.needs.hunger} % · {player.session.needs.thirst} %
                       {player.session.needs.weakened ? ' (affaibli)' : ''}
                     </dd>
-                    {(player.session.custody?.jail || player.session.custody?.cuffed) && (
+                    {(player.session.custody?.jail || player.session.custody?.cuffed || player.session.coma) && (
                       <>
-                        <dt>VDPD</dt>
+                        <dt>Bloqué</dt>
                         <dd>
-                          {player.session.custody.jail ? `En cellule jusqu’au ${formatWhen(player.session.custody.jail.endsAt)}` : 'Menotté'}{' '}
+                          {player.session.custody.jail ? `En cellule jusqu’au ${formatWhen(player.session.custody.jail.endsAt)}` : player.session.custody.cuffed ? 'Menotté' : 'Dans le coma'}{' '}
                           {can.phone && (
                             <button
                               type="button"
@@ -361,7 +361,7 @@ function StaffPlayer({ playerId, can, onToast, onChanged }) {
                                   icon: 'key',
                                   confirmLabel: 'Libérer',
                                   motif: 'required',
-                                  text: `${name} sort de cellule et n’a plus de menottes. À utiliser en cas de problème : normalement, c’est le VDPD qui libère.`,
+                                  text: `${name} sort de cellule ou du coma et n’a plus de menottes. À utiliser en cas de problème : normalement, c’est le VDPD ou l’hôpital qui s’en charge.`,
                                   action: 'custody/release',
                                 })
                               }

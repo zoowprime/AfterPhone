@@ -1,0 +1,13 @@
+{
+  "titre": "Un menu propre à chaque métier",
+  "intro": "Ton entreprise a maintenant son espace à elle, à ses couleurs, avec tout ce qui sert à portée de clic.",
+  "ajouts": [
+    "**Accueil du métier** : ce qu'il y a à faire, les gestes de ton poste et les apps de ta tablette, ouvertes en un clic.",
+    "**Bannière** : chaque métier a ses couleurs et son décor, avec l'ouverture du service et la tablette toujours visibles."
+  ],
+  "ameliorations": [
+    "**Onglets** : une seule barre, rangée en deux parties, le métier et l'entreprise. Fini les onglets dans les onglets à l'hôpital, à la ferme et à la métallurgie.",
+    "**Tablettes** : fond aux couleurs du métier, apps rangées par usage, et sur ordinateur on passe d'une app à l'autre sans revenir à l'accueil.",
+    "**Banque** : le même rangement, avec le guichet d'un côté et la direction de l'autre."
+  ]
+}

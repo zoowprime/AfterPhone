@@ -34,8 +34,8 @@ async function panelFetch(path, { method = 'GET', body, signal } = {}) {
     throw Object.assign(new Error(OUTDATED_BOT), { status: 404, code: 'outdated_bot' })
   }
   // Verrou RP : le joueur n'est plus pointé « en jeu » (dépointé automatiquement…)
-  // ou il vient d'être mis en cellule, ou menotté
-  if (response.status === 423 && ['not_in_session', 'in_jail', 'cuffed'].includes(data.code)) {
+  // ou il vient d'être mis en cellule, menotté, ou dans le coma
+  if (response.status === 423 && ['not_in_session', 'in_jail', 'cuffed', 'coma'].includes(data.code)) {
     window.dispatchEvent(new CustomEvent('pn-session-lost'))
   }
   if (isDown(response)) linkLost()
@@ -204,6 +204,8 @@ export const bankPlayers = (q = '') => bankFetch(`/bank/players?q=${encodeURICom
 export const bankAddBanker = (id, role, note) => bankFetch('/bank/bankers', { method: 'POST', body: { id, role, note } })
 export const bankBankerAction = (id, action, body = {}) =>
   bankFetch(`/bank/bankers/${encodeURIComponent(id)}/${action}`, { method: 'POST', body })
+export const bankVault = () => bankFetch('/bank/vault')
+export const bankVaultCash = (body) => bankFetch('/bank/vault/cash', { method: 'POST', body })
 export const bankMyCode = () => bankFetch('/bank/my-code', { method: 'POST', body: {} })
 export const bankLoans = (filter = 'current') => bankFetch(`/bank/loans?filter=${encodeURIComponent(filter)}`)
 export const bankLoan = (id) => bankFetch(`/bank/loans/${Number(id)}`)
@@ -452,6 +454,11 @@ export const rpSay = (body) => panelFetch('/rp/messages', { method: 'POST', body
 export const friskAsk = (targetId) => panelFetch('/frisk', { method: 'POST', body: { targetId } })
 export const friskView = (id) => panelFetch(`/frisk/${Number(id)}`)
 export const friskOp = (id, op, body = {}) => panelFetch(`/frisk/${Number(id)}/${op}`, { method: 'POST', body })
+// Coma : AfterBot src/api/panelComaRoutes.js. La liste des urgences arrive par rpLive
+export const comaForm = () => panelFetch('/coma')
+export const comaPut = (body) => panelFetch('/coma', { method: 'POST', body })
+export const emergencyTake = (id) => panelFetch(`/emergencies/${Number(id)}/take`, { method: 'POST', body: {} })
+export const emergencyWake = (id, text) => panelFetch(`/emergencies/${Number(id)}/wake`, { method: 'POST', body: { text } })
 export const hospitalTheatre = (companyId) => panelFetch(`/hospital/${Number(companyId)}/theatre`)
 export const theatreWatch = (id, { after = '', step = -1, from = 0 }, signal) =>
   panelFetch(`/theatre/${Number(id)}?after=${after}&step=${step}&from=${from}`, { signal })

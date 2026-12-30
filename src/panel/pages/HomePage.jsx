@@ -18,6 +18,7 @@ const PHONE_NOTES = {
   telephone: 'Activation en cours',
   session: 'En jeu seulement',
   lost: 'Perdu : en reprendre un',
+  coma: 'Tu es dans le coma',
 }
 
 // place : rang dans la grille (les cadenas s'ouvrent l'un après l'autre)

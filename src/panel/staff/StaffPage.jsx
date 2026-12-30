@@ -130,7 +130,7 @@ function StaffPage({ staff }) {
       {tab === 'metal' && <StaffMetal can={can} onToast={onToast} />}
       {tab === 'dealership' && <StaffDealership can={can} onToast={onToast} />}
       {tab === 'realestate' && <StaffEstate can={can} onToast={onToast} />}
-      {tab === 'bank' && staff.bank && <BankPage embedded staff access={staff.bank} />}
+      {tab === 'bank' && staff.bank && <BankPage staff access={staff.bank} />}
       {tab === 'trade' && <StaffTrade can={can} onToast={onToast} />}
       {tab === 'games' && <StaffGames />}
       {tab === 'bans' && can.ban && <BansTab onOpen={open} />}

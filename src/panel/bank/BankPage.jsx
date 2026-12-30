@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import TabGlider from '../common/TabGlider'
 import { Icon } from '../icons'
 import { bankClients, bankOverview, openBankDoor } from '../panelApi'
 import BankAudit from './BankAudit'
@@ -10,29 +9,46 @@ import BankRitual from './BankRitual'
 import BankServicesTab from './BankBusiness'
 import BankPilot from './BankPilot'
 import BankPlans from './BankPlans'
+import BankVault from './BankVault'
 import { FILTERS, PLAN_SHORT, PLAN_TONES, formatMoney } from './bankText'
+import { JobSpace } from '../jobs/JobFrame'
 import '../staff/StaffPage.css'
-import '../hospital/Hospital.css'
 import './BankPage.css'
 
 /* =========================================
    LA BANQUE
-   Une seule banque : l'entreprise du secteur « bank ». Ses outils s'ouvrent à trois endroits :
-   - Métiers > la banque > onglet « Banque » (embedded) : son équipe, selon son poste ;
-   - Staff > Banque (embedded + staff) : l'équipe After Story, selon son grade ;
-   - Métiers, en page entière : un ancien banquier qui travaille ailleurs.
+   Une seule banque : l'entreprise du secteur « bank ». Ses écrans (BankSections) s'ouvrent :
+   - dans Métiers, sur la fiche de l'entreprise (CompanySpace.jsx) : l'équipe, selon son poste ;
+   - dans Staff > Banque (BankPage staff) : l'équipe After Story, selon son grade ;
+   - dans Métiers, en page entière (BankPage) : un ancien banquier qui travaille ailleurs.
    - Tableau : les chiffres de la banque, calculés par le bot
    - Clients : une ligne par client + la fiche avec tous ses comptes
    - Crédits : une ligne par crédit (statut OK / Retard), retards, saisies, liste noire
    - Formules : Buck Me, Premium, Impérial, Pro, Corporate (modifiables par le Directeur)
    - Banquiers : qui a accès et à quel rang (géré par le patron et le staff)
-   - Journal : chaque action faite ici
+   - Coffre : l'argent de la banque elle-même, qui paie les crédits et encaisse les remboursements
+   - Opérations : chaque action faite ici
    ========================================= */
 
-function BankPage({ access, embedded = false, staff = false }) {
+const DESK = 'Au guichet'
+const OFFICE = 'Direction'
+export const BANK_TABS = [
+  { id: 'overview', label: 'Tableau', icon: 'bank', group: DESK },
+  { id: 'clients', label: 'Clients', icon: 'user', group: DESK },
+  { id: 'loans', label: 'Crédits', icon: 'cash', group: DESK },
+  { id: 'services', label: 'Services', icon: 'briefcase', group: DESK },
+  { id: 'vault', label: 'Coffre', icon: 'lock', group: OFFICE },
+  { id: 'pilot', label: 'Pilotage', icon: 'shield', group: OFFICE },
+  { id: 'ritual', label: 'Dimanche', icon: 'hourglass', group: OFFICE },
+  { id: 'plans', label: 'Formules', icon: 'card', group: OFFICE },
+  { id: 'bankers', label: 'Banquiers', icon: 'users', group: OFFICE },
+  { id: 'audit', label: 'Opérations', icon: 'history', group: OFFICE },
+]
+
+// tab / onTab : l'onglet est tenu par le cadre autour. staff : ouvert depuis l'onglet Staff.
+export function BankSections({ tab, onTab, access, staff = false }) {
   // Avant tout chargement : les appels partent par la bonne porte
   useState(() => openBankDoor(staff))
-  const [tab, setTab] = useState('overview')
   const [selected, setSelected] = useState(null)
 
   const [toast, setToast] = useState(null)
@@ -46,57 +62,20 @@ function BankPage({ access, embedded = false, staff = false }) {
 
   const openClient = (id) => {
     setSelected(id)
-    setTab('clients')
+    onTab('clients')
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const tabs = [
-    { id: 'overview', label: 'Tableau', icon: 'grid' },
-    { id: 'clients', label: 'Clients', icon: 'user' },
-    { id: 'loans', label: 'Crédits', icon: 'cash' },
-    { id: 'services', label: 'Services', icon: 'briefcase' },
-    { id: 'pilot', label: 'Pilotage', icon: 'shield' },
-    { id: 'ritual', label: 'Dimanche', icon: 'hourglass' },
-    { id: 'plans', label: 'Formules', icon: 'card' },
-    { id: 'bankers', label: 'Banquiers', icon: 'shield' },
-    { id: 'audit', label: 'Journal', icon: 'history' },
-  ]
-
   return (
-    <section className={embedded ? 'pn-bank' : 'pn-page pn-staff pn-bank'}>
-      {!embedded && (
-        <header className="pn-page-head">
-          <h1 className="pn-title pn-title-sm">
-            <Icon name="bank" size={28} />
-            Banque Winchester
-          </h1>
-          <span className="pn-badge is-gold">{access.label}</span>
-        </header>
-      )}
+    <div className="pn-bank">
       {staff && !access.can.operate && (
         <p className="pn-muted pn-staff-hint">Tu consultes toute la banque. Les opérations sur les comptes sont réservées aux Resp. staff et aux Admins.</p>
       )}
-
-      <nav className={embedded ? 'pn-hosp-nav' : 'pn-staff-tabs'} aria-label="Sections de la banque">
-        {!embedded && <TabGlider animateBelow />}
-        {tabs.map((t) => (
-          <button
-            key={t.id}
-            type="button"
-            className={`${embedded ? '' : 'pn-staff-tab'} ${tab === t.id ? 'is-active' : ''}`}
-            onClick={() => setTab(t.id)}
-            aria-current={tab === t.id ? 'page' : undefined}
-          >
-            <Icon name={t.icon} size={embedded ? 16 : 18} />
-            {t.label}
-          </button>
-        ))}
-      </nav>
-
-      {tab === 'overview' && <Overview onOpen={openClient} onFilter={() => setTab('clients')} />}
+      {tab === 'overview' && <Overview onOpen={openClient} onFilter={() => onTab('clients')} onVault={() => onTab('vault')} />}
       {tab === 'clients' && <Clients access={access} selected={selected} onSelect={setSelected} onToast={onToast} />}
       {tab === 'loans' && <BankLoansTab access={access} onOpenClient={openClient} onToast={onToast} />}
       {tab === 'services' && <BankServicesTab access={access} onOpenClient={openClient} onToast={onToast} />}
+      {tab === 'vault' && <BankVault access={access} staff={staff} onToast={onToast} />}
       {tab === 'pilot' && <BankPilot access={access} onOpenClient={openClient} onToast={onToast} />}
       {tab === 'ritual' && <BankRitual access={access} onOpenClient={openClient} onToast={onToast} />}
       {tab === 'plans' && <BankPlans access={access} onToast={onToast} />}
@@ -112,12 +91,30 @@ function BankPage({ access, embedded = false, staff = false }) {
           </button>
         </div>
       )}
+    </div>
+  )
+}
+
+function BankPage({ access, actions, staff = false }) {
+  const [tab, setTab] = useState('overview')
+  return (
+    <section className={staff ? '' : 'pn-page pn-staff'}>
+      <JobSpace
+        sector="bank"
+        label="Sections de la banque"
+        tabs={BANK_TABS}
+        current={tab}
+        onTab={setTab}
+        banner={{ icon: 'bank', name: access.bankName || 'Banque Winchester', text: 'Comptes, cartes, crédits et services aux entreprises.', badges: <span className="pn-badge">{access.label}</span>, actions }}
+      >
+        <BankSections tab={tab} onTab={setTab} access={access} staff={staff} />
+      </JobSpace>
     </section>
   )
 }
 
 /* ---------- Tableau de bord ---------- */
-function Overview({ onFilter }) {
+function Overview({ onFilter, onVault }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   useEffect(() => {
@@ -143,6 +140,11 @@ function Overview({ onFilter }) {
           {formatMoney(d.imperial)} · Corporate {formatMoney(d.corporate)}
         </small>
       </div>
+      {data.vault !== undefined && (
+        <button type="button" className="pn-link" onClick={onVault}>
+          Coffre de la banque : {formatMoney(data.vault)}
+        </button>
+      )}
       {/* Les chiffres en 3 groupes : plus facile à lire d'un coup d'œil */}
       <h4 className="pn-bank-group">Clients</h4>
       <div className="pn-bank-stats">

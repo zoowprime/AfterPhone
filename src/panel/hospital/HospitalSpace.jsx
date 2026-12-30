@@ -2,14 +2,15 @@ import { useCallback, useEffect, useState } from 'react'
 import { Dialog } from '../common/Dialog'
 import { Icon } from '../icons'
 import { hospitalOverview, hospitalSetRole } from '../panelApi'
+import Emergencies from './Emergencies'
 import Patients from './Patients'
 import Pharmacy from './Pharmacy'
 import Finance from './Finance'
-import WorkLinks from '../actions/WorkLinks'
 import './Hospital.css'
 
 /* =========================================
-   ESPACE HÔPITAL (onglet « Hôpital » d'une entreprise du secteur Hôpital)
+   ESPACE HÔPITAL, un écran par onglet de Métiers (jobs/CompanySpace.jsx)
+   view = 'emergencies', 'patients', 'pharmacy', 'finance' ou 'post' ; ce dernier montre :
    - Mon poste : ce que je fais ici, mes licences, ce que je peux faire.
    - Effectif : minimum viable → performant → optimal, ce qui manque.
    - Équipe médicale : le poste et la licence de chacun ; le patron et le
@@ -30,11 +31,10 @@ function LicenceChip({ lic, label }) {
   )
 }
 
-export default function HospitalSpace({ companyId, onToast }) {
+export default function HospitalSpace({ companyId, view, onToast }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [picking, setPicking] = useState(null)
-  const [view, setView] = useState('patients')
 
   const load = useCallback(() => {
     hospitalOverview(companyId)
@@ -55,26 +55,17 @@ export default function HospitalSpace({ companyId, onToast }) {
   const unlicensed = needs && !data.me.licences[needs]?.valid
   const s = data.staffing
 
-  const nav = (
-    <nav className="pn-hosp-nav" aria-label="Espace hôpital">
-      {[
-        ['patients', 'Patients', 'medical'],
-        ['pharmacy', 'Pharmacie', 'bag'],
-        data.me.can.manage || data.me.can.desk ? ['finance', 'Gestion', 'cash'] : null,
-        ['team', 'Mon poste et l’équipe', 'user'],
-      ].filter(Boolean).map(([id, label, icon]) => (
-        <button key={id} type="button" className={view === id ? 'is-active' : ''} onClick={() => setView(id)}>
-          <Icon name={icon} size={16} /> {label}
-        </button>
-      ))}
-    </nav>
-  )
+  if (view === 'emergencies') {
+    return (
+      <div className="pn-hosp">
+        <Emergencies companyId={companyId} onToast={onToast} />
+      </div>
+    )
+  }
 
   if (view === 'patients') {
     return (
       <div className="pn-hosp">
-        {nav}
-        <WorkLinks actions={[data.me.can.medical && 'surgery', data.me.can.nursing && 'lab'].filter(Boolean)} />
         {!data.me.role && (
           <p className="pn-staff-warning">
             <Icon name="warning" size={18} />
@@ -89,7 +80,6 @@ export default function HospitalSpace({ companyId, onToast }) {
   if (view === 'finance') {
     return (
       <div className="pn-hosp">
-        {nav}
         <Finance companyId={companyId} roles={data.roles} onToast={onToast} />
       </div>
     )
@@ -98,7 +88,6 @@ export default function HospitalSpace({ companyId, onToast }) {
   if (view === 'pharmacy') {
     return (
       <div className="pn-hosp">
-        {nav}
         <Pharmacy companyId={companyId} me={{ can: data.me.can, role: data.me.role, canSign: data.me.can.desk || data.me.isBoss }} onToast={onToast} />
       </div>
     )
@@ -106,7 +95,6 @@ export default function HospitalSpace({ companyId, onToast }) {
 
   return (
     <div className="pn-hosp">
-      {nav}
       {/* ---------- Mon poste ---------- */}
       <section className="pn-staff-card pn-hosp-me">
         <div className="pn-hosp-me-icon">
@@ -200,10 +188,6 @@ export default function HospitalSpace({ companyId, onToast }) {
           Recrutement : les joueurs postulent depuis l’onglet Métiers. Les licences sont délivrées, suspendues ou retirées par le gouvernement (Département de la Santé).
         </p>
       </section>
-
-      <p className="pn-muted pn-hosp-soon">
-        <Icon name="hourglass" size={16} /> Le bloc opératoire et le laboratoire sont dans l’onglet Actions.
-      </p>
 
       {picking && (
         <RoleDialog
