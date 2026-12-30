@@ -1,6 +1,8 @@
 import { useCallback } from 'react'
 import { dealerCash, dealerCashMove, dealerCatalogue, dealerManager, dealerWork } from '../panelApi'
 import BillingApp from '../tablet/BillingApp'
+import BuckmeApp from '../tablet/BuckmeApp'
+import { buckmeApps } from '../tablet/buckmeEntry'
 import { CashApp, TeamApp } from '../tablet/OfficeApps'
 import TabletShell from '../tablet/Shell'
 import TradeCorner from '../tablet/TradeCorner'
@@ -35,7 +37,7 @@ const waiting = (list) => list.filter((x) => x.status === 'pending')
 function appsOf(data) {
   const { me, sales, orders } = data
   const badges = { sale: waiting(sales).length + waitingClients(data), orders: waiting(orders).length }
-  return DEALER_APPS.filter((a) => (!a.lead || me.isLead) && (!a.boss || me.isBoss)).map((a) => ({ ...a, badge: badges[a.id] }))
+  return [...DEALER_APPS.filter((a) => (!a.lead || me.isLead) && (!a.boss || me.isBoss)).map((a) => ({ ...a, badge: badges[a.id] })), ...buckmeApps(data)]
 }
 function widget(data) {
   const next = waiting(data.orders).sort((a, b) => a.eta - b.eta)[0]
@@ -58,6 +60,7 @@ export default function DealershipTablet({ companyId, client = false, start, onC
             {open === 'sale' && <SaleApp key={preset} {...common} />}
             {open === 'registry' && <RegistryApp companyId={companyId} sales={data.sales} />}
             {open === 'billing' && <BillingApp companyId={companyId} run={run} />}
+            {open === 'buckme' && data.buckme && <BuckmeApp companyId={companyId} run={run} />}
             {(open === 'supplies' || open === 'reserve') && <TradeCorner app={open === 'supplies' ? 'suppliers' : 'stock'} companyId={companyId} run={run} now={app.now} />}
             {open === 'cash' && data.me.isLead && (
               <CashApp companyId={companyId} run={run} read={dealerCash} move={dealerCashMove} text="L’argent des ventes, qui paie les commandes" />

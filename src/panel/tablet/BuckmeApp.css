@@ -1,0 +1,94 @@
+/* =========================================
+   BUCKME VERSION TABLETTE (BuckmeApp.jsx)
+   Les pièces des tablettes (.dt-…) prennent les couleurs de Buckme : on change seulement
+   leurs variables, tant que l'app est ouverte. Rouge et noir : Pro. Or et bleu nuit : Imperial.
+   ========================================= */
+
+.is-buckme-pro { background: radial-gradient(circle at 80% 10%, #7a0c1c, #14070a 65%); }
+.is-buckme-corporate { background: radial-gradient(circle at 80% 10%, #24365e, #080c17 65%); }
+
+.dt-screen:has(.bt) {
+  --ink: #f5f1f2;
+  --dim: rgba(245, 241, 242, 0.66);
+  --line: rgba(255, 255, 255, 0.11);
+  --fill: rgba(255, 255, 255, 0.1);
+}
+.dt-screen:has(.bt.is-pro) { --blue: #e0142d; --accent: #ff7a87; --on: #fff; --page: #0c0708; --card: #1b1113; --glow: #5c0915; --deep: #14070a; }
+.dt-screen:has(.bt.is-corporate) { --blue: #d9bf85; --accent: #e3cc98; --on: #1a1406; --page: #080c16; --card: #121a2b; --glow: #1f3159; --deep: #0a101f; }
+.dt-screen:has(.bt) .dt-view { background: radial-gradient(70% 55% at 78% 0%, var(--glow), transparent 72%), var(--page); }
+.dt-screen:has(.bt) .dt-rail { background: var(--deep); }
+.dt-screen:has(.bt) .dt-rail .is-on::before, .dt-screen.is-app:has(.bt) .dt-bar::after { background: #fff; }
+.dt-screen:has(.bt) .dt-segments .is-on { background: var(--blue); color: var(--on); box-shadow: none; }
+.dt-screen:has(.bt) .dt-segments b { background: #fff; color: #111; }
+.dt-screen:has(.bt) .dt-button { color: var(--on); }
+.dt-screen:has(.bt) :is(.dt-link, .dt-select select) { color: var(--accent); }
+.dt-screen:has(.bt) .dt-plus { color: #6fdd92; }
+.dt-screen:has(.bt) .dt-error { color: #ff9aa4; }
+.dt-screen:has(.bt) .dt-state.is-paid { color: #8ce8a8; }
+.dt-screen:has(.bt) .dt-row.is-button:hover { background: rgba(255, 255, 255, 0.06); }
+.dt-screen:has(.bt) ::placeholder { color: var(--dim); }
+
+.bt-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 14px; margin-bottom: 18px; }
+.bt-top img { width: 52px; height: 52px; object-fit: contain; }
+.bt-top h1 { margin-right: auto; font-size: 31px; font-weight: 700; letter-spacing: -0.03em; }
+.bt-top h1 em { color: var(--accent); font-style: normal; font-weight: 500; }
+.is-corporate .bt-top h1 { font-family: 'Didot', 'Bodoni MT', 'Times New Roman', serif; font-weight: 400; letter-spacing: 0.02em; }
+.bt-role { padding: 7px 15px; border-radius: 99px; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent); font-size: 14px; font-weight: 600; }
+
+.bt-grid { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 24px; align-items: start; }
+.bt-side > .dt-segments { display: flex; margin-bottom: 18px; }
+.bt-side > .dt-segments button { flex: 1; justify-content: center; padding-inline: 8px; }
+
+.bt-card { position: relative; display: grid; gap: 2px; overflow: hidden; margin-bottom: 14px; padding: 24px 26px; border-radius: 28px; color: #fff; }
+.is-pro .bt-card { background: radial-gradient(90% 130% at 100% 0%, #c01028, transparent 62%), linear-gradient(120deg, #18080b, #4d0813); box-shadow: inset 0 0 0 1px rgba(255, 77, 94, 0.55); }
+.is-corporate .bt-card { background: radial-gradient(90% 130% at 100% 0%, #33487a, transparent 62%), linear-gradient(120deg, #0b1120, #17233f); box-shadow: inset 0 0 0 1px rgba(217, 191, 133, 0.55); }
+.bt-card-name { margin-bottom: 20px; font-size: 18px; font-weight: 600; }
+.bt-card small { color: rgba(255, 255, 255, 0.78); }
+.bt-card > strong { font-size: clamp(30px, 5cqw, 50px); font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.dt-screen .bt-number { justify-self: start; display: inline-flex; gap: 12px; margin-top: 16px; padding: 9px 15px; border-radius: 99px; background: rgba(255, 255, 255, 0.13); font-weight: 600; font-variant-numeric: tabular-nums; }
+.bt-number em { font-style: normal; font-weight: 500; opacity: 0.8; }
+.bt-ceiling { display: grid; gap: 6px; margin-top: 16px; font-size: 13px; color: rgba(255, 255, 255, 0.8); }
+.bt-ceiling > span { height: 6px; overflow: hidden; border-radius: 9px; background: rgba(255, 255, 255, 0.16); }
+.bt-ceiling i { display: block; height: 100%; border-radius: 9px; background: #fff; }
+.dt-screen .bt-frozen { margin-top: 14px; padding: 10px 14px; border-radius: 14px; background: rgba(0, 0, 0, 0.45); }
+
+.dt-screen .bt-week { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+.bt-week div { padding: 14px 18px; border-radius: 22px; background: var(--card); }
+.bt-week dt { color: var(--dim); font-size: 13.5px; }
+.bt-week dd { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.bt-way { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--fill); }
+.bt-way svg { width: 19px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.bt-way.is-in { background: rgba(80, 210, 120, 0.18); color: #6fdd92; }
+.bt-minus { font-weight: 600; }
+.dt-row > :is(.dt-plus, .bt-minus) { flex: none; font-variant-numeric: tabular-nums; }
+
+.dt-screen .bt-account { width: 100%; padding: 12px 16px; text-align: center; font-size: 22px; font-weight: 600; letter-spacing: 0.04em; }
+.bt-holder, .bt-wrong { text-align: center; font-weight: 600; }
+.bt-holder { color: #6fdd92; }
+.bt-wrong { color: #ff9aa4; }
+.bt-go { margin-bottom: 26px; }
+.bt-confirm { display: grid; justify-items: center; gap: 8px; padding-top: 46px; text-align: center; }
+.bt-confirm > strong { font-size: 42px; letter-spacing: -0.03em; }
+.bt-confirm > p { font-size: 18px; overflow-wrap: anywhere; }
+.bt-confirm > small { color: var(--dim); font-size: 14px; }
+.bt-confirm .dt-button { margin-top: 18px; }
+
+.bt-code { display: grid; justify-items: center; gap: 14px; max-width: 380px; margin: 9cqh auto 0; text-align: center; }
+.bt-code h2 { font-size: 26px; font-weight: 700; }
+.bt-code p { color: var(--dim); }
+.dt-screen .bt-code input { width: 250px; padding: 14px; border: 0; border-radius: 20px; background: var(--fill); text-align: center; font-size: 30px; letter-spacing: 0.35em; text-indent: 0.35em; }
+
+@container (max-width: 760px) {
+  .bt-grid { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  /* Sur téléphone : le solde, puis les actions, puis l'historique */
+  .bt-main { display: contents; }
+  .bt-side { order: 1; }
+  .bt-main > .dt-group { order: 2; }
+  .bt-top img { width: 42px; height: 42px; }
+  .bt-top h1 { font-size: 25px; }
+  .bt-card { margin-bottom: 8px; padding: 20px; }
+  .bt-card-name { margin-bottom: 10px; }
+  .dt-screen .bt-week { gap: 8px; margin-bottom: 14px; }
+  .bt-week div { padding: 12px 14px; }
+  .bt-week dd { font-size: 17px; }
+}
