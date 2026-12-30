@@ -82,5 +82,8 @@ export const COMPANY_LOG_LABELS = {
   sector: 'Secteur changé',
   law: 'Loi',
   permit: 'Licence',
+  tax: 'Taxe',
+  budget: 'Budget',
+  salary: 'Salaire',
   delete: 'Fermeture',
 }

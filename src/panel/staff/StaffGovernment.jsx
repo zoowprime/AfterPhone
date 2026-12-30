@@ -1,14 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
+import { formatMoney } from '../../apps/Buckme/buckmeService'
 import { ConfirmDialog } from '../common/Dialog'
 import { lawPenalty } from '../government/laws'
 import { Icon } from '../icons'
-import { staffGov, staffGovPermit, staffGovRepeal } from '../panelApi'
+import { staffGov, staffGovPermit, staffGovRepeal, staffGovSettings } from '../panelApi'
+import NumbersCard from './NumbersCard'
 import { formatWhen } from './staffText'
 import '../government/GovernmentPanel.css'
 
 /* =========================================
    STAFF → GOUVERNEMENT
-   Entreprises à créer (licence accordée), lois en vigueur, licences, équipe.
+   Entreprises à créer (licence accordée), taxe maximum, lois en vigueur, licences, équipe.
    Lecture : Modérateur ; annuler une loi ou changer une licence : Resp. staff et +.
    ========================================= */
 
@@ -41,6 +43,8 @@ export default function StaffGovernment({ can, onToast }) {
           ))}
         </ul>
       </section>
+      <NumbersCard icon="cash" title="Argent public" text={`Trésor : ${formatMoney(data.accounts.balance)}. Taxe actuelle : ${data.accounts.tax} %. Baisser le maximum baisse tout de suite la taxe ; mets 0 pour l’annuler.`} list={data.settings} can={can.company}
+        send={staffGovSettings} onToast={onToast} onSaved={load} />
       <section className="pn-staff-card">
         <header><h3><Icon name="gavel" size={20} /> Lois en vigueur ({data.laws.length})</h3></header>
         {!data.laws.length && <p className="pn-muted">Aucune loi.</p>}
