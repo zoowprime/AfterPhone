@@ -33,6 +33,18 @@
 .pn-live-card.is-gov { --tone: #fbe3a8; }
 .pn-live-card.is-gov-urgent { --tone: #ff5d73; }
 .is-medical .pn-live-actions .pn-button { white-space: nowrap; }
+.pn-live-card.is-npc { --tone: #ffb26b; }
+.pn-live-face { width: 46px; height: 46px; border-radius: 50%; }
+.pn-live-pill {
+  display: flex; align-items: center; justify-self: start; gap: 9px; max-width: 100%; padding: 5px 15px 5px 5px;
+  border: 1px solid rgba(255, 178, 107, 0.6); border-radius: 99px; background: rgba(16, 6, 22, 0.97);
+  color: var(--pn-text); font: inherit; font-size: 14px; cursor: pointer; pointer-events: auto;
+}
+.pn-live-pill img { width: 32px; height: 32px; border-radius: 50%; }
+.pn-live-pill strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-live-pill span { flex: none; color: #ffb26b; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pn-live-pill.is-ready { background: linear-gradient(rgba(255, 178, 107, 0.2), rgba(255, 178, 107, 0.2)), rgba(16, 6, 22, 0.97); }
+.pn-live-price { flex: 1; min-width: 90px; }
 .pn-live-card.is-me { --tone: var(--pn-rp-me); }
 .pn-live-card.is-do { --tone: var(--pn-rp-do); }
 .pn-live-icon { margin-top: 1px; }

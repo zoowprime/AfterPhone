@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { avatarDataUrl } from '../../apps/Settings/avatar'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
 import { Icon } from '../icons'
 import { Dialog } from '../common/Dialog'
@@ -277,6 +278,12 @@ export default function StreetSale({ item, onSold, onClose }) {
         </Ring>
       )}
       {(status === 'none' || status === 'cancelled' || status === 'failed') && <Ring value={0}>{icon}</Ring>}
+
+      {sale.customer && (
+        <span className="pn-street-place pn-street-customer">
+          <img src={avatarDataUrl(sale.customer.avatar)} alt="" /> {sale.customer.name}
+        </span>
+      )}
 
       <div className="pn-street-text" aria-live="polite">
         <h2>

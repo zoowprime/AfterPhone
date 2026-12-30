@@ -398,6 +398,8 @@ export const policeRadioOp = (op, body) => policePost(`/radio/${op}`, body)
 export const staffNpcs = () => panelFetch('/staff/npcs')
 export const staffNpc = (id) => panelFetch(`/staff/npcs/${Number(id)}`)
 export const staffNpcAct = (op, body = {}) => panelFetch(`/staff/npcs/${op}`, { method: 'POST', body })
+// Répondre à un habitant : accept, refuse, counter { price }, finish, drop
+export const npcRequest = (id, op, body = {}) => panelFetch(`/npc-requests/${Number(id)}/${op}`, { method: 'POST', body })
 export const staffTrade = () => panelFetch('/staff/trade')
 export const staffTradeSettings = (values) => panelFetch('/staff/trade/settings', { method: 'POST', body: { values } })
 export const staffTradePrices = (sector, values) => panelFetch('/staff/trade/prices', { method: 'POST', body: { sector, values } })
