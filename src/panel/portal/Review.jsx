@@ -183,12 +183,12 @@ function Detail({ a, form, commentMax, onDone, onBack }) {
           <div className="pn-status-actions">
             {a.status !== 'refused' && (
               <button type="button" className="pn-ghost-button is-refuse" disabled={busy} onClick={() => answer(false)}>
-                <Icon name="close" size={17} /> Refuser
+                Refuser
               </button>
             )}
             {a.status !== 'accepted' && (
               <button type="button" className="pn-button is-accept" disabled={busy} onClick={() => answer(true)}>
-                <Icon name="check" size={17} /> Accepter
+                Accepter
               </button>
             )}
           </div>
