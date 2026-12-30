@@ -4,6 +4,7 @@ import { ConfirmDialog } from '../common/Dialog'
 import FarmSpace from '../farm/FarmSpace'
 import HealthOffice from '../hospital/HealthOffice'
 import HospitalSpace from '../hospital/HospitalSpace'
+import { useEmergencies } from '../hospital/emergencyFeed'
 import { Icon } from '../icons'
 import { MetalManage } from '../metal/MetalSpace'
 import { formatCount, formatKg, hospitalOverview, itemIconUrl, jobsAction, jobsCompany, metalOverview } from '../panelApi'
@@ -27,9 +28,10 @@ import { CompanyTablet } from './jobTablets'
 const JOB = 'Le métier'
 const COMPANY = 'L’entreprise'
 
-// access : droits du joueur chez lui, lus par useAccess
+// access : droits du joueur chez lui, lus par useAccess ; urgent : urgences sans soignant
 const SECTOR_TABS = {
-  hospital: (access) => [
+  hospital: (access, urgent) => [
+    { id: 'emergencies', label: 'Urgences', icon: 'warning', badge: urgent },
     { id: 'patients', label: 'Patients', icon: 'medical' },
     { id: 'pharmacy', label: 'Pharmacie', icon: 'drop' },
     ...(access?.me.can.manage || access?.me.can.desk ? [{ id: 'finance', label: 'Gestion', icon: 'cash' }] : []),
@@ -62,7 +64,9 @@ function useAccess(c) {
 export default function CompanySpace({ companyId, health, onBack, onToast }) {
   const [c, setC] = useState(null)
   const [error, setError] = useState('')
-  const [tab, setTab] = useState('home')
+  const emergencies = useEmergencies()
+  // Une urgence en cours à l'hôpital passe avant tout
+  const [tab, setTab] = useState(emergencies.list.length ? 'emergencies' : 'home')
   const [dialog, setDialog] = useState(null)
   const [tablet, setTablet] = useState(null) // { start } : la tablette est en main
 
@@ -103,7 +107,7 @@ export default function CompanySpace({ companyId, health, onBack, onToast }) {
   const boss = c.role === 'boss'
   const tabs = [
     { id: 'home', label: jobStyle(c.sector).home, icon: companyIcon(c) },
-    ...(SECTOR_TABS[c.sector]?.(access) || []),
+    ...(SECTOR_TABS[c.sector]?.(access, emergencies.waiting) || []),
     ...(c.sector === 'government' && health ? [{ id: 'health', label: 'Santé publique', icon: 'medical' }] : []),
   ].map((t) => ({ ...t, group: JOB })).concat([
     { id: 'team', label: 'Équipe', icon: 'users' },
@@ -159,7 +163,7 @@ export default function CompanySpace({ companyId, health, onBack, onToast }) {
         }}
       >
         {current === 'home' && <JobHome c={c} onTablet={(start) => setTablet({ start })} onTab={setTab} />}
-        {['patients', 'pharmacy', 'finance', 'post'].includes(current) && <HospitalSpace companyId={c.id} view={current} onToast={onToast} />}
+        {['emergencies', 'patients', 'pharmacy', 'finance', 'post'].includes(current) && <HospitalSpace companyId={c.id} view={current} onToast={onToast} />}
         {c.sector === 'farm' && ['products', 'sales'].includes(current) && <FarmSpace companyId={c.id} view={current} onToast={onToast} onStockChange={load} />}
         {c.sector === 'metallurgy' && ['sales', 'lead'].includes(current) && <MetalManage key={current} view={current} companyId={c.id} onToast={onToast} onStockChange={load} />}
         {current === 'health' && <HealthOffice onToast={onToast} />}

@@ -1,4 +1,4 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import App from '../App'
 import { checkSession, forgetPhoneData, logout, onAuthChange } from '../system/api'
 import { PHONE_GONE, otherPhoneUrl } from '../system/handset'
@@ -25,7 +25,7 @@ import JobsPage from './jobs/JobsPage'
 import ActionsPage from './actions/ActionsPage'
 import LiveLayer from './live/LiveLayer'
 import { usePanelLive } from './live/usePanelLive'
-import { OPEN_ACTION, OPEN_MAP, SHARE_SPOT } from './panelNav'
+import { OPEN_ACTION, OPEN_EMERGENCIES, OPEN_MAP, SHARE_SPOT } from './panelNav'
 import { askShareSpot } from '../apps/Messages/messagesService'
 import ShownDocuments from './viewer/ShownDocuments'
 import Invoices from './viewer/Invoices'
@@ -39,6 +39,8 @@ import { usePanelMusic } from './music/usePanelMusic'
 import MusicControl from './music/MusicControl'
 import { CuffedBanner, JailScreen } from './police/Custody'
 import RadioDock from './police/RadioDock'
+import { ComaBanner } from './hospital/Coma'
+import { EmergencyContext, feedOf } from './hospital/emergencyFeed'
 
 // Le moteur de la carte est lourd : chargé seulement quand on l'ouvre
 const MapPage = lazy(() => import('./map/MapPage'))
@@ -61,6 +63,7 @@ const PHONE_LOCK = {
   lost: 'Tu n’as plus ton téléphone sur toi.',
   jail: 'Tu es en cellule : ton téléphone est bloqué jusqu’à ta libération.',
   cuffed: 'Tu es menotté : ton téléphone est bloqué.',
+  coma: 'Tu es dans le coma : ton téléphone est bloqué.',
   session: 'Clique sur « Je suis en jeu » dans l’accueil pour débloquer ton téléphone.',
 }
 
@@ -170,7 +173,7 @@ function Panel() {
   // En cellule ou menotté par le VDPD
   const jail = session?.custody?.jail || null
   const cuffed = Boolean(session?.custody?.cuffed)
-  const phoneLock = !me?.character ? 'character' : jail ? 'jail' : inGame && cuffed ? 'cuffed' : !inGame ? 'session' : !me?.phone ? 'telephone' : session.phone === 'lost' ? 'lost' : null
+  const phoneLock = !me?.character ? 'character' : jail ? 'jail' : inGame && cuffed ? 'cuffed' : inGame && session.coma ? 'coma' : !inGame ? 'session' : !me?.phone ? 'telephone' : session.phone === 'lost' ? 'lost' : null
 
   // Chat des actions RP, demandes de fouille, opérations à regarder
   const live = usePanelLive(auth === 'in' && inGame && !jail && Boolean(me?.character))
@@ -184,17 +187,38 @@ function Panel() {
   useEffect(() => {
     if (held) syncSession()
   }, [held, syncSession])
+  // Je tombe dans le coma, ou j'en sors
+  const inComa = Boolean(live.coma)
+  const wasInComa = useRef(false)
+  useEffect(() => {
+    if (inComa !== wasInComa.current) syncSession()
+    wasInComa.current = inComa
+  }, [inComa, syncSession])
+  // Alertes de la carte : cercles bleus du VDPD, cercles verts de l'hôpital
+  const { dispatch, emergencies } = live
+  const mapAlerts = useMemo(
+    () => [
+      ...(dispatch || []),
+      ...(emergencies?.list || [])
+        .filter((e) => !e.takenBy)
+        .map((e) => ({ ...e, id: `coma-${e.id}`, emergencyId: e.id, medical: true, title: 'Personne inconsciente', detail: '', count: 1, lastAt: e.at, done: false })),
+    ],
+    [dispatch, emergencies],
+  )
+  const feed = feedOf(live)
   const say = useCallback((text) => showToast({ text, icon: 'bolt' }), [showToast])
 
   // Action ouverte directement (openAction) : { id, params, n }
   const [action, setAction] = useState(null)
   const [mapTarget, setMapTarget] = useState(null) // entreprise à montrer sur la carte (openMap)
+  const [jobsTarget, setJobsTarget] = useState(0) // Métiers ouvert sur mon hôpital (openEmergencies)
   const openedAt = useRef(0) // dernière page ouverte (voir la coupure du serveur)
   const [reload, setReload] = useState(0)
   const goTo = (id) => {
     openedAt.current = Date.now()
     setAction(null)
     setMapTarget(null)
+    setJobsTarget(0)
     setPage(id)
     setPhoneOpen(false)
     window.scrollTo({ top: 0 })
@@ -209,10 +233,16 @@ function Panel() {
       goTo('map')
       setMapTarget({ ...event.detail, n: Date.now() })
     }
+    const openMyHospital = () => {
+      goTo('jobs')
+      setJobsTarget(Date.now())
+    }
     window.addEventListener(OPEN_ACTION, open)
+    window.addEventListener(OPEN_EMERGENCIES, openMyHospital)
     window.addEventListener(OPEN_MAP, openOnMap)
     return () => {
       window.removeEventListener(OPEN_ACTION, open)
+      window.removeEventListener(OPEN_EMERGENCIES, openMyHospital)
       window.removeEventListener(OPEN_MAP, openOnMap)
     }
   }, [])
@@ -388,6 +418,11 @@ function Panel() {
                       {live.unseen}
                     </span>
                   )}
+                  {p.id === 'jobs' && !locked && feed.waiting > 0 && (
+                    <span className="pn-nav-badge is-medical" title="Urgences à prendre en charge">
+                      {feed.waiting}
+                    </span>
+                  )}
                 </span>
                 <span>{p.label}</span>
               </button>
@@ -424,7 +459,8 @@ function Panel() {
         <PanelErrorBoundary onBack={() => goTo('home')}>
           {jailed && <JailScreen jail={jail} onEnd={syncSession} />}
           {cuffed && inGame && !jail && page !== 'map' && <CuffedBanner />}
-          {!jailed && (<>
+          {live.coma && !jail && page !== 'map' && <ComaBanner coma={live.coma} now={live.now} />}
+          {!jailed && (<EmergencyContext.Provider value={feed}>
           {page === 'home' && (
             <HomePage
               me={me}
@@ -458,15 +494,15 @@ function Panel() {
             <MemojiPage onBack={() => goTo('home')} onChange={(url) => setMe((current) => ({ ...current, memoji: url }))} />
           )}
           {page === 'staff' && me.staff && <StaffPage staff={me.staff} />}
-          {page === 'jobs' && !rpLock && <JobsPage key={me.company?.id || 'none'} bankAccess={me.bank} />}
+          {page === 'jobs' && !rpLock && <JobsPage key={`${me.company?.id || 'none'}-${jobsTarget}`} bankAccess={me.bank} companyId={jobsTarget ? me.company?.id : null} />}
           {page === 'actions' && !rpLock && <ActionsPage key={action?.n || 0} live={live} target={action} onCashChange={refresh} onToast={say} />}
           {page === 'map' && (
             <Suspense fallback={<p className="pn-loading">Ouverture de la carte…</p>}>
-              <MapPage key={mapTarget?.n || 0} target={mapTarget} alerts={live.dispatch} onToast={showToast} />
+              <MapPage key={mapTarget?.n || 0} target={mapTarget} alerts={mapAlerts} onToast={showToast} />
             </Suspense>
           )}
           {current && !['home', 'inventory', 'staff', 'jobs', 'actions', 'map'].includes(page) && <SoonPage page={current} />}
-          </>)}
+          </EmergencyContext.Provider>)}
         </PanelErrorBoundary>
       </main>
 
@@ -478,7 +514,7 @@ function Panel() {
       {/* Demandes en direct : fouille, opération à regarder, mention RP */}
       {inGame && !jail && <LiveLayer live={live} onToast={say} />}
       {/* Agents du VDPD : radio, codes et droits Miranda toujours à portée de clic */}
-      {inGame && !jail && !cuffed && live.dispatch && <RadioDock />}
+      {inGame && !jail && !cuffed && !live.coma && live.dispatch && <RadioDock />}
 
       {/* « Toujours en jeu ? » (sans réponse : dépointé par le serveur) */}
       {asking && <StillThere session={session} onConfirm={confirmGame} onStop={stopGame} busy={sessionBusy} />}

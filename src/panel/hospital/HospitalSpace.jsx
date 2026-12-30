@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Dialog } from '../common/Dialog'
 import { Icon } from '../icons'
 import { hospitalOverview, hospitalSetRole } from '../panelApi'
+import Emergencies from './Emergencies'
 import Patients from './Patients'
 import Pharmacy from './Pharmacy'
 import Finance from './Finance'
@@ -9,7 +10,7 @@ import './Hospital.css'
 
 /* =========================================
    ESPACE HÔPITAL, un écran par onglet de Métiers (jobs/CompanySpace.jsx)
-   view = 'patients', 'pharmacy', 'finance' ou 'post' ; ce dernier montre :
+   view = 'emergencies', 'patients', 'pharmacy', 'finance' ou 'post' ; ce dernier montre :
    - Mon poste : ce que je fais ici, mes licences, ce que je peux faire.
    - Effectif : minimum viable → performant → optimal, ce qui manque.
    - Équipe médicale : le poste et la licence de chacun ; le patron et le
@@ -53,6 +54,14 @@ export default function HospitalSpace({ companyId, view, onToast }) {
   const needs = myRole?.id === 'doctor' ? 'doctor' : myRole?.id === 'nurse' ? 'nurse' : null
   const unlicensed = needs && !data.me.licences[needs]?.valid
   const s = data.staffing
+
+  if (view === 'emergencies') {
+    return (
+      <div className="pn-hosp">
+        <Emergencies companyId={companyId} onToast={onToast} />
+      </div>
+    )
+  }
 
   if (view === 'patients') {
     return (

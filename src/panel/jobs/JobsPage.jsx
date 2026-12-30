@@ -50,10 +50,11 @@ function useToast() {
 const SEARCH_FROM = 7
 const plain = (text) => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
-export default function JobsPage({ bankAccess }) {
+// companyId : entreprise ouverte directement (openEmergencies)
+export default function JobsPage({ bankAccess, companyId = null }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
-  const [view, setView] = useState({ kind: 'list' })
+  const [view, setView] = useState(companyId ? { kind: 'company', id: companyId } : { kind: 'list' })
   const [toast, setToast] = useToast()
   const [dialog, setDialog] = useState(null)
   const [query, setQuery] = useState('')

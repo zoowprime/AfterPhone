@@ -533,6 +533,7 @@ body.pn-phone-open { overflow: hidden; }
   font-size: 10.5px;
   font-weight: 800;
 }
+.pn-nav-badge.is-medical { background: #2fd47a; }
 .pn-nav-item .pn-nav-badge { overflow: visible; }
 .pn-nav-item.is-locked { opacity: 0.8; }
 .pn-nav-item:disabled { cursor: progress; }

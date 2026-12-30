@@ -47,9 +47,13 @@
 .pn-map-alert.is-done { background: #7fa8ee; box-shadow: 0 0 0 2px #35579c; }
 .pn-map-alert.is-done::after { display: none; }
 .pn-map-alert:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+/* Urgence de l'hôpital : la même alerte en vert */
+.pn-map-alert.is-medical { background: #1fc46b; box-shadow: 0 0 0 2px #0b6b38, 0 0 18px rgba(47, 212, 122, 0.95); animation-name: pn-map-blink-green; }
+.pn-map-alert.is-medical::after { border-color: #2fd47a; background: rgba(47, 212, 122, 0.3); }
+@keyframes pn-map-blink-green { 50% { background: #a5f5c8; } }
 @keyframes pn-map-blink { 50% { background: #a9caff; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .pn-map-alert:not(.is-done), .pn-map-alert::after { animation: none; }
+  .pn-map-alert:not(.is-done), .pn-map-alert.is-medical, .pn-map-alert::after { animation: none; }
   .pn-map-marker.is-selected::after, .pn-map-flag.is-goal::after { animation: none; }
 }

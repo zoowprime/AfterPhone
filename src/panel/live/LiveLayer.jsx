@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { createPortal } from 'react-dom'
 import TheatreViewer from '../hospital/TheatreViewer'
 import { Icon } from '../icons'
-import { friskOp, policeTraceOp, policeValidate, theatreAnswer } from '../panelApi'
-import { openAction, openMap } from '../panelNav'
+import { emergencyTake, friskOp, policeTraceOp, policeValidate, theatreAnswer } from '../panelApi'
+import { openAction, openEmergencies, openMap } from '../panelNav'
 import { clockText, useSecondsLeft } from './usePanelLive'
 import './LiveLayer.css'
 
@@ -17,6 +17,8 @@ import './LiveLayer.css'
    Chaque alerte s'ouvre sur la carte et se valide ici ; validée par un agent, sa carte disparaît chez tous.
    - Position ou appel reçu au numéro du VDPD, placé sur la carte.
    - Téléphone tracé : consigne hors RP de partager sa position dans GTA 6.
+   - Urgence de l'hôpital (en vert) : une personne dans le coma, avec le lieu et le temps restant.
+   - Sortie du coma : qui m'a réveillé, ou personne.
    - Mention dans une action RP, si elle n'a pas déjà été vue dans le chat.
    ========================================= */
 
@@ -72,7 +74,7 @@ export default function LiveLayer({ live, onToast }) {
     }
   }
 
-  const { frisk, invites, messages, alerts, dispatch, traced, me, now, seenId } = live
+  const { frisk, invites, messages, alerts, dispatch, traced, emergencies, awake, me, now, seenId } = live
   const circles = dispatch || []
   const circlesOf = (a) => circles.filter((c) => c.ref === refOf(a))
   const target = frisk?.role === 'target' ? frisk : null
@@ -82,6 +84,7 @@ export default function LiveLayer({ live, onToast }) {
   const reports = alerts.filter((a) => closedAlerts[a.sector] !== a.at && (!circlesOf(a).length || circlesOf(a).some((c) => !c.done)))
   // Positions reçues au numéro du VDPD : pas d'autre alerte que le cercle
   const calls = circles.filter((c) => c.kind === 'call' && !c.done && closedAlerts[c.id] !== c.lastAt)
+  const patients = (emergencies?.list || []).filter((e) => !e.takenBy && !closedAlerts[`coma-${e.id}`])
   const closeAlert = (key, at) => setClosedAlerts((all) => ({ ...all, [key]: at }))
   const alertButtons = (spots, close) => {
     const todo = spots.filter((c) => !c.done).sort((x, y) => y.lastAt - x.lastAt)
@@ -202,6 +205,55 @@ export default function LiveLayer({ live, onToast }) {
             <Card key={c.id} tone="police" icon="pin" title={c.title} actions={alertButtons([c], () => closeAlert(c.id, c.lastAt))}>
               <p>
                 <b>{c.place}</b>, à {hour(c.lastAt)}. {c.detail}
+              </p>
+            </Card>
+          ))}
+          {awake && !closedAlerts[`awake-${awake.id}`] && (
+            <Card
+              tone="medical"
+              icon="medical"
+              title="Tu te réveilles"
+              actions={
+                <button type="button" className="pn-link" onClick={() => closeAlert(`awake-${awake.id}`, 1)}>
+                  Fermer
+                </button>
+              }
+            >
+              <p>
+                {awake.by ? (
+                  <>
+                    <b>{awake.by}</b> est à côté de toi. Joue la suite des soins.
+                  </>
+                ) : (
+                  'Aucun médecin n’est venu en 15 minutes. Le règlement demande une prise en charge avant de reprendre ta scène : appelle le 912.'
+                )}{' '}
+                Ton personnage a oublié les 15 minutes avant son coma.
+              </p>
+            </Card>
+          )}
+          {patients.map((e) => (
+            <Card
+              key={`coma-${e.id}`}
+              tone="medical"
+              icon="medical"
+              title="Urgence : personne inconsciente"
+              timer={<Timer expiresAt={e.expiresAt} now={now} />}
+              actions={
+                <>
+                  <button type="button" className="pn-button" disabled={busy} onClick={async () => (await act(() => emergencyTake(e.id))) && openEmergencies()}>
+                    Je m’en occupe
+                  </button>
+                  <button type="button" className="pn-ghost-button" onClick={() => openMap({ alertId: `coma-${e.id}` })}>
+                    Carte
+                  </button>
+                  <button type="button" className="pn-link" onClick={() => closeAlert(`coma-${e.id}`, 1)}>
+                    Fermer
+                  </button>
+                </>
+              }
+            >
+              <p>
+                <b>{e.place}</b>, à {hour(e.at)}.
               </p>
             </Card>
           ))}
