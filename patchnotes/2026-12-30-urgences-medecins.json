@@ -1,0 +1,12 @@
+{
+  "titre": "Les urgences arrivent à l’hôpital",
+  "intro": "Quand quelqu’un tombe dans le coma, les médecins savent où aller.",
+  "ajouts": [
+    "**Coma** : dans Actions, place l’endroit exact sur la carte, choisis le joueur, puis la raison.",
+    "**Urgences** : l’équipe de l’hôpital reçoit une notification et a un nouvel onglet Urgences dans Métiers, avec le lieu et le temps restant.",
+    "**Carte** : chaque urgence clignote en vert. Le soignant qui s’en occupe la fait disparaître pour toute l’équipe.",
+    "**15 minutes** : c’est le temps maximum pour arriver. Après, l’alerte disparaît.",
+    "**Réveil** : le soignant décrit son geste, le patient est prévenu, et des indices apparaissent pour comprendre ce qui s’est passé.",
+    "**Dans le coma** : ton téléphone et tes actions sont bloqués jusqu’à ton réveil."
+  ]
+}

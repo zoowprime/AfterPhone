@@ -152,6 +152,9 @@
 .pn-map-waiting i { width: 11px; height: 11px; border: 2px solid #fff; border-radius: 50%; background: #2f7bff; }
 .pn-map-waiting:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .pn-map-dispatch { border-color: rgba(92, 157, 255, 0.7); }
+.pn-map-waiting.is-medical { border-color: rgba(47, 212, 122, 0.75); background: rgba(8, 52, 30, 0.95); }
+.pn-map-waiting.is-medical i { background: #1fc46b; }
+.pn-map-dispatch.is-medical { border-color: rgba(47, 212, 122, 0.75); }
 .pn-map-dispatch .pn-map-info { padding-top: 22px; }
 .pn-map-dispatch header { padding-right: 36px; }
 

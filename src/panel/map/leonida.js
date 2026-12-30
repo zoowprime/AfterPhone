@@ -438,6 +438,7 @@ export function createLeonida(
       lookAround()
     },
     // Alertes du VDPD : un cercle bleu à l'endroit exact, qui clignote tant qu'aucun agent ne l'a validé.
+    // Urgences de l'hôpital (medical) : le même cercle, en vert.
     // onPick(id) au clic. Un cercle déjà posé garde son animation d'une relecture à l'autre.
     setAlerts(next, onPick) {
       const kept = new Map(alerts.map((a) => [a.id, a]))
@@ -450,6 +451,7 @@ export function createLeonida(
         element.type = 'button'
         element.classList.add('pn-map-alert')
         element.classList.toggle('is-done', alert.done)
+        element.classList.toggle('is-medical', Boolean(alert.medical))
         element.setAttribute('aria-label', `${alert.title}, ${alert.place}${alert.done ? ', validée' : ''}`)
         element.onclick = (event) => {
           event.stopPropagation()

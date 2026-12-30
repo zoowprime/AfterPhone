@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { Dialog } from '../common/Dialog'
 import { Icon } from '../icons'
 import { hospitalOverview, hospitalSetRole } from '../panelApi'
+import Emergencies from './Emergencies'
+import { useEmergencies } from './emergencyFeed'
 import Patients from './Patients'
 import Pharmacy from './Pharmacy'
 import Finance from './Finance'
@@ -10,6 +12,7 @@ import './Hospital.css'
 
 /* =========================================
    ESPACE HÔPITAL (onglet « Hôpital » d'une entreprise du secteur Hôpital)
+   - Urgences : joueurs dans le coma, ouvert d'abord s'il y en a.
    - Mon poste : ce que je fais ici, mes licences, ce que je peux faire.
    - Effectif : minimum viable → performant → optimal, ce qui manque.
    - Équipe médicale : le poste et la licence de chacun ; le patron et le
@@ -34,7 +37,8 @@ export default function HospitalSpace({ companyId, onToast }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [picking, setPicking] = useState(null)
-  const [view, setView] = useState('patients')
+  const { list, waiting } = useEmergencies()
+  const [view, setView] = useState(list.length ? 'emergencies' : 'patients')
 
   const load = useCallback(() => {
     hospitalOverview(companyId)
@@ -58,6 +62,7 @@ export default function HospitalSpace({ companyId, onToast }) {
   const nav = (
     <nav className="pn-hosp-nav" aria-label="Espace hôpital">
       {[
+        ['emergencies', 'Urgences', 'warning'],
         ['patients', 'Patients', 'medical'],
         ['pharmacy', 'Pharmacie', 'bag'],
         data.me.can.manage || data.me.can.desk ? ['finance', 'Gestion', 'cash'] : null,
@@ -65,10 +70,20 @@ export default function HospitalSpace({ companyId, onToast }) {
       ].filter(Boolean).map(([id, label, icon]) => (
         <button key={id} type="button" className={view === id ? 'is-active' : ''} onClick={() => setView(id)}>
           <Icon name={icon} size={16} /> {label}
+          {id === 'emergencies' && waiting > 0 && <span className="pn-hosp-count">{waiting}</span>}
         </button>
       ))}
     </nav>
   )
+
+  if (view === 'emergencies') {
+    return (
+      <div className="pn-hosp">
+        {nav}
+        <Emergencies companyId={companyId} onToast={onToast} />
+      </div>
+    )
+  }
 
   if (view === 'patients') {
     return (

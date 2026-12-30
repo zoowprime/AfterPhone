@@ -1,0 +1,22 @@
+/* METTRE DANS LE COMA (ComaPanel.jsx) */
+
+.pn-coma-form { display: grid; gap: 14px; max-width: 760px; }
+.pn-coma-step { display: grid; gap: 12px; justify-items: start; transition: opacity 0.25s; }
+.pn-coma-step > * { max-width: 100%; }
+.pn-coma-step > header { margin-bottom: 0; }
+.pn-coma-step.is-locked { opacity: 0.45; }
+.pn-coma-step > :is(.pn-input-wrap, .pn-search) { width: 100%; }
+.pn-coma-n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); font-size: 17px; }
+.is-done .pn-coma-n { background: #2fd47a; color: #06240f; }
+
+.pn-coma-spot { display: flex; align-items: center; gap: 14px; width: 100%; box-sizing: border-box; padding: 13px 16px; border: 1px dashed rgba(255, 255, 255, 0.45); border-radius: 18px; background: rgba(255, 255, 255, 0.06); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pn-coma-spot.is-set { border: 1px solid #2fd47a; }
+.pn-coma-spot span { display: grid; gap: 2px; min-width: 0; }
+.pn-coma-spot small { color: var(--pn-muted); }
+.pn-coma-map { position: relative; height: min(56dvh, 470px); overflow: hidden; border-radius: 20px; }
+
+.pn-coma-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.pn-coma-choices button { min-height: 40px; padding: 7px 15px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 99px; background: rgba(255, 255, 255, 0.07); color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
+.pn-coma-choices button[aria-checked='true'] { border-color: transparent; background: var(--hud-pink); color: var(--hud-ink); }
+:is(.pn-coma-spot, .pn-coma-choices button):focus-visible { outline: 2px solid var(--pn-cyan); outline-offset: 2px; }
+@media (hover: hover) { .pn-coma-choices button:not([aria-checked='true']):hover { background: rgba(255, 255, 255, 0.14); } }
