@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
-import { govBudget, govDecide, govGrant, govHome, govLaw, govNews, govPermit, govPostOf, govPropose, govSalary, govTax } from '../panelApi'
+import { govBudget, govDecide, govGrant, govHome, govLaw, govNews, govPermit, govPostOf, govPropose, govSalary, govTax, govIncomeTax } from '../panelApi'
 import { lawPenalty, matchLaw } from '../government/laws'
 import { Empty, Glyph, Group, SearchField, Segments, Sheet, day, left, plain, usd } from './ui'
 import './PoliceApps.css'
@@ -421,6 +421,10 @@ function TreasuryBudgets({ t, act, offset }) {
       <Group title="Taxe des entreprises" note="Prise sur chaque facture payée, dans la caisse de l’entreprise. Le client ne paie rien de plus. La police, l’hôpital et la banque ne la paient pas.">
         <WeeklyRow key={t.tax.rate} label="Taux de la taxe" value={t.tax.rate} unit="%" digits={2} disabled={Boolean(t.tax.changeAt)}
           text={t.tax.changeAt ? `Tu pourras le changer le ${when(t.tax.changeAt - offset)}` : `De 0 à ${t.tax.max} %, une fois par 24 heures. Les joueurs sont prévenus.`} onSave={(n) => act(() => govTax(n))} />
+      </Group>
+      <Group title="Impôt des habitants" note="Retenu chaque jour sur le salaire des habitants de Leonida. Les joueurs ne le paient pas. Trop haut, les habitants achètent moins dans les commerces.">
+        <WeeklyRow key={t.incomeTax.rate} label="Taux de l’impôt" value={t.incomeTax.rate} unit="%" digits={2} disabled={Boolean(t.incomeTax.changeAt)}
+          text={t.incomeTax.changeAt ? `Tu pourras le changer le ${when(t.incomeTax.changeAt - offset)}` : `De 0 à ${t.incomeTax.max} %, une fois par 24 heures.`} onSave={(n) => act(() => govIncomeTax(n))} />
       </Group>
       <Group title="Budget par semaine" note="Le premier versement part tout de suite, puis un par semaine. Mets 0 pour l’arrêter.">
         {t.budgets.map((b) => (

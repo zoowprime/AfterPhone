@@ -185,13 +185,14 @@ function Accounts({ a }) {
       <dl className="pn-gov-facts">
         <div><dt>Trésor</dt><dd>{formatMoney(a.balance)}</dd></div>
         <div><dt>Taxe des entreprises</dt><dd>{a.tax} %</dd></div>
+        {a.income_tax !== undefined && <div><dt>Impôt des habitants</dt><dd>{a.income_tax} %</dd></div>}
         <div><dt>Recettes, {a.days} jours</dt><dd>{formatMoney(a.income)}</dd></div>
         <div><dt>Dépenses, {a.days} jours</dt><dd>{formatMoney(a.spent)}</dd></div>
       </dl>
       <ul className="pn-gov-lines">
         {a.lines.map((l) => <li key={l.id}><span>{l.label}</span><strong className={l.amount > 0 ? 'is-in' : ''}>{l.amount > 0 ? '+' : ''}{formatMoney(l.amount)}</strong></li>)}
       </ul>
-      <p className="pn-muted">La taxe est prise sur chaque facture payée à une entreprise. Tu ne paies rien de plus.</p>
+      <p className="pn-muted">La taxe est prise sur chaque facture payée à une entreprise. Tu ne paies rien de plus. L’impôt est retenu sur le salaire des habitants de Leonida, pas sur le tien.</p>
     </section>
   )
 }

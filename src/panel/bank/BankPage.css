@@ -336,3 +336,8 @@
 }
 /* Un zéro n'a pas besoin d'attirer l'œil */
 .pn-bank-stat.is-zero strong { opacity: 0.55; }
+
+/* Comptes des habitants */
+.pn-bank-residents { grid-template-columns: repeat(auto-fill, minmax(min(380px, 100%), 1fr)); margin-top: 12px; }
+.pn-bank-resident-actions { display: flex; flex: none; gap: 6px; margin-left: auto; }
+.pn-bank-resident-actions .pn-mini { margin-left: 0; }

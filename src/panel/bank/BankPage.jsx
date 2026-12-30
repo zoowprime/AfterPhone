@@ -9,6 +9,7 @@ import BankRitual from './BankRitual'
 import BankServicesTab from './BankBusiness'
 import BankPilot from './BankPilot'
 import BankPlans from './BankPlans'
+import BankResidents from './BankResidents'
 import BankVault from './BankVault'
 import { FILTERS, PLAN_SHORT, PLAN_TONES, formatMoney } from './bankText'
 import { JobSpace } from '../jobs/JobFrame'
@@ -23,6 +24,7 @@ import './BankPage.css'
    - dans Métiers, en page entière (BankPage) : un ancien banquier qui travaille ailleurs.
    - Tableau : les chiffres de la banque, calculés par le bot
    - Clients : une ligne par client + la fiche avec tous ses comptes
+   - Habitants : les comptes des PNJ de Leonida
    - Crédits : une ligne par crédit (statut OK / Retard), retards, saisies, liste noire
    - Formules : Buck Me, Premium, Impérial, Pro, Corporate (modifiables par le Directeur)
    - Banquiers : qui a accès et à quel rang (géré par le patron et le staff)
@@ -35,6 +37,7 @@ const OFFICE = 'Direction'
 export const BANK_TABS = [
   { id: 'overview', label: 'Tableau', icon: 'bank', group: DESK },
   { id: 'clients', label: 'Clients', icon: 'user', group: DESK },
+  { id: 'residents', label: 'Habitants', icon: 'users', group: DESK },
   { id: 'loans', label: 'Crédits', icon: 'cash', group: DESK },
   { id: 'services', label: 'Services', icon: 'briefcase', group: DESK },
   { id: 'vault', label: 'Coffre', icon: 'lock', group: OFFICE },
@@ -73,6 +76,7 @@ export function BankSections({ tab, onTab, access, staff = false }) {
       )}
       {tab === 'overview' && <Overview onOpen={openClient} onFilter={() => onTab('clients')} onVault={() => onTab('vault')} />}
       {tab === 'clients' && <Clients access={access} selected={selected} onSelect={setSelected} onToast={onToast} />}
+      {tab === 'residents' && <BankResidents access={access} onToast={onToast} />}
       {tab === 'loans' && <BankLoansTab access={access} onOpenClient={openClient} onToast={onToast} />}
       {tab === 'services' && <BankServicesTab access={access} onOpenClient={openClient} onToast={onToast} />}
       {tab === 'vault' && <BankVault access={access} staff={staff} onToast={onToast} />}
