@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { formatMoney } from '../../apps/Buckme/buckmeService'
 import { ConfirmDialog } from '../common/Dialog'
 import { Icon } from '../icons'
 import { govAsk, govPublic, govWithdraw } from '../panelApi'
@@ -8,7 +9,7 @@ import './GovernmentPanel.css'
 
 /* =========================================
    ACTIONS → GOUVERNEMENT (tout le monde)
-   Lois par code, annonces officielles, demande de licence d'entreprise, gouvernement en place.
+   Lois par code, annonces officielles, demande de licence d'entreprise, bilan de l'argent public, gouvernement en place.
    La tablette des membres : tablet/GovApps.jsx. Règles : AfterBot src/government/.
    ========================================= */
 
@@ -16,6 +17,7 @@ const TABS = [
   { id: 'laws', label: 'Lois', icon: 'gavel' },
   { id: 'news', label: 'Annonces', icon: 'sound' },
   { id: 'licence', label: 'Licences', icon: 'briefcase' },
+  { id: 'money', label: 'Budget', icon: 'cash' },
   { id: 'team', label: 'Équipe', icon: 'users' },
 ]
 
@@ -47,6 +49,7 @@ export default function GovernmentPanel({ params, onToast }) {
       {tab === 'laws' && <Laws data={data} />}
       {tab === 'news' && <News news={data.news} />}
       {tab === 'licence' && <Licence data={data} act={act} onToast={onToast} />}
+      {tab === 'money' && <Accounts a={data.accounts} />}
       {tab === 'team' && <Team data={data} />}
     </div>
   )
@@ -168,6 +171,25 @@ function Licence({ data, act, onToast }) {
         </ConfirmDialog>
       )}
     </>
+  )
+}
+
+function Accounts({ a }) {
+  if (!a) return <section className="pn-staff-card"><p className="pn-muted pn-empty-line">Pas encore de gouvernement en ville.</p></section>
+  return (
+    <section className="pn-staff-card">
+      <h3>L’argent public</h3>
+      <dl className="pn-gov-facts">
+        <div><dt>Trésor</dt><dd>{formatMoney(a.balance)}</dd></div>
+        <div><dt>Taxe des entreprises</dt><dd>{a.tax} %</dd></div>
+        <div><dt>Recettes, {a.days} jours</dt><dd>{formatMoney(a.income)}</dd></div>
+        <div><dt>Dépenses, {a.days} jours</dt><dd>{formatMoney(a.spent)}</dd></div>
+      </dl>
+      <ul className="pn-gov-lines">
+        {a.lines.map((l) => <li key={l.id}><span>{l.label}</span><strong className={l.amount > 0 ? 'is-in' : ''}>{l.amount > 0 ? '+' : ''}{formatMoney(l.amount)}</strong></li>)}
+      </ul>
+      <p className="pn-muted">La taxe est prise sur chaque facture payée à une entreprise. Tu ne paies rien de plus.</p>
+    </section>
   )
 }
 

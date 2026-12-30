@@ -28,3 +28,13 @@
 .pn-gov-list .pn-player-names :is(strong, small) { white-space: normal; }
 .pn-gov-list .pn-badge { flex: none; margin-left: auto; white-space: nowrap; }
 .pn-gov-list .pn-badge + .pn-mini { margin-left: 0; }
+.pn-gov-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; }
+.pn-gov-facts div { padding: 12px 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.07); }
+.pn-gov-facts dt { color: var(--pn-muted); font-size: 13px; }
+.pn-gov-facts dd { margin: 2px 0 0; font-size: 20px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.pn-gov-lines { display: grid; margin: 0 0 12px; padding: 0; list-style: none; }
+.pn-gov-lines li { display: flex; justify-content: space-between; gap: 14px; padding: 9px 4px; }
+.pn-gov-lines li + li { border-top: 1px solid rgba(255, 255, 255, 0.12); }
+.pn-gov-lines strong { flex: none; font-variant-numeric: tabular-nums; }
+.pn-gov-lines .is-in { color: #7ee2a8; }
+@media (max-width: 820px) { .pn-gov > .pn-staff-tabs { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
