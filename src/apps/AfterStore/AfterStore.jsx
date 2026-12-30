@@ -190,7 +190,7 @@ function AfterStore({ onOpenApp, onAuthorizeInstall }) {
   const rowProps = { onGet: handleGet, onOpen: handleOpen, onShow: showDetail }
   const listFor = (category) => CATALOG.filter((a) => a.category === category)
   const featured = appById('darkchat')
-  const gameFeatured = appById('trickytower')
+  const gameFeatured = appById('chauddevant')
 
   return (
     <div className="as-app">
@@ -215,7 +215,7 @@ function AfterStore({ onOpenApp, onAuthorizeInstall }) {
 
             <button type="button" className="as-card as-card-warm" onClick={() => showDetail(gameFeatured.id)}>
               <span className="as-card-kicker">Le jeu du moment</span>
-              <span className="as-card-title">Jusqu’où monterez-vous&nbsp;?</span>
+              <span className="as-card-title">Livrez avant que ça refroidisse</span>
               <img className="as-card-art" src={gameFeatured.icon} alt="" />
               <span className="as-card-foot">
                 <img src={gameFeatured.icon} alt="" />

@@ -15,6 +15,8 @@ import buckmeImperialIcon from '../buckmeimperial.png'
 import darkChatIcon from '../darkchat.png'
 import trickyTowerIcon from '../trickytower.png'
 import flappyBirdIcon from '../flappybird.png'
+import coursMadoIcon from '../coursmado.png'
+import chaudDevantIcon from '../chauddevant.png'
 import santeIcon from '../santé.png'
 
 export const CATALOG = [
@@ -76,6 +78,28 @@ export const CATALOG = [
       'Une messagerie discrète pour ceux qui préfèrent rester dans l’ombre. Accès sur invitation uniquement : un code est nécessaire.',
     needsCode: true,
     accent: '#1c1c1e',
+  },
+  {
+    id: 'chauddevant',
+    name: 'Chaud devant !',
+    icon: chaudDevantIcon,
+    category: 'games',
+    genre: 'Course',
+    subtitle: 'Livrez en scooter dans les bouchons',
+    description:
+      'Tino a trois pizzas à livrer et tout le front de mer à traverser. Zigzaguez entre les voitures, prenez les tremplins et livrez avant que ça refroidisse : plus c’est chaud, plus le pourboire est gros.',
+    accent: '#ffd23f',
+  },
+  {
+    id: 'coursmado',
+    name: 'Cours, Mado !',
+    icon: coursMadoIcon,
+    category: 'games',
+    genre: 'Course',
+    subtitle: 'Fuyez l’ouragan sur les pontons',
+    description:
+      'Mado, pêcheuse à la retraite, a un ouragan aux trousses. Courez sur les pontons de la mangrove, prenez les virages à temps, évitez la foudre et remplissez la lanterne d’éclairs en bocal pour encaisser un choc.',
+    accent: '#ff8a3c',
   },
   {
     id: 'trickytower',

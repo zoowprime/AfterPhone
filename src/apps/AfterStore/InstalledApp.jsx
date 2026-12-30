@@ -14,6 +14,8 @@ import {
 // Jeux : chargés seulement à l'ouverture (le téléphone démarre plus vite)
 const PiouPiou = lazy(() => import('../PiouPiou/PiouPiou'))
 const TourBancale = lazy(() => import('../TourBancale/TourBancale'))
+const CoursMado = lazy(() => import('../CoursMado/CoursMado'))
+const ChaudDevant = lazy(() => import('../ChaudDevant/ChaudDevant'))
 
 /* =========================================
    APP INSTALLÉE
@@ -42,9 +44,11 @@ const REAL_APPS = {
   vitrine: { Screen: Vitrine, standalone: true },
   // Taxis : commander une course, ouverte à tous
   rydeme: { Screen: Rydeme, standalone: true },
-  // Jeux (Piou Piou et Tour Bancale)
+  // Jeux
   flappybird: { Screen: PiouPiou, standalone: true, game: true },
   trickytower: { Screen: TourBancale, standalone: true, game: true },
+  coursmado: { Screen: CoursMado, standalone: true, game: true },
+  chauddevant: { Screen: ChaudDevant, standalone: true, game: true },
 }
 
 const CODE_LENGTH = 6
