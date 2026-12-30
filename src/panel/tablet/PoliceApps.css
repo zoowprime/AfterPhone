@@ -24,3 +24,6 @@
 .dt-screen .pl-quick .is-on { background: var(--blue); color: #fff; }
 
 @container (max-width: 600px) { .pl-person { align-items: flex-start; } .pl-photo { width: 84px; height: 104px; } .pl-person h1 { font-size: 26px; } }
+.pl-laws { display: grid; gap: 8px; }
+.pl-laws .dt-list { max-height: 210px; overflow-y: auto; border-radius: 18px; }
+.pl-laws .dt-row[aria-pressed='true'] .dt-glyph { color: var(--blue); }

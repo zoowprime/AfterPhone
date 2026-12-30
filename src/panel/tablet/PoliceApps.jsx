@@ -7,6 +7,7 @@ import {
 import { openAction, openMap } from '../panelNav'
 import RadioPanel from '../police/RadioPanel'
 import { CashApp } from './OfficeApps'
+import { lawPenalty, matchLaw } from '../government/laws'
 import { Amount, BuyerField, Empty, Glyph, Group, Plate, SearchField, Segments, Sheet, left } from './ui'
 import './PoliceApps.css'
 
@@ -270,7 +271,7 @@ function Person({ id, home, act, me, onBack, onClose }) {
           <div key={v.id} className="dt-row"><Plate>{v.plate}</Plate><span className="dt-row-text"><strong>{v.label}</strong></span></div>
         ))}
       </Group>
-      {form && <PersonForm kind={form} person={p} me={me} onSend={op} onClose={() => setForm(null)} />}
+      {form && <PersonForm laws={home.laws || []} kind={form} person={p} me={me} onSend={op} onClose={() => setForm(null)} />}
     </>
   )
 }
@@ -282,13 +283,41 @@ const FORMS = {
   record: { title: 'Écrire au casier', send: 'Écrire', reason: 'Titre', note: 'Une note reste entre agents et ne compte pas comme une condamnation.' },
   wanted: { title: 'Avis de recherche', send: 'Publier l’avis', reason: 'Motif', note: 'Visible par tous les agents dans le Fichier.' },
 }
-function PersonForm({ kind, person, me, onSend, onClose }) {
+// Article du gouvernement : remplit le motif et la peine, que l'agent peut encore changer
+function LawPicker({ laws, picked, onPick }) {
+  const [query, setQuery] = useState('')
+  const found = laws.filter((l) => matchLaw(l, query))
+  return (
+    <div className="pl-laws">
+      {laws.length > 6 && <SearchField value={query} onChange={setQuery} placeholder="Chercher un article de loi" />}
+      <div className="dt-list">
+        {!found.length && <p className="dt-note">Aucun article trouvé.</p>}
+        {found.map((l) => (
+          <button key={l.id} type="button" className="dt-row is-button" aria-pressed={l.id === picked} onClick={() => onPick(l)}>
+            <span className="dt-row-text"><strong>{l.number} {l.title}</strong><small>{lawPenalty(l)}</small></span>
+            {l.id === picked && <Glyph name="check" />}
+          </button>
+        ))}
+      </div>
+    </div>
+  )
+}
+
+function PersonForm({ laws, kind, person, me, onSend, onClose }) {
   const f = FORMS[kind]
   const [reason, setReason] = useState('')
   const [detail, setDetail] = useState('')
   const [amount, setAmount] = useState('')
   const [minutes, setMinutes] = useState(10)
   const [type, setType] = useState('arrest')
+  const [article, setArticle] = useState(null)
+  const articles = kind === 'fine' ? laws.filter((l) => l.fine > 0) : kind === 'jail' ? laws.filter((l) => l.jail > 0) : []
+  const pick = (l) => {
+    setArticle(l.id)
+    setReason(`${l.number} ${l.title}`)
+    if (kind === 'fine') setAmount(String(l.fine))
+    else setMinutes(Math.min(me.jailMax, l.jail))
+  }
   const quick = [5, 10, 15, 30, 60, 120, 180].filter((m) => m <= me.jailMax)
   const body = { fine: { amount: Number(amount), reason }, jail: { minutes, reason }, record: { kind: type, title: reason, detail }, wanted: { on: true, reason } }[kind]
   return (
@@ -297,6 +326,7 @@ function PersonForm({ kind, person, me, onSend, onClose }) {
         <h2>{f.title}</h2>
         <p className="dt-muted">{person.name}</p>
         {kind === 'record' && <Segments options={KINDS} value={type} onChange={setType} />}
+        {articles.length > 0 && <LawPicker laws={articles} picked={article} onPick={pick} />}
         {kind === 'jail' && (
           <>
             <div className="dt-row"><span className="dt-row-text">Durée en minutes</span><Amount value={minutes} min={1} max={me.jailMax} onChange={setMinutes} label="minutes" /></div>

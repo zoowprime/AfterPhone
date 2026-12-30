@@ -2,7 +2,7 @@ import { waitingClients } from './ClientOrders'
 
 /* =========================================
    APPS DE LA TABLETTE D'ENTREPRISE : icônes, noms, et qui voit quoi
-   Écrans : TradeCatalogue.jsx, TradeDesk.jsx, OfficeApps.jsx, GarageApps.jsx, TaxiApps.jsx, PoliceApps.jsx.
+   Écrans : TradeCatalogue.jsx, TradeDesk.jsx, OfficeApps.jsx, GarageApps.jsx, TaxiApps.jsx, PoliceApps.jsx, GovApps.jsx.
    ========================================= */
 
 export const ICONS = {
@@ -25,6 +25,9 @@ export const ICONS = {
   locker: <path d="M6 3.5h12v16.5H6V3.5zM9 7h6M9 9.5h6M14.8 13v2.4M7.5 20v1M16.5 20v1" />,
   cells: <path d="M4 4.5h16M4 19.5h16M6 4.5v15M10 4.5v15M14 4.5v15M18 4.5v15" />,
   trace: <path d="M12 13.5a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2zM12 13.5V20M8.4 15.4a5 5 0 0 1 0-7M15.6 8.4a5 5 0 0 1 0 7M5.8 18a8.6 8.6 0 0 1 0-12.2M18.2 5.8a8.6 8.6 0 0 1 0 12.2" />,
+  laws: <path d="M12 4v16M8 20h8M5 7.5l7-2 7 2M5 7.5 2.5 13.5h5L5 7.5zM19 7.5l-2.5 6h5L19 7.5zM2.5 13.5a2.5 2.5 0 0 0 5 0M16.5 13.5a2.5 2.5 0 0 0 5 0" />,
+  permits: <path d="M5 3.5h14v13H5v-13zM8.5 7.5h7M8.5 10.5h4M15 18.6a2.3 2.3 0 1 0 0-4.6 2.3 2.3 0 0 0 0 4.6zM13.6 18.2 13 22l2-1.1 2 1.1-.6-3.8" />,
+  news: <path d="M4 10v4h3l8 4.5v-13L7 10H4zM8 14.5l1 5h2.2l-1-4M18 9.5a3.6 3.6 0 0 1 0 5M20 7a7 7 0 0 1 0 10" />,
   cash: <path d="M4 7.5h16v10H4v-10zM12 15a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6.5 10v.1M17.5 15v.1" />,
   team: <path d="M9 11.5a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4zM3.5 19c.3-3.2 2.5-5 5.5-5s5.2 1.8 5.5 5M15.5 5.5a3 3 0 0 1 0 5.7M17 14.2c2 .5 3.3 2.2 3.5 4.8" />,
 }
@@ -32,6 +35,8 @@ export const ICONS = {
 const isGarage = (d) => d.company.sector === 'garage'
 const isTaxi = (d) => d.company.sector === 'taxi'
 const isPolice = (d) => d.company.sector === 'police'
+const isGov = (d) => d.company.sector === 'government'
+export const GOV_APPS = ['laws', 'permits', 'news', 'members', 'treasury']
 export const POLICE_APPS = ['alerts', 'people', 'radio', 'evidence', 'locker', 'cells', 'trace', 'officers', 'account']
 export const TAXI_APPS = ['rides', 'meter', 'ranking', 'fares']
 const APPS = [
@@ -44,6 +49,11 @@ const APPS = [
   { id: 'trace', label: 'Traçage', tone: 'is-green', when: isPolice },
   { id: 'officers', label: 'Agents', tone: 'is-brown', when: isPolice },
   { id: 'account', label: 'Compte', tone: 'is-mint', when: (d) => isPolice(d) && d.me.isLead },
+  { id: 'laws', label: 'Lois', tone: 'is-indigo', when: isGov },
+  { id: 'permits', label: 'Licences', tone: 'is-orange', when: isGov },
+  { id: 'news', label: 'Annonces', tone: 'is-rose', when: isGov },
+  { id: 'members', label: 'Membres', tone: 'is-blue', when: isGov },
+  { id: 'treasury', label: 'Trésor', tone: 'is-mint', when: (d) => isGov(d) && d.me.isLead },
   { id: 'rides', label: 'Courses', tone: 'is-rose', when: isTaxi },
   { id: 'meter', label: 'Compteur', tone: 'is-night', when: isTaxi },
   { id: 'ranking', label: 'Classement', tone: 'is-orange', when: (d) => isTaxi(d) && d.me.isLead },
@@ -57,14 +67,14 @@ const APPS = [
   { id: 'sale', label: 'Vente', tone: 'is-indigo', when: (d) => d.sells },
   { id: 'billing', label: 'Factures', tone: 'is-blue', when: () => true },
   { id: 'prices', label: 'Tarifs', tone: 'is-brown', when: (d) => isGarage(d) && d.me.isLead },
-  { id: 'cash', label: 'Caisse', tone: 'is-mint', when: (d) => d.me.isLead && !isPolice(d) },
-  { id: 'team', label: 'Équipe', tone: 'is-blue', when: (d) => d.me.isBoss && !['hospital', 'police'].includes(d.company.sector) },
+  { id: 'cash', label: 'Caisse', tone: 'is-mint', when: (d) => d.me.isLead && !isPolice(d) && !isGov(d) },
+  { id: 'team', label: 'Équipe', tone: 'is-blue', when: (d) => d.me.isBoss && !['hospital', 'police', 'government'].includes(d.company.sector) },
 ]
 
-const SAME_ICON = { fares: 'prices', officers: 'team', account: 'cash' }
+const SAME_ICON = { members: 'team', treasury: 'cash', fares: 'prices', officers: 'team', account: 'cash' }
 const waiting = (list) => list.filter((x) => x.status === 'pending').length
-const OFFICE = ['ranking', 'fares', 'officers', 'account', 'prices', 'cash', 'team']
-const JOB = [...POLICE_APPS, ...TAXI_APPS, 'customs', 'tools']
+const OFFICE = ['ranking', 'fares', 'officers', 'account', 'prices', 'cash', 'team', 'members', 'treasury']
+const JOB = [...GOV_APPS, ...POLICE_APPS, ...TAXI_APPS, 'customs', 'tools']
 const groupOf = (id) => (OFFICE.includes(id) ? 'Direction' : JOB.includes(id) ? 'Le métier' : 'Commerce')
 const iconOf = (id) => ICONS[SAME_ICON[id] || id]
 // Une app par son id : raccourcis de Métiers (jobs/JobHome.jsx)
@@ -73,13 +83,18 @@ export const tradeApp = (id) => {
   return app && { ...app, icon: iconOf(id) }
 }
 export function appsOf(data) {
-  const badges = { alerts: data.police?.alerts, rides: data.taxi?.waiting, requests: waiting(data.requests) + waitingClients(data), sale: waiting(data.sales), suppliers: data.orders.filter((o) => o.status === 'shipped').length }
+  const badges = { laws: data.government?.laws, permits: data.government?.requests, alerts: data.police?.alerts, rides: data.taxi?.waiting, requests: waiting(data.requests) + waitingClients(data), sale: waiting(data.sales), suppliers: data.orders.filter((o) => o.status === 'shipped').length }
   return APPS.filter((a) => a.when(data)).map(({ when, ...a }) => ({ ...a, icon: iconOf(a.id), group: groupOf(a.id), badge: badges[a.id] })) // eslint-disable-line no-unused-vars
 }
 
 // Widget de l'accueil : ce qu'il y a à faire d'abord, sinon la prochaine livraison
 export function widgetOf(data) {
   if (data.police) return { title: data.company.name, value: data.police.alerts, text: data.police.alerts > 1 ? 'alertes à valider' : 'alerte à valider' }
+  if (data.government) {
+    const { laws, requests } = data.government
+    if (!laws && requests) return { title: data.company.name, value: requests, text: `demande${requests > 1 ? 's' : ''} de licence` }
+    return { title: data.company.name, value: laws, text: `loi${laws > 1 ? 's' : ''} qui t’attend${laws > 1 ? 'ent' : ''}` }
+  }
   if (data.taxi?.waiting) return { title: data.company.name, value: data.taxi.waiting, text: `course${data.taxi.waiting > 1 ? 's' : ''} à prendre` }
   if (data.taxi?.best) return { title: 'Meilleur coursier', value: `${data.taxi.best.total.toLocaleString('fr-FR')} $`, text: `${data.taxi.best.name}, ${data.taxi.best.rides} course${data.taxi.best.rides > 1 ? 's' : ''} cette semaine` }
   const todo = waiting(data.requests) + waitingClients(data)

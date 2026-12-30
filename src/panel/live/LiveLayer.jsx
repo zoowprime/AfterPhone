@@ -19,6 +19,7 @@ import './LiveLayer.css'
    - Téléphone tracé : consigne hors RP de partager sa position dans GTA 6.
    - Urgence de l'hôpital (en vert) : une personne dans le coma, avec le lieu et le temps restant.
    - Sortie du coma : qui m'a réveillé, ou personne.
+   - Annonce du gouvernement ou nouvelle loi : une fois fermée, elle ne revient pas.
    - Mention dans une action RP, si elle n'a pas déjà été vue dans le chat.
    ========================================= */
 
@@ -36,6 +37,16 @@ function Card({ tone, icon, title, children, actions, timer }) {
       {actions && <div className="pn-live-actions">{actions}</div>}
     </article>
   )
+}
+
+// Annonces déjà fermées sur cet appareil (les dernières seulement)
+const NEWS_KEY = 'pn-gov-news-closed'
+const readClosedNews = () => {
+  try {
+    return JSON.parse(localStorage.getItem(NEWS_KEY)) || []
+  } catch {
+    return []
+  }
 }
 
 function Timer({ expiresAt, now }) {
@@ -59,6 +70,14 @@ export default function LiveLayer({ live, onToast }) {
   const [busy, setBusy] = useState(false)
   const [closed, setClosed] = useState([]) // mentions fermées
   const [closedAlerts, setClosedAlerts] = useState({}) // secteur → dernière vente fermée ; la suivante rouvre la carte
+  const [closedNews, setClosedNews] = useState(readClosedNews)
+  const closeNews = (id) => {
+    const next = [...closedNews, id].slice(-20)
+    setClosedNews(next)
+    try {
+      localStorage.setItem(NEWS_KEY, JSON.stringify(next))
+    } catch { /* navigation privée : fermée jusqu’au rechargement */ }
+  }
   const [watchingId, setWatchingId] = useState(null)
 
   const act = async (fn) => {
@@ -74,7 +93,7 @@ export default function LiveLayer({ live, onToast }) {
     }
   }
 
-  const { frisk, invites, messages, alerts, dispatch, traced, emergencies, awake, me, now, seenId } = live
+  const { frisk, invites, messages, alerts, dispatch, traced, emergencies, awake, news, me, now, seenId } = live
   const circles = dispatch || []
   const circlesOf = (a) => circles.filter((c) => c.ref === refOf(a))
   const target = frisk?.role === 'target' ? frisk : null
@@ -255,6 +274,26 @@ export default function LiveLayer({ live, onToast }) {
               <p>
                 <b>{e.place}</b>, à {hour(e.at)}.
               </p>
+            </Card>
+          ))}
+          {news.filter((n) => !closedNews.includes(n.id)).slice(0, 1).map((n) => (
+            <Card
+              key={`gov-${n.id}`}
+              tone={n.kind === 'urgent' ? 'gov-urgent' : 'gov'}
+              icon="gavel"
+              title={n.title}
+              actions={
+                <>
+                  <button type="button" className="pn-button" onClick={() => { closeNews(n.id); openAction('government', { tab: n.kind === 'law' ? 'laws' : 'news' }) }}>
+                    {n.kind === 'law' ? 'Lire les lois' : 'Voir'}
+                  </button>
+                  <button type="button" className="pn-link" onClick={() => closeNews(n.id)}>
+                    Fermer
+                  </button>
+                </>
+              }
+            >
+              <p>{n.body}</p>
             </Card>
           ))}
           {shown.map((i) => (

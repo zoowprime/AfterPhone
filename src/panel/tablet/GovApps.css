@@ -1,0 +1,20 @@
+/* APPS DU GOUVERNEMENT (GovApps.jsx) : tablette d'entreprise */
+
+.gv-tools { flex-wrap: wrap; }
+.gv-tools .dt-search { min-width: 200px; }
+.gv-number { flex: none; min-width: 44px; padding: 5px 8px; box-sizing: border-box; border-radius: 10px; background: rgba(74, 63, 214, 0.12); color: #4238b8; font-size: 14px; text-align: center; }
+.gv-law { margin-bottom: 16px; padding: 18px 20px; border-radius: 24px; background: var(--card); }
+.gv-law > header { display: flex; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; gap: 8px 14px; }
+.gv-law > header > span:first-child { display: grid; gap: 2px; min-width: 0; }
+.gv-law > header strong { font-size: 20px; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+.gv-law > header small { color: var(--dim); font-size: 13.5px; }
+.gv-law .dt-buttons { align-items: center; margin: 14px 0 0; }
+.gv-text { white-space: pre-line; overflow-wrap: anywhere; }
+.gv-law .gv-text { margin: 12px 0; }
+.dt-screen .gv-penalty { justify-self: start; width: fit-content; padding: 6px 12px; border-radius: 12px; background: rgba(215, 0, 21, 0.1); color: #a3000b; font-size: 14px; font-weight: 600; }
+.gv-votes { display: flex; gap: 3px; height: 9px; margin: 14px 0 6px; overflow: hidden; border-radius: 9px; }
+.gv-votes i { flex: 0 0 0; background: #34c759; transition: flex-grow 0.3s; }
+.gv-votes .is-no { background: #ff453a; }
+.gv-votes .is-none { background: var(--fill); }
+.dt-screen .pl-field.gv-field :is(input, textarea) { background: var(--fill); }
+.gv-balance { background: linear-gradient(130deg, #8a6a24, #4a3fd6); }

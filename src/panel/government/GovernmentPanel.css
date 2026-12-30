@@ -1,0 +1,30 @@
+/* ACTIONS → GOUVERNEMENT (GovernmentPanel.jsx) et onglet Staff du même nom */
+
+.pn-gov { display: grid; gap: 14px; max-width: 900px; }
+.pn-gov > * { min-width: 0; }
+.pn-gov-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
+.pn-gov-laws { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pn-gov-laws details { border-radius: 16px; background: rgba(255, 255, 255, 0.07); }
+.pn-gov-laws summary { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 16px; cursor: pointer; list-style: none; }
+.pn-gov-laws summary::-webkit-details-marker { display: none; }
+.pn-gov-laws summary:focus-visible { outline: 2px solid var(--pn-cyan); }
+.pn-gov-laws summary > b { flex: none; min-width: 46px; padding: 5px 8px; box-sizing: border-box; border-radius: 10px; background: rgba(251, 227, 168, 0.2); color: #fbe3a8; text-align: center; }
+.pn-gov-laws summary > span { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.pn-gov-laws small { color: var(--pn-muted); }
+.pn-gov-laws summary > .pn-icon { transition: transform 0.2s; }
+.pn-gov-laws [open] summary > .pn-icon { transform: rotate(90deg); }
+.pn-gov-laws details > p { margin: 0; padding: 2px 16px 10px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
+.pn-gov-laws details > small { display: block; padding: 0 16px 14px; }
+.pn-gov-news { border-left: 3px solid #8890f5; }
+.pn-gov-news.is-urgent { border-left-color: #ff5d73; }
+.pn-gov-news.is-law { border-left-color: #fbe3a8; }
+.pn-gov-news p { margin: 6px 0; white-space: pre-line; overflow-wrap: anywhere; }
+.pn-gov-form { display: grid; gap: 12px; justify-items: start; margin-top: 12px; }
+.pn-gov-form > .pn-input-wrap { width: 100%; }
+.pn-gov-why { margin: 12px 0 0; font-weight: 600; }
+.pn-gov-filters .pn-mini.is-on { border-color: transparent; background: var(--hud-pink); color: var(--hud-ink); }
+/* Une ligne par élément : les noms et les peines se lisent en entier */
+.pn-staff-items.pn-gov-list { grid-template-columns: minmax(0, 1fr); }
+.pn-gov-list .pn-player-names :is(strong, small) { white-space: normal; }
+.pn-gov-list .pn-badge { flex: none; margin-left: auto; white-space: nowrap; }
+.pn-gov-list .pn-badge + .pn-mini { margin-left: 0; }

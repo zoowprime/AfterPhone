@@ -1,0 +1,15 @@
+{
+  "titre": "Leonida a son gouvernement",
+  "intro": "Un gouverneur et son équipe écrivent les lois, et tout le monde peut les lire dans le panel.",
+  "ajouts": [
+    "**Lois** : le gouvernement propose, vote, puis le gouverneur signe. Lis-les dans Actions, Gouvernement, rangées par code, avec les anciennes versions.",
+    "**Postes** : gouverneur, vice-gouverneur, secrétaires au Trésor, à la Justice et à la Santé, agents de l'État. Chacun a ses pouvoirs.",
+    "**Licences d'entreprise** : demande la tienne avec ton projet pour ouvrir une entreprise. Une licence suspendue bloque les nouvelles factures.",
+    "**Certificats** : le secrétaire à la Santé délivre ceux des médecins et des infirmiers.",
+    "**Annonces officielles** : les messages du gouvernement et les nouvelles lois s'affichent chez tous les joueurs en jeu.",
+    "**Trésor public** : l'État démarre avec 100 millions de dollars."
+  ],
+  "ameliorations": [
+    "**VDPD** : pour une amende ou une mise en cellule, choisis l'article de loi. Le motif et la peine se remplissent tout seuls."
+  ]
+}

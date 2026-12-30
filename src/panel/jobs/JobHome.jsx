@@ -30,7 +30,7 @@ export default function JobHome({ c, onTablet, onTab }) {
   const fill = Math.min(100, Math.round((c.stock.weight / c.stock.maxWeight) * 100))
   const cvs = c.applications.length
   const todo = [
-    c.requests > 0 && { icon: 'bag', text: `${c.requests} ${job.todo[c.requests > 1 ? 1 : 0]}`, go: 'Ouvrir la tablette', run: () => onTablet(job.apps.find((id) => ['rides', 'deals', 'requests'].includes(id))) },
+    c.requests > 0 && { icon: 'bag', text: `${c.requests} ${job.todo[c.requests > 1 ? 1 : 0]}`, go: 'Ouvrir la tablette', run: () => onTablet(job.apps.find((id) => ['laws', 'rides', 'deals', 'requests'].includes(id))) },
     cvs > 0 && { icon: 'idcard', text: `${cvs} candidature${cvs > 1 ? 's' : ''} à lire`, go: 'Répondre', run: () => onTab('cv') },
     fill >= 90 && { icon: 'warning', text: `Stock rempli à ${fill} %`, go: 'Voir le stock', run: () => onTab('stock') },
   ].filter(Boolean)
