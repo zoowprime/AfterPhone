@@ -53,7 +53,7 @@ function NpcCard({ r, now, onToast }) {
         {taken ? (
           <>
             <button type="button" className="pn-button" disabled={busy || left > 0} onClick={() => act('finish')}>
-              {r.price ? `Encaisser ${formatMoney(r.price * 100)}` : 'Terminer'}
+              {r.kind === 'account' ? 'Ouvrir le compte' : r.price ? `Encaisser ${formatMoney(r.price * 100)}` : 'Terminer'}
             </button>
             <button type="button" className="pn-link" disabled={busy} onClick={() => act('drop')}>Abandonner</button>
             <button type="button" className="pn-link" onClick={() => setSmall(true)}>Réduire</button>

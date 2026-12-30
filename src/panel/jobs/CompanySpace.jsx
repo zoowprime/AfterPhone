@@ -27,6 +27,7 @@ import StockRoom from './StockRoom'
    Écran propre à un métier : une entrée dans SECTOR_TABS et son rendu plus bas.
    ========================================= */
 
+const PRODUCTION = ['farm', 'metallurgy']
 const JOB = 'Le métier'
 const COMPANY = 'L’entreprise'
 
@@ -212,7 +213,7 @@ export default function CompanySpace({ companyId, health, onBack, onToast }) {
                 </li>
               ))}
             </ul>
-            {c.npcs?.length > 0 && <p className="pn-muted pn-staff-hint">Les habitants qui travaillent ici arrivent et repartent seuls. Leur paie ne prend qu’une petite part de ce que les habitants t’achètent.</p>}
+            {c.npcs?.length > 0 && <p className="pn-muted pn-staff-hint">Les habitants qui travaillent ici arrivent et repartent seuls. Leur paie ne prend qu’une petite part de ce que les habitants t’achètent{PRODUCTION.includes(c.sector) ? ' et de ce qu’ils produisent. Chaque matin, ils ajoutent un peu de matière première au stockage' : ''}.</p>}
             <p className="pn-muted pn-staff-hint">Pour recruter : les joueurs postulent depuis l’onglet Métiers, tu réponds dans « Candidatures ».{c.bank ? ' Les rangs se changent dans « Banquiers ».' : ''}</p>
             {!boss && (
               <button type="button" className="pn-mini is-danger" onClick={() => setDialog({ kind: 'quit' })}>

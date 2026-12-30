@@ -195,6 +195,8 @@ export const bankClient = (id) => bankFetch(`/bank/clients/${encodeURIComponent(
 // action : open, close, savings, plan, freeze, move, pro, pro-code, imperial
 export const bankClientAction = (id, action, body = {}) =>
   bankFetch(`/bank/clients/${encodeURIComponent(id)}/${action}`, { method: 'POST', body })
+export const bankResidents = () => bankFetch('/bank/residents')
+export const bankResidentAct = (id, op, note) => bankFetch(`/bank/residents/${Number(id)}/${op}`, { method: 'POST', body: { note } })
 export const bankPlans = () => bankFetch('/bank/plans')
 export const bankUpdatePlan = (plan, changes) => bankFetch(`/bank/plans/${plan}`, { method: 'POST', body: { changes } })
 export const bankResetPlan = (plan) => bankFetch(`/bank/plans/${plan}/reset`, { method: 'POST', body: {} })
@@ -561,6 +563,7 @@ export const govPermit = (companyId, on, reason) => govPost(`/permits/${Number(c
 export const govNews = (body) => govPost('/news', body)
 export const govPostOf = (memberId, post) => govPost('/posts', { memberId, post })
 export const govTax = (rate) => govPost('/tax', { rate })
+export const govIncomeTax = (rate) => govPost('/income-tax', { rate })
 export const govBudget = (sector, weekly) => govPost('/budgets', { sector, weekly })
 export const govGrant = (sector, amount, reason) => govPost('/grants', { sector, amount, reason })
 export const govSalary = (post, weekly) => govPost('/salaries', { post, weekly })

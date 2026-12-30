@@ -45,6 +45,7 @@ export const IMPERIAL_STATUS = {
 export const AUDIT_LABELS = {
   account_open: 'Compte ouvert',
   account_close: 'Compte clôturé',
+  account_refused: 'Ouverture refusée',
   savings_open: 'Livret ouvert',
   savings_close: 'Livret verrouillé',
   plan_change: 'Formule changée',

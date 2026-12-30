@@ -19,6 +19,7 @@ const VIEWS = [
   { id: 'overview', label: 'Vue d’ensemble' },
   { id: 'people', label: 'Habitants' },
   { id: 'companies', label: 'Entreprises' },
+  { id: 'register', label: 'État civil' },
   { id: 'settings', label: 'Réglages' },
 ]
 const FILTERS = [
@@ -69,6 +70,7 @@ export default function StaffNpcs({ can, onToast }) {
         {view === 'overview' && <Overview data={data} can={can} quick={quick} />}
         {view === 'people' && <People data={data} can={can} quick={quick} onOpen={setOpen} />}
         {view === 'companies' && <Firms data={data} can={can} act={act} onAsk={setAsking} />}
+        {view === 'register' && <Register list={data.register} />}
         {view === 'settings' && (
           <NumbersCard icon="hourglass" title="Rythme et plafonds" text="S’applique tout de suite. Le plafond évite qu’un commerce vive seulement des PNJ." list={data.settings} can={can.company}
             send={(values) => staffNpcAct('settings', { values })} onToast={onToast} onSaved={load} />
@@ -155,8 +157,9 @@ function Overview({ data, can, quick }) {
         <dl className="pn-staff-facts">
           <Fact label="Réserve" value={formatMoney(money.reserve)} />
           <Fact label="Sur les habitants" value={formatMoney(money.people)} />
+          <Fact label="Sur leurs comptes en banque" value={`${formatMoney(money.bank)} (${data.accounts} comptes)`} />
           <Fact label="Dans leurs entreprises" value={formatMoney(money.companies)} />
-          <Fact label="Total" value={formatMoney(money.reserve + money.people + money.companies)} />
+          <Fact label="Total" value={formatMoney(money.reserve + money.people + money.bank + money.companies)} />
         </dl>
         <p className="pn-muted pn-staff-hint">Somme de départ : {formatMoney(money.start)}, versée une seule fois. Rien n’est créé ensuite.</p>
       </section>
@@ -168,6 +171,8 @@ function Overview({ data, can, quick }) {
           {report.drugs && <Fact label="Dépensé en drogue" value={`${formatMoney(report.drugs.a)} en ${report.drugs.n} achats`} />}
           {report.drugs && <Fact label="Revenu par les imports illégaux et les contacts" value={formatMoney(report.contraband)} />}
           <Fact label="Dont taxe pour l’État" value={formatMoney(report.tax)} />
+          <Fact label="Impôt sur leur salaire, pour l’État" value={formatMoney(report.incomeTax)} />
+          <Fact label="Aides reçues de l’État" value={formatMoney(report.relief)} />
           <Fact label="Rendu par les patrons (paie des employés PNJ)" value={formatMoney(report.shopWages)} />
           <Fact label="Revenu par le grossiste et les fournisseurs" value={formatMoney(report.wholesale)} />
           <Fact label="Salaires entre PNJ" value={formatMoney(report.wages)} />
@@ -351,7 +356,10 @@ function Sheet({ id, data, can, act, onOpen, onAsk, onClose }) {
             </div>
           </div>
           <dl className="pn-staff-facts">
-            <Fact label="Argent" value={formatMoney(p.wallet)} />
+            <Fact label="Argent liquide" value={formatMoney(p.wallet)} />
+            <Fact label="Banque" value={p.bankStatus ? `${formatMoney(p.bank)}${p.bankStatus === 'frozen' ? ', compte gelé' : ''}` : 'Pas de compte'} />
+            {p.partner && <Fact label={p.partner.married ? 'Mariage avec' : 'En couple avec'} value={<button type="button" className="pn-link" onClick={() => onOpen(p.partner.id)}>{p.partner.name}</button>} />}
+            {p.children.length > 0 && <Fact label="Enfants" value={p.children.map((c) => `${c.name}, ${c.age ? `${c.age} an${c.age > 1 ? 's' : ''}` : 'bébé'}`).join(' · ')} />}
             <Fact label="Salaire" value={`${formatMoney(p.salary)} par jour`} />
             <Fact label="Caractère" value={p.personality} />
             <Fact label="Loisirs" value={p.hobbies.join(', ')} />
@@ -382,6 +390,23 @@ function Sheet({ id, data, can, act, onOpen, onAsk, onClose }) {
     </Dialog>
   )
 }
+
+/* ---------- État civil ---------- */
+
+const Register = ({ list }) => (
+  <section className="pn-staff-card">
+    <header><h3><Icon name="history" size={20} /> Couples, naissances, décès et arrivées</h3></header>
+    {!list.length && <p className="pn-muted">Rien pour l’instant. Ces événements arrivent le matin, avec les salaires.</p>}
+    <ul className="pn-company-logs">
+      {list.map((r) => (
+        <li key={r.id}>
+          <span className="pn-company-log-when">{formatWhen(r.at)}</span>
+          <strong>{r.text}</strong>
+        </li>
+      ))}
+    </ul>
+  </section>
+)
 
 /* ---------- Entreprises des PNJ ---------- */
 
