@@ -1,6 +1,8 @@
 import { useCallback } from 'react'
 import { estateCatalogue, estateManager, estateWork, tradeCash, tradeCashMove } from '../panelApi'
 import BillingApp from '../tablet/BillingApp'
+import BuckmeApp from '../tablet/BuckmeApp'
+import { buckmeApps } from '../tablet/buckmeEntry'
 import { CashApp, TeamApp } from '../tablet/OfficeApps'
 import TabletShell from '../tablet/Shell'
 import TradeCorner from '../tablet/TradeCorner'
@@ -33,7 +35,7 @@ export const AGENCY_APPS = [
 ]
 
 const asked = (data) => data.deals.filter((d) => d.status === 'asked').length
-const appsOf = (data) => AGENCY_APPS.filter((a) => (!a.lead || data.me.isLead) && (!a.boss || data.me.isBoss)).map((a) => ({ ...a, badge: a.id === 'deals' ? asked(data) : 0 }))
+const appsOf = (data) => [...AGENCY_APPS.filter((a) => (!a.lead || data.me.isLead) && (!a.boss || data.me.isBoss)).map((a) => ({ ...a, badge: a.id === 'deals' ? asked(data) : 0 })), ...buckmeApps(data)]
 function widget(data) {
   const rented = data.properties.filter((p) => p.lease).length
   return { title: data.company.name, value: data.properties.length, text: `bien${data.properties.length > 1 ? 's' : ''} à l’agence, ${rented} loué${rented > 1 ? 's' : ''}` }
@@ -54,6 +56,7 @@ export default function AgencyTablet({ companyId, client = false, start, onClose
             {open === 'keys' && <KeysApp {...common} onSupplies={() => show('supplies')} />}
             {open === 'state' && <StateApp {...common} />}
             {open === 'billing' && <BillingApp companyId={companyId} run={run} />}
+            {open === 'buckme' && data.buckme && <BuckmeApp companyId={companyId} run={run} />}
             {(open === 'supplies' || open === 'reserve') && <TradeCorner app={open === 'supplies' ? 'suppliers' : 'stock'} companyId={companyId} run={run} now={app.now} />}
             {open === 'cash' && data.me.isLead && (
               <CashApp companyId={companyId} run={run} read={tradeCash} move={tradeCashMove} text="Les ventes et les loyers, qui paient les achats au gouvernement" />
