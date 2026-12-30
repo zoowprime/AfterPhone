@@ -243,8 +243,8 @@
   .pn-inv-stage > .pn-body { order: -1; }
   .pn-inv-stage .pn-inv-grid { gap: 7px; }
   .pn-inv-stage .pn-item { aspect-ratio: 1 / 1.6; padding: 5px 2px; }
-  .pn-inv-stage .pn-item-name { font-size: 11px; }
-  .pn-inv-stage .pn-item-meta { font-size: 9.5px; letter-spacing: -0.03em; }
+  .pn-inv-stage .pn-item-name { font-size: 12.5px; }
+  .pn-inv-stage .pn-item-meta { font-size: 11px; letter-spacing: -0.03em; }
 }
 
 /* Cases de la grille : nom sur une ligne (le nom complet s'affiche au clic),

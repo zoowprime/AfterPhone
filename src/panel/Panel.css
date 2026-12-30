@@ -359,6 +359,11 @@ body.pn-phone-open { overflow: hidden; }
   .pn-phone-layer .phone::after { inset: 0; border-radius: 0; }
 }
 
+/* Le panel est affiché à 82 % sur un téléphone (index.html) : l'AfterPhone garde sa taille d'avant */
+@media (max-width: 600px) and (min-height: 980px) {
+  .pn-phone-layer .phone { scale: 1.1; }
+}
+
 .pn-other-phone { overflow: hidden; }
 .pn-other-phone iframe {
   display: block;

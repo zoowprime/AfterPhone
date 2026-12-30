@@ -5,6 +5,15 @@
     <link rel="icon" type="image/png" href="/aftericon.png" />
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <script>
+      // Téléphone : le panel s'affiche à 82 %, pour en voir autant que possible, comme sur ordinateur.
+      // Les pages ont donc plus de place (393 px de large deviennent 479). Rien ne change sur tablette et ordinateur.
+      if (matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 600) {
+        document.querySelector('meta[name=viewport]').content = 'width=device-width, initial-scale=0.82, viewport-fit=cover' +
+          // iPhone : sans cela, la page grossit dès qu'on écrit dans un champ (on peut toujours zoomer avec deux doigts)
+          (/iPhone|iPod/.test(navigator.userAgent) ? ', maximum-scale=0.82' : '')
+      }
+    </script>
     <meta name="theme-color" content="#09040D" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />

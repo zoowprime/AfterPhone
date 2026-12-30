@@ -114,7 +114,7 @@
   .pn-body-slot { width: 70px; }
   .pn-body-slot-box { width: 58px; height: 58px; }
   .pn-body-slot-box img { width: 52px; height: 52px; }
-  .pn-body-figure { max-height: 320px; }
+  .pn-body-figure { max-height: 250px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

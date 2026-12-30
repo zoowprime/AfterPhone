@@ -299,7 +299,7 @@
 
 /* ---------- Petits écrans : la tablette se tient debout ---------- */
 @media (max-width: 760px) {
-  .dt-layer { padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); gap: 8px; }
+  .dt-layer { padding: calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom)); gap: 8px; }
   .dt-device { width: 100%; flex: 1; min-height: 0; aspect-ratio: auto; padding: 9px; border-radius: 34px; }
   .dt-camera { top: 2px; }
   .dt-screen, .dt-view { border-radius: 25px; }

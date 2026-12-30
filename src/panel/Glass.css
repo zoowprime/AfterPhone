@@ -316,7 +316,7 @@
   }
 }
 
-/* ---------- Téléphone : on respire ---------- */
+/* ---------- Téléphone : la version ordinateur, en plus serré (affichée à 82 %, voir index.html) ---------- */
 
 @media (max-width: 820px) {
   .pn-topbar {
@@ -345,44 +345,38 @@
   .pn-nav-item { gap: 5px; margin: 0; padding: 9px 0 8px; font-size: 10px; letter-spacing: -0.01em; border-radius: 28px; }
   .pn-nav > .pn-glider { border-radius: 28px; }
 
-  .pn-main { padding: 18px 20px calc(var(--pn-nav-h) + 56px + env(safe-area-inset-bottom)); }
+  .pn-main { padding: 12px 16px calc(var(--pn-nav-h) + 56px + env(safe-area-inset-bottom)); }
 
-  /* Grand titre iOS, sans icône */
-  .pn-title-sm { font-size: 34px; }
-  .pn-title-sm > .pn-icon { display: none; }
-  .pn-page-head { margin-bottom: 18px; }
-  .pn-page-sub { margin: -8px 0 26px; font-size: 15px; }
+  .pn-page-head { margin-bottom: 14px; }
+  .pn-page-sub { margin: -6px 0 18px; font-size: 14px; }
 
-  .pn-staff-card { padding: 20px 18px; }
-  .pn-jobs .pn-staff-card { margin-bottom: 26px; }
+  .pn-staff-card { padding: 16px; border-radius: 24px; }
+  .pn-staff-card > header { margin-bottom: 12px; }
+  .pn-jobs .pn-staff-card { margin-bottom: 16px; }
   .pn-actions-layout,
-  .pn-actions-lists { gap: 30px; }
+  .pn-actions-lists { gap: 18px; }
   .pn-staff-grid,
-  .pn-fiche-panel { gap: 22px; }
+  .pn-fiche-panel { gap: 16px; }
 
   /* Listes de Métiers : des lignes séparées par un trait, plus de cartes dans la carte */
   .pn-staff-card > .pn-job-grid,
   .pn-staff-card > .pn-job-mine { gap: 0; }
   .pn-staff-card > .pn-job-grid > .pn-job-card,
-  .pn-staff-card > .pn-job-mine > .pn-job-card { gap: 14px; padding: 16px 0; border: 0; border-radius: 0; background: none; }
+  .pn-staff-card > .pn-job-mine > .pn-job-card { gap: 12px; padding: 11px 0; border: 0; border-radius: 0; background: none; }
   .pn-staff-card > .pn-job-grid > .pn-job-card + .pn-job-card,
   .pn-staff-card > .pn-job-mine > .pn-job-card + .pn-job-card { border-top: 1px solid var(--pn-line); }
   .pn-staff-card > :is(.pn-job-grid, .pn-job-mine) > .pn-job-card:last-child { padding-bottom: 2px; }
   .pn-staff-card > :is(.pn-job-grid, .pn-job-mine) > .pn-job-card:first-child { padding-top: 4px; }
-  .pn-job-card strong { font-size: 16px; }
+  .pn-job-card > .pn-tile-icon,
+  .pn-job-card:is(.is-bank, .is-hospital) > .pn-tile-icon { width: 42px; height: 42px; }
 
-  /* Actions : une rangée d'icônes comme sur l'écran d'accueil d'un iPhone, puis le chat */
+  /* Actions : les cartes de la version ordinateur, deux par ligne et sans leur description, puis le chat */
   .pn-actions-lists { grid-row: 1; }
   .pn-actions-layout > .pn-rp { grid-row: 2; }
-  .pn-actions .pn-actions-lists .pn-actions-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px 8px; }
-  .pn-actions-grid > .pn-job-card,
-  .pn-actions-grid > .pn-job-card:hover { flex-direction: column; gap: 9px; min-height: 0; padding: 0; border-radius: 18px; background: none; box-shadow: none; text-align: center; }
-  .pn-actions-grid > .pn-job-card > .pn-tile-icon { width: 62px; height: 62px; filter: drop-shadow(0 8px 14px rgba(8, 0, 24, 0.4)); }
-  .pn-actions-grid > .pn-job-card > span:not(.pn-tile-icon) { flex: none; width: 100%; }
-  .pn-actions-grid > .pn-job-card strong { font-size: 12.5px; font-weight: 600; line-height: 1.25; }
-  .pn-actions-grid > .pn-job-card small,
-  .pn-actions-grid > .pn-job-card > svg { display: none; }
-  .pn-actions-group { margin-bottom: 14px; font-size: 20px; }
+  .pn-actions .pn-actions-lists .pn-actions-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .pn-actions-grid > .pn-job-card { gap: 11px; min-height: 0; padding: 10px 12px 10px 10px; border-radius: 22px; }
+  .pn-actions-grid > .pn-job-card small { display: none; }
+  .pn-actions-group { margin-bottom: 10px; }
 
   /* Onglets d'une page : tous visibles d'un coup, plus rien de caché sur le côté */
   .pn-staff-tabs,
@@ -390,9 +384,7 @@
   /* 5, 6 ou 9 onglets : trois par ligne (le surlignage est le premier enfant) */
   :is(.pn-staff-tabs, .pn-fiche-tabs):has(> :is(:nth-child(6), :nth-child(7), :nth-child(10)):last-child) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .pn-staff-tab,
-  .pn-fiche-tab { flex-direction: column; justify-content: center; gap: 5px; min-width: 0; padding: 10px 2px; border-radius: 22px; font-size: 11.5px; letter-spacing: -0.01em; }
-  /* « Concessionnaires » tient dans sa colonne */
-  .pn-staff-tabs:has(> :nth-child(11)) > .pn-staff-tab { font-size: 10.5px; letter-spacing: -0.035em; }
+  .pn-fiche-tab { flex-direction: column; justify-content: center; gap: 4px; min-width: 0; padding: 7px 2px 9px; border-radius: 20px; }
   .pn-fiche-tab em { position: absolute; top: 4px; right: 8px; }
   .pn-staff-tabs > .pn-glider,
   .pn-fiche-tabs > .pn-glider { border-radius: 22px; }
@@ -404,13 +396,13 @@
   .pn-staff:has(> .has-selection) > .pn-staff-tabs { display: none; }
 
   /* Inventaire : le résumé tient sur une ligne, le personnage et les cases arrivent plus vite */
-  .pn-inv-stats { grid-template-columns: 1.5fr 1fr 1fr; margin-bottom: 22px; padding: 16px 4px; }
+  .pn-inv-stats { grid-template-columns: 1.5fr 1fr 1fr; margin-bottom: 14px; padding: 13px 4px; }
   .pn-stat-weight { grid-column: auto; }
   .pn-stat { padding: 0 13px; }
   .pn-stat strong { font-size: 17px; white-space: nowrap; }
   .pn-stat small { font-size: 12.5px; }
   .pn-stat-label > .pn-icon { display: none; }
-  .pn-inv-stage { gap: 22px; }
+  .pn-inv-stage { gap: 12px; }
   .pn-inv-pockets { padding: 12px; }
   .pn-inv-stage .pn-item { border-radius: 16px; }
 
@@ -432,6 +424,9 @@
   .pn-dialog-layer:has(.pn-leave) { place-items: center; }
   .pn-dialog-foot { justify-content: stretch; }
   .pn-dialog-foot > * { flex: 1; }
+  .pn-dialog-head { padding: 16px 16px 6px 20px; }
+  .pn-dialog-body { padding: 8px 20px 14px; }
+  .pn-dialog-foot { padding: 10px 20px 18px; }
 }
 
 @media (prefers-reduced-transparency: reduce) {
