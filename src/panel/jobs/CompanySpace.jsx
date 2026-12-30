@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
+import { BANK_TABS, BankSections } from '../bank/BankPage'
 import { ConfirmDialog } from '../common/Dialog'
 import FarmSpace from '../farm/FarmSpace'
 import HealthOffice from '../hospital/HealthOffice'
@@ -105,17 +106,18 @@ export default function CompanySpace({ companyId, health, onBack, onToast }) {
   }
 
   const boss = c.role === 'boss'
-  const tabs = [
+  // La banque : son tableau de bord sert d'accueil, ses écrans gardent leurs groupes
+  const tabs = (c.bank ? BANK_TABS : [
     { id: 'home', label: jobStyle(c.sector).home, icon: companyIcon(c) },
     ...(SECTOR_TABS[c.sector]?.(access, emergencies.waiting) || []),
     ...(c.sector === 'government' && health ? [{ id: 'health', label: 'Santé publique', icon: 'medical' }] : []),
-  ].map((t) => ({ ...t, group: JOB })).concat([
+  ].map((t) => ({ ...t, group: JOB }))).concat([
     { id: 'team', label: 'Équipe', icon: 'users' },
     { id: 'stock', label: 'Stock', icon: 'bag' },
     ...(boss ? [{ id: 'cv', label: 'Candidatures', icon: 'idcard', badge: c.applications.length }] : []),
     { id: 'logs', label: 'Journal', icon: 'history' },
   ].map((t) => ({ ...t, group: COMPANY })))
-  const current = tabs.some((t) => t.id === tab) ? tab : 'home'
+  const current = tabs.some((t) => t.id === tab) ? tab : tabs[0].id
   const toggleService = (open) => run('open', { open }).catch((e) => onToast(e.message))
 
   return (
@@ -162,6 +164,7 @@ export default function CompanySpace({ companyId, health, onBack, onToast }) {
           ),
         }}
       >
+        {c.bank && BANK_TABS.some((t) => t.id === current) && <BankSections tab={current} onTab={setTab} access={c.bank} />}
         {current === 'home' && <JobHome c={c} onTablet={(start) => setTablet({ start })} onTab={setTab} />}
         {['emergencies', 'patients', 'pharmacy', 'finance', 'post'].includes(current) && <HospitalSpace companyId={c.id} view={current} onToast={onToast} />}
         {c.sector === 'farm' && ['products', 'sales'].includes(current) && <FarmSpace companyId={c.id} view={current} onToast={onToast} onStockChange={load} />}
@@ -189,7 +192,7 @@ export default function CompanySpace({ companyId, health, onBack, onToast }) {
                   <span className="pn-staff-thumb">{String(e.name).slice(0, 2).toUpperCase()}</span>
                   <span className="pn-player-names">
                     <strong>{e.name}</strong>
-                    <small>Employé · depuis le {formatWhen(e.hiredAt)}</small>
+                    <small>{e.rank || 'Employé'} · depuis le {formatWhen(e.hiredAt)}</small>
                   </span>
                   {boss && (
                     <button type="button" className="pn-mini is-danger" onClick={() => setDialog({ kind: 'fire', e })}>
@@ -199,7 +202,7 @@ export default function CompanySpace({ companyId, health, onBack, onToast }) {
                 </li>
               ))}
             </ul>
-            <p className="pn-muted pn-staff-hint">Pour recruter : les joueurs postulent depuis l’onglet Métiers, tu réponds dans « Candidatures ».</p>
+            <p className="pn-muted pn-staff-hint">Pour recruter : les joueurs postulent depuis l’onglet Métiers, tu réponds dans « Candidatures ».{c.bank ? ' Les rangs se changent dans « Banquiers ».' : ''}</p>
             {!boss && (
               <button type="button" className="pn-mini is-danger" onClick={() => setDialog({ kind: 'quit' })}>
                 Quitter l’entreprise

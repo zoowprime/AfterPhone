@@ -37,5 +37,5 @@ export const jobStyle = (sector) => JOBS[sector] || CLASSIC
 // Les couleurs du métier, à poser sur son cadre
 export const jobColors = (sector) => ({ '--job-a': jobStyle(sector).a, '--job-b': jobStyle(sector).b })
 // Icône d'une entreprise de l'annuaire
-export const companyIcon = (entry) => (entry.kind === 'bank' ? 'bank' : sectorIcon(entry.sector))
-export const jobSector = (entry) => (entry.kind === 'bank' ? 'bank' : entry.sector)
+export const companyIcon = (entry) => sectorIcon(entry.sector)
+export const jobSector = (entry) => entry.sector

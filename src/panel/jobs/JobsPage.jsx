@@ -4,11 +4,11 @@ import HealthOffice from '../hospital/HealthOffice'
 import IllegalSection from '../illegal/IllegalSection'
 import { BillingTablet } from '../tablet/BillingApp'
 import { Icon } from '../icons'
-import { jobsBankOpen, jobsList } from '../panelApi'
+import { jobsList } from '../panelApi'
 import { formatWhen } from '../staff/staffText'
-import CompanySpace, { PublicCard } from './CompanySpace'
-import { ApplicationList, JobDialogs } from './JobDialogs'
-import { BackButton, OpenPill, ServiceSwitch } from './JobFrame'
+import CompanySpace from './CompanySpace'
+import { JobDialogs } from './JobDialogs'
+import { BackButton, OpenPill } from './JobFrame'
 import { companyIcon, jobColors } from './jobStyles'
 import '../staff/StaffPage.css'
 import '../bank/BankPage.css'
@@ -16,10 +16,11 @@ import './JobsPage.css'
 
 /* =========================================
    MÉTIERS
-   Tout ce qui touche au travail est ici, la Banque comprise :
-   - Mon métier : mon entreprise (équipe, stock, candidatures, journal) et la banque
-     pour les banquiers.
-   - Annuaire : toutes les entreprises (ajoutées dès leur création) et la banque.
+   Tout ce qui touche au travail est ici, seulement selon mon métier RP
+   (les outils du staff sont dans l'onglet Staff) :
+   - Mon métier : mon entreprise (équipe, stock, candidatures, journal). La banque est
+     une entreprise comme les autres, avec ses écrans en plus.
+   - Annuaire : toutes les entreprises (ajoutées dès leur création).
      Un joueur qui n'y travaille pas voit seulement si elle est ouverte ou fermée,
      et peut envoyer une candidature.
    - Illégal : offres de tablette reçues et la tablette (gérant illégal, factions…).
@@ -51,7 +52,7 @@ const SEARCH_FROM = 7
 const plain = (text) => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 
 // companyId : entreprise ouverte directement (openEmergencies)
-export default function JobsPage({ bankAccess, companyId = null }) {
+export default function JobsPage({ companyId = null }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [view, setView] = useState(companyId ? { kind: 'company', id: companyId } : { kind: 'list' })
@@ -78,12 +79,14 @@ export default function JobsPage({ bankAccess, companyId = null }) {
   if (error) return <section className="pn-page"><div className="pn-notice"><p>{error}</p></div></section>
   if (!data) return <section className="pn-page"><p className="pn-loading">Chargement des métiers…</p></section>
 
-  // Banque : l'espace complet pour les banquiers
-  if (view.kind === 'bank' && data.job.bank && bankAccess) {
+  // (.can : absent tant que le bot n'est pas à jour)
+  const formerBanker = data.job.bank?.can ? data.job.bank : null
+  // Ancien banquier qui travaille ailleurs : il garde les écrans de la banque
+  if (view.kind === 'bank' && formerBanker) {
     return (
       <>
         <div className="pn-page"><BackButton onBack={back} /></div>
-        <BankPage access={bankAccess} actions={<BankActions job={data.job} bankOpen={data.bankOpen} onToast={setToast} onChanged={load} />} />
+        <BankPage access={formerBanker} actions={formerBanker.billing ? <BankBilling companyId={formerBanker.billing} /> : null} />
         {toast && <Toast text={toast} onClose={() => setToast(null)} />}
       </>
     )
@@ -111,29 +114,12 @@ export default function JobsPage({ bankAccess, companyId = null }) {
       </section>
     )
   }
-  if (view.kind === 'bankPublic') {
-    const bankEntry = data.directory.find((d) => d.key === 'bank')
-    const mine = data.applications.find((a) => a.target === 'bank' && a.status === 'pending')
-    return (
-      <section className="pn-page pn-staff pn-jobs">
-        <PublicCard entry={bankEntry} myApplication={mine} onBack={back} onApply={() => setDialog({ kind: 'apply', entry: bankEntry })} onWithdraw={(a) => setDialog({ kind: 'withdraw', a })} />
-        {dialog && <JobDialogs dialog={dialog} onClose={() => setDialog(null)} onDone={(m) => { setDialog(null); setToast(m); load() }} />}
-        {toast && <Toast text={toast} onClose={() => setToast(null)} />}
-      </section>
-    )
-  }
-
   const mine = data.job.company
   // Ouvertes d'abord : ce sont celles où on peut aller tout de suite
   const words = plain(query.trim())
   const directory = data.directory
     .filter((d) => !words || plain(`${d.name} ${d.activity || ''}`).includes(words))
     .sort((a, b) => Number(b.open) - Number(a.open))
-  const openEntry = (entry) => {
-    if (entry.key === 'bank') return setView({ kind: data.job.bank && bankAccess ? 'bank' : 'bankPublic' })
-    setView({ kind: 'company', id: entry.id })
-  }
-
   return (
     <section className="pn-page pn-staff pn-jobs">
       <header className="pn-page-head">
@@ -150,7 +136,7 @@ export default function JobsPage({ bankAccess, companyId = null }) {
             <Icon name="idcard" size={20} /> Mon métier
           </h3>
         </header>
-        {!mine && !data.job.bank && !data.job.health && <p className="pn-muted">Tu ne travailles nulle part pour l’instant. Postule dans une entreprise ci-dessous.</p>}
+        {!mine && !formerBanker && !data.job.health && <p className="pn-muted">Tu ne travailles nulle part pour l’instant. Postule dans une entreprise ci-dessous.</p>}
         <div className="pn-job-mine">
           {mine && (
             <button type="button" className="pn-job-card is-mine" style={jobColors(mine.sector)} onClick={() => setView({ kind: 'company', id: mine.id })}>
@@ -172,31 +158,18 @@ export default function JobsPage({ bankAccess, companyId = null }) {
               <Icon name="chevron" size={18} />
             </button>
           )}
-          {data.job.bank && (
+          {formerBanker && (
             <button type="button" className="pn-job-card is-mine" style={jobColors('bank')} onClick={() => setView({ kind: 'bank' })}>
               <span className="pn-tile-icon"><Icon name="bank" size={22} /></span>
               <span>
                 <strong>Banque Winchester</strong>
-                <small>{data.job.bank.label}</small>
+                <small>{formerBanker.label}</small>
               </span>
               <Icon name="chevron" size={18} />
             </button>
           )}
         </div>
       </section>
-
-      {/* ---------- CV pour la banque (staff) ---------- */}
-      {data.bankApplications.length > 0 && (
-        <section className="pn-staff-card">
-          <header>
-            <h3>
-              <Icon name="bank" size={20} /> Candidatures pour la banque
-            </h3>
-            <span className="pn-badge">{data.bankApplications.length}</span>
-          </header>
-          <ApplicationList list={data.bankApplications} onDecide={(a, accept) => setDialog({ kind: 'decide', a, accept })} />
-        </section>
-      )}
 
       {/* ---------- Annuaire ---------- */}
       <section className="pn-staff-card">
@@ -215,7 +188,7 @@ export default function JobsPage({ bankAccess, companyId = null }) {
         {directory.length === 0 && <p className="pn-muted pn-empty-line">Aucune entreprise à ce nom.</p>}
         <div className="pn-job-grid">
           {directory.map((d) => (
-            <button key={d.key} type="button" className="pn-job-card" onClick={() => openEntry(d)}>
+            <button key={d.key} type="button" className="pn-job-card" onClick={() => setView({ kind: 'company', id: d.id })}>
               <span className="pn-tile-icon"><Icon name={companyIcon(d)} size={22} /></span>
               <span>
                 <strong>{d.name}</strong>
@@ -288,29 +261,15 @@ function Toast({ text, onClose }) {
   )
 }
 
-/* ---------- Banque : service ouvert ou fermé, factures ---------- */
-function BankActions({ job, bankOpen, onToast, onChanged }) {
-  const [open, setOpen] = useState(bankOpen.open)
-  const [billing, setBilling] = useState(false)
-  const toggle = async (next) => {
-    try {
-      const out = await jobsBankOpen(next)
-      setOpen(out.bankOpen.open)
-      onToast(out.message)
-      onChanged()
-    } catch (e) {
-      onToast(e.message)
-    }
-  }
+/* ---------- Ancien banquier : factures au nom de la banque ---------- */
+function BankBilling({ companyId }) {
+  const [open, setOpen] = useState(false)
   return (
     <>
-      {job.bank.canOpen ? <ServiceSwitch open={open} onToggle={toggle} what="banque" /> : <OpenPill open={open} />}
-      {job.bank.billing && (
-        <button type="button" className="pn-button" onClick={() => setBilling(true)}>
-          <Icon name="card" size={18} /> Facturer un client
-        </button>
-      )}
-      {billing && <BillingTablet companyId={job.bank.billing} onClose={() => setBilling(false)} />}
+      <button type="button" className="pn-button" onClick={() => setOpen(true)}>
+        <Icon name="card" size={18} /> Facturer un client
+      </button>
+      {open && <BillingTablet companyId={companyId} onClose={() => setOpen(false)} />}
     </>
   )
 }

@@ -73,9 +73,7 @@ export function JobDialogs({ dialog, onClose, onDone }) {
       >
         <p>
           {accept
-            ? a.target === 'bank'
-              ? `${a.name} devient Conseiller à la Banque Winchester et reçoit son code banquier en MP.`
-              : `${a.name} rejoint ${a.targetName}. Ses autres candidatures sont closes.`
+            ? `${a.name} rejoint ${a.targetName}. Ses autres candidatures sont closes.`
             : `${a.name} est prévenu(e) en MP.`}
         </p>
       </ConfirmDialog>
