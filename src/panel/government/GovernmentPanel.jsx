@@ -4,18 +4,20 @@ import { ConfirmDialog } from '../common/Dialog'
 import { Icon } from '../icons'
 import { govAsk, govPublic, govWithdraw } from '../panelApi'
 import { formatWhen } from '../staff/staffText'
+import Election from './Election'
 import { lawPenalty, matchLaw } from './laws'
 import './GovernmentPanel.css'
 
 /* =========================================
    ACTIONS → GOUVERNEMENT (tout le monde)
-   Lois par code, annonces officielles, demande de licence d'entreprise, bilan de l'argent public, gouvernement en place.
+   Lois par code, annonces officielles, élections (Election.jsx), demande de licence d'entreprise, bilan de l'argent public, gouvernement en place.
    La tablette des membres : tablet/GovApps.jsx. Règles : AfterBot src/government/.
    ========================================= */
 
 const TABS = [
   { id: 'laws', label: 'Lois', icon: 'gavel' },
   { id: 'news', label: 'Annonces', icon: 'sound' },
+  { id: 'election', label: 'Élections', icon: 'star' },
   { id: 'licence', label: 'Licences', icon: 'briefcase' },
   { id: 'money', label: 'Budget', icon: 'cash' },
   { id: 'team', label: 'Équipe', icon: 'users' },
@@ -48,6 +50,7 @@ export default function GovernmentPanel({ params, onToast }) {
       </nav>
       {tab === 'laws' && <Laws data={data} />}
       {tab === 'news' && <News news={data.news} />}
+      {tab === 'election' && <Election data={data} act={act} onToast={onToast} />}
       {tab === 'licence' && <Licence data={data} act={act} onToast={onToast} />}
       {tab === 'money' && <Accounts a={data.accounts} />}
       {tab === 'team' && <Team data={data} />}

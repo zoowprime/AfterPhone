@@ -559,6 +559,10 @@ export const govBudget = (sector, weekly) => govPost('/budgets', { sector, weekl
 export const govGrant = (sector, amount, reason) => govPost('/grants', { sector, amount, reason })
 export const govSalary = (post, weekly) => govPost('/salaries', { post, weekly })
 export const staffGovSettings = (values) => panelFetch('/staff/government/settings', { method: 'POST', body: { values } })
+// op : run { slogan, program } · leave · vote { candidateId }
+export const govElection = (op, body) => govPost(`/election/${op}`, body)
+// op : open · cancel { motif } · remove { candidateId, motif } · auto { on }
+export const staffGovElection = (op, body = {}) => panelFetch(`/staff/government/election/${op}`, { method: 'POST', body })
 export const staffGov = () => panelFetch('/staff/government')
 export const staffGovRepeal = (id, motif) => panelFetch(`/staff/government/laws/${Number(id)}/repeal`, { method: 'POST', body: { motif } })
 export const staffGovPermit = (companyId, on, motif) => panelFetch(`/staff/government/permits/${Number(companyId)}`, { method: 'POST', body: { on, motif } })
