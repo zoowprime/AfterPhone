@@ -388,6 +388,8 @@ body.pn-phone-open { overflow: hidden; }
   cursor: pointer;
   box-shadow: 0 0 16px rgba(255, 107, 157, 0.45);
 }
+/* Passer du téléphone à l'AfterPad, et l'inverse */
+.pn-device-switch { top: calc(max(10px, env(safe-area-inset-top)) + 50px); }
 .pn-phone-close:hover { box-shadow: 0 0 22px rgba(47, 227, 206, 0.55); }
 
 /* ---------- Connexion ---------- */
@@ -494,6 +496,7 @@ body.pn-phone-open { overflow: hidden; }
     width: 32px;
     height: 32px;
   }
+  .pn-device-switch { top: calc(max(4px, env(safe-area-inset-top)) + 40px); }
 
   .pn-main {
     padding: 22px 16px calc(var(--pn-nav-h) + 32px + env(safe-area-inset-bottom));

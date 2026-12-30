@@ -57,7 +57,9 @@
   width: min(860px, 100%);
 }
 .pn-tile { grid-column: span 2; }
-/* Dernière ligne toujours pleine : 7 tuiles = 3 + 2 + 2, 5 tuiles = 3 + 2, 4 tuiles = 2 + 2 */
+/* Dernière ligne toujours pleine : 8 tuiles = 3 + 3 + 2, 7 tuiles = 3 + 2 + 2, 5 tuiles = 3 + 2, 4 tuiles = 2 + 2 */
+.pn-tile:nth-child(7):nth-last-child(2),
+.pn-tile:nth-child(8):last-child,
 .pn-tile:nth-child(4):nth-last-child(4),
 .pn-tile:nth-child(4):nth-last-child(4) ~ .pn-tile,
 .pn-tile:nth-child(4):nth-last-child(2),
@@ -127,6 +129,7 @@
 .pn-tile.is-map { --app-a: #80f6e3; --app-b: #2ad6c1; }
 .pn-tile.is-wiki { --app-a: #b4baff; --app-b: #8890f5; }
 .pn-tile.is-staff { --app-a: #a0d3ff; --app-b: #5ca9f9; }
+.pn-tile.is-pad { --app-a: #dcc4ff; --app-b: #a87fe6; }
 .pn-tile.is-phone { --app-a: #9ff6b8; --app-b: #48d882; }
 
 .pn-tile-text { display: flex; flex-direction: column; gap: 4px; width: 100%; min-width: 0; }

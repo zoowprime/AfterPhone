@@ -16,6 +16,7 @@
 
 import { apiFetch } from '../../system/api'
 import { onLive } from '../../system/live'
+import { isQuiet } from '../../system/handset'
 import { isSilent, notify } from '../../system/systemService'
 import { getRingtone } from '../Settings/settingsService'
 import { playRingtone } from '../Settings/ringtones'
@@ -57,6 +58,7 @@ const nameOf = (number) => {
 
 function startRinging() {
   stopRinging()
+  if (isQuiet()) return // l'autre appareil ouvert dans le panel sonne déjà
   if (isSilent()) {
     navigator.vibrate?.([400, 300, 400])
     return
@@ -272,6 +274,15 @@ onLive('call', async (data) => {
     return
   }
   if (!call || data.callId !== call.id) return
+  // Répondu ou refusé sur mon autre appareil : celui-ci arrête de sonner
+  if (data.kind === 'elsewhere') {
+    if (call.status === 'ringing') {
+      cleanup()
+      call = null
+      changed()
+    }
+    return
+  }
   // Menotté ou mis en cellule : l'appel est coupé
   if (data.kind === 'dropped') return showEnded('Appel coupé')
   try {

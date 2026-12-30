@@ -96,6 +96,8 @@ export const setSilent = (silent) => write(KEYS.silent, Boolean(silent))
 
 /* ---------- Notifications de toutes les apps ---------- */
 
+const SAME_MS = 3000
+
 // { id, app, title, body, at, avatar, from } — app = id de l'app à ouvrir quand on touche
 // avatar : adresse de la photo ou du Memoji de la personne ; from : son numéro
 export function getNotifications() {
@@ -105,6 +107,10 @@ export function getNotifications() {
 
 // Appelé par les apps quand il se passe quelque chose (message reçu, virement…)
 export function notify({ app, title, body = '', avatar = null, from = null }) {
+  // Téléphone et AfterPad reçoivent la même nouvelle : une seule notification pour les deux
+  const list = getNotifications()
+  const same = list.find((n) => n.app === app && n.title === title && n.body === body && Date.now() - n.at < SAME_MS)
+  if (same) return same
   const item = {
     id: `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`,
     app,
@@ -114,7 +120,7 @@ export function notify({ app, title, body = '', avatar = null, from = null }) {
     from,
     at: Date.now(),
   }
-  write(KEYS.notifications, [item, ...getNotifications()].slice(0, 30))
+  write(KEYS.notifications, [item, ...list].slice(0, 30))
   return item
 }
 

@@ -1,23 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import Buckme from './apps/Buckme/Buckme'
-import Phone from './apps/Phone/Phone'
-import Messages from './apps/Messages/Messages'
-import Settings from './apps/Settings/Settings'
-import Snapmatic from './apps/Snapmatic/Snapmatic'
-import AfterStore from './apps/AfterStore/AfterStore'
-import InstalledApp from './apps/AfterStore/InstalledApp'
-import { appById } from './apps/AfterStore/storeCatalog'
-import { getInstalledApps, isInstalled, onStoreChange, uninstallApp } from './apps/AfterStore/storeService'
-import afterStoreIcon from './apps/afterstore.png'
+import { getInstalledApps, onStoreChange, uninstallApp } from './apps/AfterStore/storeService'
 import { getWallpaperChoice, onSettingsChange } from './apps/Settings/settingsService'
 import { wallpaperById } from './apps/Settings/wallpapers'
-import buckmeAppIcon from './apps/buckme.png'
-import telephoneIcon from './apps/telephone.png'
-import messageIcon from './apps/message.png'
-import galerieIcon from './apps/galerie.png'
-import mailIcon from './apps/mail.png'
-import reglagesIcon from './apps/reglages.png'
-import snapmaticIcon from './apps/snapmatic.png'
 import StatusBar from './system/StatusBar'
 import LockScreen from './system/LockScreen'
 import NotificationIcon from './system/NotificationIcon'
@@ -25,12 +9,14 @@ import ControlCenter from './system/ControlCenter'
 import FaceId from './system/FaceId'
 import Onboarding from './system/Onboarding'
 import LoginScreen from './system/LoginScreen'
-import { checkSession, getProfile, onAuthChange } from './system/api'
-import { onLive, startLive, stopLive } from './system/live'
-import { getAccount, loadBuckme, onBuckmeChange, startBuckmeSync, stopBuckmeSync } from './apps/Buckme/buckmeService'
-import { loadPro } from './apps/BuckmePro/buckmeProService'
+import { getProfile } from './system/api'
+import { usePhoneSession } from './system/usePhoneSession'
+import { DOCK, HOME_ORDER, PROTECTED_APPS, appInfo } from './system/homeApps'
+import AppView from './system/AppView'
+import { HomeIcon, useIconPress } from './system/HomeIcon'
+import { getAccount, onBuckmeChange } from './apps/Buckme/buckmeService'
 import CallOverlay from './apps/Phone/CallOverlay'
-import { hasPendingSpot, onShareSpot, openChatWith } from './apps/Messages/messagesService'
+import { hasPendingSpot, onShareSpot } from './apps/Messages/messagesService'
 import {
   checkPasscode,
   clearNotifications,
@@ -42,33 +28,12 @@ import {
   hasPasscode,
   isSetupDone,
   isSilent,
-  notify,
   onSystemChange,
   setSilent,
   setTheme,
 } from './system/systemService'
 import './App.css'
 import { phoneStorage } from './system/phoneStorage'
-
-// Apps de base (non supprimables) : nom + icône, pour l'accueil et les notifications
-const BASE_APPS = {
-  phone: { name: 'Téléphone', icon: telephoneIcon },
-  messages: { name: 'Messages', icon: messageIcon },
-  buckme: { name: 'Buckme', icon: buckmeAppIcon },
-  photos: { name: 'Photos', icon: galerieIcon, disabled: true },
-  sante: { name: 'Santé', icon: appById('sante').icon },
-  mail: { name: 'Mail', icon: mailIcon, disabled: true },
-  snapmatic: { name: 'Snapmatic', icon: snapmaticIcon },
-  settings: { name: 'Réglages', icon: reglagesIcon },
-  afterstore: { name: 'After Store', icon: afterStoreIcon },
-}
-const HOME_ORDER = ['phone', 'messages', 'buckme', 'photos', 'sante', 'mail', 'snapmatic', 'settings', 'afterstore']
-const DOCK = ['phone', 'messages', 'buckme', 'settings']
-
-// Apps qui demandent Face ID avant de s'ouvrir
-const PROTECTED_APPS = new Set(['buckme', 'buckmepro', 'darkchat'])
-
-const appInfo = (id) => BASE_APPS[id] || appById(id) || null
 
 // Icônes des petites bulles de l'île (mode silencieux / volume)
 const ISLAND_ICONS = {
@@ -77,74 +42,7 @@ const ISLAND_ICONS = {
 }
 
 function App() {
-  /* ---------- Connexion Discord (serveur AfterBot) ---------- */
-  // 'loading' | 'offline' | 'out' | 'in'
-  const [auth, setAuth] = useState('loading')
-  const check = useCallback(() => {
-    checkSession().then(setAuth).catch(() => setAuth('offline'))
-  }, [])
-  const connect = useCallback(() => {
-    setAuth('loading')
-    check()
-  }, [check])
-  useEffect(() => {
-    check()
-    return onAuthChange((profile) => setAuth(profile ? 'in' : 'out'))
-  }, [check])
-  // Sur mobile, la connexion Discord passe souvent par l'app Discord puis
-  // revient sur une page déjà ouverte (restaurée sans rechargement) : tant
-  // qu'on n'est pas connecté, on revérifie au retour sur la page et toutes
-  // les 3 secondes, pour entrer dès que le cookie de session est là.
-  useEffect(() => {
-    if (auth !== 'out' && auth !== 'offline') return undefined
-    const recheck = () => {
-      if (document.visibilityState === 'visible') check()
-    }
-    const timer = setInterval(recheck, 3000)
-    window.addEventListener('pageshow', recheck)
-    window.addEventListener('focus', recheck)
-    document.addEventListener('visibilitychange', recheck)
-    return () => {
-      clearInterval(timer)
-      window.removeEventListener('pageshow', recheck)
-      window.removeEventListener('focus', recheck)
-      document.removeEventListener('visibilitychange', recheck)
-    }
-  }, [auth, check])
-  // Une fois connecté : liaison en direct avec le serveur (messages, appels,
-  // AirDrop, Snapmatic) et Buckme à jour tout seul (virements reçus)
-  useEffect(() => {
-    if (auth !== 'in') return undefined
-    startBuckmeSync()
-    startLive()
-    const offBank = onLive('bank', () => {
-      loadBuckme().catch(() => {})
-      loadPro().catch(() => {})
-    })
-    // Buck Me Imperial : messages du banquier, contrats, cartes, demandes
-    const offImperial = onLive('imperialNotice', (data) => {
-      if (!isInstalled('buckmeimperial') || !data?.title) return
-      notify({ app: 'buckmeimperial', title: data.title, body: data.body || '' })
-    })
-    // Vitrine : commande prête ou refusée, commande reçue par mon entreprise
-    const offVitrine = onLive('vitrine', (data) => {
-      if (!isInstalled('vitrine') || !data?.title) return
-      notify({ app: 'vitrine', title: data.title, body: data.body || '' })
-    })
-    // Rydeme : mon chauffeur arrive, course à payer ; nouvelle course pour les chauffeurs
-    const offTaxi = onLive('taxi', (data) => {
-      if (!isInstalled('rydeme') || !data?.title) return
-      notify({ app: 'rydeme', title: data.title, body: data.body || '' })
-    })
-    return () => {
-      offTaxi()
-      offVitrine()
-      offBank()
-      offImperial()
-      stopLive()
-      stopBuckmeSync()
-    }
-  }, [auth])
+  const { auth, connect } = usePhoneSession()
 
   /* ---------- Système : thème, premier lancement, verrouillage ---------- */
   const [theme, setThemeState] = useState(getTheme)
@@ -202,7 +100,6 @@ function App() {
 
   const [installedApps, setInstalledApps] = useState(getInstalledApps)
   useEffect(() => onStoreChange(() => setInstalledApps(getInstalledApps())), [])
-  const storeApp = activeApp ? appById(activeApp) : null
 
   /* ---------- Face ID ---------- */
   const [faceId, setFaceId] = useState(null) // { label }
@@ -390,29 +287,7 @@ function App() {
   /* ---------- Écran d'accueil : appui long = supprimer des apps ---------- */
   const [editMode, setEditMode] = useState(false)
   const [removeAsk, setRemoveAsk] = useState(null) // id de l'app à supprimer
-  const holdTimer = useRef(null)
-  const longPressed = useRef(false)
-
-  const iconPressProps = (id) => ({
-    onPointerDown: () => {
-      longPressed.current = false
-      clearTimeout(holdTimer.current)
-      holdTimer.current = setTimeout(() => {
-        longPressed.current = true
-        setEditMode(true)
-      }, 550)
-    },
-    onPointerUp: () => clearTimeout(holdTimer.current),
-    onPointerLeave: () => clearTimeout(holdTimer.current),
-    onContextMenu: (event) => event.preventDefault(),
-    onClick: (event) => {
-      if (longPressed.current || editMode) {
-        longPressed.current = false
-        return
-      }
-      requestOpen(id, originFrom(event))
-    },
-  })
+  const iconPressProps = useIconPress({ editMode, onEdit: () => setEditMode(true), onOpen: (id, event) => requestOpen(id, originFrom(event)) })
 
   const confirmRemove = () => {
     uninstallApp(removeAsk)
@@ -459,45 +334,16 @@ function App() {
     }
   }, [buckmeOpen, homeVisible])
 
-  const renderIcon = (id, removable) => {
-    const app = appInfo(id)
-    if (!app) return null
-    return (
-      <div
-        key={id}
-        className={`app-slot ${editMode ? 'is-jiggling' : ''} ${removable ? 'app-icon-new' : ''} ${
-          id === 'buckme' && buckmeReveal ? 'app-icon-reveal' : ''
-        }`}
-      >
-        <button
-          type="button"
-          className={`app-icon app-launcher ${app.disabled ? 'is-disabled' : ''}`}
-          aria-label={`Ouvrir ${app.name}`}
-          {...(app.disabled
-            ? {
-                onPointerDown: iconPressProps(id).onPointerDown,
-                onPointerUp: iconPressProps(id).onPointerUp,
-                onPointerLeave: iconPressProps(id).onPointerLeave,
-                onContextMenu: (e) => e.preventDefault(),
-              }
-            : iconPressProps(id))}
-        >
-          <img className="app-icon-image" src={app.icon} alt="" draggable="false" />
-          <span>{app.shortName || app.name}</span>
-        </button>
-        {editMode && removable && (
-          <button
-            type="button"
-            className="app-remove-badge"
-            onClick={() => setRemoveAsk(id)}
-            aria-label={`Supprimer ${app.name}`}
-          >
-            <span />
-          </button>
-        )}
-      </div>
-    )
-  }
+  const renderIcon = (id, removable) => (
+    <HomeIcon
+      key={id}
+      id={id}
+      press={iconPressProps(id)}
+      editMode={editMode}
+      reveal={id === 'buckme' && buckmeReveal}
+      onRemove={removable ? () => setRemoveAsk(id) : null}
+    />
+  )
 
   return (
     <main className="phone-page">
@@ -567,30 +413,14 @@ function App() {
                 style={appWindowStyle}
                 onAnimationEnd={handleAppAnimationEnd}
               >
-                {activeApp === 'buckme' && <Buckme onBack={goHome} />}
-                {activeApp === 'phone' && (
-                  <Phone
-                    onMessage={(number) => {
-                      openChatWith(number)
-                      launch('messages', null)
-                    }}
-                  />
-                )}
-                {activeApp === 'messages' && <Messages />}
-                {activeApp === 'settings' && <Settings />}
-                {activeApp === 'snapmatic' && (
-                  <Snapmatic onStatusBarLight={handleStatusBarLight} />
-                )}
-                {activeApp === 'afterstore' && (
-                  <AfterStore onOpenApp={openFromStore} onAuthorizeInstall={authorizeInstall} />
-                )}
-                {storeApp && (
-                  <InstalledApp
-                    app={storeApp}
-                    onStatusBarLight={handleStatusBarLight}
-                    onBack={goHome}
-                  />
-                )}
+                <AppView
+                  id={activeApp}
+                  onHome={goHome}
+                  onLaunch={(id) => launch(id, null)}
+                  onOpenApp={openFromStore}
+                  onAuthorizeInstall={authorizeInstall}
+                  onStatusBarLight={handleStatusBarLight}
+                />
               </div>
             )}
 

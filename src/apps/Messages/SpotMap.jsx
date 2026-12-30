@@ -11,7 +11,7 @@ import { NAME_ZOOM, searchMap, spotName } from '../../panel/map/mapSearch'
 import { pinSvg } from '../../panel/map/categories'
 import { loadMap } from '../../panel/panelApi'
 import { openMap } from '../../panel/panelNav'
-import { isOtherPhone } from '../../system/handset'
+import { isFramed } from '../../system/handset'
 import { SendIcon } from './MessagesIcons'
 import './SpotMap.css'
 
@@ -190,7 +190,7 @@ export default function SpotMap({ mode, spot, sender, onBack, onSend }) {
             <button type="button" className="ms-map-second" disabled={!ready} onClick={() => engine.current.flyTo(spot)}>
               Revenir au point
             </button>
-            {!isOtherPhone && (
+            {!isFramed && (
               <button
                 type="button"
                 className="ms-map-send"
