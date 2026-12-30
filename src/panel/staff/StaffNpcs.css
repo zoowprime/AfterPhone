@@ -1,0 +1,20 @@
+/* STAFF → PNJ DE LEONIDA */
+
+.pn-npc-count { display: flex; align-items: baseline; gap: 10px; }
+.pn-npc-count strong { font-size: 54px; line-height: 1; font-variant-numeric: tabular-nums; }
+.pn-npc-count span { color: var(--pn-muted); }
+.pn-npc-range { width: 100%; margin: 14px 0; accent-color: var(--hud-pink); }
+.pn-npc-set { align-items: center; }
+.pn-npc-set .pn-input { width: 96px; }
+.pn-npc-filters { align-items: center; margin: 12px 0; }
+.pn-npc-filters .pn-link + .pn-link { margin-left: 8px; }
+.pn-npc-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 8px; max-height: none; }
+.pn-npc-head { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+.pn-npc-head p { margin: 0 0 4px; }
+.pn-npc-title { margin: 16px 0 6px; font-size: 16px; }
+.pn-npc-form { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr)); gap: 12px; }
+.pn-npc-firms { grid-template-columns: repeat(auto-fill, minmax(min(330px, 100%), 1fr)); margin-top: 12px; }
+.pn-npc-firm-actions { display: flex; flex: none; gap: 6px; margin-left: auto; }
+.pn-npc-firm-actions .pn-mini { margin-left: 0; }
+/* Le flou ne traverse pas le voile animé derrière la fenêtre : un fond presque opaque garde la fiche lisible */
+.pn-dialog:has(.pn-npc-head) { background: linear-gradient(145deg, rgba(255, 255, 255, 0.1), rgba(120, 110, 220, 0.12)), rgba(28, 22, 40, 0.97); }

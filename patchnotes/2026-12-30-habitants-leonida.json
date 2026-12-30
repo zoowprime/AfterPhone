@@ -1,0 +1,12 @@
+{
+  "titre": "Les habitants de Leonida arrivent",
+  "intro": "La ville commence à vivre, même quand peu de joueurs sont connectés.",
+  "ajouts": [
+    "**Habitants** : ils ont un nom, un métier, un quartier et des habitudes, et font leurs courses chez les entreprises des joueurs, de 15 h à 3 h.",
+    "**Employés** : certains trouvent un emploi dans ton entreprise. Tu les vois dans l'onglet Équipe.",
+    "**Vendre fermé** : un commerce fermé garde quelques clients, s'il a du stock. Ouvert avec quelqu'un en jeu, il en a bien plus."
+  ],
+  "ameliorations": [
+    "**Économie** : ce que tu paies au Grossiste du port revient aux habitants, qui le dépensent en ville."
+  ]
+}

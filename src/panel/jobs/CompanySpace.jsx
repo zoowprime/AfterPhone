@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { BANK_TABS, BankSections } from '../bank/BankPage'
-import { ConfirmDialog } from '../common/Dialog'
+import { avatarDataUrl } from '../../apps/Settings/avatar'
+import { Avatar, ConfirmDialog } from '../common/Dialog'
 import FarmSpace from '../farm/FarmSpace'
 import HealthOffice from '../hospital/HealthOffice'
 import HospitalSpace from '../hospital/HospitalSpace'
@@ -201,7 +202,17 @@ export default function CompanySpace({ companyId, health, onBack, onToast }) {
                   )}
                 </li>
               ))}
+              {(c.npcs || []).map((p) => (
+                <li key={`npc-${p.id}`}>
+                  <Avatar src={avatarDataUrl(p.avatar)} name={p.name} />
+                  <span className="pn-player-names">
+                    <strong>{p.name}</strong>
+                    <small>{p.job}, habitant de Leonida</small>
+                  </span>
+                </li>
+              ))}
             </ul>
+            {c.npcs?.length > 0 && <p className="pn-muted pn-staff-hint">Les habitants qui travaillent ici arrivent et repartent seuls. Leur paie ne prend qu’une petite part de ce que les habitants t’achètent.</p>}
             <p className="pn-muted pn-staff-hint">Pour recruter : les joueurs postulent depuis l’onglet Métiers, tu réponds dans « Candidatures ».{c.bank ? ' Les rangs se changent dans « Banquiers ».' : ''}</p>
             {!boss && (
               <button type="button" className="pn-mini is-danger" onClick={() => setDialog({ kind: 'quit' })}>

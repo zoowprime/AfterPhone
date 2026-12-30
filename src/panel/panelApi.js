@@ -394,6 +394,10 @@ export const policeRadio = ({ session, after, known }, signal) =>
   panelFetch(`/police/radio?session=${encodeURIComponent(session)}&after=${after}&known=${known}`, { signal })
 export const policeRadioOp = (op, body) => policePost(`/radio/${op}`, body)
 
+// PNJ de Leonida : AfterBot src/api/panelNpcRoutes.js
+export const staffNpcs = () => panelFetch('/staff/npcs')
+export const staffNpc = (id) => panelFetch(`/staff/npcs/${Number(id)}`)
+export const staffNpcAct = (op, body = {}) => panelFetch(`/staff/npcs/${op}`, { method: 'POST', body })
 export const staffTrade = () => panelFetch('/staff/trade')
 export const staffTradeSettings = (values) => panelFetch('/staff/trade/settings', { method: 'POST', body: { values } })
 export const staffTradePrices = (sector, values) => panelFetch('/staff/trade/prices', { method: 'POST', body: { sector, values } })
