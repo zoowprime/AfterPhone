@@ -327,6 +327,10 @@ export const clientOrder = (companyId, id, op, body = {}) => panelFetch(`/vitrin
 export const tradeStock = (companyId, op, body) => tradePost(companyId, `/stock/${encodeURIComponent(op)}`, body)
 export const tradeSell = (companyId, body) => tradePost(companyId, '/sales', body)
 export const tradeSaleCancel = (companyId, id) => tradePost(companyId, `/sales/${Number(id)}/cancel`)
+// Factures libres (services), tous les métiers : AfterBot src/trade/billing.js
+export const tradeBills = (companyId) => panelFetch(tradePath(companyId, '/invoices'))
+export const tradeBill = (companyId, body) => tradePost(companyId, '/invoices', body)
+export const tradeBillCancel = (companyId, id) => tradePost(companyId, `/invoices/${Number(id)}/cancel`)
 export const tradeCash = (companyId) => panelFetch(tradePath(companyId, '/cash'))
 export const tradeCashMove = (companyId, op, body) => tradePost(companyId, `/cash/${encodeURIComponent(op)}`, body)
 export const tradeManager = (companyId, memberId, on) => tradePost(companyId, '/managers', { memberId, on })

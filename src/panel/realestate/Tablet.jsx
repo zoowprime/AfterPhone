@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { estateCatalogue, estateManager, estateWork, tradeCash, tradeCashMove } from '../panelApi'
+import BillingApp from '../tablet/BillingApp'
 import { CashApp, TeamApp } from '../tablet/OfficeApps'
 import TabletShell from '../tablet/Shell'
 import TradeCorner from '../tablet/TradeCorner'
@@ -24,6 +25,7 @@ const APPS = [
   { id: 'deals', label: 'Demandes', tone: 'is-indigo', icon: <path d="M6 4h9.5L19 7.5V20H6V4zM9 9h6M9 12.5h7M9 16h4.5" /> },
   { id: 'keys', label: 'Clés', tone: 'is-orange', icon: <path d="M8.5 13.5a4.5 4.5 0 1 1 3.2-1.3L20 20.5M16.5 17l2-2M14 14.5l1.6-1.6M7.8 9h.1" /> },
   { id: 'state', label: 'Gouvernement', tone: 'is-brown', icon: <path d="M3.5 9 12 4l8.5 5h-17zM5.5 9v8M10 9v8M14 9v8M18.5 9v8M4 17h16M3 20h18" /> },
+  { id: 'billing', label: 'Factures', tone: 'is-blue', icon: ICONS.billing },
   { id: 'supplies', label: 'Fournisseurs', tone: 'is-rose', icon: ICONS.suppliers },
   { id: 'reserve', label: 'Réserve', tone: 'is-grey', icon: ICONS.stock },
   { id: 'cash', label: 'Caisse', tone: 'is-mint', lead: true, icon: <path d="M4 7.5h16v10H4v-10zM12 15a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5zM6.5 10v.1M17.5 15v.1" /> },
@@ -52,6 +54,7 @@ export default function AgencyTablet({ companyId, client = false, onClose }) {
             {open === 'deals' && <DealsApp key={preset ? `${preset.kind}${preset.propertyId}` : ''} {...common} />}
             {open === 'keys' && <KeysApp {...common} onSupplies={() => show('supplies')} />}
             {open === 'state' && <StateApp {...common} />}
+            {open === 'billing' && <BillingApp companyId={companyId} run={run} />}
             {(open === 'supplies' || open === 'reserve') && <TradeCorner app={open === 'supplies' ? 'suppliers' : 'stock'} companyId={companyId} run={run} now={app.now} />}
             {open === 'cash' && data.me.isLead && (
               <CashApp companyId={companyId} run={run} read={tradeCash} move={tradeCashMove} text="Les ventes et les loyers, qui paient les achats au gouvernement" />

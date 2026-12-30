@@ -1,5 +1,6 @@
 import { Suspense, lazy, useCallback } from 'react'
 import { tradeCash, tradeCashMove, tradeCatalogue, tradeManager, tradeWork } from '../panelApi'
+import BillingApp from './BillingApp'
 import { CustomsApp, PricesApp, ToolsApp } from './GarageApps'
 import { CashApp, TeamApp } from './OfficeApps'
 import TabletShell from './Shell'
@@ -14,7 +15,7 @@ const PoliceApps = lazy(() => import('./PoliceApps')) // seulement pour le VDPD
 /* =========================================
    LA TABLETTE DE TOUTES LES ENTREPRISES (sauf concessionnaire : ../dealership/Tablet.jsx)
    Client  : le catalogue, sans les quantités.
-   Équipe  : catalogue, stock, fournisseurs, commandes reçues, vente ; caisse pour la
+   Équipe  : catalogue, stock, fournisseurs, commandes reçues, vente, factures ; caisse pour la
              direction, équipe pour le patron. Les apps suivent ce que fait le secteur.
    Qui vend quoi à qui : AfterBot src/trade/market.js. Droits vérifiés par le serveur.
    ========================================= */
@@ -33,6 +34,7 @@ export default function TradeTablet({ companyId, client = false, onClose }) {
             {open === 'suppliers' && <SuppliersApp {...common} />}
             {open === 'requests' && <RequestsApp {...common} />}
             {open === 'sale' && <SaleApp key={preset} {...common} />}
+            {open === 'billing' && <BillingApp companyId={companyId} run={run} />}
             {open === 'customs' && <CustomsApp {...common} />}
             {open === 'tools' && <ToolsApp {...common} />}
             {open === 'prices' && <PricesApp {...common} />}

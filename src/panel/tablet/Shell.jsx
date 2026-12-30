@@ -10,7 +10,7 @@ import './Tablet.css'
      apps      data => [{ id, label, tone, icon, badge }] ; dock : 4 ids au plus
      widget    (data, now) => { title, value, text }
      children  ({ open, data, run, now, preset, show }) => contenu de l'app ouverte
-     client    un seul écran, l'app « catalogue », sans accueil
+     client    un seul écran, sans accueil : l'app « catalogue », ou celle dont on donne l'id
    run(fn) lance une action serveur { message, view } : view remplace les données.
    Utilisée par dealership/Tablet.jsx et TradeTablet.jsx.
    ========================================= */
@@ -65,7 +65,7 @@ export default function TabletShell({ label, load: read, apps: appsOf, dock = []
   const now = useNow()
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
-  const [open, setOpen] = useState(client ? 'catalogue' : null)
+  const [open, setOpen] = useState(client === true ? 'catalogue' : client || null)
   const [preset, setPreset] = useState(null) // produit choisi depuis une autre app
   const [closing, setClosing] = useState(false)
   const [toast, setToast] = useState(null)

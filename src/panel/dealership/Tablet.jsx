@@ -1,5 +1,6 @@
 import { useCallback } from 'react'
 import { dealerCash, dealerCashMove, dealerCatalogue, dealerManager, dealerWork } from '../panelApi'
+import BillingApp from '../tablet/BillingApp'
 import { CashApp, TeamApp } from '../tablet/OfficeApps'
 import TabletShell from '../tablet/Shell'
 import TradeCorner from '../tablet/TradeCorner'
@@ -22,6 +23,7 @@ const APPS = [
   { id: 'stock', label: 'Parc', tone: 'is-green', icon: <path d="M4 15.5v-2.2c0-.9.6-1.6 1.5-1.8l1.3-.3 1.7-3.4c.4-.8 1.1-1.3 2-1.3h4.2c.9 0 1.7.5 2.1 1.3l1.6 3.4 1.3.3c.8.2 1.3.9 1.3 1.7v2.3c0 .6-.4 1-1 1h-1.2a2 2 0 0 1-4 0H9.2a2 2 0 0 1-4 0H5c-.6 0-1-.4-1-1zM7.5 11h9" /> },
   { id: 'orders', label: 'Commandes', tone: 'is-orange', icon: <path d="M12 3.5 20 8v8.5l-8 4.5-8-4.5V8l8-4.5zM4.2 8.2 12 12.5l7.8-4.3M12 12.5V21M8 5.8l8 4.4" /> },
   { id: 'sale', label: 'Vente', tone: 'is-indigo', icon: <path d="M8.5 13.5a4.5 4.5 0 1 1 3.2-1.3L20 20.5M16.5 17l2-2M14 14.5l1.6-1.6M7.8 9h.1" /> },
+  { id: 'billing', label: 'Factures', tone: 'is-blue', icon: ICONS.billing },
   { id: 'supplies', label: 'Fournisseurs', tone: 'is-rose', icon: ICONS.suppliers },
   { id: 'reserve', label: 'Réserve', tone: 'is-brown', icon: ICONS.stock },
   { id: 'registry', label: 'Registre', tone: 'is-grey', icon: <path d="M6 4h9.5L19 7.5V20H6V4zM9 9h6M9 12.5h7M9 16h4.5" /> },
@@ -56,6 +58,7 @@ export default function DealershipTablet({ companyId, client = false, onClose })
             {open === 'orders' && <OrdersApp key={preset} {...common} />}
             {open === 'sale' && <SaleApp key={preset} {...common} />}
             {open === 'registry' && <RegistryApp companyId={companyId} sales={data.sales} />}
+            {open === 'billing' && <BillingApp companyId={companyId} run={run} />}
             {(open === 'supplies' || open === 'reserve') && <TradeCorner app={open === 'supplies' ? 'suppliers' : 'stock'} companyId={companyId} run={run} now={app.now} />}
             {open === 'cash' && data.me.isLead && (
               <CashApp companyId={companyId} run={run} read={dealerCash} move={dealerCashMove} text="L’argent des ventes, qui paie les commandes" />
