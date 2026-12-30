@@ -12,7 +12,7 @@ import './StaffNpcs.css'
    STAFF → PNJ DE LEONIDA
    Le staff choisit COMBIEN d'habitants sont actifs, jamais lesquels : le tirage suit les
    entreprises créées. Lecture : Modérateur ; actions : Resp. staff et Admin.
-   Règles : AfterBot src/npc/. Les clients de la drogue s'activeront avec la suite du système.
+   Règles : AfterBot src/npc/. Les clients de la drogue ont leur propre nombre.
    ========================================= */
 
 const VIEWS = [
@@ -93,7 +93,6 @@ export default function StaffNpcs({ can, onToast }) {
 
 function Overview({ data, can, quick }) {
   const { residents, street, money, report } = data
-  const [count, setCount] = useState(residents.target)
   const [busy, setBusy] = useState(false)
   const state = data.paused ? ['En pause', 'is-warn'] : data.running ? ['En ville en ce moment', 'is-good'] : ['Pas encore l’heure des sorties', 'is-dim']
   const waiting = residents.target - residents.active
@@ -109,28 +108,33 @@ function Overview({ data, can, quick }) {
           <h3><Icon name="users" size={20} /> Habitants actifs</h3>
           <span className={`pn-badge ${state[1]}`}>{state[0]}</span>
         </header>
-        <div className="pn-npc-count">
-          <strong>{residents.active}</strong>
-          <span>sur {residents.total}</span>
-        </div>
         {can.company ? (
-          <>
-            <input className="pn-npc-range" type="range" min="0" max={residents.total} value={count} onChange={(e) => setCount(Number(e.target.value))} aria-label="Nombre d’habitants actifs" />
-            <div className="pn-staff-buttons pn-npc-set">
-              <input className="pn-input" type="number" min="0" max={residents.total} value={count} onChange={(e) => setCount(e.target.value === '' ? '' : Number(e.target.value))} aria-label="Nombre exact" />
-              <button type="button" className="pn-mini" disabled={busy || count === '' || count === residents.target} onClick={() => send('target', { count })}>Activer ce nombre</button>
-              <button type="button" className="pn-mini" disabled={busy} onClick={() => send('pause', { on: !data.paused })}>{data.paused ? 'Relancer les PNJ' : 'Tout mettre en pause'}</button>
-            </div>
-          </>
+          <Counter group={residents} label="Nombre d’habitants actifs" busy={busy} onSend={(count) => send('target', { count })}>
+            <button type="button" className="pn-mini" disabled={busy} onClick={() => send('pause', { on: !data.paused })}>{data.paused ? 'Relancer les PNJ' : 'Tout mettre en pause'}</button>
+          </Counter>
         ) : (
-          <p className="pn-muted pn-staff-hint">Seul un Resp. staff ou un Admin peut changer ce nombre.</p>
+          <>
+            <Counter group={residents} />
+            <p className="pn-muted pn-staff-hint">Seul un Resp. staff ou un Admin peut changer ce nombre.</p>
+          </>
         )}
         <p className="pn-muted pn-staff-hint">
           Ils sont tirés au hasard selon les entreprises créées par les joueurs. {residents.eligible} habitants ont un secteur ouvert aujourd’hui.
           {waiting > 0 && ` ${waiting} attendent qu’un nouveau secteur ouvre.`}
         </p>
-        <p className="pn-muted pn-staff-hint">{street.total} clients de la drogue sont créés. Ils s’activeront avec la prochaine partie du système.</p>
       </section>
+
+      {can.company && (
+        <section className="pn-staff-card">
+          <header><h3><Icon name="pin" size={20} /> Clients de la drogue</h3></header>
+          <Counter group={street} label="Nombre de clients de la drogue actifs" busy={busy} onSend={(count) => send('street-target', { count })} />
+          <p className="pn-muted pn-staff-hint">
+            {street.target > 0
+              ? 'Chaque vente de rue est payée par un vrai PNJ, avec son argent. Personne n’achète en dehors de leurs heures ou pendant une pause.'
+              : 'À 0, la vente de rue garde l’ancien système : des clients anonymes, et de l’argent créé à chaque vente.'}
+          </p>
+        </section>
+      )}
 
       {report.alerts.map((a) => (
         <p key={a} className="pn-staff-warning"><Icon name="warning" size={18} /> {a}</p>
@@ -161,6 +165,8 @@ function Overview({ data, can, quick }) {
         <header><h3><Icon name="history" size={20} /> Bilan des {report.days} derniers jours</h3></header>
         <dl className="pn-staff-facts">
           <Fact label="Dépensé chez les joueurs" value={`${formatMoney(report.out)} en ${report.purchases} achats`} />
+          {report.drugs && <Fact label="Dépensé en drogue" value={`${formatMoney(report.drugs.a)} en ${report.drugs.n} achats`} />}
+          {report.drugs && <Fact label="Revenu par les imports illégaux et les contacts" value={formatMoney(report.contraband)} />}
           <Fact label="Dont taxe pour l’État" value={formatMoney(report.tax)} />
           <Fact label="Rendu par les patrons (paie des employés PNJ)" value={formatMoney(report.shopWages)} />
           <Fact label="Revenu par le grossiste et les fournisseurs" value={formatMoney(report.wholesale)} />
@@ -180,6 +186,29 @@ function Overview({ data, can, quick }) {
           </div>
         )}
       </section>
+    </>
+  )
+}
+
+// Combien d'actifs dans un groupe ; sans onSend, lecture seule
+function Counter({ group, label, busy, onSend, children }) {
+  const [count, setCount] = useState(group.target)
+  return (
+    <>
+      <div className="pn-npc-count">
+        <strong>{group.active}</strong>
+        <span>sur {group.total}</span>
+      </div>
+      {onSend && (
+        <>
+          <input className="pn-npc-range" type="range" min="0" max={group.total} value={count} onChange={(e) => setCount(Number(e.target.value))} aria-label={label} />
+          <div className="pn-staff-buttons pn-npc-set">
+            <input className="pn-input" type="number" min="0" max={group.total} value={count} onChange={(e) => setCount(e.target.value === '' ? '' : Number(e.target.value))} aria-label={`${label}, nombre exact`} />
+            <button type="button" className="pn-mini" disabled={busy || count === '' || count === group.target} onClick={() => onSend(count)}>Activer ce nombre</button>
+            {children}
+          </div>
+        </>
+      )}
     </>
   )
 }

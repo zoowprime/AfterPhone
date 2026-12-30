@@ -4,6 +4,7 @@ import TheatreViewer from '../hospital/TheatreViewer'
 import { Icon } from '../icons'
 import { emergencyTake, friskOp, policeTraceOp, policeValidate, theatreAnswer } from '../panelApi'
 import { openAction, openEmergencies, openMap } from '../panelNav'
+import NpcCards from './NpcCards'
 import { clockText, useSecondsLeft } from './usePanelLive'
 import './LiveLayer.css'
 
@@ -20,6 +21,7 @@ import './LiveLayer.css'
    - Urgence de l'hôpital (en vert) : une personne dans le coma, avec le lieu et le temps restant.
    - Sortie du coma : qui m'a réveillé, ou personne.
    - Annonce du gouvernement ou nouvelle loi : une fois fermée, elle ne revient pas.
+   - Habitant (PNJ) qui a besoin de mon entreprise : NpcCards.jsx.
    - Mention dans une action RP, si elle n'a pas déjà été vue dans le chat.
    ========================================= */
 
@@ -318,6 +320,7 @@ export default function LiveLayer({ live, onToast }) {
               </p>
             </Card>
           ))}
+          <NpcCards list={live.requests} now={now} onToast={onToast} />
           {mentions.map((m) => (
             <Card
               key={m.id}

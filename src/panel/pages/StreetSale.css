@@ -50,6 +50,9 @@ label.pn-street-sure { display: flex; flex-direction: row; align-items: center; 
 }
 .pn-street-place { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 99px; background: rgba(255, 255, 255, 0.1); box-shadow: var(--pn-glass-edge); font-weight: 700; }
 
+.pn-street-customer { padding: 6px 18px 6px 6px; }
+.pn-street-customer img { width: 42px; height: 42px; border-radius: 50%; }
+
 .pn-street-ring { position: relative; flex: none; width: min(270px, 62vw); aspect-ratio: 1; }
 .pn-street-ring svg { width: 100%; height: 100%; overflow: visible; transform: rotate(-90deg); }
 .pn-street-ring circle { fill: none; stroke-width: 11; }

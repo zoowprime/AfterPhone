@@ -13,8 +13,9 @@ import { rpLive } from '../panelApi'
 
 // dispatch : cercles de la carte du VDPD (null si le joueur n'est pas agent) ; custody : { jail, cuffed } ; traced : mon téléphone est localisé
 // news : annonces du gouvernement et nouvelles lois des 6 dernières heures
+// requests : habitants (PNJ) qui ont besoin de mon entreprise
 // emergencies : urgences de l'hôpital (null si je n'y travaille pas) ; coma : je suis dans le coma ; awake : je viens d'en sortir
-const EMPTY = { messages: [], invites: [], frisk: null, alerts: [], dispatch: null, custody: null, traced: null, emergencies: null, coma: null, awake: null, news: [], me: '', lifeMs: 45000 }
+const EMPTY = { messages: [], invites: [], frisk: null, alerts: [], dispatch: null, custody: null, traced: null, emergencies: null, coma: null, awake: null, news: [], requests: [], me: '', lifeMs: 45000 }
 
 export function usePanelLive(enabled) {
   const [data, setData] = useState(EMPTY)
@@ -53,10 +54,10 @@ export function usePanelLive(enabled) {
 
   // Ce qui expire disparaît à l'heure, même sans nouvelle du serveur
   const [, expire] = useState(0)
-  const { frisk, messages, alerts, traced, emergencies, coma, awake } = data
+  const { frisk, messages, alerts, traced, emergencies, coma, awake, requests } = data
   useEffect(() => {
     const at = now()
-    const next = Math.min(...[frisk, traced, coma, awake, ...messages, ...alerts, ...(emergencies?.list || [])].filter((x) => x && x.expiresAt > at).map((x) => x.expiresAt))
+    const next = Math.min(...[frisk, traced, coma, awake, ...messages, ...alerts, ...requests, ...(emergencies?.list || [])].filter((x) => x && x.expiresAt > at).map((x) => x.expiresAt))
     if (!Number.isFinite(next)) return undefined
     const t = setTimeout(() => expire((n) => n + 1), next - at + 30)
     return () => clearTimeout(t)
@@ -72,6 +73,7 @@ export function usePanelLive(enabled) {
     ...data,
     messages: alive,
     alerts: alerts.filter((a) => a.expiresAt > now()),
+    requests: requests.filter((r) => r.expiresAt > now()),
     frisk: frisk && frisk.expiresAt > now() ? frisk : null,
     traced: traced && traced.expiresAt > now() ? traced : null,
     emergencies: emergencies && { ...emergencies, list: emergencies.list.filter((e) => e.expiresAt > now()) },
