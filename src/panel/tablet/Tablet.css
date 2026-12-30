@@ -79,7 +79,7 @@
 .dt-screen.is-app .dt-bar::after { background: #111; }
 
 /* ---------- Écran d'accueil ---------- */
-.dt-home { position: absolute; inset: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); align-items: start; gap: 34px; overflow: hidden auto; padding: 62px 56px 40px; scrollbar-width: none; transition: transform 0.3s, filter 0.3s; }
+.dt-home { position: absolute; inset: 0; display: grid; grid-template-columns: 250px minmax(0, 1fr); align-content: start; align-items: start; gap: 34px; overflow: hidden auto; padding: 62px 56px 40px; scrollbar-width: none; transition: transform 0.3s, filter 0.3s; }
 .dt-screen.is-app .dt-home { transform: scale(0.94); filter: blur(6px); }
 .dt-widgets { display: flex; flex-direction: column; gap: 18px; }
 .dt-widget {
@@ -95,7 +95,7 @@
 .dt-groups { display: grid; gap: 16px; min-width: 0; }
 .dt-groups section { padding: 14px 18px 18px; border-radius: 30px; background: rgba(255, 255, 255, 0.13); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.35), inset 1px 1.5px 1px -0.5px rgba(255, 255, 255, 0.55); }
 .dt-groups h2 { margin: 0 0 12px 6px; font-size: 14px; font-weight: 600; opacity: 0.92; }
-.dt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 18px 6px; }
+.dt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: 18px 4px; }
 /* Dans une app, les autres restent à portée de clic (écran large seulement) */
 .dt-rail { display: none; }
 .dt-app { display: flex; flex-direction: column; align-items: center; gap: 8px; }

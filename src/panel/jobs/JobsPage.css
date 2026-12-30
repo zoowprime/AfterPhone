@@ -139,9 +139,9 @@
 .pn-job-card > svg:last-child { opacity: 0.6; }
 .pn-job-card:hover { border-color: rgba(255, 107, 157, 0.55); }
 
-/* Annuaire : chaque entreprise porte la couleur de son métier (jobStyles.js) */
-.pn-job-card[style] { box-shadow: inset 4px 0 0 -1px var(--job-a); }
-.pn-job-mine > .pn-job-card.is-mine {
+/* Mon métier : une carte aux couleurs du métier (jobStyles.js) */
+.pn-jobs .pn-staff-card > .pn-job-mine { grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); }
+.pn-jobs .pn-staff-card > .pn-job-mine > .pn-job-card.is-mine {
   min-height: 92px;
   padding: 18px 20px;
   border-radius: 24px;
@@ -154,7 +154,6 @@
 .pn-job-mine > .pn-job-card.is-mine > .pn-tile-icon { width: 56px; height: 56px; }
 .pn-job-mine > .pn-job-card.is-mine small { color: rgba(255, 255, 255, 0.86); }
 @media (max-width: 820px) {
-  .pn-staff-card > .pn-job-mine { gap: 10px; }
-  .pn-staff-card > .pn-job-mine > .pn-job-card.is-mine { min-height: 74px; padding: 12px 14px; border: 0; border-radius: 20px; }
-  .pn-staff-card > .pn-job-grid > .pn-job-card[style] { box-shadow: none; }
+  .pn-jobs .pn-staff-card > .pn-job-mine { gap: 10px; }
+  .pn-jobs .pn-staff-card > .pn-job-mine > .pn-job-card.is-mine { min-height: 74px; padding: 12px 14px; border: 0; border-radius: 20px; }
 }

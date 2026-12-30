@@ -37,7 +37,7 @@
   pointer-events: none;
 }
 .pn-jobhead > * { position: relative; }
-.pn-jobhead-art { position: absolute; top: 50%; right: 23%; width: 210px; height: 210px; color: #fff; opacity: 0.13; transform: translateY(-46%) rotate(-10deg); pointer-events: none; }
+.pn-jobhead-art { position: absolute; top: 50%; right: 33%; width: 210px; height: 210px; color: #fff; opacity: 0.13; transform: translateY(-46%) rotate(-10deg); pointer-events: none; }
 .pn-jobhead-art svg { width: 100%; height: 100%; }
 .pn-jobhead-art :is(.f, .b) { fill: currentColor; }
 .pn-jobhead-art :is(.fs, .bs) { stroke: currentColor; }
@@ -53,7 +53,7 @@
 .pn-jobhead-badges > .pn-badge { background: color-mix(in srgb, var(--job-a) 88%, #fff); color: var(--hud-ink); }
 .pn-jobhead-since { color: rgba(255, 255, 255, 0.78); font-size: 13px; }
 .pn-jobhead-actions { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: 10px; }
-.pn-jobhead-actions .pn-icon-button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: rgba(255, 255, 255, 0.16); }
+.pn-jobhead-actions .pn-icon-button { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: rgba(46, 36, 66, 0.88); }
 .pn-jobhead-actions .pn-button b { min-width: 22px; padding: 2px 6px; box-sizing: border-box; border-radius: 99px; background: var(--hud-ink); color: #fff; font-size: 14px; line-height: 1.2; }
 
 .pn-jobhead.is-pulse { --job-motif: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='132' fill='none' stroke='%23fff' stroke-width='2.5'%3E%3Cpath d='M0 66h60l10-14 12 40 16-70 16 62 10-18h96'/%3E%3C/svg%3E") 0 50% repeat-x; }
@@ -78,7 +78,7 @@
   padding: 0 16px 0 7px;
   border: 0;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
+  background: rgba(46, 36, 66, 0.88);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
   color: #fff;
   font: 700 18px/1 var(--hud-font);
@@ -86,7 +86,7 @@
   text-transform: uppercase;
   cursor: pointer;
 }
-.pn-jobswitch i { position: relative; width: 50px; height: 30px; border-radius: 99px; background: rgba(8, 2, 20, 0.5); transition: background 0.2s; }
+.pn-jobswitch i { position: relative; width: 50px; height: 30px; border-radius: 99px; background: rgba(8, 2, 20, 0.7); transition: background 0.2s; }
 .pn-jobswitch i::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35); transition: transform 0.25s var(--pn-spring); }
 .pn-jobswitch.is-on i { background: #2fc971; }
 .pn-jobswitch.is-on i::after { transform: translateX(20px); }
@@ -113,8 +113,8 @@
   display: flex;
   align-items: center;
   gap: 11px;
-  min-height: 44px;
-  padding: 6px 12px;
+  min-height: 41px;
+  padding: 5px 12px;
   border: 0;
   border-radius: 18px;
   background: none;
@@ -140,7 +140,7 @@
 /* ---------- Premier onglet ---------- */
 
 .pn-jobhome { display: grid; gap: 18px; }
-.pn-jobhome > .pn-staff-card { margin: 0; }
+.pn-jobs .pn-jobhome > .pn-staff-card { margin: 0; }
 
 .pn-jobtodo { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .pn-jobtodo button {
@@ -253,3 +253,5 @@
   .pn-jobfacts strong.is-text { font-size: 15px; line-height: 1.5; }
   .pn-jobfacts small { font-size: 12.5px; }
 }
+/* Équipe et stock : la deuxième ligne se lit en entier */
+.pn-jobspace .pn-staff-items .pn-player-names small { overflow: visible; white-space: normal; }

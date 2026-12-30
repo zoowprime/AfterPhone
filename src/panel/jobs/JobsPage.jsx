@@ -9,7 +9,7 @@ import { formatWhen } from '../staff/staffText'
 import CompanySpace, { PublicCard } from './CompanySpace'
 import { ApplicationList, JobDialogs } from './JobDialogs'
 import { BackButton, OpenPill, ServiceSwitch } from './JobFrame'
-import { companyIcon, jobColors, jobSector, jobStyle } from './jobStyles'
+import { companyIcon, jobColors } from './jobStyles'
 import '../staff/StaffPage.css'
 import '../bank/BankPage.css'
 import './JobsPage.css'
@@ -153,7 +153,7 @@ export default function JobsPage({ bankAccess, companyId = null }) {
         {!mine && !data.job.bank && !data.job.health && <p className="pn-muted">Tu ne travailles nulle part pour l’instant. Postule dans une entreprise ci-dessous.</p>}
         <div className="pn-job-mine">
           {mine && (
-            <button type="button" className={`pn-job-card is-mine is-${jobStyle(mine.sector).pattern}`} style={jobColors(mine.sector)} onClick={() => setView({ kind: 'company', id: mine.id })}>
+            <button type="button" className="pn-job-card is-mine" style={jobColors(mine.sector)} onClick={() => setView({ kind: 'company', id: mine.id })}>
               <span className="pn-tile-icon"><Icon name={companyIcon(mine)} size={22} /></span>
               <span>
                 <strong>{mine.name}</strong>
@@ -163,7 +163,7 @@ export default function JobsPage({ bankAccess, companyId = null }) {
             </button>
           )}
           {data.job.health && mine?.sector !== 'government' && (
-            <button type="button" className="pn-job-card is-mine is-pulse" style={jobColors('hospital')} onClick={() => setView({ kind: 'health' })}>
+            <button type="button" className="pn-job-card is-mine" style={jobColors('hospital')} onClick={() => setView({ kind: 'health' })}>
               <span className="pn-tile-icon"><Icon name="medical" size={22} /></span>
               <span>
                 <strong>Département de la Santé</strong>
@@ -173,7 +173,7 @@ export default function JobsPage({ bankAccess, companyId = null }) {
             </button>
           )}
           {data.job.bank && (
-            <button type="button" className="pn-job-card is-mine is-columns" style={jobColors('bank')} onClick={() => setView({ kind: 'bank' })}>
+            <button type="button" className="pn-job-card is-mine" style={jobColors('bank')} onClick={() => setView({ kind: 'bank' })}>
               <span className="pn-tile-icon"><Icon name="bank" size={22} /></span>
               <span>
                 <strong>Banque Winchester</strong>
@@ -215,7 +215,7 @@ export default function JobsPage({ bankAccess, companyId = null }) {
         {directory.length === 0 && <p className="pn-muted pn-empty-line">Aucune entreprise à ce nom.</p>}
         <div className="pn-job-grid">
           {directory.map((d) => (
-            <button key={d.key} type="button" className="pn-job-card" style={jobColors(jobSector(d))} onClick={() => openEntry(d)}>
+            <button key={d.key} type="button" className="pn-job-card" onClick={() => openEntry(d)}>
               <span className="pn-tile-icon"><Icon name={companyIcon(d)} size={22} /></span>
               <span>
                 <strong>{d.name}</strong>
