@@ -4,7 +4,7 @@ dates: 1926 – 1945
 style: pastel
 ---
 
-La bulle éclate au début de **1926**. En septembre, le **grand ouragan** l'achève. À l'œil du cyclone, le vent tombe : les nouveaux venus, qui n'ont jamais connu d'ouragan, sortent sur la plage. La seconde moitié les emporte. Des centaines de morts, une ville à terre, et la Leonida en ruine trois ans avant le krach de Wall Street. Deux ans plus tard, le lac Leonida déborde et noie plus de 2 500 personnes, presque toutes des ouvriers agricoles noirs, enterrés en fosse commune.
+La bulle éclate au début de **1926**. En septembre, le **grand ouragan** l'achève. À l'œil du cyclone, le vent tombe : les nouveaux venus, qui n'ont jamais connu d'ouragan, sortent dans les rues. Une demi-heure plus tard, la seconde moitié les surprend. La Croix-Rouge compte **372 morts**, une ville à terre, et la Leonida en ruine trois ans avant le krach de Wall Street. Deux ans plus tard, le lac Leonida déborde et tue au moins 2 500 personnes. Les trois quarts des noyés, ou plus, sont des ouvriers agricoles noirs. Beaucoup finissent en fosse commune.
 
 Dans les **années 1930**, Vice Beach se relève avec peu de moyens et beaucoup d'allure : de petits hôtels abordables, des façades géométriques, des bandeaux, des néons, du rose, du menthe. Le quartier Art déco d'**Ocean Beach** est né de la crise.
 
