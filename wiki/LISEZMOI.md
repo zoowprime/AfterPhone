@@ -8,14 +8,51 @@ Le texte s'écrit comme sur Discord : `**gras**`, `*italique*`, `### titre`, `- 
 
 ## Lore : `lore/`
 
-Un fichier par chapitre, dans l'ordre des numéros : `1-les-origines.md`, `2-la-chute.md`…
-La première ligne est le titre du chapitre :
+Le livre d'histoire de Leonida. Un fichier par chapitre, dans l'ordre des numéros : `05-le-refuge.md`.
 
 ```
-# Les origines
+---
+titre: Le refuge
+dates: 1687 – 1763
+style: colonial
+---
 
-Le texte du chapitre.
+Le récit, sur la page de gauche.
+
+===
+
+:::lettre
+lieu: Fort Mose
+date: Juin 1740
+signature: Un milicien
+cachet: cire
+---
+Le texte de la lettre.
+:::
 ```
+
+- `===` : page suivante (deux pages côte à côte). `=== double` : une page sur toute la largeur.
+- `style` : la direction artistique du chapitre. `atlas`, `origines`, `pirate`, `enluminure`, `colonial`, `registre`,
+  `seminole`, `deuil`, `industriel`, `victorien`, `deco`, `pastel`, `cuba`, `neon`, `tabloid`, `street`, `ecran`, `neuf`.
+  Elles sont dans `src/panel/portal/book/Book.css`.
+
+Les pièces accrochées aux pages, entre `:::nom` et `:::`. En haut les informations, puis `---`, puis le texte :
+
+| Pièce | Informations |
+| --- | --- |
+| `lettre` | `lieu`, `date`, `signature`, `cachet` (`cire` ou `fleur`) |
+| `memoire` | `titre`, `auteur` |
+| `journal` | `nom`, `date`, `prix`, `titre`, `soustitre` |
+| `registre` | `titre`, `colonnes` séparées par des barres, puis une ligne de texte par ligne du tableau |
+| `rapport` | `titre`, `date`, `tampon` |
+| `telegramme` | voir `10-naissance-de-vice-city.md` |
+| `photo` | `image`, `forme` (`gravure`, `portulan`, `carte-postale`, `polaroid`, `photo`), `legende` |
+| `carte` | voir `00-la-carte.md` |
+| `fil` | un message par ligne : qui, quand, texte, séparés par des barres |
+| `article` | `source`, `date`, `titre`, `image` |
+| `affiche` | aucune : `#` et `##` pour les gros titres |
+
+Les images vont dans `lore/images/`, en `.webp`.
 
 ## Hall of Fame : `hall-of-fame/`
 

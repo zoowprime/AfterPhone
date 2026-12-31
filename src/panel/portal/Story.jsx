@@ -1,9 +1,13 @@
+import { lazy, Suspense } from 'react'
 import { Icon } from '../icons'
 import Artwork from './Artwork'
 import RichText from './RichText'
-import { chapters, legends } from './wikiContent'
+import { legends } from './wikiContent'
 
 /* Pages Lore et Hall of Fame du wiki. Contenu : dossier wiki/. */
+
+// Le livre (textes, polices, images) ne se charge qu'à l'ouverture de la page
+const Book = lazy(() => import('./book/Book'))
 
 function Banner({ art, title, children }) {
   return (
@@ -33,22 +37,9 @@ export function Lore() {
       <Banner art="lore" title="Lore">
         L’histoire de Leonida et de ceux qui y vivent.
       </Banner>
-      {chapters.length ? (
-        <div className="pn-rule-list pn-lore">
-          {chapters.map((c) => (
-            <article key={c.id} className="pn-article">
-              <h2>{c.title}</h2>
-              <div className="pn-article-block">
-                <RichText source={c.text} />
-              </div>
-            </article>
-          ))}
-        </div>
-      ) : (
-        <Soon icon="globe" title="Bientôt">
-          Le lore du serveur sera publié ici.
-        </Soon>
-      )}
+      <Suspense fallback={<p className="pn-loading">Chargement…</p>}>
+        <Book />
+      </Suspense>
     </>
   )
 }
