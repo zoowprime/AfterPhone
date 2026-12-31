@@ -193,7 +193,6 @@
 
 /* ---------- Lore et Hall of Fame ---------- */
 
-.pn-lore { --tone: var(--hud-pink); }
 .pn-wiki-soon { display: grid; justify-items: center; gap: 10px; padding: 64px 28px; text-align: center; }
 .pn-wiki-soon h2 { font: 700 31px/1.02 var(--hud-font); text-transform: uppercase; }
 .pn-wiki-soon p { color: var(--pn-text); line-height: 1.5; }

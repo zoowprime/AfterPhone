@@ -1,0 +1,308 @@
+@font-face { font-family: 'LB Fell'; src: url('./fonts/im-fell-english.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'LB Plume'; src: url('./fonts/la-belle-aurore.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'LB Machine'; src: url('./fonts/special-elite.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'LB Presse'; src: url('./fonts/old-standard-tt.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'LB Presse'; src: url('./fonts/old-standard-tt-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'LB Gothique'; src: url('./fonts/unifrakturmaguntia.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'LB Onciale'; src: url('./fonts/uncial-antiqua.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'LB Pirate'; src: url('./fonts/pirata-one.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'LB Affiche'; src: url('./fonts/rye.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'LB Deco'; src: url('./fonts/limelight.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'LB Pastel'; src: url('./fonts/poiret-one.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'LB Havane'; src: url('./fonts/pacifico.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'LB Neon'; src: url('./fonts/monoton.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'LB Bombe'; src: url('./fonts/permanent-marker.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+
+/* =========================================
+   LIVRE D'HISTOIRE DE LEONIDA
+   1. le livre et ses pages   2. les pièces d'archives   3. une direction artistique par époque
+   Une époque = une classe is-<style> qui règle le papier, l'encre et les titres.
+   ========================================= */
+
+.lb {
+  --paper: #e6d3a9;
+  --ink: #2e2013;
+  --accent: #7d2a1c;
+  --line: color-mix(in srgb, var(--ink) 35%, transparent);
+  --title: 'LB Fell', Georgia, serif;
+  --body: 'LB Fell', Georgia, serif;
+  --size: 18px;
+  display: grid;
+  gap: 18px;
+  scroll-margin-top: var(--pn-stick);
+}
+.lb-nav { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.lb-nav button:disabled { opacity: 0.35; cursor: default; }
+.lb-nav label { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.lb-nav select { width: 330px; min-width: 0; padding: 9px 13px; border-radius: 99px; text-overflow: ellipsis; }
+.lb-count { flex: none; font-size: 14px; font-variant-numeric: tabular-nums; }
+
+/* La couverture de cuir dépasse autour des pages */
+.lb-cover { padding: 14px; border-radius: 16px; background: linear-gradient(90deg, #35170f, #54281a 3%, #43200f 50%, #54281a 97%, #35170f); box-shadow: inset 0 0 0 1px rgba(255, 214, 150, 0.18), 0 24px 60px rgba(0, 0, 0, 0.55); }
+.lb-spread { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); perspective: 2600px; color: var(--ink); font: 400 var(--size)/1.55 var(--body); }
+.lb-spread.is-wide { grid-template-columns: minmax(0, 1fr); }
+.lb-page {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  min-width: 0;
+  min-height: 640px;
+  padding: 48px 46px 54px;
+  box-sizing: border-box;
+  background: var(--fold), var(--tex, none), var(--paper);
+  background-blend-mode: normal, multiply, normal;
+  --fold: linear-gradient(270deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.07) 5%, transparent 13%);
+}
+.lb-page:first-child { border-radius: 6px 0 0 6px; transform-origin: 100% 50%; }
+.lb-page + .lb-page { --fold: linear-gradient(90deg, rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.07) 5%, transparent 13%); border-radius: 0 6px 6px 0; transform-origin: 0 50%; }
+.is-wide > .lb-page { --fold: linear-gradient(transparent, transparent); min-height: 460px; border-radius: 6px; justify-content: center; align-items: center; text-align: center; }
+
+/* Page qui tourne : la moitié qui part se referme, puis la moitié d'après s'ouvre */
+.is-out-next > .lb-page:last-child { animation: lb-out 0.26s ease-in forwards; --to: -90deg; }
+.is-in-next > .lb-page:first-child { animation: lb-in 0.34s ease-out backwards; --to: 90deg; }
+.is-out-back > .lb-page:first-child { animation: lb-out 0.26s ease-in forwards; --to: 90deg; }
+.is-in-back > .lb-page:last-child { animation: lb-in 0.34s ease-out backwards; --to: -90deg; }
+@keyframes lb-out { to { transform: rotateY(var(--to)); filter: brightness(0.55); } }
+@keyframes lb-in { from { transform: rotateY(var(--to)); filter: brightness(0.55); } }
+
+.lb-title { display: grid; gap: 8px; }
+.lb-title small { color: var(--accent); font: 700 18px/1.2 var(--body); }
+.lb-title h2 { font: 400 46px/1.02 var(--title); text-wrap: balance; }
+.lb-text > * + * { margin-top: 0.85em; }
+.lb-text h4 { font: 400 31px/1.1 var(--title); color: var(--accent); text-wrap: balance; }
+.lb-text ul { display: grid; gap: 7px; }
+.lb-text li { padding-left: 18px; text-indent: -18px; }
+.lb-text li::before { content: '•'; display: inline-block; width: 18px; color: var(--accent); text-indent: 0; }
+.lb-text blockquote { padding: 14px 0; border-block: 1px solid var(--line); font-style: italic; text-align: center; }
+.is-wide .lb-text { max-width: 56ch; }
+.is-wide .lb-text blockquote { border: 0; }
+
+/* ---------- Pièces d'archives ---------- */
+
+.lb-piece { position: relative; margin: 0; }
+.lb-piece > p + p, .lb-news-text > p + p { margin-top: 0.7em; }
+.lb-piece img { display: block; width: 100%; height: auto; }
+.lb-piece small { font-size: 0.85em; }
+
+.lb-piece.is-lettre { padding: 28px 30px 26px; background: linear-gradient(rgba(255, 248, 226, 0.75), rgba(240, 222, 180, 0.75)), var(--tex, none), #ead9b0; background-blend-mode: normal, multiply, normal; box-shadow: 0 1px 2px rgba(40, 20, 0, 0.4), 0 10px 22px rgba(40, 20, 0, 0.25); color: #2b2440; font: 400 23px/1.42 'LB Plume', cursive; transform: rotate(-0.9deg); }
+.lb-page > .is-lettre:nth-child(even) { transform: rotate(0.8deg); }
+.lb-letter-place { text-align: right; line-height: 1.25; }
+.lb-piece.is-lettre > .lb-letter-sign { margin-top: 16px; font-size: 27px; text-align: right; }
+.is-lettre:has(.lb-seal) > .lb-letter-sign { padding-left: 78px; }
+.lb-seal { position: absolute; bottom: 16px; left: 24px; width: 58px; height: 58px; border-radius: 47% 53% 50% 50% / 52% 48% 55% 45%; background: radial-gradient(circle at 38% 32%, #c8493a, #8d1d17 62%, #6a110f); box-shadow: 0 2px 5px rgba(40, 0, 0, 0.5), inset 0 0 0 9px rgba(70, 5, 5, 0.25); }
+.lb-seal::after { content: '✠'; position: absolute; inset: 0; display: grid; place-items: center; color: rgba(60, 5, 5, 0.75); font: 24px/1 serif; }
+.lb-seal.is-fleur { background: radial-gradient(circle at 38% 32%, #fff6df, #e9c98a 62%, #b98b43); }
+.lb-seal.is-fleur::after { content: '✿'; color: #a7641b; }
+
+.lb-piece.is-memoire { padding: 26px 30px 28px; background: var(--tex, none), #dcc391; background-blend-mode: multiply; box-shadow: 0 8px 20px rgba(40, 20, 0, 0.28); color: #2e2013; font: italic 400 17.5px/1.55 'LB Fell', serif; clip-path: polygon(0 1%, 9% 0, 22% 0.8%, 41% 0, 58% 1%, 77% 0.2%, 100% 1%, 99.4% 24%, 100% 47%, 99.2% 71%, 100% 99%, 84% 100%, 66% 99%, 43% 100%, 21% 99.2%, 0 100%, 0.8% 77%, 0 52%, 0.7% 26%); }
+.is-memoire h3 { font: 400 25px/1.1 'LB Fell', serif; }
+.is-memoire > small { display: block; margin: 5px 0 14px; font-style: normal; }
+
+.lb-piece.is-journal { padding: 18px 22px 22px; background: linear-gradient(rgba(238, 229, 205, 0.6), rgba(222, 207, 170, 0.6)), var(--press), #e6dbbd; background-blend-mode: normal, multiply, normal; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35), 0 10px 22px rgba(0, 0, 0, 0.24); color: #1f1a14; font: 400 16px/1.42 'LB Presse', serif; transform: rotate(0.6deg); }
+.lb-news-name { padding-bottom: 7px; border-bottom: 1px solid; font: 400 clamp(27px, 3vw, 37px)/1.05 'LB Gothique', serif; text-align: center; }
+.lb-news-line { display: flex; justify-content: space-between; gap: 12px; margin: 0; padding: 4px 0; border-bottom: 3px double; font-size: 13.5px; }
+.lb-piece.is-journal > .lb-news-line { margin: 0; }
+.is-journal h3 { margin: 14px 0 0; font: 700 32px/1.02 'LB Presse', serif; text-align: center; text-wrap: balance; }
+.lb-piece.is-journal > .lb-news-sub { margin-top: 7px; font-style: italic; text-align: center; }
+.lb-news-text { margin-top: 12px; columns: 2; column-gap: 22px; column-rule: 1px solid rgba(0, 0, 0, 0.35); hyphens: auto; }
+
+.lb-piece.is-registre { padding: 20px 22px; background: repeating-linear-gradient(transparent 0 33px, rgba(70, 90, 120, 0.28) 33px 34px), var(--tex, none), #e8dab6; background-blend-mode: normal, multiply, normal; box-shadow: 0 8px 20px rgba(40, 20, 0, 0.26); color: #2b2440; overflow-x: auto; }
+.is-registre table { width: 100%; border-collapse: collapse; font: 400 21px/1.25 'LB Plume', cursive; }
+.is-registre caption { padding-bottom: 10px; color: #2e2013; font: 400 20px/1.2 'LB Fell', serif; }
+.is-registre th { padding: 4px 10px; border-bottom: 2px solid #7d2a1c; font: 400 15px/1.2 'LB Fell', serif; text-align: left; }
+.is-registre td { padding: 5px 10px 4px; border-left: 1px solid rgba(125, 42, 28, 0.35); vertical-align: top; }
+.is-registre :is(td, th):first-child { border-left: 0; }
+
+.lb-piece.is-affiche { display: grid; gap: 9px; padding: 28px 24px; border: 2px solid var(--ink); outline: 1px solid var(--ink); outline-offset: -9px; background: color-mix(in srgb, var(--paper) 72%, #fff); color: var(--ink); text-align: center; line-height: 1.35; }
+.lb-piece.is-affiche > p { margin: 0; }
+.is-affiche .is-h1 { color: var(--accent); font: 400 39px/1.02 var(--title); text-wrap: balance; }
+.is-affiche .is-h2 { font: 400 23px/1.15 var(--title); }
+
+.lb-piece.is-telegramme { padding: 18px 22px 22px; background: var(--press), #e9cf7c; background-blend-mode: multiply; box-shadow: 0 8px 18px rgba(40, 20, 0, 0.3); color: #241b10; font: 400 17px/1.6 'LB Machine', monospace; transform: rotate(-1.2deg); }
+.is-telegramme .lb-news-line { margin-bottom: 14px; }
+
+.lb-piece.is-rapport { padding: 28px 26px 30px; background: var(--press), #ede6d2; background-blend-mode: multiply; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.35); color: #211d18; font: 400 16px/1.55 'LB Machine', monospace; transform: rotate(-0.6deg); }
+.is-rapport h3 { font: 400 20px/1.2 'LB Machine', monospace; }
+.is-rapport > small { display: block; margin: 4px 0 16px; }
+.lb-stamp { position: absolute; right: 18px; bottom: 16px; padding: 6px 11px; border: 3px solid; border-radius: 5px; color: rgba(176, 24, 24, 0.72); font: 400 20px/1 'LB Machine', monospace; text-transform: uppercase; transform: rotate(-9deg); }
+.is-rapport:has(.lb-stamp) { padding-bottom: 66px; }
+
+.lb-piece figcaption { margin-top: 9px; font-size: 0.86em; line-height: 1.35; text-align: center; }
+.lb-piece.is-gravure img, .lb-piece.is-portulan img { border: 1px solid var(--ink); outline: 1px solid var(--ink); outline-offset: 4px; mix-blend-mode: multiply; }
+.lb-piece.is-gravure figcaption, .lb-piece.is-portulan figcaption { margin-top: 14px; font-style: italic; }
+.lb-piece.is-photo.is-photo img { border-radius: 2px; }
+.lb-piece.is-polaroid { width: min(100%, 400px); align-self: center; padding: 13px 13px 14px; box-sizing: border-box; background: #f7f4ec; box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5); color: #22202b; transform: rotate(2deg); }
+.lb-piece.is-polaroid img { aspect-ratio: 1.12; object-fit: cover; }
+.lb-piece.is-polaroid figcaption { font: 400 18px/1.2 'LB Bombe', cursive; }
+.lb-piece.is-carte-postale { padding: 11px; background: #fbf5e6; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32); transform: rotate(-1.4deg); }
+.lb-piece.is-carte-postale figcaption { position: absolute; inset: auto 11px 11px; margin: 0; padding: 34px 14px 12px; background: linear-gradient(transparent, rgba(40, 10, 60, 0.72)); color: #fff; font: 400 27px/1.1 'LB Havane', cursive; }
+
+.lb-piece.is-fil { padding: 18px 20px; border-radius: 24px; background: #15131c; box-shadow: 0 0 0 5px #000, 0 14px 30px rgba(0, 0, 0, 0.35); color: #f3f1f8; font: 400 15.5px/1.45 system-ui, sans-serif; }
+.is-fil h3 { font: 700 17px/1.2 system-ui, sans-serif; }
+.is-fil li { padding: 11px 0; border-top: 1px solid rgba(255, 255, 255, 0.13); }
+.is-fil h3 + ul { margin-top: 11px; }
+.is-fil small { color: #b0aabf; }
+.is-fil li p { margin-top: 2px; overflow-wrap: anywhere; }
+.lb-piece.is-article { border-radius: 14px; overflow: hidden; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.1), 0 10px 26px rgba(0, 0, 0, 0.12); }
+.is-article > :not(img) { margin-inline: 20px; }
+.is-article > small { display: block; margin-top: 16px; color: #666; }
+.is-article h3 { margin-block: 4px 8px; font: 700 23px/1.15 var(--title); }
+.lb-piece.is-article > :last-child { margin-bottom: 20px; }
+
+/* ---------- Une direction artistique par époque ---------- */
+
+.lb { --old: url('/wiki/lore/images/papier-vieux.webp'); --press: url('/wiki/lore/images/papier-journal.webp'); }
+.lb-spread:is(.is-origines, .is-pirate, .is-enluminure, .is-colonial, .is-registre, .is-seminole, .is-deuil, .is-victorien, .is-industriel) { --tex: var(--old); }
+.lb-spread:is(.is-deco, .is-pastel, .is-cuba, .is-tabloid) { --tex: var(--press); }
+/* Bords brûlés des feuilles les plus anciennes */
+.lb-spread:is(.is-origines, .is-pirate, .is-enluminure, .is-colonial, .is-seminole) > .lb-page { box-shadow: inset 0 0 70px rgba(96, 52, 12, 0.5), inset 0 0 12px rgba(60, 28, 4, 0.5); }
+
+/* Atlas de cabinet */
+.is-atlas { --paper: #12202a; --ink: #efe2c0; --accent: #e0b765; }
+.is-atlas .lb-title h2 { font-size: 58px; }
+.is-atlas > .lb-page { box-shadow: inset 0 0 0 10px #12202a, inset 0 0 0 11px rgba(224, 183, 101, 0.6); }
+.is-atlas .is-carte img { border: 1px solid #e0b765; }
+
+/* Terres sauvages : écorce, terre et bandes de coquillages */
+.is-origines { --paper: #cfae7c; --accent: #7a3214; }
+.is-origines .lb-title { padding-bottom: 24px; background: radial-gradient(circle at 50% 50%, #f4e8cf 0 4px, #7a3214 4.5px 6px, transparent 6.5px) 0 100% / 20px 14px repeat-x; }
+
+/* Piraterie : portulan, corde, encre de seiche */
+.is-pirate { --paper: #d9b983; --ink: #2a1a0d; --accent: #7e1d14; --title: 'LB Pirate', serif; }
+.is-pirate .lb-title h2 { font-size: 66px; line-height: 0.92; }
+.is-pirate .lb-title { padding-bottom: 20px; border-bottom: 5px solid; border-image: repeating-linear-gradient(115deg, #5d3b1b 0 7px, #a87a42 7px 12px) 5; }
+.is-pirate .is-affiche .is-h1 { font-size: 46px; }
+
+/* Enluminure : rubriques rouges, or et lettrine */
+.is-enluminure { --paper: #ead9b4; --ink: #2b1b10; --accent: #a3201b; --title: 'LB Onciale', serif; }
+.is-enluminure .lb-title h2 { color: var(--accent); font-size: 41px; }
+.is-enluminure > .lb-page:first-child { border-left: 16px solid; border-image: repeating-linear-gradient(#a3201b 0 26px, #c99a35 26px 32px, #1f4a78 32px 58px, #c99a35 58px 64px) 16; }
+.is-enluminure .lb-title + .lb-text > p:first-child::first-letter { float: left; margin: 5px 11px 0 0; padding: 9px 11px 5px; background: #1f4a78; box-shadow: inset 0 0 0 2px #c99a35; color: #f3dfa4; font: 400 50px/0.9 'LB Onciale', serif; }
+
+/* Édits coloniaux : noir et sang-de-bœuf */
+.is-colonial { --paper: #e0cba0; --ink: #21160d; --accent: #6d1a12; }
+.is-colonial .lb-title { padding-block: 16px; border-block: 5px double; text-align: center; }
+.is-colonial .lb-title h2 { font-size: 56px; }
+
+/* Plantations : un livre de comptes, rien d'autre */
+.is-registre.lb-spread { --paper: #ddd0b0; --ink: #26221c; --accent: #5b1f16; }
+.is-registre.lb-spread > .lb-page { background: var(--fold), linear-gradient(90deg, transparent 27px, rgba(139, 40, 30, 0.5) 27px 28px, transparent 28px), var(--tex), var(--paper); background-blend-mode: normal, normal, multiply, normal; }
+
+/* Séminoles : bandes de patchwork */
+.is-seminole { --paper: #dcc190; --ink: #241a12; --accent: #9a2318; }
+.is-seminole > .lb-page { padding-top: 68px; }
+.is-seminole > .lb-page::before { content: ''; position: absolute; inset: 0 0 auto; height: 28px; background: linear-gradient(135deg, #9a2318 25%, transparent 25%) 0 0 / 28px 28px, linear-gradient(225deg, #9a2318 25%, transparent 25%) 0 0 / 28px 28px, linear-gradient(45deg, #1c1a1c 25%, transparent 25%) 0 0 / 28px 28px, linear-gradient(315deg, #1c1a1c 25%, #e2a72e 25%) 0 0 / 28px 28px; opacity: 0.9; }
+
+/* Deuil : bordures noires des avis de décès */
+.is-deuil { --paper: #d9d0bd; --ink: #1b1917; --accent: #1b1917; --title: 'LB Presse', serif; --body: 'LB Presse', serif; }
+.is-deuil > .lb-page { box-shadow: inset 0 0 0 11px #1b1917, inset 0 0 0 13px #d9d0bd, inset 0 0 0 14px #1b1917; }
+.is-deuil .lb-title h2 { font-weight: 700; }
+
+/* Industrie : fonte, rivets, suie */
+.is-industriel { --paper: #bfb39c; --ink: #1e1c1a; --accent: #8c3413; --title: 'LB Affiche', serif; --body: 'LB Presse', serif; }
+.is-industriel .lb-title { margin: -48px -46px 0; padding: 32px 46px 28px; background: radial-gradient(circle at 14px 14px, #8a847b 0 3px, #211f1d 4px 5px, transparent 5.5px) 0 0 / 44px calc(100% - 28px), linear-gradient(#45413c, #2b2826); color: #eadfc8; box-shadow: 0 5px 0 #8c3413; }
+.is-industriel .lb-title small { color: #f0a45f; }
+.is-industriel .lb-title h2 { font-size: 39px; }
+.is-industriel .is-affiche .is-h1 { font-size: 32px; }
+
+/* Victorien : filets, ornements, affiches foraines */
+.is-victorien { --paper: #ecdfc2; --ink: #2a1d1a; --accent: #6b2140; --title: 'LB Affiche', serif; --body: 'LB Presse', serif; }
+.is-victorien > .lb-page { box-shadow: inset 0 0 0 16px #ecdfc2, inset 0 0 0 18px #6b2140, inset 0 0 0 22px #ecdfc2, inset 0 0 0 23px #6b2140; }
+.is-victorien .lb-title { text-align: center; }
+.is-victorien .lb-title::after { content: '❦'; color: var(--accent); font: 30px/1 serif; }
+.is-victorien .lb-title h2 { font-size: 42px; }
+
+/* Années folles : noir, or, éventails */
+.is-deco { --paper: #14161a; --ink: #f0e2bd; --accent: #d9ae52; --title: 'LB Deco', serif; --body: 'LB Presse', serif; --tex: none; }
+.is-deco > .lb-page { background: var(--fold), linear-gradient(#14161a, #14161a); box-shadow: inset 0 0 0 14px #14161a, inset 0 0 0 16px #d9ae52, inset 0 0 0 20px #14161a, inset 0 0 0 21px #d9ae52; }
+.is-deco .lb-title { padding-top: 88px; background: repeating-conic-gradient(from -90deg at 50% 100%, #d9ae52 0 2.5deg, transparent 2.5deg 12deg) 50% 0 / 168px 80px no-repeat; text-align: center; }
+.is-deco .lb-title h2 { color: #d9ae52; font-size: 50px; }
+.is-deco .is-affiche { background: #1d2026; }
+
+/* Art déco d'Ocean Beach : menthe, rose, bandeaux */
+.is-pastel { --paper: #f6e3dc; --ink: #2f3b46; --accent: #c2436d; --title: 'LB Pastel', sans-serif; --body: 'LB Presse', serif; }
+.is-pastel .lb-title { margin: -48px -46px 0; padding: 40px 46px 26px; background: linear-gradient(#f6e3dc 0 0) 0 100% / 100% 5px no-repeat, linear-gradient(#a9dccd, #a9dccd); border-bottom: 5px solid #ee9db4; box-shadow: 0 5px 0 #f6e3dc, 0 10px 0 #a9dccd; }
+.is-pastel .lb-title small { color: #8a2549; }
+.is-pastel .lb-title h2 { font-size: 53px; font-weight: 700; }
+
+/* Cuba : bague de cigare et carte postale */
+.is-cuba { --paper: #f2dcae; --ink: #33201a; --accent: #b3261e; --title: 'LB Havane', cursive; --body: 'LB Presse', serif; }
+.is-cuba .lb-title { padding: 24px 22px 26px; border: 4px solid #d9a63a; border-radius: 999px; background: #b3261e; box-shadow: inset 0 0 0 3px #b3261e, inset 0 0 0 5px #f2dcae; color: #fff3d6; text-align: center; }
+.is-cuba .lb-title small { color: #ffdc8a; }
+.is-cuba .lb-title h2 { font-size: 37px; line-height: 1.2; }
+
+/* Années 80 : nuit, néon, dossiers de police */
+.is-neon { --paper: #160a2b; --ink: #f1e6ff; --accent: #ff5fae; --title: 'LB Neon', sans-serif; --body: 'Inter', system-ui, sans-serif; --size: 16.5px; }
+.is-neon > .lb-page { background: var(--fold), linear-gradient(rgba(255, 60, 160, 0.13) 1px, transparent 1px) 0 0 / 100% 34px, linear-gradient(90deg, rgba(60, 220, 255, 0.1) 1px, transparent 1px) 0 0 / 34px 100%, linear-gradient(#160a2b, #2b0d43 70%, #4a1150); background-blend-mode: normal; }
+.is-neon .lb-title h2 { color: #ffd9ec; font-size: 43px; line-height: 1.12; text-shadow: 0 0 6px #ff3d9a, 0 0 22px #ff3d9a; }
+.is-neon .lb-title small { color: #4fe3ff; font-weight: 700; text-shadow: 0 0 12px rgba(79, 227, 255, 0.8); }
+.is-neon .lb-text h4 { color: #6fe9ff; font: 800 27px/1.1 var(--body); text-shadow: 0 0 16px rgba(79, 227, 255, 0.6); }
+.is-neon .lb-text strong { color: #ffa3d1; }
+
+/* 2000 : tabloïd */
+.is-tabloid { --paper: #f1efe8; --ink: #17171a; --accent: #d3111d; --title: 'Barlow Condensed', 'Arial Narrow', sans-serif; --body: 'LB Presse', serif; }
+.is-tabloid .lb-title { margin: -48px -46px 0; padding: 30px 46px 24px; background: #d3111d; color: #fff; }
+.is-tabloid .lb-title small { color: #ffe14d; }
+.is-tabloid .lb-title h2 { font-size: 62px; font-weight: 700; line-height: 0.94; text-transform: uppercase; }
+.is-tabloid .is-journal { background: #fff; }
+.is-tabloid .lb-news-name { padding: 5px; border: 0; background: #d3111d; color: #fff; font: 700 33px/1 var(--title); text-transform: uppercase; }
+.is-tabloid .is-journal h3 { font: 700 92px/0.9 var(--title); }
+.is-tabloid .is-affiche :is(.is-h1, .is-h2) { font-weight: 700; }
+
+/* 2010 : béton et bombes */
+.is-street { --paper: #cfccc8; --ink: #18181b; --accent: #d6006c; --title: 'LB Bombe', cursive; --body: 'Inter', system-ui, sans-serif; --size: 16.5px; }
+.is-street > .lb-page { background: var(--fold), radial-gradient(circle at 88% 8%, rgba(255, 0, 128, 0.5), transparent 21%), radial-gradient(circle at 6% 96%, rgba(0, 190, 220, 0.5), transparent 25%), var(--press), var(--paper); background-blend-mode: normal, normal, normal, multiply, normal; }
+.is-street .lb-title h2 { font-size: 58px; transform: rotate(-3deg); transform-origin: 0 100%; }
+.is-street .is-affiche { background: #ffe500; transform: rotate(1.5deg); }
+
+/* 2020 : papier glacé */
+.is-ecran { --paper: #f4f6f9; --ink: #171a21; --accent: #1b57c9; --title: 'Inter', system-ui, sans-serif; --body: 'Inter', system-ui, sans-serif; --size: 16.5px; }
+.is-ecran .lb-title h2 { font-size: 45px; font-weight: 800; letter-spacing: -0.02em; }
+.is-ecran .is-photo img { border-radius: 14px; }
+
+/* 2027 : pages neuves */
+.is-neuf { --paper: #fff; --ink: #16161a; --accent: #c2286a; --title: 'Inter', system-ui, sans-serif; --body: 'Inter', system-ui, sans-serif; --size: 17px; }
+.is-neuf .lb-page { --fold: linear-gradient(270deg, rgba(0, 0, 0, 0.13), transparent 7%); }
+.is-neuf .lb-page + .lb-page { --fold: linear-gradient(90deg, rgba(0, 0, 0, 0.13), transparent 7%); }
+.is-neuf .lb-title h2 { font-size: 62px; font-weight: 800; letter-spacing: -0.03em; }
+.is-neuf .lb-text h4 { color: var(--ink); font-size: 43px; font-weight: 800; letter-spacing: -0.02em; }
+.is-neuf .is-photo img { border-radius: 14px; }
+
+/* ---------- Téléphone : les deux pages se suivent ---------- */
+
+@media (max-width: 1080px) {
+  .lb-spread { grid-template-columns: minmax(0, 1fr); }
+  .lb-spread > .lb-page:nth-child(n) { min-height: 0; --fold: linear-gradient(transparent, transparent); }
+  .lb-page.is-blank { display: none; }
+  .lb-page:first-child { border-radius: 6px 6px 0 0; }
+  .lb-page + .lb-page { border-radius: 0 0 6px 6px; }
+}
+@media (max-width: 820px) {
+  .lb { --size: 17px; }
+  .lb-cover { padding: 8px; }
+  .lb-page { gap: 22px; padding: 32px 24px 34px; }
+  .lb-title h2 { font-size: 38px; }
+  .is-seminole > .lb-page { padding-top: 48px; }
+  :is(.is-industriel, .is-pastel, .is-tabloid) .lb-title { margin: -32px -24px 0; padding: 26px 24px 22px; }
+  :is(.is-pirate, .is-neuf, .is-atlas) .lb-title h2 { font-size: 46px; }
+  :is(.is-tabloid, .is-street) .lb-title h2 { font-size: 45px; }
+  :is(.is-industriel, .is-victorien, .is-enluminure, .is-cuba) .lb-title h2 { font-size: 31px; }
+  .is-neon .lb-title h2 { font-size: 33px; }
+  :is(.is-victorien, .is-deco) > .lb-page { padding-inline: 34px; }
+  .lb-piece.is-lettre { padding: 22px 20px; font-size: 21px; }
+  .lb-piece.is-memoire, .lb-piece.is-rapport { padding-inline: 20px; }
+  .lb-piece.is-journal { padding-inline: 16px; }
+  .lb-news-text { columns: 1; }
+  .is-registre table { font-size: 19px; }
+  .lb-piece.is-registre { padding: 16px 10px; }
+  .is-registre :is(td, th) { padding-inline: 7px; }
+  .lb-nav { flex-wrap: nowrap; }
+  .lb-nav button span { display: none; }
+  .lb-nav label { flex: 1; }
+  .lb-nav select { flex: 1; width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lb-spread > .lb-page:nth-child(n) { animation: none !important; }
+}
