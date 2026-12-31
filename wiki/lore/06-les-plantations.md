@@ -33,7 +33,7 @@ Le jour commence avant le soleil et finit quand on ne distingue plus le coton de
 
 La liberté elle-même devient un délit. En **1829**, affranchir quelqu'un coûte une amende de 200 dollars, et l'affranchi doit quitter le territoire sous trente jours. À partir de **1847**, une personne noire libre doit avoir un tuteur blanc.
 
-On résiste pourtant : en cassant les outils, en apprenant à lire en cachette, en chantant ce qu'on ne peut pas dire, en rejoignant les Séminoles dans les marais ou, par la mer, les Bahamas. Le **27 juillet 1816**, sur la rivière Apalachicola, un boulet rougi tiré par l'armée américaine fait sauter la poudrière d'un fort tenu par des fugitifs. Près de **270** personnes meurent en un instant, dont des femmes et des enfants.
+On résiste pourtant : en cassant les outils, en apprenant à lire en cachette, en chantant ce qu'on ne peut pas dire, en rejoignant les Séminoles dans les marais ou, par la mer, les Bahamas. Le **27 juillet 1816**, sur la rivière Apalachicola, un boulet rougi tiré par l'armée américaine fait sauter la poudrière d'un fort tenu par des fugitifs. La plupart des récits comptent plus de **270** morts en un instant, dont des femmes et des enfants. Un historien pense que beaucoup avaient fui avant l'assaut. Les survivants sont remis en esclavage.
 
 ===
 

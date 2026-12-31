@@ -8,7 +8,7 @@ Le **10 janvier 1861**, la Leonida est le **troisième État** à faire sécessi
 
 Le **20 mai 1865**, à Tallahassee, on lit enfin publiquement la proclamation qui rend libres plus de soixante mille personnes. La Leonida réintègre l'Union en **1868**. Pendant quelques années, des hommes noirs votent, enseignent, siègent à l'assemblée.
 
-Puis la porte se referme. Lois **Jim Crow**, impôt pour voter, écoles et wagons séparés. Des prisonniers, noirs pour la plupart, sont loués aux chantiers comme on louait des esclaves. Rapportée à sa population, la Leonida compte parmi les États où l'on lynche le plus. En **1920** à Ocoee, pour un bulletin de vote, en **1923** à Rosewood, sur une rumeur, des villes noires entières sont rayées de la carte.
+Puis la porte se referme. Lois **Jim Crow**, impôt pour voter, écoles et wagons séparés. Des prisonniers, noirs pour la plupart, sont loués aux chantiers comme on louait des esclaves. Rapportée à sa population, la Leonida compte parmi les États où l'on lynche le plus. En **1920**, à Ocoee, un homme noir veut voter : on brûle les maisons des familles noires et plus de 250 personnes sont chassées. En **1923**, sur une rumeur, Rosewood est rasée. Huit morts dans les comptes officiels, bien plus selon les survivants. Personne n'est condamné pour ces morts.
 
 ===
 
@@ -31,7 +31,7 @@ signature: Ton cousin Samuel
 ---
 Cousine,
 
-N'écris plus à l'ancienne adresse, il n'y a plus d'adresse. L'église, l'école, les maisons, tout a brûlé. Les enfants ont passé deux nuits dans le marais, dans le froid. Le train les a pris sans lumière.
+N'écris plus à l'ancienne adresse, il n'y a plus d'adresse. L'église, les maisons, tout a brûlé. Les enfants ont passé plusieurs nuits cachés près du marais, dans le froid. Le train a ralenti pour eux et pour les femmes. Il n'a pas pris les hommes.
 
 Personne n'a été arrêté. Personne n'en parle en ville. Garde cette lettre. Un jour, on dira que cela n'a pas eu lieu.
 :::
