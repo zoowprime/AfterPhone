@@ -1,0 +1,15 @@
+{
+  "titre": "Le panel change de visage",
+  "intro": "Une navigation façon menu de console, plus rapide et plus confortable, sur ordinateur comme sur téléphone.",
+  "ajouts": [
+    "**Accueil** : une grande carte illustrée par menu, avec son personnage et sa couleur.",
+    "**Barre de vignettes** : dans chaque page, tous les menus restent à portée de clic. Plus besoin de repasser par l'accueil.",
+    "**Clavier** : les flèches pour choisir une carte, Entrée pour l'ouvrir, Échap pour revenir à l'accueil."
+  ],
+  "ameliorations": [
+    "**Animations** : la carte choisie se déplie et devient le bandeau de la page.",
+    "**Entrée en jeu** : les cartes verrouillées reprennent leurs couleurs l'une après l'autre.",
+    "**Téléphone** : la même disposition que sur ordinateur, en plus petit, avec tous les menus visibles sans défiler.",
+    "**Mes papiers** : ils s'ouvrent maintenant sous ton nom, à l'accueil."
+  ]
+}

@@ -3,6 +3,7 @@ import { Avatar } from '../common/Dialog'
 import PanelBackdrop from '../backdrop/PanelBackdrop'
 import AfterLogo from '../AfterLogo'
 import { Icon } from '../icons'
+import Banner from '../nav/Banner'
 import { ProjectPage, StatusCard } from './Apply'
 import Artwork from './Artwork'
 import Review from './Review'
@@ -128,13 +129,14 @@ export default function Portal({ standalone = false, data: given, onData, start,
         )}
         {page === 'lore' && <Lore />}
         {page === 'hall' && <HallOfFame />}
+        {page === 'rules' && !view?.rule && !standalone && <Banner id="wiki" />}
         {page === 'rules' && !rules && !error && <p className="pn-loading">Chargement…</p>}
         {page === 'rules' &&
           rules &&
           (view?.rule ? (
             <RuleCategory key={view.rule} rules={rules} id={view.rule} target={view.article} onOpen={(id) => go('rules', id)} onBack={() => go('rules')} />
           ) : (
-            <RulesHome rules={rules} onOpen={(id, article) => go('rules', id, article)} />
+            <RulesHome rules={rules} banner={!standalone} onOpen={(id, article) => go('rules', id, article)} />
           ))}
       </div>
     </div>

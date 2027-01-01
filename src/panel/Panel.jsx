@@ -1,15 +1,14 @@
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import App from '../App'
 import { checkSession, forgetPhoneData, logout, onAuthChange } from '../system/api'
 import { PAD_CHANGED, PAD_OPEN, PHONE_GONE, otherPhoneUrl, padUrl, quietFrame, setQuiet } from '../system/handset'
+import { formatMoney } from '../apps/Buckme/buckmeService'
 import LostPhoneDialog from './phone/LostPhoneDialog'
 import CharacterPage from './character/CharacterPage'
 import { BootDoors } from './common/Boot'
 import { ConfirmDialog } from './common/Dialog'
 import { useServerLink } from './common/useServerLink'
-import { useOpening, useSessionFx, useSlideDirection } from './common/motion'
-import Lock from './common/Lock'
-import TabGlider from './common/TabGlider'
+import { useOpening, useSessionFx } from './common/motion'
 import { Icon } from './icons'
 import { confirmSession, loadPanelMe, loadSession, startSession, stopSession } from './panelApi'
 import { SessionLock, StillThere } from './session/Session'
@@ -17,7 +16,9 @@ import PanelErrorBoundary from './PanelErrorBoundary'
 import PanelLogin from './PanelLogin'
 import Portal from './portal/Portal'
 import { loadPortal } from './portal/portalApi'
-import { PAGES } from './panelPages'
+import { PAGES, RP_IDS, menusFor } from './panelPages'
+import Rail from './nav/Rail'
+import { movePage } from './nav/transition'
 import HomePage from './pages/HomePage'
 import MemojiPage from './pages/MemojiPage'
 import InventoryPage from './pages/InventoryPage'
@@ -33,7 +34,8 @@ import ShownDocuments from './viewer/ShownDocuments'
 import Invoices from './viewer/Invoices'
 import './Panel.css'
 import './Glass.css' // la matière « verre » passe par-dessus les styles des pages
-import './Hud.css' // en dernier : typographie et repères des menus de GTA 6
+import './Hud.css' // typographie et repères des menus de GTA 6
+import './nav/Nav.css' // en dernier : cartes de l'accueil, barre de vignettes et bandeaux
 import AfterLogo from './AfterLogo'
 import GlassLens from './common/GlassLens'
 import PanelBackdrop from './backdrop/PanelBackdrop'
@@ -50,7 +52,8 @@ const MapPage = lazy(() => import('./map/MapPage'))
 /* =========================================
    PANEL AFTER STORY — écran principal après la connexion
    - Accès : connexion Discord + rôle whitelist (vérifié par le serveur)
-   - Navigation : barre du bas sur mobile, barre du haut sur ordinateur
+   - Navigation : grandes cartes à l'accueil, puis une barre de vignettes dans les pages
+     (en bas sur mobile, en haut sur ordinateur). Voir le dossier nav/.
    - Le téléphone (App) s'ouvre par-dessus avec « Téléphone ». Il est
      verrouillé tant que le personnage n'est pas créé (le numéro est attribué
      automatiquement à la création du personnage). Une fois ouvert, il reste
@@ -67,6 +70,17 @@ const PHONE_LOCK = {
   cuffed: 'Tu es menotté : ton téléphone est bloqué.',
   coma: 'Tu es dans le coma : ton téléphone est bloqué.',
   session: 'Clique sur « Je suis en jeu » dans l’accueil pour débloquer ton téléphone.',
+}
+
+// La même chose en trois mots, sous le nom du menu
+const PHONE_NOTES = {
+  character: 'Crée ton personnage',
+  telephone: 'Activation en cours',
+  session: 'En jeu seulement',
+  lost: 'Perdu : en reprendre un',
+  coma: 'Tu es dans le coma',
+  cuffed: 'Tu es menotté',
+  jail: 'Tu es en cellule',
 }
 
 // Onglets RP fermés hors session (le serveur refuse aussi)
@@ -162,7 +176,10 @@ function Panel() {
       setSessionBusy(false)
     }
   }
-  const startGame = () => sessionAction(startSession)
+  const startGame = () => {
+    setToast(null) // « Clique sur Je suis en jeu » : c'est fait
+    return sessionAction(startSession)
+  }
   const stopGame = () => sessionAction(stopSession)
   const confirmGame = () => sessionAction(confirmSession)
   const syncSession = useCallback(() => {
@@ -234,30 +251,34 @@ function Panel() {
   const [jobsTarget, setJobsTarget] = useState(0) // Métiers ouvert sur mon hôpital (openEmergencies)
   const openedAt = useRef(0) // dernière page ouverte (voir la coupure du serveur)
   const [reload, setReload] = useState(0)
-  const goTo = (id) => {
-    openedAt.current = Date.now()
-    setAction(null)
-    setMapTarget(null)
-    setJobsTarget(0)
-    setPage(id)
-    setPhoneOpen(false)
-    setPadOpen(false)
-    window.scrollTo({ top: 0 })
+  // Menu d'où l'on vient : à l'accueil, le cadre se pose sur sa carte
+  const [lastMenu, setLastMenu] = useState(null)
+  const shown = useRef({ page, device: false }) // ce qui est à l'écran, pour les écouteurs posés une seule fois
+  // target : ce que la page doit montrer { action, map, jobs }
+  const goTo = (id, target = {}) => {
+    const { page: from, device } = shown.current
+    const update = () => {
+      openedAt.current = Date.now()
+      setAction(target.action || null)
+      setMapTarget(target.map || null)
+      setJobsTarget(target.jobs || 0)
+      if (from !== id) setLastMenu(from)
+      setPage(id)
+      setPhoneOpen(false)
+      setPadOpen(false)
+      window.scrollTo({ top: 0 })
+    }
+    // Même page, ou téléphone ouvert par-dessus : rien à animer derrière
+    if (from === id || device) return update()
+    const place = (x) => PAGES.findIndex((p) => p.id === x)
+    const beside = ![from, id].includes('home') // de l'accueil, la page monte ; sinon elle arrive du côté de son menu
+    return movePage(update, { main: id === 'home' ? from : id, from: !beside ? 0 : place(id) > place(from) ? 60 : -60 })
   }
 
   useEffect(() => {
-    const open = (event) => {
-      goTo('actions')
-      setAction({ ...event.detail, n: Date.now() })
-    }
-    const openOnMap = (event) => {
-      goTo('map')
-      setMapTarget({ ...event.detail, n: Date.now() })
-    }
-    const openMyHospital = () => {
-      goTo('jobs')
-      setJobsTarget(Date.now())
-    }
+    const open = (event) => goTo('actions', { action: { ...event.detail, n: Date.now() } })
+    const openOnMap = (event) => goTo('map', { map: { ...event.detail, n: Date.now() } })
+    const openMyHospital = () => goTo('jobs', { jobs: Date.now() })
     window.addEventListener(OPEN_ACTION, open)
     window.addEventListener(OPEN_EMERGENCIES, openMyHospital)
     window.addEventListener(OPEN_MAP, openOnMap)
@@ -266,6 +287,23 @@ function Panel() {
       window.removeEventListener(OPEN_EMERGENCIES, openMyHospital)
       window.removeEventListener(OPEN_MAP, openOnMap)
     }
+  }, [])
+
+  // Échap : retour à l'accueil, depuis l'écran principal d'un menu seulement (pas depuis une fiche,
+  // une fenêtre ou un mini-jeu, qui ont leur propre retour). Écouté en premier, avant qu'ils se ferment.
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key !== 'Escape' || shown.current.page === 'home' || shown.current.device) return
+      if (!document.querySelector('.pn-banner') || event.target.closest?.('input, textarea, select, [contenteditable]')) return
+      if (document.querySelector('[role="dialog"], [role="alertdialog"], .pn-music-pop, .is-dragging')) return
+      // Quelque chose couvre l'écran ?
+      for (let el = document.elementFromPoint(window.innerWidth / 2, window.innerHeight / 2); el; el = el.parentElement) {
+        if (getComputedStyle(el).position === 'fixed') return
+      }
+      goTo('home')
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
   }, [])
 
   // before : juste avant de montrer le téléphone, une fois sa connexion vérifiée
@@ -406,6 +444,9 @@ function Panel() {
     return () => window.removeEventListener(PAD_OPEN, open)
   })
   const deviceOpen = phoneOpen || padOpen || Boolean(otherPhone)
+  useLayoutEffect(() => {
+    shown.current = { page, device: deviceOpen }
+  }, [page, deviceOpen])
 
   // Pas de défilement du panel derrière le téléphone
   useEffect(() => {
@@ -437,10 +478,6 @@ function Panel() {
     },
   })
 
-  // Pages : elles arrivent du côté de l'onglet choisi (Mes papiers et Memoji : à droite de l'accueil)
-  const pageIndex = PAGES.findIndex((p) => p.id === page)
-  const direction = useSlideDirection(page, pageIndex === -1 ? 0.5 : pageIndex)
-
   // Musique de fond (coupée tant que le téléphone est ouvert)
   const music = usePanelMusic({ paused: deviceOpen || auth !== 'in' || !me })
 
@@ -450,18 +487,44 @@ function Panel() {
   if (guestWiki && (auth === 'out' || auth === 'denied')) return <Portal standalone start="rules" onLogin={() => setGuestWiki(false)} />
   if (auth !== 'in' || !me) return <PanelLogin status={auth} onRetry={refresh} onSignOut={signOut} onWiki={() => setGuestWiki(true)} />
 
-  // Onglet Staff : seulement avec un grade (Modérateur, Resp. staff, Admin)
-  // Onglet Banque : Resp. staff, Admin, ou banquier ajouté par le staff
-  const pages = PAGES.filter((p) => (p.id !== 'staff' || me.staff))
-  const current = pages.find((p) => p.id === page)
-  // « Mes papiers » et le Memoji s'ouvrent depuis l'accueil : l'onglet Accueil reste allumé
+  const current = PAGES.find((p) => p.id === page)
+  // « Mes papiers » et le Memoji s'ouvrent depuis l'accueil : l'accueil reste allumé dans la barre
   const navPage = ['character', 'memoji'].includes(page) ? 'home' : page
   // En cellule, tout le panel est fermé, sauf l'onglet du staff
   const jailed = Boolean(jail) && page !== 'staff'
   const rpLock = !inGame && RP_PAGES[page]
 
+  // Menus : cartes de l'accueil et barre de vignettes. Menu Staff : seulement avec un grade
+  const padNote = padLock ? PHONE_NOTES[padLock] : tablet?.locked ? 'Mode perdu' : tablet?.held ? 'Ta tablette' : 'Pas sur toi'
+  const waiting = me.applications || 0
+  const details = {
+    inventory: { note: `${formatMoney(me.cash * 100)} sur toi` },
+    jobs: { note: me.company?.name || 'Sans métier', badge: feed.waiting > 0 && { count: feed.waiting, tone: 'is-medical', title: 'Urgences à prendre en charge' } },
+    actions: { note: 'ATM, soins, chat RP', badge: live.unseen > 0 && { count: live.unseen, title: 'Nouvelles actions RP' } },
+    map: { note: 'Quartiers, entreprises' },
+    wiki: { note: waiting ? `${waiting} ${waiting > 1 ? 'demandes' : 'demande'} à lire` : 'Règlement et lore', badge: waiting > 0 && { count: waiting, title: 'Candidatures et dossiers à lire' } },
+    staff: { note: 'Outils de l’équipe' },
+    phone: { note: phoneLock ? PHONE_NOTES[phoneLock] : me.phone, lockable: true, locked: Boolean(phoneLock), hint: phoneLock ? PHONE_LOCK[phoneLock] : undefined, busy: phoneStarting, onOpen: togglePhone },
+    pad: { note: padNote, lockable: true, locked: !padReady, onOpen: togglePad },
+  }
+  const refuse = () => showToast({ text: me.character ? 'Clique sur « Je suis en jeu » pour débloquer ce menu.' : 'Crée d’abord ton personnage.' })
+  const menus = menusFor({ staff: me.staff, pad: tablet }).map((m) => {
+    const rp = RP_IDS.includes(m.id)
+    const locked = rp && !inGame
+    return {
+      ...m,
+      lockable: rp,
+      locked,
+      hint: locked ? 'Verrouillé : clique sur « Je suis en jeu » dans l’accueil.' : undefined,
+      onOpen: () => goTo(m.id),
+      onRefuse: rp ? refuse : undefined,
+      ...details[m.id],
+      ...(locked && { note: 'En jeu seulement' }),
+    }
+  })
+
   return (
-    <div className={`pn-root ${sessionFx ? `is-session-${sessionFx}` : ''} ${opening ? 'is-opening' : ''}`}>
+    <div className={`pn-root ${sessionFx ? `is-session-${sessionFx}` : ''} ${opening ? 'is-opening' : ''} ${page === 'home' && !jailed ? 'is-home' : ''}`}>
       <GlassLens />
       <PanelBackdrop />
       {opening && <BootDoors />}
@@ -476,62 +539,7 @@ function Panel() {
           </span>
         </span>
 
-        <nav className="pn-nav" aria-label="Navigation du panel">
-          <TabGlider />
-          {pages.map((p, index) => {
-            // Onglet RP hors session : petit cadenas (comme le téléphone)
-            const locked = !inGame && RP_PAGES[p.id]
-            return (
-              <button
-                key={p.id}
-                type="button"
-                className={`pn-nav-item ${p.id === navPage && !phoneOpen ? 'is-active' : ''} ${locked ? 'is-locked' : ''}`}
-                style={{ '--i': index }}
-                aria-current={p.id === navPage ? 'page' : undefined}
-                title={locked ? 'Verrouillé : clique sur « Je suis en jeu » dans l’accueil.' : undefined}
-                onClick={() => goTo(p.id)}
-              >
-                <span className="pn-nav-icon">
-                  <Icon name={p.icon} size={22} />
-                  {RP_PAGES[p.id] && <Lock closed={Boolean(locked)} className="pn-lock-badge" />}
-                  {p.id === 'actions' && !locked && live.unseen > 0 && (
-                    <span className="pn-nav-badge" title="Nouvelles actions RP">
-                      {live.unseen}
-                    </span>
-                  )}
-                  {p.id === 'wiki' && me.applications > 0 && (
-                    <span className="pn-nav-badge" title="Candidatures et dossiers à lire">
-                      {me.applications}
-                    </span>
-                  )}
-                  {p.id === 'jobs' && !locked && feed.waiting > 0 && (
-                    <span className="pn-nav-badge is-medical" title="Urgences à prendre en charge">
-                      {feed.waiting}
-                    </span>
-                  )}
-                </span>
-                <span>{p.label}</span>
-              </button>
-            )
-          })}
-          <button
-            type="button"
-            aria-label="Téléphone"
-            className={`pn-nav-item pn-nav-phone ${phoneOpen ? 'is-active' : ''} ${phoneLock ? 'is-locked' : ''}`}
-            style={{ '--i': pages.length }}
-            aria-pressed={phoneOpen}
-            aria-disabled={phoneLock && phoneLock !== 'lost' ? true : undefined}
-            title={phoneLock ? PHONE_LOCK[phoneLock] : undefined}
-            onClick={togglePhone}
-            disabled={phoneStarting}
-          >
-            <span className="pn-nav-icon">
-              <Icon name="phone" size={22} />
-              <Lock closed={Boolean(phoneLock)} className="pn-lock-badge" />
-            </span>
-            <span>Téléphone</span>
-          </button>
-        </nav>
+        <Rail menus={menus} active={navPage} onHome={() => goTo('home')} />
 
         <MusicControl music={music} />
 
@@ -541,7 +549,7 @@ function Panel() {
         </button>
       </header>
 
-      <main className={`pn-main ${page === 'wiki' ? 'is-wide' : ''}`} key={`${page}-${reload}`} style={{ '--pn-from': `${direction * 28}px` }}>
+      <main className={`pn-main ${page === 'wiki' ? 'is-wide' : ''}`} key={`${page}-${reload}`}>
         {/* Une page qui plante affiche un message (la navigation reste là) */}
         <PanelErrorBoundary onBack={() => goTo('home')}>
           {jailed && <JailScreen jail={jail} onEnd={syncSession} />}
@@ -551,12 +559,9 @@ function Panel() {
           {page === 'home' && (
             <HomePage
               me={me}
+              menus={menus}
+              lastMenu={lastMenu}
               onOpen={goTo}
-              onPhone={togglePhone}
-              onPad={togglePad}
-              pad={tablet}
-              phoneLock={phoneLock}
-              rpLocked={!inGame}
               session={{ state: session, start: startGame, stop: stopGame, busy: sessionBusy }}
             />
           )}

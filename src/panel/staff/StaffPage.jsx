@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Avatar } from '../common/Dialog'
 import PlayerPicker from '../common/PlayerPicker'
 import TabGlider from '../common/TabGlider'
+import Banner from '../nav/Banner'
 import { Icon } from '../icons'
 import { staffBans, staffHistory, staffSearch } from '../panelApi'
 import StaffGovernment from './StaffGovernment'
@@ -75,13 +76,9 @@ function StaffPage({ staff, onWaiting }) {
 
   return (
     <section className="pn-page pn-staff">
-      <header className="pn-page-head">
-        <h1 className="pn-title pn-title-sm">
-          <Icon name="shield" size={28} />
-          Staff
-        </h1>
+      <Banner id="staff">
         <span className="pn-badge is-staff">{staff.label}</span>
-      </header>
+      </Banner>
 
       <nav className="pn-staff-tabs" aria-label="Sections staff">
         <TabGlider animateBelow />

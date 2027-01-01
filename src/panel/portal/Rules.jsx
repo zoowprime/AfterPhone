@@ -22,7 +22,8 @@ const countOf = (rule) => {
 
 const go = (id) => document.getElementById(id)?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
 
-export function RulesHome({ rules, onOpen }) {
+// banner : dans le panel, le bandeau du menu Wiki remplace le titre
+export function RulesHome({ rules, onOpen, banner = false }) {
   const [query, setQuery] = useState('')
   const words = plain(query).split(/\s+/).filter(Boolean)
   const all = useMemo(
@@ -33,10 +34,12 @@ export function RulesHome({ rules, onOpen }) {
 
   return (
     <>
-      <header className="pn-portal-head">
-        <h1 className="pn-title pn-title-sm">Règlement</h1>
-        <p>Toutes les règles du serveur, par catégorie et dans l’ordre.</p>
-      </header>
+      {!banner && (
+        <header className="pn-portal-head">
+          <h1 className="pn-title pn-title-sm">Règlement</h1>
+          <p>Toutes les règles du serveur, par catégorie et dans l’ordre.</p>
+        </header>
+      )}
       <label className="pn-search pn-rules-search">
         <Icon name="search" size={18} />
         <input className="pn-input" type="search" value={query} placeholder="Chercher une règle : otage, masque, moto…" aria-label="Chercher dans le règlement" onChange={(e) => setQuery(e.target.value)} />

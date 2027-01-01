@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import Banner from '../nav/Banner'
 import { Icon } from '../icons'
 import { actionsAccess } from '../panelApi'
 import AtmMachine from './AtmMachine'
@@ -141,12 +142,7 @@ export default function ActionsPage({ live, target, onCashChange, onToast }) {
 
   return (
     <section className="pn-page pn-staff pn-jobs pn-actions">
-      <header className="pn-page-head">
-        <h1 className="pn-title pn-title-sm">
-          <Icon name="bolt" size={28} />
-          Actions
-        </h1>
-      </header>
+      <Banner id="actions" />
       <div className="pn-actions-layout">
         <RpChat live={live} target={target?.id === 'rp' ? target.params.target : null} />
         <div className="pn-actions-lists">

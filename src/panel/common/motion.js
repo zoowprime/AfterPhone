@@ -3,7 +3,6 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 /* =========================================
    MOUVEMENTS DU PANEL
    - reducedMotion     : le joueur a demandé moins d'animations (réglage de son appareil)
-   - useSlideDirection : sens du glissement entre deux pages (1 vers la droite, -1 vers la gauche)
    - useExitFade       : une fenêtre qui se ferme s'efface au lieu de disparaître d'un coup
    - useSessionFx      : 'start' ou 'stop' pendant l'animation d'entrée et de sortie du jeu
    - useOpening        : true pendant l'ouverture du panel (portes, voir Boot.jsx)
@@ -14,17 +13,6 @@ export const EASE_OUT = 'cubic-bezier(0.2, 0.8, 0.2, 1)'
 export const EASE_SPRING = 'cubic-bezier(0.3, 1.35, 0.45, 1)'
 
 export const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches
-
-// index : place de la page dans la navigation
-export function useSlideDirection(id, index) {
-  const [shown, setShown] = useState({ id, index, direction: 0 })
-  if (shown.id !== id) {
-    const next = { id, index, direction: index >= shown.index ? 1 : -1 }
-    setShown(next)
-    return next.direction
-  }
-  return shown.direction
-}
 
 // Le joueur vient d'entrer en jeu (ou d'en sortir) : l'état déjà là au chargement ne compte pas
 const SESSION_FX_MS = 1500
