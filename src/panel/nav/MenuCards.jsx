@@ -6,7 +6,8 @@ import Art from './Art'
    CARTES DE L'ACCUEIL, façon menu de console
    - Le cadre blanc glisse jusqu'à la carte survolée (souris) ou choisie au clavier (flèches)
    - Le personnage de la carte choisie sort un peu du cadre
-   - Une carte verrouillée tremble et dit pourquoi, au lieu de s'ouvrir
+   - Une carte verrouillée tremble et dit pourquoi, au lieu de s'ouvrir (sans « onRefuse », c'est
+     « onOpen » qui le dit : le téléphone et l'AfterPad, selon leur verrou)
    menus : les mêmes que la barre (Rail.jsx), avec en plus « note » et « onRefuse »
    start : menu d'où l'on revient (le cadre se pose dessus)
    ========================================= */
@@ -21,8 +22,9 @@ function neighbour(list, index, key) {
   if (key === 'ArrowRight') return index + 1
   const middle = (card) => card.offsetLeft + card.offsetWidth / 2
   const here = list[index]
-  const row = list.filter((card) => (key === 'ArrowUp' ? card.offsetTop < here.offsetTop : card.offsetTop > here.offsetTop))
-  row.sort((a, b) => Math.abs(middle(a) - middle(here)) - Math.abs(middle(b) - middle(here)))
+  const away = (card) => (card.offsetTop - here.offsetTop) * (key === 'ArrowUp' ? -1 : 1)
+  const row = list.filter((card) => away(card) > 0)
+  row.sort((a, b) => away(a) - away(b) || Math.abs(middle(a) - middle(here)) - Math.abs(middle(b) - middle(here)))
   return list.indexOf(row[0])
 }
 
@@ -31,6 +33,8 @@ export default function MenuCards({ menus, start }) {
   const ring = useRef(null)
   const cards = () => [...grid.current.querySelectorAll('.pn-menu')]
   const [selected, setSelected] = useState(() => (hasMouse() ? Math.max(0, menus.findIndex((m) => m.id === start)) : -1))
+  // Une carte a disparu (AfterPad perdu, grade retiré) : le cadre revient sur la dernière
+  if (selected >= menus.length) setSelected(menus.length - 1)
   const columns = columnsFor(menus.length)
   const placed = useRef(false)
 

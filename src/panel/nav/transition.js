@@ -26,6 +26,7 @@ export function movePage(update, { main, from }) {
     root.classList.remove('pn-vt')
     delete root.dataset.pnMain
   }
+  move.updateCallbackDone.catch((error) => window.reportError(error)) // une vraie erreur reste visible
   move.ready.catch(() => {}) // passage annulé (fenêtre redimensionnée…) : la page change quand même
   move.finished.then(done, done)
   return undefined
