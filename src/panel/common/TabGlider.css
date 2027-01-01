@@ -1,6 +1,5 @@
 /* SURLIGNAGE QUI GLISSE D'UN ONGLET À L'AUTRE (voir TabGlider.jsx) */
 
-.pn-nav,
 .pn-staff-tabs,
 .pn-fiche-tabs { position: relative; }
 
@@ -30,9 +29,6 @@
 .pn-glider ~ button { position: relative; z-index: 1; }
 .pn-glider ~ button.is-active { border-color: transparent; background: none; box-shadow: none; }
 
-@media (max-width: 820px) {
-  .pn-nav > .pn-glider { border-radius: 14px; }
-}
 @media (prefers-reduced-motion: reduce) {
   .pn-glider { transition: none; }
 }

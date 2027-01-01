@@ -3,6 +3,7 @@ import BankPage from '../bank/BankPage'
 import HealthOffice from '../hospital/HealthOffice'
 import IllegalSection from '../illegal/IllegalSection'
 import { BillingTablet } from '../tablet/BillingApp'
+import Banner from '../nav/Banner'
 import { Icon } from '../icons'
 import { jobsList } from '../panelApi'
 import { formatWhen } from '../staff/staffText'
@@ -76,8 +77,8 @@ export default function JobsPage({ companyId = null }) {
     window.scrollTo({ top: 0 })
   }
 
-  if (error) return <section className="pn-page"><div className="pn-notice"><p>{error}</p></div></section>
-  if (!data) return <section className="pn-page"><p className="pn-loading">Chargement des métiers…</p></section>
+  if (error) return <section className="pn-page"><Banner id="jobs" /><div className="pn-notice"><p>{error}</p></div></section>
+  if (!data) return <section className="pn-page">{view.kind === 'list' && <Banner id="jobs" />}<p className="pn-loading">Chargement des métiers…</p></section>
 
   // (.can : absent tant que le bot n'est pas à jour)
   const formerBanker = data.job.bank?.can ? data.job.bank : null
@@ -122,12 +123,7 @@ export default function JobsPage({ companyId = null }) {
     .sort((a, b) => Number(b.open) - Number(a.open))
   return (
     <section className="pn-page pn-staff pn-jobs">
-      <header className="pn-page-head">
-        <h1 className="pn-title pn-title-sm">
-          <Icon name="briefcase" size={28} />
-          Métiers
-        </h1>
-      </header>
+      <Banner id="jobs" />
 
       {/* ---------- Mon métier ---------- */}
       <section className="pn-staff-card">

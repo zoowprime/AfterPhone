@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
+import Banner from '../nav/Banner'
 import { Icon } from '../icons'
 import { ConfirmDialog, Dialog, QuantityField } from '../common/Dialog'
 import PlayerPicker from '../common/PlayerPicker'
@@ -648,15 +649,11 @@ function InventoryPage({ session, onNeeds, onChange, onOpenPhone, onOpenPad }) {
 
   return (
     <section className="pn-page">
-      <header className="pn-page-head">
-        <h1 className="pn-title pn-title-sm">
-          <Icon name="bag" size={28} />
-          Inventaire
-        </h1>
+      <Banner id="inventory">
         <button type="button" className="pn-icon-button" onClick={refresh} disabled={busy} title="Actualiser">
           <Icon name="refresh" size={20} className={busy ? 'pn-spin' : ''} />
         </button>
-      </header>
+      </Banner>
 
       {error && (
         <div className="pn-notice">

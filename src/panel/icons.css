@@ -37,6 +37,6 @@
 
 /* Barres d'onglets, comme le rail du menu pause : dessin blanc, et l'onglet ouvert
    devient une tuile blanche au dessin sombre */
-:is(.pn-nav-item, .pn-staff-tab, .pn-fiche-tab) .pn-icon.is-app { --ic-tile: none; --ic-scale: 0.88; --ic-front: #fff; --ic-back: #fff; --ic-cut: var(--hud-ink, #211d2e); }
-:is(.pn-nav-item, .pn-staff-tab, .pn-fiche-tab).is-active .pn-icon.is-app { --ic-tile: inline; --ic-scale: 0.68; --ic-front: var(--hud-ink, #211d2e); --ic-back: var(--hud-ink, #211d2e); --ic-cut: #fff; }
-:is(.pn-nav-item, .pn-staff-tab, .pn-fiche-tab) .pn-ic-tile > rect:first-child { fill: #f6f3fb; }
+:is(.pn-staff-tab, .pn-fiche-tab) .pn-icon.is-app { --ic-tile: none; --ic-scale: 0.88; --ic-front: #fff; --ic-back: #fff; --ic-cut: var(--hud-ink, #211d2e); }
+:is(.pn-staff-tab, .pn-fiche-tab).is-active .pn-icon.is-app { --ic-tile: inline; --ic-scale: 0.68; --ic-front: var(--hud-ink, #211d2e); --ic-back: var(--hud-ink, #211d2e); --ic-cut: #fff; }
+:is(.pn-staff-tab, .pn-fiche-tab) .pn-ic-tile > rect:first-child { fill: #f6f3fb; }

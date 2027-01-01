@@ -80,7 +80,7 @@
 
 /* Téléphone : au-dessus de la barre du bas */
 @media (max-width: 820px) {
-  .pr-dock { top: auto; right: 12px; bottom: calc(var(--pn-nav-h, 64px) + 26px + env(safe-area-inset-bottom)); }
+  .pr-dock { top: auto; right: 12px; bottom: calc(var(--pn-nav-h, 64px) + 36px + env(safe-area-inset-bottom)); }
   .pr-dock, .pr-dock.is-open { align-items: flex-end; }
   .pr-dock.is-open .pr-button { order: 1; }
   .pr-button span { display: none; }

@@ -51,7 +51,6 @@
 }
 .pn-brand-name { filter: none; }
 
-.pn-nav,
 .pn-music,
 .pn-logout {
   border: 0;
@@ -60,11 +59,6 @@
   backdrop-filter: blur(13px) brightness(1.15) saturate(1.25);
   -webkit-backdrop-filter: blur(13px) brightness(1.15) saturate(1.25);
 }
-.pn-nav { gap: 2px; padding: 5px; border-radius: 999px; }
-.pn-nav-item { padding: 10px 16px; border: 0; border-radius: 999px; }
-.pn-nav-item:hover { background: rgba(255, 255, 255, 0.06); }
-.pn-nav-item.is-locked { opacity: 1; }
-.pn-nav-phone { margin-left: 12px; }
 
 .pn-music-wrap { margin-right: -12px; }
 .pn-music,
@@ -285,7 +279,6 @@
    plein écran (position: fixed) qui s'ouvrent depuis l'intérieur. */
 
 @media (min-width: 821px) {
-  .pn-tile,
   .pn-session,
   .pn-staff-card,
   .pn-staff-search,
@@ -295,7 +288,6 @@
   .pn-login-card,
   .pn-actions-grid > .pn-job-card { position: relative; }
   .pn-staff-search { position: sticky; }
-  .pn-tile::before,
   .pn-session::before,
   .pn-bag::before,
   .pn-staff-card::before,
@@ -326,23 +318,6 @@
   .pn-music,
   .pn-logout { width: 40px; height: 40px; }
   .pn-music-wrap { margin-right: 0; }
-
-  /* Barre d'onglets : une capsule qui flotte au-dessus du bas de l'écran */
-  .pn-nav {
-    right: 12px;
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    left: 12px;
-    height: auto;
-    margin: 0;
-    padding: 5px;
-    border: 0;
-    border-radius: 34px;
-    box-sizing: border-box;
-    background: var(--pn-glass-bar);
-    box-shadow: var(--pn-glass-edge), 0 14px 40px rgba(0, 0, 0, 0.5);
-  }
-  .pn-nav-item { gap: 5px; margin: 0; padding: 9px 0 8px; font-size: 10px; letter-spacing: -0.01em; border-radius: 28px; }
-  .pn-nav > .pn-glider { border-radius: 28px; }
 
   .pn-main { padding: 12px 16px calc(var(--pn-nav-h) + 56px + env(safe-area-inset-bottom)); }
 
@@ -407,7 +382,6 @@
   .pn-stat-needs .pn-ring-value strong { font-size: 11px; }
 
   /* Effet complet là où il y a peu d'éléments */
-  .pn-home .pn-tile,
   .pn-home .pn-session,
   .pn-inv-stats { backdrop-filter: var(--pn-glass-lens); -webkit-backdrop-filter: var(--pn-glass-lens); }
 
@@ -427,16 +401,6 @@
 
 @media (prefers-reduced-transparency: reduce) {
   .pn-root { --pn-glass: #252036; --pn-glass-hover: #322b48; --pn-glass-bar: #252036; --pn-glass-lens: none; }
-}
-
-/* Petite fenêtre d'ordinateur ou tablette : la barre du haut tient en largeur */
-@media (min-width: 821px) and (max-width: 1070px) {
-  .pn-brand-name { display: none; }
-  .pn-nav-item { padding-inline: 8px; }
-}
-@media (min-width: 821px) and (max-width: 940px) {
-  .pn-nav-item:not(.is-active) { gap: 0; }
-  .pn-nav-item:not(.is-active) > span:last-child { width: 0; overflow: hidden; opacity: 0; }
 }
 
 /* Loupe sur le bord : posée seulement si le navigateur sait le faire (GlassLens.jsx) */
