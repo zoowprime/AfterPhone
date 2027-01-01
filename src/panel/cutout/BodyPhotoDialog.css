@@ -1,0 +1,44 @@
+/* PHOTO DU PERSONNAGE (fenêtre de l'inventaire) */
+
+.pn-cut-help { margin: 0; line-height: 1.45; color: var(--pn-muted); }
+.pn-cut-note { margin: 0; font-size: 13px; color: var(--pn-muted); text-align: center; }
+
+.pn-cut-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: min(46vh, 380px);
+  padding: 18px;
+  overflow: hidden;
+  border-radius: 18px;
+  border: 1.5px dashed rgba(214, 92, 255, 0.5);
+  background: radial-gradient(60% 65% at 50% 50%, rgba(155, 92, 240, 0.3), transparent 75%), rgba(10, 3, 14, 0.5);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.pn-cut-stage.is-over { border-style: solid; border-color: #02DBE7; }
+.pn-cut-stage:disabled { cursor: progress; }
+.pn-cut-stage .pn-body-photo { max-width: 100%; max-height: 100%; min-height: 0; }
+.pn-cut-stage:disabled .pn-body-photo { opacity: 0.35; }
+.pn-cut-empty { display: grid; justify-items: center; gap: 8px; font-weight: 700; }
+
+.pn-cut-step { position: absolute; inset: auto 24px 24px; display: grid; gap: 10px; justify-items: center; font-weight: 700; }
+.pn-cut-bar { width: min(260px, 100%); height: 6px; overflow: hidden; border-radius: 3px; background: rgba(255, 255, 255, 0.16); }
+.pn-cut-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #D63FD0, #02DBE7);
+  transform-origin: 0 50%;
+  transition: transform 0.2s;
+}
+.pn-cut-bar .is-waiting { width: 40%; animation: pn-cut-wait 1.1s ease-in-out infinite alternate; }
+@keyframes pn-cut-wait {
+  from { transform: translateX(0); }
+  to { transform: translateX(150%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pn-cut-bar .is-waiting { width: 100%; animation: none; opacity: 0.6; }
+}
