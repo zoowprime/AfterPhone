@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
 import Banner from '../nav/Banner'
 import { Icon } from '../icons'
@@ -35,6 +35,9 @@ import { landingCell, moveTo, toCells, withCells } from './inventoryCells'
 import { DragGhost, useItemDrag } from './useItemDrag'
 import { reducedMotion, useCellMotion } from '../common/motion'
 import './InventoryPage.css'
+
+// Chargée seulement quand on ajoute une photo
+const BodyPhotoDialog = lazy(() => import('../cutout/BodyPhotoDialog'))
 
 /* =========================================
    INVENTAIRE : mêmes cases, poids et liquide que /inventaire
@@ -731,7 +734,7 @@ function InventoryPage({ session, onNeeds, onChange, onOpenPhone, onOpenPad }) {
               </ul>
             </section>
 
-            {data.body && <BodySilhouette body={data.body} onPick={pickBodySlot} dragProps={dragProps} dropProps={dropProps} />}
+            {data.body && <BodySilhouette body={data.body} onPick={pickBodySlot} onPhoto={() => setDialog({ kind: 'photo' })} dragProps={dragProps} dropProps={dropProps} />}
 
             <BagPanel
               bag={data.bag}
@@ -794,6 +797,18 @@ function InventoryPage({ session, onNeeds, onChange, onOpenPhone, onOpenPad }) {
           }}
           onClose={() => setDialog(null)}
         />
+      )}
+      {dialog?.kind === 'photo' && (
+        <Suspense fallback={null}>
+          <BodyPhotoDialog
+            current={data.body.photo}
+            onSaved={(photo) => {
+              setData((old) => ({ ...old, body: { ...old.body, photo } }))
+              setDialog(null)
+            }}
+            onClose={() => setDialog(null)}
+          />
+        </Suspense>
       )}
       {dialog?.kind === 'sell' && (
         <StreetSale item={dialog.item} onSold={(out) => setData(withCells(out.inventory))} onClose={() => setDialog(null)} />

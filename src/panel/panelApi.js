@@ -70,6 +70,9 @@ export const deleteMemoji = () => panelFetch('/memoji', { method: 'DELETE' })
 
 // Inventaire : cases, poids (grammes), liquide ($)
 export const loadPanelInventory = () => panelFetch('/inventory')
+// Photo du personnage détouré, à la place de la silhouette : { photo } (adresse ou null)
+export const saveBodyPhoto = (image) => panelFetch('/body-photo', { method: 'POST', body: { image } })
+export const deleteBodyPhoto = () => panelFetch('/body-photo', { method: 'DELETE' })
 
 // Aperçu des papiers (rien n'est enregistré) : { idCard, licence } en images
 export const previewCharacter = (fields) => panelFetch('/character/preview', { method: 'POST', body: fields })

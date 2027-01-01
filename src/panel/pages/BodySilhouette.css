@@ -11,19 +11,6 @@
   border-radius: 18px;
   background: radial-gradient(55% 60% at 50% 45%, rgba(155, 92, 240, 0.22), transparent 72%);
 }
-/* Sol lumineux sous les pieds */
-.pn-body::after {
-  content: '';
-  position: absolute;
-  left: 30%;
-  right: 30%;
-  bottom: 14px;
-  height: 18px;
-  border-radius: 50%;
-  background: radial-gradient(closest-side, rgba(2, 219, 231, 0.45), transparent);
-  pointer-events: none;
-}
-
 .pn-body-figure {
   display: block;
   width: 100%;
@@ -32,6 +19,52 @@
   overflow: visible;
   animation: pn-body-breathe 4.5s ease-in-out infinite;
   transform-origin: 50% 100%;
+}
+/* Le « + » au-dessus de la tête, puis le personnage */
+.pn-body-center { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; min-width: 0; }
+/* Sol lumineux sous les pieds */
+.pn-body-center::after {
+  content: '';
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  bottom: -8px;
+  height: 18px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(2, 219, 231, 0.45), transparent);
+  pointer-events: none;
+}
+.pn-body-side { position: relative; z-index: 1; }
+.pn-body-add {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1.5px solid rgba(214, 92, 255, 0.75);
+  background: rgba(10, 3, 14, 0.6);
+  color: #fff;
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(214, 63, 208, 0.4);
+  transition: transform 0.15s, box-shadow 0.2s;
+}
+.pn-body-add:hover { transform: scale(1.1); box-shadow: 0 0 18px rgba(214, 63, 208, 0.7); }
+.pn-body-add:focus-visible { outline: 2px solid var(--pn-cyan); outline-offset: 3px; }
+
+/* Personnage détouré : même contour lumineux que la silhouette, rose en haut et cyan en bas */
+/* Une photo large (en buste, assis) passe derrière les emplacements plutôt que de devenir minuscule */
+.pn-body-figure.is-photo { display: flex; justify-content: center; width: calc(100% + 120px); max-height: none; pointer-events: none; }
+.is-photo .pn-body-photo { max-height: 430px; }
+.pn-body:has(.is-photo) .pn-body-slot:not(.is-worn) .pn-body-slot-box { background: rgba(10, 3, 14, 0.78); }
+.pn-body:has(.is-photo) .pn-body-slot-text { text-shadow: 0 1px 3px #000, 0 0 8px #000; }
+.pn-body-photo {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0 -1.2px 0 #D63FD0) drop-shadow(0 1.2px 0 #02DBE7) drop-shadow(0 0 7px rgba(155, 92, 240, 0.75));
 }
 @keyframes pn-body-breathe {
   0%, 100% { transform: scale(1); }
@@ -104,6 +137,9 @@
 }
 .pn-body-worn .is-sac,
 .pn-body-worn .is-parachute { fill: rgba(214, 92, 255, 0.25); stroke: #D65CFF; filter: drop-shadow(0 0 4px rgba(214, 92, 255, 0.8)); }
+/* Le sac cache la sangle qui passe derrière lui ; les coutures n'ont pas de remplissage */
+.pn-body-worn .pn-body-bag { fill: #3a1550; }
+.pn-body-worn .pn-body-lines { fill: none; stroke-width: 1.4; stroke-linecap: round; opacity: 0.85; }
 @keyframes pn-body-worn-in {
   from { opacity: 0; }
   to { opacity: 1; }
@@ -115,6 +151,9 @@
   .pn-body-slot-box { width: 58px; height: 58px; }
   .pn-body-slot-box img { width: 52px; height: 52px; }
   .pn-body-figure { max-height: 250px; }
+  .pn-body-figure.is-photo { width: calc(100% + 60px); max-height: none; }
+  .is-photo .pn-body-photo { max-height: 250px; }
+  .pn-body-center { gap: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

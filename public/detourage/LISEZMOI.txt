@@ -1,0 +1,5 @@
+silueta-1.onnx : modèle qui détoure le personnage d'une photo, dans le navigateur du joueur.
+Source : https://github.com/danielgatis/rembg/releases/tag/v0.0.0 (silueta.onnx), version allégée
+de U²-Net (https://github.com/xuebinqin/U-2-Net, licence Apache 2.0).
+Il n'est téléchargé que quand un joueur ajoute une photo. Le navigateur le garde un an :
+si le fichier change, changer aussi son nom (et MODEL_URL dans src/panel/cutout/cutout.js).
