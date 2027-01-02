@@ -578,5 +578,7 @@ export const govElection = (op, body) => govPost(`/election/${op}`, body)
 // op : open · cancel { motif } · remove { candidateId, motif } · auto { on }
 export const staffGovElection = (op, body = {}) => panelFetch(`/staff/government/election/${op}`, { method: 'POST', body })
 export const staffGov = () => panelFetch('/staff/government')
+// { lawId?, code, title, body, fine, jail, keep, tell }
+export const staffGovLaw = (body) => panelFetch('/staff/government/laws', { method: 'POST', body })
 export const staffGovRepeal = (id, motif) => panelFetch(`/staff/government/laws/${Number(id)}/repeal`, { method: 'POST', body: { motif } })
 export const staffGovPermit = (companyId, on, motif) => panelFetch(`/staff/government/permits/${Number(companyId)}`, { method: 'POST', body: { on, motif } })

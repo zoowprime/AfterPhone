@@ -40,7 +40,7 @@ export default function OfficialDocument({ issuer, left, right, title, summary, 
           )}
           {note && <p className="od-note">{note}</p>}
           {footer && <footer className="od-foot">{footer}</footer>}
-          {stamp && <span className={`od-stamp is-${stamp.tone || 'red'}`}>{stamp.label}</span>}
+          {stamp && <span className={`od-stamp od-${stamp.tone || 'red'}`}>{stamp.label}</span>}
         </div>
       </article>
     </div>

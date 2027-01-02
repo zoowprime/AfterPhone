@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
 import { govFirmHelp, govBudget, govDecide, govGrant, govHome, govLaw, govNews, govPermit, govPostOf, govPropose, govSalary, govTax, govIncomeTax } from '../panelApi'
+import LawDocument from '../government/LawDocument'
 import { lawPenalty, matchLaw } from '../government/laws'
 import { Empty, Glyph, Group, SearchField, Segments, Sheet, day, left, plain, usd } from './ui'
 import './PoliceApps.css'
@@ -128,6 +129,7 @@ function LawsApp({ home, act, me }) {
 }
 
 function Pending({ l, home, act, me }) {
+  const [reading, setReading] = useState(false)
   const [refusing, setRefusing] = useState(false)
   const voting = l.status === 'voting'
   const rest = l.voteEnds - (Date.now() + home.offset)
@@ -142,7 +144,8 @@ function Pending({ l, home, act, me }) {
         </span>
         <span className={`dt-state ${voting ? 'is-pending' : 'is-paid'}`}>{voting ? (rest > 0 ? `Vote : ${left(rest)}` : 'Fin du vote') : 'Adoptée, à signer'}</span>
       </header>
-      <p className="gv-text">{l.body}</p>
+      <p className="gv-text gv-short">{l.body}</p>
+      <button type="button" className="dt-link" onClick={() => setReading(true)}>Lire le document</button>
       {lawPenalty(l) && <p className="gv-penalty">{lawPenalty(l)}</p>}
       <div className="gv-votes" role="img" aria-label={`${l.yes} pour, ${l.no} contre, sur ${l.voters}`}>
         <i style={{ flexGrow: l.yes }} /><i className="is-no" style={{ flexGrow: l.no }} /><i className="is-none" style={{ flexGrow: Math.max(0, l.voters - l.yes - l.no) }} />
@@ -164,6 +167,7 @@ function Pending({ l, home, act, me }) {
         )}
         {!voting && !me.can.sign && <span className="dt-muted">Le gouverneur ou le vice-gouverneur doit la signer.</span>}
       </div>
+      {reading && <Sheet label={l.title} onClose={() => setReading(false)} wide><div className="dt-sheet-body pl-form"><h2>Projet de loi</h2><LawDocument l={l} /></div></Sheet>}
       {refusing && <ReasonSheet title="Refuser la loi" text={l.title} send="Refuser" onSend={(reason) => op('refuse', { reason })} onClose={() => setRefusing(false)} />}
     </section>
   )
@@ -175,10 +179,8 @@ function LawSheet({ l, act, me, onEdit, onClose }) {
   return (
     <Sheet label={l.title} onClose={onClose} wide>
       <div className="dt-sheet-body pl-form">
-        <h2>{l.number} {l.title}</h2>
-        <p className="dt-muted">{l.codeLabel}. Signée par {l.signedBy}, {day(l.signedAt)}</p>
-        <p className="gv-text">{l.body}</p>
-        {lawPenalty(l) && <p className="gv-penalty">{lawPenalty(l)}</p>}
+        <h2>Loi {l.number}</h2>
+        <LawDocument l={l} />
         <div className="dt-buttons">
           <button type="button" className="dt-button is-soft" onClick={onEdit}>Proposer une modification</button>
           {me.can.sign && <button type="button" className="dt-link is-red" onClick={() => setEnding(true)}>Abroger</button>}
@@ -195,6 +197,7 @@ function LawForm({ law, home, act, onDone, onClose }) {
   const [body, setBody] = useState(law?.body || '')
   const [fine, setFine] = useState(law?.fine ? String(law.fine) : '')
   const [jail, setJail] = useState(law?.jail ? String(law.jail) : '')
+  const [preview, setPreview] = useState(false)
   const number = (set, max) => (e) => {
     const n = e.target.value.replace(/\D/g, '').slice(0, 6)
     set(n && String(Math.min(max, Number(n))))
@@ -215,6 +218,9 @@ function LawForm({ law, home, act, onDone, onClose }) {
         <label className="pl-field"><span>Texte de la loi</span><textarea rows={7} maxLength={limits.body} value={body} onChange={(e) => setBody(e.target.value)} /></label>
         <label className="dt-row"><span className="dt-row-text"><strong>Amende</strong><small>Jusqu’à {usd(limits.fine)}, vide si aucune</small></span><span className="dt-money"><input inputMode="numeric" value={fine} placeholder="0" onChange={number(setFine, limits.fine)} />$</span></label>
         <label className="dt-row"><span className="dt-row-text"><strong>Cellule</strong><small>Jusqu’à {limits.jail} minutes, vide si aucune</small></span><span className="dt-money"><input inputMode="numeric" value={jail} placeholder="0" onChange={number(setJail, limits.jail)} />min</span></label>
+        <p className="dt-note">La mise en page se fait toute seule. Commence une ligne par « 1. » ou « a) » pour une liste, ou par « Article 1 » pour un intertitre.</p>
+        <button type="button" className="dt-button is-soft" aria-expanded={preview} onClick={() => setPreview(!preview)}>{preview ? 'Cacher l’aperçu' : 'Voir le document'}</button>
+        {preview && <LawDocument l={{ title, body, fine: Number(fine), jail: Number(jail), codeLabel: codes.find((c) => c.id === code).label }} />}
         <p className="dt-note">Le vote dure 24 heures au plus. Il finit plus tôt dès que la majorité est sûre.</p>
         <button type="button" className="dt-button is-full" disabled={title.trim().length < 3 || body.trim().length < 10} onClick={send}>Envoyer au vote</button>
       </div>

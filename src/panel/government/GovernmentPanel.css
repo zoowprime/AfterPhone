@@ -4,17 +4,30 @@
 .pn-gov > * { min-width: 0; }
 .pn-gov-filters { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .pn-gov-laws { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.pn-gov-laws details { border-radius: 16px; background: rgba(255, 255, 255, 0.07); }
-.pn-gov-laws summary { display: flex; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 16px; cursor: pointer; list-style: none; }
-.pn-gov-laws summary::-webkit-details-marker { display: none; }
-.pn-gov-laws summary:focus-visible { outline: 2px solid var(--pn-cyan); }
-.pn-gov-laws summary > b { flex: none; min-width: 46px; padding: 5px 8px; box-sizing: border-box; border-radius: 10px; background: rgba(251, 227, 168, 0.2); color: #fbe3a8; text-align: center; }
-.pn-gov-laws summary > span { display: grid; flex: 1; gap: 2px; min-width: 0; }
+.pn-gov-laws button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 11px 14px; border: 0; border-radius: 16px; background: rgba(255, 255, 255, 0.07); color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.pn-gov-laws button:hover { background: rgba(255, 255, 255, 0.12); }
+.pn-gov-laws button:focus-visible { outline: 2px solid var(--pn-cyan); }
+.pn-gov-laws button > b { flex: none; min-width: 46px; padding: 5px 8px; box-sizing: border-box; border-radius: 10px; background: rgba(251, 227, 168, 0.2); color: #fbe3a8; text-align: center; }
+.pn-gov-laws button > span:not(.pn-icon) { display: grid; flex: 1; gap: 2px; min-width: 0; }
 .pn-gov-laws small { color: var(--pn-muted); }
-.pn-gov-laws summary > .pn-icon { transition: transform 0.2s; }
-.pn-gov-laws [open] summary > .pn-icon { transform: rotate(90deg); }
-.pn-gov-laws details > p { margin: 0; padding: 2px 16px 10px; line-height: 1.5; white-space: pre-line; overflow-wrap: anywhere; }
-.pn-gov-laws details > small { display: block; padding: 0 16px 14px; }
+.pn-gov-row-actions { display: flex; flex: none; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+/* Éditeur du staff : le texte à gauche, le document à droite ; sur téléphone, l'un ou l'autre */
+.pn-dialog:has(.pn-law-editor) { width: min(1180px, 100%); }
+.pn-law-editor { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 20px; align-items: start; }
+.pn-law-switch { display: none; }
+.pn-law-switch .pn-mini.is-on, .pn-law-switch .pn-mini.is-on:hover { border-color: transparent; background: var(--hud-pink); color: var(--hud-ink); }
+.pn-law-fields { display: grid; gap: 12px; }
+.pn-law-fields p { margin: 0; }
+.pn-law-numbers { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.pn-law-check { display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.pn-law-check input { width: 20px; height: 20px; accent-color: var(--hud-pink); }
+@media (max-width: 820px) {
+  .pn-law-editor { grid-template-columns: minmax(0, 1fr); }
+  .pn-law-switch { display: flex; gap: 8px; }
+  .pn-gov-list li:has(.pn-gov-row-actions) { flex-wrap: wrap; }
+  .pn-gov-list li > .pn-gov-row-actions { flex: 1 0 100%; margin-left: 0; }
+  .pn-law-editor.is-write .pn-law-preview, .pn-law-editor.is-see .pn-law-fields { display: none; }
+}
 .pn-gov-news { border-left: 3px solid #8890f5; }
 .pn-gov-news.is-urgent { border-left-color: #ff5d73; }
 .pn-gov-news.is-law { border-left-color: #fbe3a8; }
