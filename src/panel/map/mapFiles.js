@@ -72,7 +72,8 @@ export function loadMapFiles() {
   return files
 }
 
-const inside = ({ x, y }, ring) => {
+// Un point est-il dans un contour [[x, y], ...] ?
+export const inside = ({ x, y }, ring) => {
   let hit = false
   for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
     const [[ax, ay], [bx, by]] = [ring[i], ring[j]]

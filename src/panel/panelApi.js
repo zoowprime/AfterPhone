@@ -112,6 +112,9 @@ export const editMapPoint = (id, changes) => panelFetch(`/map/points/${id}`, { m
 export const deleteMapPoint = (id) => panelFetch(`/map/points/${id}/delete`, { method: 'POST', body: {} })
 export const removeMapPhoto = (id) => panelFetch(`/map/points/${id}/photo/remove`, { method: 'POST', body: {} })
 export const hideMapPlace = (place, on) => panelFetch('/map/hidden', { method: 'POST', body: { id: place.id, name: place.name, on } })
+// Territoires en couleur (staff) : zone = { name, color, factionId, ring } ; avec un id, on la modifie
+export const saveTerritory = (id, zone) => panelFetch(`/map/territories${id ? `/${id}` : ''}`, { method: 'POST', body: zone })
+export const deleteTerritory = (id) => panelFetch(`/map/territories/${id}/delete`, { method: 'POST', body: {} })
 export async function sendMapPhoto(id, file) {
   const small = await shrinkPhoto(file, 1920)
   return panelFetch(`/map/points/${id}/photo`, { method: 'POST', body: await (await fetch(small)).blob() })
