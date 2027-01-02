@@ -467,6 +467,8 @@ export const actionsAccess = () => panelFetch('/actions')
 export const rpLive = (after, signal) => panelFetch(`/rp/live${after ? `?after=${encodeURIComponent(after)}` : ''}`, { signal })
 export const rpPeople = () => panelFetch('/rp/people')
 export const rpSay = (body) => panelFetch('/rp/messages', { method: 'POST', body })
+// Objet reçu d'un autre joueur : la croix de « Un tel t'a donné … » (la liste arrive par rpLive)
+export const closeReceived = (id) => panelFetch(`/received/${Number(id)}/close`, { method: 'POST', body: {} })
 // Fouille : demander, voir l'inventaire (après accord), accept | decline | close | take | look
 export const friskAsk = (targetId) => panelFetch('/frisk', { method: 'POST', body: { targetId } })
 export const friskView = (id) => panelFetch(`/frisk/${Number(id)}`)

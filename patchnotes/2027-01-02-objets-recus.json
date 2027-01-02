@@ -1,0 +1,10 @@
+{
+  "titre": "Un objet reçu ? Tu le vois tout de suite",
+  "ajouts": [
+    "**Dons en direct** : quand un joueur te donne un objet ou de l'argent, un grand message s'affiche aussitôt sur ton panel avec son nom, l'objet et la quantité.",
+    "Le message reste à l'écran jusqu'à ce que tu appuies sur la croix. Tu peux continuer à utiliser le panel sans le fermer par erreur."
+  ],
+  "ameliorations": [
+    "Ton inventaire et ton argent liquide se mettent à jour tout seuls quand tu reçois quelque chose, sans recharger la page."
+  ]
+}
