@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '../icons'
+import JailHelp from '../justice/JailHelp'
 import './Custody.css'
 
 /* =========================================
@@ -51,6 +52,7 @@ export function JailScreen({ jail, onEnd }) {
             <dt>Placé par</dt>
             <dd>{jail.agent}</dd>
           </dl>
+          <JailHelp key={jail.startedAt} onFree={onEnd} />
           <p>Ton panel et ton téléphone sont bloqués jusqu’à ta libération. Le temps continue même si tu fermes la page.</p>
         </div>
       </div>

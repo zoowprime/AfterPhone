@@ -9,6 +9,7 @@ import RadioPanel from '../police/RadioPanel'
 import { CashApp } from './OfficeApps'
 import { lawPenalty, matchLaw } from '../government/laws'
 import { Amount, BuyerField, Empty, Glyph, Group, Plate, SearchField, Segments, Sheet, left } from './ui'
+import PoliceJustice from './PoliceJustice'
 import './PoliceApps.css'
 
 /* =========================================
@@ -47,7 +48,12 @@ function usePolice(run) {
   return { home, error, act }
 }
 
-export default function PoliceApps({ app, companyId, run, show, preset, onClose }) {
+export default function PoliceApps(props) {
+  // L'app Justice a ses propres données
+  return props.app === 'justice' ? <PoliceJustice run={props.run} /> : <Apps {...props} />
+}
+
+function Apps({ app, companyId, run, show, preset, onClose }) {
   const { home, error, act } = usePolice(run)
   if (!home) return error ? <Empty title={error} /> : <p className="dt-note">Chargement…</p>
   const common = { companyId, home, act, run, me: home.me, openPerson: (id) => show('people', null, id) }
@@ -261,7 +267,7 @@ function Person({ id, home, act, me, onBack, onClose }) {
             </span>
             {r.minutes > 0 && <span className="dt-state">{r.minutes} min</span>}
             {r.amount > 0 && <span className={`dt-state ${r.paid === 'paid' ? 'is-paid' : r.paid === 'unpaid' ? 'is-pending' : ''}`}>{formatMoney(r.amount * 100)}{PAID[r.paid] || ''}</span>}
-            {can.erase && !self && <button type="button" className="dt-link is-red" onClick={() => send(() => policeErase(r.id))}>Effacer</button>}
+            {can.erase && !self && r.kind !== 'judgment' && <button type="button" className="dt-link is-red" onClick={() => send(() => policeErase(r.id))}>Effacer</button>}
           </div>
         ))}
       </Group>

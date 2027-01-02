@@ -7,12 +7,14 @@ import { CashApp, TeamApp } from './OfficeApps'
 import TabletShell from './Shell'
 import TradeCatalogue from './TradeCatalogue'
 import { RequestsApp, SaleApp, StockApp, SuppliersApp } from './TradeDesk'
-import { GOV_APPS, POLICE_APPS, TAXI_APPS, appsOf, widgetOf } from './tradeApps'
+import { COURT_APPS, GOV_APPS, LAWYER_APPS, POLICE_APPS, TAXI_APPS, appsOf, widgetOf } from './tradeApps'
 
 // La carte est lourde : chargée seulement pour Rydeme
 const TaxiApps = lazy(() => import('./TaxiApps'))
 const PoliceApps = lazy(() => import('./PoliceApps')) // seulement pour le VDPD
 const GovApps = lazy(() => import('./GovApps')) // seulement pour le gouvernement
+const CourtApps = lazy(() => import('./CourtApps')) // seulement pour la cour
+const LawyerApps = lazy(() => import('./LawyerApps')) // seulement pour les cabinets d'avocats
 
 /* =========================================
    LA TABLETTE DE TOUTES LES ENTREPRISES (sauf concessionnaire : ../dealership/Tablet.jsx)
@@ -54,6 +56,16 @@ export default function TradeTablet({ companyId, client = false, start, theme, o
             {GOV_APPS.includes(open) && (
               <Suspense fallback={<p className="dt-note">Chargement…</p>}>
                 <GovApps key={open} app={open} run={run} />
+              </Suspense>
+            )}
+            {COURT_APPS.includes(open) && (
+              <Suspense fallback={<p className="dt-note">Chargement…</p>}>
+                <CourtApps key={open} app={open} run={run} />
+              </Suspense>
+            )}
+            {LAWYER_APPS.includes(open) && (
+              <Suspense fallback={<p className="dt-note">Chargement…</p>}>
+                <LawyerApps key={open} app={open} run={run} />
               </Suspense>
             )}
             {open === 'cash' && data.me.isLead && (
