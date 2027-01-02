@@ -14,7 +14,7 @@
 @font-face { font-family: 'LB Bombe'; src: url('./fonts/permanent-marker.woff2') format('woff2'); font-weight: 400; font-display: swap; }
 
 /* =========================================
-   LIVRE D'HISTOIRE DE LEONIDA
+   LIVRES D'HISTOIRE DU WIKI
    1. le livre et ses pages   2. les pièces d'archives   3. une direction artistique par époque
    Une époque = une classe is-<style> qui règle le papier, l'encre et les titres.
    ========================================= */
@@ -152,11 +152,11 @@
 
 /* ---------- Une direction artistique par époque ---------- */
 
-.lb { --old: url('/wiki/lore/images/papier-vieux.webp'); --press: url('/wiki/lore/images/papier-journal.webp'); }
-.lb-spread:is(.is-origines, .is-pirate, .is-enluminure, .is-colonial, .is-registre, .is-seminole, .is-deuil, .is-victorien, .is-industriel) { --tex: var(--old); }
-.lb-spread:is(.is-deco, .is-pastel, .is-cuba, .is-tabloid) { --tex: var(--press); }
+.lb { --old: url('/wiki/lore/papiers/papier-vieux.webp'); --press: url('/wiki/lore/papiers/papier-journal.webp'); }
+.lb-spread:is(.is-origines, .is-pirate, .is-enluminure, .is-colonial, .is-registre, .is-seminole, .is-deuil, .is-victorien, .is-industriel, .is-marine, .is-plumes, .is-federal, .is-guerre, .is-western) { --tex: var(--old); }
+.lb-spread:is(.is-deco, .is-pastel, .is-cuba, .is-tabloid, .is-gazette, .is-nouveau, .is-mobilisation, .is-seventies) { --tex: var(--press); }
 /* Bords brûlés des feuilles les plus anciennes */
-.lb-spread:is(.is-origines, .is-pirate, .is-enluminure, .is-colonial, .is-seminole) > .lb-page { box-shadow: inset 0 0 70px rgba(96, 52, 12, 0.5), inset 0 0 12px rgba(60, 28, 4, 0.5); }
+.lb-spread:is(.is-origines, .is-pirate, .is-enluminure, .is-colonial, .is-seminole, .is-marine, .is-plumes, .is-western) > .lb-page { box-shadow: inset 0 0 70px rgba(96, 52, 12, 0.5), inset 0 0 12px rgba(60, 28, 4, 0.5); }
 
 /* Atlas de cabinet */
 .is-atlas { --paper: #12202a; --ink: #efe2c0; --accent: #e0b765; }
@@ -239,6 +239,8 @@
 .is-neon .lb-title small { color: #4fe3ff; font-weight: 700; text-shadow: 0 0 12px rgba(79, 227, 255, 0.8); }
 .is-neon .lb-text h4 { color: #6fe9ff; font: 800 27px/1.1 var(--body); text-shadow: 0 0 16px rgba(79, 227, 255, 0.6); }
 .is-neon .lb-text strong { color: #ffa3d1; }
+.is-neon .is-affiche { border-color: #4fe3ff; outline-color: #4fe3ff; background: #240b3d; --accent: #ffc2de; }
+.is-neon .is-affiche .is-h2 { font: 700 22px/1.2 var(--body); }
 
 /* 2000 : tabloïd */
 .is-tabloid { --paper: #f1efe8; --ink: #17171a; --accent: #d3111d; --title: 'Barlow Condensed', 'Arial Narrow', sans-serif; --body: 'LB Presse', serif; }
@@ -265,9 +267,112 @@
 .is-neuf { --paper: #fff; --ink: #16161a; --accent: #c2286a; --title: 'Inter', system-ui, sans-serif; --body: 'Inter', system-ui, sans-serif; --size: 17px; }
 .is-neuf .lb-page { --fold: linear-gradient(270deg, rgba(0, 0, 0, 0.13), transparent 7%); }
 .is-neuf .lb-page + .lb-page { --fold: linear-gradient(90deg, rgba(0, 0, 0, 0.13), transparent 7%); }
+.is-neuf.is-wide .lb-page { --fold: linear-gradient(transparent, transparent); }
 .is-neuf .lb-title h2 { font-size: 62px; font-weight: 800; letter-spacing: -0.03em; }
 .is-neuf .lb-text h4 { color: var(--ink); font-size: 43px; font-weight: 800; letter-spacing: -0.02em; }
 .is-neuf .is-photo img { border-radius: 14px; }
+
+/* ---------- Époques du livre de Belleshore ---------- */
+
+/* Marine royale française : bleu nuit, lys */
+.is-marine { --paper: #dcc89c; --ink: #1c2233; --accent: #1f3a6e; }
+.is-marine .lb-title { margin: -48px -46px 0; padding: 36px 46px 30px; background: radial-gradient(circle, rgba(222, 184, 92, 0.34) 0 1.6px, transparent 2px) 0 0 / 22px 22px, #1b2f58; border-bottom: 4px double #d8b45c; color: #f0dfae; }
+.is-marine .lb-title small { color: #e3c06a; }
+.is-marine .lb-title h2 { font-size: 52px; }
+
+/* Nations de l'île : peau tannée, perles, ocre */
+.is-plumes { --paper: #d2a871; --ink: #27170d; --accent: #8a2c14; }
+.is-plumes > .lb-page { padding-left: 74px; }
+.is-plumes > .lb-page::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 30px; background: repeating-linear-gradient(#8a2c14 0 12px, #f0e2c2 12px 18px, #2b6a72 18px 30px, #f0e2c2 30px 36px, #d99a2b 36px 48px, #f0e2c2 48px 54px); box-shadow: 2px 0 0 #27170d; }
+.is-plumes .lb-title h2 { font-size: 54px; color: #6d1f0d; }
+
+/* Nouvel État : bleu, crème, étoiles */
+.is-federal { --paper: #ebe0c6; --ink: #1d2235; --accent: #a32a2c; --title: 'LB Affiche', serif; --body: 'LB Presse', serif; }
+.is-federal .lb-title { margin: -48px -46px 0; padding: 30px 46px 42px; background: repeating-linear-gradient(#a32a2c 0 5px, #ebe0c6 5px 10px) 0 100% / 100% 20px no-repeat, #26365f; color: #fff6df; text-align: center; }
+.is-federal .lb-title small { color: #fff6df; }
+.is-federal .lb-title h2::before { content: '★ ★ ★'; display: block; margin-bottom: 8px; color: #e9c56b; font: 19px/1 serif; }
+
+/* 1875 : la page est un journal */
+.is-gazette { --paper: #ddd3ba; --ink: #1a1712; --accent: #1a1712; --title: 'LB Presse', serif; --body: 'LB Presse', serif; }
+.is-gazette .lb-title { padding-bottom: 16px; border-block: 2px solid; padding-top: 14px; outline: 1px solid; outline-offset: -7px; text-align: center; }
+.is-gazette .lb-title h2 { font-size: 53px; font-weight: 700; line-height: 0.96; text-transform: uppercase; }
+.is-gazette .lb-text h4 { padding-top: 12px; border-top: 4px double; font-weight: 700; text-align: center; }
+
+/* Dossiers du BFRS : chemise verte, machine à écrire */
+.is-secret { --paper: #1f2a25; --ink: #dfe6d6; --accent: #e0574a; --title: 'LB Machine', monospace; --body: 'LB Machine', monospace; --size: 16px; }
+.is-secret > .lb-page { background: var(--fold), repeating-linear-gradient(transparent 0 30px, rgba(223, 230, 214, 0.05) 30px 31px), linear-gradient(#1f2a25, #141b18); background-blend-mode: normal; }
+.is-secret .lb-title { justify-items: start; }
+.is-secret .lb-title h2 { padding: 10px 16px 6px; border: 4px solid #e0574a; border-radius: 6px; color: #e0574a; font-size: 54px; transform: rotate(-2deg); }
+.is-secret .lb-text strong { color: #fff; }
+
+/* Guerre d'un An : rouge brûlé */
+.is-guerre { --paper: #a8472c; --ink: #fbe9cf; --accent: #ffd08a; --title: 'LB Affiche', serif; --body: 'LB Presse', serif; }
+.is-guerre > .lb-page { background: var(--fold), linear-gradient(#8c2f1c, #541811), var(--tex); background-blend-mode: normal, multiply, normal; box-shadow: inset 0 0 90px rgba(25, 4, 0, 0.75); }
+.is-guerre .lb-title h2 { font-size: 62px; }
+.is-guerre .is-affiche { --ink: #2a0f08; --accent: #8c1f10; background: #e5cfa2; }
+
+/* Hors-la-loi : planches et clous */
+.is-western { --paper: #cda873; --ink: #26180c; --accent: #7a1f12; --title: 'LB Affiche', serif; }
+.is-western .lb-title { padding: 26px 24px 24px; border-radius: 4px; background: radial-gradient(circle at 12px 12px, #1b120a 0 3px, transparent 3.6px) 0 0 / calc(100% - 24px) calc(100% - 24px), repeating-linear-gradient(transparent 0 37px, rgba(0, 0, 0, 0.55) 37px 39px), linear-gradient(90deg, #5d3c20, #734c2a 40%, #563619); box-shadow: 0 5px 12px rgba(40, 20, 0, 0.5); color: #f2dcb0; }
+.is-western .lb-title small { color: #f0b45c; }
+.is-western .is-affiche { background: #e7cf9b; border-width: 1px; box-shadow: 0 8px 18px rgba(40, 20, 0, 0.35); transform: rotate(-1deg); }
+.is-western .is-affiche .is-h1 { font-size: 46px; }
+
+/* 1900 : Art nouveau, vert d'eau et or */
+.is-nouveau { --paper: #dfe3c8; --ink: #223428; --accent: #6a4a06; --title: 'LB Pastel', sans-serif; --body: 'LB Presse', serif; }
+.is-nouveau > .lb-page { box-shadow: inset 0 0 0 14px #dfe3c8, inset 0 0 0 17px #3f6b52, inset 0 0 0 20px #dfe3c8, inset 0 0 0 21px #b98a2e; }
+.is-nouveau .lb-title { padding: 30px 20px 22px; border-radius: 160px 160px 12px 12px; background: #3f6b52; box-shadow: inset 0 0 0 5px #3f6b52, inset 0 0 0 7px #d9b65e; color: #f5ecc9; text-align: center; }
+.is-nouveau .lb-title small { color: #ecca74; }
+.is-nouveau .lb-title h2 { font-size: 46px; }
+.is-nouveau :is(.lb-title h2, .lb-text h4, .is-affiche .is-h1, .is-affiche .is-h2) { -webkit-text-stroke: 0.7px currentColor; }
+
+/* 1939-1945 : affiche de mobilisation, kaki */
+.is-mobilisation { --paper: #b9b08a; --ink: #20231a; --accent: #a3261c; --title: 'Barlow Condensed', 'Arial Narrow', sans-serif; --body: 'LB Presse', serif; }
+.is-mobilisation .lb-title { margin: -48px -46px 0; padding: 34px 46px 28px; background: linear-gradient(115deg, transparent 72%, #a3261c 72% 80%, transparent 80% 83%, #a3261c 83% 91%, transparent 91%), #3c4429; color: #f0e7c4; }
+.is-mobilisation .lb-title small { color: #e3c05a; }
+.is-mobilisation .lb-title h2 { max-width: 70%; font-size: 64px; font-weight: 700; line-height: 0.92; text-transform: uppercase; }
+.is-mobilisation .is-affiche { background: #3c4429; border-color: #f0e7c4; outline-color: #f0e7c4; color: #f0e7c4; }
+.is-mobilisation .is-affiche :is(.is-h1, .is-h2) { font-weight: 700; text-transform: uppercase; }
+.is-mobilisation .is-affiche .is-h1 { color: #f4c542; font-size: 46px; }
+
+/* Années 50 : diner, turquoise, damier */
+.is-chrome { --paper: #f3efe4; --ink: #22313a; --accent: #cf2f3c; --title: 'LB Havane', cursive; --body: 'LB Presse', serif; }
+.is-chrome .lb-title { margin: -48px -46px 0; padding: 32px 46px 48px; background: repeating-conic-gradient(#22313a 0 25%, #fff 0 50%) 0 100% / 24px 24px repeat-x, #58bdb9; background-clip: border-box; color: #fff; }
+.is-chrome .lb-title small { color: #14323a; }
+.is-chrome .lb-title h2 { font-size: 47px; line-height: 1.15; text-shadow: 3px 3px 0 #cf2f3c; }
+.is-chrome .is-affiche { border-radius: 18px; outline: 0; background: #cf2f3c; border: 5px solid #fff; box-shadow: 0 8px 20px rgba(34, 49, 58, 0.3); color: #fff; }
+.is-chrome .is-affiche .is-h1 { color: #ffe9a8; line-height: 1.2; }
+
+/* Années 70 : bandes orange et brun */
+.is-seventies { --paper: #f0dcb4; --ink: #3a2013; --accent: #b8441a; --title: 'LB Deco', serif; --body: 'LB Presse', serif; }
+.is-seventies .lb-title { padding-top: 74px; background: repeating-radial-gradient(circle at 50% 100%, #b8441a 0 11px, #e58a2a 11px 22px, #f2c14e 22px 33px, #5b2b16 33px 44px) 50% 0 / 176px 62px no-repeat; text-align: center; }
+.is-seventies .lb-title h2 { font-size: 44px; color: #5b2b16; }
+.is-seventies .is-affiche { border: 0; outline: 0; border-radius: 26px; background: #e58a2a; box-shadow: 0 0 0 9px #f2c14e, 0 0 0 18px #b8441a; margin: 18px; --accent: #4a1f0e; color: #3a1608; }
+
+/* ---------- Choix du livre ---------- */
+
+.lb-shelf { display: inline-flex; gap: 6px; justify-self: start; align-self: flex-start; padding: 6px; border-radius: 99px; background: rgba(20, 6, 34, 0.55); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.14); }
+.lb-shelf button { min-height: 44px; padding: 8px 26px; border: 0; border-radius: 99px; background: transparent; color: #fff; font-size: 19px; font-weight: 600; cursor: pointer; }
+.lb-shelf button.is-active { background: #ff6f9f; color: #26071a; }
+.pn-portal .lb-note { padding: 16px 20px; font-size: 16px; line-height: 1.45; }
+
+/* ---------- Photos déchirées et villes ---------- */
+
+.lb-piece:is(.is-dechiree, .is-carte) img, .lb-torn { filter: drop-shadow(0 6px 9px rgba(20, 8, 0, 0.45)); }
+.is-atlas .lb-piece.is-carte img[src*='ile'] { border: 0; }
+.lb-piece.is-dechiree { transform: rotate(-1.2deg); }
+.lb-page > .is-dechiree:nth-child(even) { transform: rotate(1.3deg); }
+.lb-piece.is-dechiree figcaption { font-style: italic; }
+.lb-piece.is-tabac { width: 210px; align-self: center; transform: rotate(3deg); }
+.lb-piece.is-tabac img { box-shadow: 0 8px 18px rgba(40, 20, 0, 0.4); filter: sepia(0.35); }
+.lb-piece.is-ville { display: grid; gap: 12px; }
+.is-ville h3 { font: 800 31px/1.05 var(--title); letter-spacing: -0.02em; }
+.lb-town-pictures { position: relative; padding-bottom: 54px; }
+.lb-town-pictures img:first-child { border-radius: 12px; }
+.lb-piece .lb-town-pictures .lb-torn { position: absolute; right: -14px; bottom: 0; width: 50%; transform: rotate(3deg); }
+.is-ville:nth-of-type(even) .lb-torn { right: auto; left: -14px; transform: rotate(-3deg); }
+.lb-piece .lb-town-pictures.is-old-only { padding: 0; }
+.lb-piece .lb-town-pictures.is-old-only .lb-torn { position: static; width: 100%; transform: rotate(-1deg); }
 
 /* ---------- Téléphone : les deux pages se suivent ---------- */
 
@@ -284,11 +389,21 @@
   .lb-page { gap: 22px; padding: 32px 24px 34px; }
   .lb-title h2 { font-size: 38px; }
   .is-seminole > .lb-page { padding-top: 48px; }
-  :is(.is-industriel, .is-pastel, .is-tabloid) .lb-title { margin: -32px -24px 0; padding: 26px 24px 22px; }
+  :is(.is-industriel, .is-pastel, .is-tabloid, .is-marine, .is-federal, .is-mobilisation) .lb-title { margin: -32px -24px 0; padding: 26px 24px 22px; }
   :is(.is-pirate, .is-neuf, .is-atlas) .lb-title h2 { font-size: 46px; }
   :is(.is-tabloid, .is-street) .lb-title h2 { font-size: 45px; }
   :is(.is-industriel, .is-victorien, .is-enluminure, .is-cuba) .lb-title h2 { font-size: 31px; }
   .is-neon .lb-title h2 { font-size: 33px; }
+  .is-chrome .lb-title { margin: -32px -24px 0; padding: 26px 24px 44px; }
+  .is-federal .lb-title { padding-bottom: 40px; }
+  .is-plumes > .lb-page { padding-left: 50px; }
+  .is-nouveau > .lb-page { padding-inline: 34px; }
+  :is(.is-marine, .is-plumes, .is-gazette, .is-secret, .is-mobilisation, .is-guerre) .lb-title h2 { font-size: 43px; }
+  :is(.is-chrome, .is-nouveau, .is-seventies, .is-western, .is-federal) .lb-title h2 { font-size: 34px; }
+  .lb-shelf { display: flex; align-self: stretch; }
+  .lb-shelf button { flex: 1; padding-inline: 12px; }
+  .lb-piece .lb-town-pictures .lb-torn { right: -8px; }
+  .is-ville:nth-of-type(even) .lb-torn { left: -8px; }
   :is(.is-victorien, .is-deco) > .lb-page { padding-inline: 34px; }
   .lb-piece.is-lettre { padding: 22px 20px; font-size: 21px; }
   .lb-piece.is-memoire, .lb-piece.is-rapport { padding-inline: 20px; }

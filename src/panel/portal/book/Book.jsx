@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Icon } from '../../icons'
 import Piece from './Pieces'
-import { chapters, spreads } from './bookContent'
+import { books } from './bookContent'
 import './Book.css'
 
 /* =========================================
@@ -9,22 +9,56 @@ import './Book.css'
    (classe is-<style> dans Book.css). Sur téléphone, les deux pages se suivent.
    ========================================= */
 
-const PLACE = 'as-lore-page' // marque-page, gardé sur l'appareil
+const SHELF = 'as-lore-livre' // dernier livre ouvert, gardé sur l'appareil
 const TURN = 260 // durée d'une demi-page tournée (voir lb-out et lb-in)
 
-const saved = () => {
+const read = (key) => {
   try {
-    const n = Number(localStorage.getItem(PLACE))
-    return Number.isInteger(n) && n > 0 && n < spreads.length ? n : 0
+    return localStorage.getItem(key)
   } catch {
-    return 0
+    return null
   }
 }
 
-const firstOf = (number) => spreads.findIndex((s) => s.number === number)
+const write = (key, value) => {
+  try {
+    localStorage.setItem(key, value)
+  } catch {
+    // Rien n'est gardé sur cet appareil
+  }
+}
 
-export default function Book() {
-  const [at, setAt] = useState(saved)
+const savedPage = ({ place, spreads }) => {
+  const n = Number(read(place))
+  return Number.isInteger(n) && n > 0 && n < spreads.length ? n : 0
+}
+
+/* Le choix du livre, puis le livre */
+export default function Library() {
+  const [id, setId] = useState(() => read(SHELF))
+  const book = books.find((b) => b.id === id) || books[0]
+  const choose = (next) => {
+    setId(next)
+    write(SHELF, next)
+  }
+  return (
+    <>
+      <div className="lb-shelf" role="group" aria-label="Choisir un livre">
+        {books.map((b) => (
+          <button key={b.id} type="button" className={b === book ? 'is-active' : undefined} aria-pressed={b === book} onClick={() => choose(b.id)}>
+            {b.name}
+          </button>
+        ))}
+      </div>
+      {book.note && <p className="pn-glass-card lb-note">{book.note}</p>}
+      <Book key={book.id} book={book} />
+    </>
+  )
+}
+
+function Book({ book }) {
+  const { chapters, spreads } = book
+  const [at, setAt] = useState(() => savedPage(book))
   const [turn, setTurn] = useState('') // 'out-next' | 'in-next' | 'out-back' | 'in-back'
   const top = useRef(null)
   const timer = useRef(0)
@@ -38,11 +72,7 @@ export default function Book() {
       const show = () => {
         setAt(next)
         setTurn(`in-${way}`)
-        try {
-          localStorage.setItem(PLACE, next)
-        } catch {
-          // Pas de marque-page sur cet appareil
-        }
+        write(book.place, next)
         const box = top.current?.getBoundingClientRect()
         if (box && box.top < 0) top.current.scrollIntoView({ block: 'start' })
       }
@@ -51,7 +81,7 @@ export default function Book() {
       setTurn(`out-${way}`)
       timer.current = setTimeout(show, TURN)
     },
-    [at],
+    [at, book, spreads],
   )
   useEffect(() => () => clearTimeout(timer.current), [])
 
@@ -74,7 +104,7 @@ export default function Book() {
         <span className="lb-count">
           {at + 1} / {spreads.length}
         </span>
-        <select className="pn-input" value={spread.number} aria-label="Aller à un chapitre" onChange={(e) => open(firstOf(Number(e.target.value)))}>
+        <select className="pn-input" value={spread.number} aria-label="Aller à un chapitre" onChange={(e) => open(spreads.findIndex((s) => s.number === Number(e.target.value)))}>
           {chapters.map((c, i) => (
             <option key={c.title} value={i}>
               {c.dates} : {c.title}
@@ -89,7 +119,7 @@ export default function Book() {
   )
 
   return (
-    <section className="lb" ref={top} aria-label="Livre d’histoire de Leonida">
+    <section className="lb" ref={top} aria-label={`Livre d’histoire de ${book.name}`}>
       {arrows}
       <div className="lb-cover">
         <div key={at} className={`lb-spread is-${chapter.style} ${spread.wide ? 'is-wide' : ''} ${turn ? `is-${turn}` : ''}`}>
