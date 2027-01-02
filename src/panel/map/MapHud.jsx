@@ -6,6 +6,7 @@ import { CATEGORIES, GROUPS, colorOf, glyphSvg } from './categories'
    CARTE : LE HUD, posé sur la carte en verre
    - MapRail : les catégories, à gauche. Rien n'est coché à l'ouverture.
        Un bouton = toute la catégorie ; « Détail » = le choix icône par icône ; en haut = tout d'un coup.
+       Tout en haut, pour le staff et les groupes illégaux : montrer ou cacher les territoires (zones).
    - MapReticle : le viseur au centre, et la fiche courte de ce qu'il vise
    - MapActions : la liste d'actions, en bas à droite, avec leurs touches (mapControls.js)
    ========================================= */
@@ -18,7 +19,7 @@ const EVERYTHING = GROUPS.flatMap(keysOf)
 
 export const isAll = (shown) => EVERYTHING.every((key) => shown.has(key))
 
-export function MapRail({ shown, onChange, open, onOpen, disabled }) {
+export function MapRail({ shown, onChange, open, onOpen, disabled, zones }) {
   const [label, setLabel] = useState(null)
   const all = isAll(shown)
   const flip = (keys, on) => {
@@ -46,6 +47,7 @@ export function MapRail({ shown, onChange, open, onOpen, disabled }) {
   return (
     <div className="pn-hud-left">
       <div className="pn-hud-rail" role="group" aria-label="Icônes de la carte">
+        {zones && item('zones', zones.on ? 'Cacher les territoires' : 'Voir les territoires', { className: zones.on ? 'is-on' : '', 'aria-pressed': zones.on, onClick: zones.flip }, <Glyph icon="zone" />)}
         {item('all', all ? 'Tout masquer' : 'Tout afficher', { className: all ? 'is-on' : '', 'aria-pressed': all, onClick: () => flip(EVERYTHING, !all) }, <Glyph icon="map" />)}
         <hr />
         {GROUPS.map((group) => {

@@ -1,0 +1,70 @@
+/* CARTE : LES TERRITOIRES (liste et dessin du staff, points à glisser, nom de la zone visée) */
+
+.pn-zones .pn-map-info { justify-items: stretch; }
+.pn-zones .pn-map-info > header { padding-right: 36px; }
+.pn-zones .pn-map-info > .pn-ghost-button { justify-self: start; }
+.pn-zones select option { background: #1c0b29; color: #fff; }
+.pn-zones-wide { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.pn-zones-dot { flex: none; width: 34px; height: 34px; border: 3px solid #fff; border-radius: 11px; background: var(--zone); }
+
+.pn-zones-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.pn-zones-tools button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; padding: 9px 6px; font-size: 15px; white-space: nowrap; }
+
+.pn-zones-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pn-zones-list button { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 12px; border: 0; border-radius: 17px; background: rgba(255, 255, 255, 0.08); color: var(--pn-text); font: inherit; text-align: left; cursor: pointer; }
+.pn-zones-list button:is(:hover, :focus-visible) { background: rgba(255, 255, 255, 0.17); }
+.pn-zones-list i { flex: none; width: 24px; height: 24px; border: 2px solid #fff; border-radius: 8px; background: var(--zone); }
+.pn-zones-list span, .pn-zones-way span { display: grid; flex: 1; min-width: 0; }
+.pn-zones-list :is(b, small) { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-zones-list small, .pn-zones-way small { color: var(--pn-muted); font-size: 13.5px; }
+.pn-zones-list em { color: var(--pn-muted); font-size: 13px; font-style: normal; }
+
+.pn-zones-way { display: flex; align-items: center; gap: 14px; padding: 15px; border: 0; border-radius: 20px; background: rgba(255, 255, 255, 0.1); color: var(--pn-text); font: inherit; text-align: left; cursor: pointer; }
+.pn-zones-way:is(:hover, :focus-visible) { background: rgba(255, 255, 255, 0.2); }
+.pn-zones-way b { font-size: 17px; }
+
+.pn-zones-colors { display: flex; flex-wrap: wrap; gap: 8px; }
+.pn-zones-colors > * { position: relative; box-sizing: border-box; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 2px solid rgba(255, 255, 255, 0.35); border-radius: 11px; background: var(--zone, rgba(255, 255, 255, 0.12)); cursor: pointer; }
+.pn-zones-colors > :is([aria-pressed='true'], .is-on) { border-color: #fff; box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35); }
+.pn-zones-colors input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.pn-zones-colors label:focus-within, .pn-zones-colors button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* Points du contour. Le doigt a 32 px de prise, même si le point est petit */
+.pn-map-handle { z-index: 6; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 0; background: none; cursor: grab; }
+.pn-map-handle::before { content: ''; box-sizing: border-box; width: 15px; height: 15px; border: 3px solid var(--zone); border-radius: 50%; background: #fff; box-shadow: 0 0 0 1.5px rgba(20, 8, 34, 0.75), 0 2px 7px rgba(8, 0, 20, 0.5); transition: scale 0.15s; }
+.pn-map-handle:is(:hover, :focus-visible)::before { scale: 1.3; }
+.pn-map-handle:active { cursor: grabbing; }
+.pn-map-handle.is-middle { z-index: 5; }
+.pn-map-handle.is-middle::before { width: 9px; height: 9px; border-width: 0; opacity: 0.85; }
+.pn-map-handle.is-chosen { z-index: 7; }
+.pn-map-handle.is-chosen::before { width: 21px; height: 21px; background: #1c1830; }
+.pn-map-handle.is-still { pointer-events: none; }
+.pn-map-handle.is-first { z-index: 7; cursor: pointer; }
+.pn-map-handle.is-first::before { width: 22px; height: 22px; background: var(--zone); border-color: #fff; }
+
+/* Pendant le dessin, rien d'autre ne répond sur la carte */
+.is-drawing :is(.pn-map-marker, .pn-map-alert) { opacity: 0.45; pointer-events: none; }
+.is-drawing .pn-hud-zone { display: none; }
+
+/* Le territoire sous le viseur, en haut au centre */
+.pn-hud-territory { position: absolute; z-index: 4; top: 20px; left: 50%; display: flex; align-items: center; gap: 10px; max-width: 320px; box-sizing: border-box; padding: 9px 17px; border: 0; border-radius: 15px; background: rgba(22, 18, 40, 0.86); box-shadow: inset 0 0 0 2px var(--zone), 0 8px 22px rgba(8, 0, 20, 0.35); color: #fff; font: 700 18px/1.1 var(--map-caps); letter-spacing: 0.03em; text-align: left; text-transform: uppercase; transform: translateX(-50%); animation: pn-hud-up 0.2s ease-out; }
+@keyframes pn-hud-up { from { opacity: 0; } }
+.pn-hud-territory i { flex: none; width: 13px; height: 13px; border-radius: 4px; background: var(--zone); }
+.pn-hud-territory span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pn-hud-territory small { color: #dcd6ea; font-size: 15px; }
+button.pn-hud-territory { cursor: pointer; }
+button.pn-hud-territory:is(:hover, :focus-visible) { background: rgba(70, 58, 110, 0.92); }
+.pn-map-waiting ~ .pn-hud-territory { top: 72px; }
+
+@media (max-width: 820px) {
+  .pn-hud-territory { top: 68px; max-width: calc(100% - 130px); padding: 8px 14px; font-size: 16px; }
+  .pn-map-waiting ~ .pn-hud-territory { top: 118px; }
+  .pn-zones .pn-input { font-size: 16px; }
+  /* La zone reste visible au-dessus ; Enregistrer ne quitte jamais l'écran */
+  .pn-zones:has(.pn-zones-form) { max-height: 42%; }
+  .pn-zones-form > header p { display: none; }
+  .pn-zones-save { position: sticky; bottom: -1px; margin: 0 -18px -20px; padding: 10px 18px 14px; background: rgba(28, 16, 48, 0.96); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pn-hud-territory { animation: none; }
+}
