@@ -89,7 +89,7 @@ export default function HallOfFame() {
                 </div>
                 {hall.staff && (
                   <div className="pn-legend-tools">
-                    <button type="button" className="pn-ghost-button" onClick={() => setDialog({ edit: l })}>
+                    <button type="button" className="pn-ghost-button" onClick={() => setDialog({ edit: l })} disabled={moving}>
                       Modifier
                     </button>
                     {people.length > 1 && (
@@ -102,7 +102,7 @@ export default function HallOfFame() {
                         </button>
                       </>
                     )}
-                    <button type="button" className="pn-ghost-button" onClick={() => setDialog({ remove: l })}>
+                    <button type="button" className="pn-ghost-button" onClick={() => setDialog({ remove: l })} disabled={moving}>
                       Retirer
                     </button>
                   </div>

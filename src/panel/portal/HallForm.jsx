@@ -29,12 +29,13 @@ export default function HallForm({ legend, ends, limits, onSaved, onClose }) {
     setLeaving(false)
   }
   const set = (key) => (e) => change(setForm)({ ...form, [key]: e.target.value })
-  const frame = change(setFocus)
+  const frame = (value) => !busy && change(setFocus)(value)
 
   const pick = async (file) => {
-    if (!file) return
+    if (!file || busy) return
     setError('')
     if (file.size > FILE_MAX) return setError('Photo trop lourde (25 Mo maximum).')
+    setBusy(true)
     try {
       change(setPhoto)(await shrinkPhoto(file, 1600))
       setNewPhoto(true)
@@ -42,6 +43,7 @@ export default function HallForm({ legend, ends, limits, onSaved, onClose }) {
     } catch (e) {
       setError(e.message)
     }
+    setBusy(false)
   }
 
   // La photo suit le doigt : on convertit les pixels en pourcentage de ce qui dépasse du cadre
@@ -101,7 +103,7 @@ export default function HallForm({ legend, ends, limits, onSaved, onClose }) {
           </>
         ) : (
           <button type="button" className="pn-button" onClick={save} disabled={busy || missing}>
-            {busy ? 'Enregistrement…' : 'Enregistrer'}
+            {busy ? 'Un instant…' : 'Enregistrer'}
           </button>
         )
       }
@@ -174,7 +176,7 @@ export default function HallForm({ legend, ends, limits, onSaved, onClose }) {
           />
         </div>
 
-        <div className="pn-hall-fields">
+        <div className="pn-hall-fields" inert={busy}>
           <label className="pn-input-wrap">
             <span className="pn-input-label">Nom du personnage</span>
             <input className="pn-input" value={form.name} maxLength={limits.name} onChange={set('name')} placeholder="Prénom Nom" />
