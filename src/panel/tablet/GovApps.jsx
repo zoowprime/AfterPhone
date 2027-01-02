@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
 import { govFirmHelp, govBudget, govDecide, govGrant, govHome, govLaw, govNews, govPermit, govPostOf, govPropose, govSalary, govTax, govIncomeTax } from '../panelApi'
-import LawDocument from '../government/LawDocument'
+import LawDocument, { sentence } from '../government/LawDocument'
 import { lawPenalty, matchLaw } from '../government/laws'
 import { Empty, Glyph, Group, SearchField, Segments, Sheet, day, left, plain, usd } from './ui'
 import './PoliceApps.css'
@@ -118,7 +118,7 @@ function LawsApp({ home, act, me }) {
         <Group>
           {!home.rejected.length && <p className="dt-note">Aucune loi rejetée.</p>}
           {home.rejected.map((l) => (
-            <div key={l.id} className="dt-row"><span className="dt-row-text"><strong>{l.title}</strong><small>{l.endedReason}. Proposée par {l.author}, {day(l.createdAt)}</small></span></div>
+            <div key={l.id} className="dt-row"><span className="dt-row-text"><strong>{l.title}</strong><small>{sentence(l.endedReason)} Proposée par {l.author}, {day(l.createdAt)}</small></span></div>
           ))}
         </Group>
       )}

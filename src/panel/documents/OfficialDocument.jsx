@@ -55,22 +55,32 @@ export const DocSection = ({ label, title, children }) => (
 )
 
 /* Texte libre → mise en page, sans rien apprendre à celui qui écrit :
-   « Section 1 », « Article 2 » ou une ligne TOUT EN MAJUSCULES : intertitre ; « 1. » ou « (1) » : alinéa ; « a) » ou « - » : sous-alinéa */
-const HEADING = /^(section|article|art\.|chapitre|titre)\s+(\d+|[ivxlc]+)\b/i
+   « Article 1 », « Section 2 : Champ d'application » ou une ligne TOUT EN MAJUSCULES : intertitre
+   « Article 1 : Une phrase entière. » : intertitre, puis la phrase
+   « 1. » ou « (1) » : alinéa ; « a) » ou « - » : sous-alinéa */
+const HEADING = /^((?:section|article|art\.|chapitre|titre)\s+(?:\d+|[ivxlc]+)(?:er)?)\s*(?:$|[.:–—-]\s*(.*)$)/i
 const KINDS = [
-  { kind: 'one', re: /^(\(\d{1,3}\)|\d{1,3}[.)°])\s+/ },
-  { kind: 'two', re: /^(\([a-z]\)|[a-z][.)])\s+/i },
-  { kind: 'two', re: /^([-•–*])\s+/, mark: '•' },
+  { re: /^(\(\d{1,3}\)|\d{1,3}[.)°])\s+/, kind: 'one' },
+  { re: /^(\([a-z]\)|[a-z][.)])\s+/i, kind: 'two' },
+  { re: /^([-•–*])\s+/, kind: 'two', mark: '•' },
 ]
 const isCaps = (s) => s.length <= 80 && /\p{L}{3}/u.test(s) && s === s.toUpperCase()
-export const hasHeadings = (text) => String(text || '').split('\n').some((l) => HEADING.test(l.trim()))
+const isSentence = (s) => s.length > 80 || /[.;!?]$/.test(s)
+const linesOf = (text) => String(text || '').split('\n').map((l) => l.trim()).filter(Boolean)
+export const hasHeadings = (text) => linesOf(text).some((l) => HEADING.test(l))
+
+function blocksOf(line) {
+  const [, label, rest] = line.match(HEADING) || []
+  if (label) return rest && isSentence(rest) ? [{ tag: 'h4', text: label }, { tag: 'p', text: rest }] : [{ tag: 'h4', text: line }]
+  const item = KINDS.find((k) => k.re.test(line))
+  if (item) return [{ tag: 'item', kind: item.kind, mark: item.mark || line.match(item.re)[1], text: line.replace(item.re, '') }]
+  return [{ tag: isCaps(line) ? 'h4' : 'p', text: line }]
+}
 
 export function DocText({ text }) {
-  return String(text || '').split('\n').map((l) => l.trim()).filter(Boolean).map((line, i) => {
-    if (HEADING.test(line) || isCaps(line)) return <h4 key={i} className="od-heading">{line}</h4>
-    const found = KINDS.find((k) => k.re.test(line))
-    if (!found) return <p key={i} className="od-par">{line}</p>
-    const mark = line.match(found.re)[1]
-    return <p key={i} className={`od-item is-${found.kind}`}><b>{found.mark || mark}</b><span>{line.replace(found.re, '')}</span></p>
+  return linesOf(text).flatMap(blocksOf).map((b, i) => {
+    if (b.tag === 'h4') return <h4 key={i} className="od-heading">{b.text}</h4>
+    if (b.tag === 'item') return <p key={i} className={`od-item is-${b.kind}`}><b>{b.mark}</b><span>{b.text}</span></p>
+    return <p key={i} className="od-par">{b.text}</p>
   })
 }

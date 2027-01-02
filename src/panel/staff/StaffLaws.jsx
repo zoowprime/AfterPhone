@@ -10,7 +10,8 @@ import { staffGovLaw, staffGovRepeal } from '../panelApi'
 export default function StaffLaws({ data, can, save }) {
   const [query, setQuery] = useState('')
   const [open, setOpen] = useState(null) // { read | edit | end : loi } ; edit: null = nouvelle loi
-  const list = data.laws.filter((l) => matchLaw(l, query))
+  const searching = data.laws.length > 6
+  const list = data.laws.filter((l) => matchLaw(l, searching ? query : ''))
   const close = () => setOpen(null)
   return (
     <section className="pn-staff-card">
@@ -19,7 +20,7 @@ export default function StaffLaws({ data, can, save }) {
         {can.laws && <button type="button" className="pn-button" onClick={() => setOpen({ edit: null })}>Ajouter une loi</button>}
       </header>
       {!data.laws.length && <p className="pn-muted">Aucune loi pour l’instant.</p>}
-      {data.laws.length > 6 && (
+      {searching && (
         <label className="pn-search">
           <Icon name="search" size={18} />
           <input className="pn-input" type="search" value={query} placeholder="Chercher une loi" aria-label="Chercher une loi" onChange={(e) => setQuery(e.target.value)} />
