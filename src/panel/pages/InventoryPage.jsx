@@ -89,7 +89,7 @@ function GiveDialog({ item, onDone, onClose }) {
           Tu vas donner <strong>{amountText(item, qty)}</strong> à <strong>{target.rpName}</strong>
           {target.displayName && <span className="pn-muted"> ({target.displayName})</span>}.
         </p>
-        <p className="pn-muted">Il recevra un message privé sur Discord.</p>
+        <p className="pn-muted">Il le verra tout de suite en grand sur son panel, et recevra un message privé sur Discord.</p>
       </ConfirmDialog>
     )
   }
@@ -412,7 +412,7 @@ function minutesLeft(expiresAt, now) {
   return min <= 1 ? 'moins d’une minute' : `${min} min`
 }
 
-function InventoryPage({ session, onNeeds, onChange, onOpenPhone, onOpenPad }) {
+function InventoryPage({ session, arrival = 0, onNeeds, onChange, onOpenPhone, onOpenPad }) {
   const [selected, setSelected] = useState(null)
   const closeViewer = useCallback(() => setSelected(null), [])
   const [data, setData] = useState(null)
@@ -473,6 +473,18 @@ function InventoryPage({ session, onNeeds, onChange, onOpenPhone, onOpenPad }) {
     q.tail = reply.catch(() => {})
     return reply
   }
+
+  // Un joueur vient de me donner un objet : il apparaît dans sa case, sans fermer ce qui est ouvert
+  const seenArrival = useRef(arrival)
+  useEffect(() => {
+    if (arrival <= seenArrival.current) return
+    seenArrival.current = arrival
+    enqueue(loadPanelInventory)
+      .then((next) => {
+        if (queue.current.pending === 0) setData(withCells(next))
+      })
+      .catch(() => {})
+  }, [arrival])
 
   // Manger, boire, ouvrir une caisse : l'animation part quand le bot a accepté
   const [consumed, setConsumed] = useState(null) // { key, item, from, to } (from, to : jauges avant et après)

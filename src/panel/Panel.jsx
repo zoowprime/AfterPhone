@@ -27,6 +27,7 @@ import StaffPage from './staff/StaffPage'
 import JobsPage from './jobs/JobsPage'
 import ActionsPage from './actions/ActionsPage'
 import LiveLayer from './live/LiveLayer'
+import ReceivedItems from './live/ReceivedItems'
 import { usePanelLive } from './live/usePanelLive'
 import { OPEN_ACTION, OPEN_EMERGENCIES, OPEN_MAP, SHARE_SPOT } from './panelNav'
 import { askShareSpot } from '../apps/Messages/messagesService'
@@ -219,6 +220,15 @@ function Panel() {
   useEffect(() => {
     if (stolen) syncSession()
   }, [stolen, syncSession])
+  // Un joueur vient de me donner quelque chose : inventaire, liquide et téléphone relus tout de suite
+  const lastReceived = live.received.at(-1)?.id || 0
+  const knownReceived = useRef(0)
+  useEffect(() => {
+    if (lastReceived > knownReceived.current) {
+      knownReceived.current = lastReceived
+      refresh()
+    }
+  }, [lastReceived, refresh])
   // On vient de me menotter, de me libérer ou de me mettre en cellule
   const held = live.custody ? `${Boolean(live.custody.jail)}-${live.custody.cuffed}` : ''
   useEffect(() => {
@@ -578,6 +588,7 @@ function Panel() {
             <InventoryPage
               key={bagVersion}
               session={session}
+              arrival={lastReceived}
               onNeeds={(needs) => setSession({ ...session, needs })}
               onChange={syncSession}
               onOpenPhone={openPhoneItem}
@@ -609,6 +620,8 @@ function Panel() {
 
       {/* Demandes en direct : fouille, opération à regarder, mention RP */}
       {inGame && !jail && <LiveLayer live={live} onToast={say} />}
+      {/* « Un tel t'a donné … » : reste affiché jusqu'à la croix */}
+      {inGame && !jail && <ReceivedItems list={live.received} onToast={say} />}
       {/* Agents du VDPD : radio, codes et droits Miranda toujours à portée de clic */}
       {inGame && !jail && !cuffed && !live.coma && live.dispatch && <RadioDock />}
 
