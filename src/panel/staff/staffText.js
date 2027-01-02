@@ -25,6 +25,7 @@ export const ACTION_LABELS = {
   ban: 'Ban Discord',
   unban: 'Débannissement',
   map: 'Carte de Leonida',
+  hall: 'Hall of Fame',
   npcs: 'PNJ de Leonida',
 }
 
@@ -46,6 +47,7 @@ export const ACTION_ICONS = {
   ban: 'gavel',
   unban: 'check',
   map: 'map',
+  hall: 'star',
   npcs: 'users',
 }
 
