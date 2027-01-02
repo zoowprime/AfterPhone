@@ -1,24 +1,24 @@
 import { useCallback, useEffect, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
 import { ConfirmDialog } from '../common/Dialog'
-import { lawPenalty } from '../government/laws'
 import { Icon } from '../icons'
-import { staffGov, staffGovPermit, staffGovRepeal, staffGovSettings } from '../panelApi'
+import { staffGov, staffGovPermit, staffGovSettings } from '../panelApi'
 import NumbersCard from './NumbersCard'
 import StaffElection from './StaffElection'
+import StaffLaws from './StaffLaws'
 import { formatWhen } from './staffText'
 import '../government/GovernmentPanel.css'
 
 /* =========================================
    STAFF → GOUVERNEMENT
-   Entreprises à créer (licence accordée), élection (StaffElection.jsx), taxe maximum, lois en vigueur, licences, équipe.
-   Lecture : Modérateur ; annuler une loi ou changer une licence : Resp. staff et +.
+   Entreprises à créer (licence accordée), élection (StaffElection.jsx), taxe maximum, lois (StaffLaws.jsx), licences, équipe.
+   Lecture et lois : Modérateur ; le reste : Resp. staff et +.
    ========================================= */
 
 export default function StaffGovernment({ can, onToast }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
-  const [asking, setAsking] = useState(null) // { law } ou { permit }
+  const [asking, setAsking] = useState(null) // { permit }
   const load = useCallback(() => {
     staffGov().then(setData).catch((e) => setError(e.message))
   }, [])
@@ -31,7 +31,14 @@ export default function StaffGovernment({ can, onToast }) {
     onToast(out.message)
     setAsking(null)
   }
-  if (!data.name) return <div className="pn-notice"><p>Le gouvernement n’existe pas encore. Pour le créer : fiche d’un joueur, Créer une entreprise, secteur Gouvernement. Une seule fois.</p></div>
+  if (!data.name) {
+    return (
+      <>
+        <div className="pn-notice"><p>Le gouvernement n’existe pas encore. Pour le créer : fiche d’un joueur, Créer une entreprise, secteur Gouvernement. Une seule fois.</p></div>
+        <StaffLaws data={data} can={can} save={save} />
+      </>
+    )
+  }
   return (
     <>
       <section className="pn-staff-card">
@@ -47,18 +54,7 @@ export default function StaffGovernment({ can, onToast }) {
       <StaffElection e={data.election} can={can} save={save} onToast={onToast} />
       <NumbersCard icon="cash" title="Argent public" text={`Trésor : ${formatMoney(data.accounts.balance)}. Taxe actuelle : ${data.accounts.tax} %. Baisser le maximum baisse tout de suite la taxe ; mets 0 pour l’annuler.`} list={data.settings} can={can.company}
         send={staffGovSettings} onToast={onToast} onSaved={load} />
-      <section className="pn-staff-card">
-        <header><h3><Icon name="gavel" size={20} /> Lois en vigueur ({data.laws.length})</h3></header>
-        {!data.laws.length && <p className="pn-muted">Aucune loi.</p>}
-        <ul className="pn-staff-items pn-gov-list">
-          {data.laws.map((l) => (
-            <li key={l.id}>
-              <span className="pn-player-names"><strong>{l.number} {l.title}</strong><small>{l.codeLabel}{lawPenalty(l) ? `. ${lawPenalty(l)}` : ''}. Signée par {l.signedBy}</small></span>
-              {can.company && <button type="button" className="pn-mini is-danger" onClick={() => setAsking({ law: l })}>Annuler</button>}
-            </li>
-          ))}
-        </ul>
-      </section>
+      <StaffLaws data={data} can={can} save={save} />
       <section className="pn-staff-card">
         <header><h3><Icon name="idcard" size={20} /> Licences d’entreprise</h3></header>
         {!data.permits.length && <p className="pn-muted">Aucune entreprise.</p>}
@@ -77,11 +73,6 @@ export default function StaffGovernment({ can, onToast }) {
           {data.team.map((m) => <li key={m.id}><span className="pn-player-names"><strong>{m.name}</strong><small>{m.label}</small></span></li>)}
         </ul>
       </section>
-      {asking?.law && (
-        <ConfirmDialog title={`Annuler ${asking.law.number} ?`} tone="danger" motif="required" confirmLabel="Annuler la loi" onClose={() => setAsking(null)} onConfirm={(motif) => save(() => staffGovRepeal(asking.law.id, motif))}>
-          <p>{asking.law.title}. Elle ne s’applique plus tout de suite, et les joueurs la voient dans les anciennes lois avec ton motif.</p>
-        </ConfirmDialog>
-      )}
       {asking?.permit && (
         <ConfirmDialog title={`${asking.permit.valid ? 'Suspendre' : 'Rétablir'} la licence ?`} tone={asking.permit.valid ? 'danger' : ''} motif={asking.permit.valid ? 'required' : 'none'} confirmLabel={asking.permit.valid ? 'Suspendre' : 'Rétablir'} onClose={() => setAsking(null)}
           onConfirm={(motif) => save(() => staffGovPermit(asking.permit.companyId, !asking.permit.valid, motif))}>

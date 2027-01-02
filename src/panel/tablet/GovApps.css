@@ -19,3 +19,4 @@
 .dt-screen .pl-field.gv-field :is(input, textarea) { background: var(--fill); }
 .gv-balance { background: linear-gradient(130deg, #8a6a24, #4a3fd6); }
 .dt-screen .gv-save { min-height: 38px; padding: 0 16px; font-size: 14px; }
+.gv-law .gv-short { display: -webkit-box; margin-bottom: 6px; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 4; }
