@@ -17,3 +17,13 @@ export const withdrawApplication = (id) => call(`/applications/${id}/withdraw`, 
 export const staffApplications = (status) => call(`/staff?status=${status}`)
 export const decideApplication = (id, accept, comment) => call(`/staff/${id}/decide`, { method: 'POST', body: { accept, comment } })
 export const giveRoleBack = (id) => call(`/staff/${id}/role`, { method: 'POST' })
+
+/* ---------- Hall of Fame (AfterBot src/hall/) : lecture pour tous, le reste à partir de modérateur ---------- */
+const hall = (path, body) => panelFetch(`/hall${path}`, { base: '/api', ...(body && { method: 'POST', body }) })
+
+export const loadHall = () => hall('')
+export const saveLegend = (id, fields) => hall(id ? `/${id}` : '', fields)
+export const sendLegendPhoto = async (id, dataUrl) => hall(`/${id}/photo`, await (await fetch(dataUrl)).blob())
+export const removeLegendPhoto = (id) => hall(`/${id}/photo/remove`, {})
+export const moveLegend = (id, up) => hall(`/${id}/move`, { up })
+export const deleteLegend = (id) => hall(`/${id}/delete`, {})
