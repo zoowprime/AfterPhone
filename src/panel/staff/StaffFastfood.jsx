@@ -22,5 +22,5 @@ export default function StaffFastfood({ can, onToast }) {
   if (error) return <div className="pn-notice"><p>{error}</p></div>
   if (!data) return <p className="pn-loading">Chargement…</p>
   const settings = data.settings.map((s) => ({ ...s, id: s.key }))
-  return <NumbersCard icon="food" title="Réglages des fast-foods" text="Ils s’appliquent à toutes les cuisines tout de suite." list={settings} can={can.company} send={staffFastfoodSettings} onToast={onToast} onSaved={load} />
+  return <NumbersCard theme="fastfood" icon="food" title="Réglages des fast-foods" text="Ils s’appliquent à toutes les cuisines tout de suite." list={settings} can={can.company} send={staffFastfoodSettings} onToast={onToast} onSaved={load} />
 }

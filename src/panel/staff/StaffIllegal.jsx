@@ -4,15 +4,16 @@ import { Icon } from '../icons'
 import { ConfirmDialog } from '../common/Dialog'
 import Tablet from '../illegal/Tablet'
 import { illegalOverview, staffIllegal, staffIllegalDissolve, staffIllegalPrices, staffIllegalSettings, staffIllegalTest, staffIllegalTestKit, staffIllegalTestTablet } from '../panelApi'
-import StaffHeists from './StaffHeists'
-import StaffStreet from './StaffStreet'
+import NumbersCard from './NumbersCard'
+import StaffButton from './StaffButton'
+import { useStaff } from './staffContext'
 import { formatWhen } from './staffText'
 
 /* =========================================
    STAFF → ILLÉGAL
    - Tester la tablette (Resp. staff et +) : mode test sans attente ni paiement,
      ouverture en gérant ou en joueur, même hors session
-   - Gérants illégaux (nommés depuis la fiche joueur, onglet Entreprise)
+   - Gérants illégaux (nommés depuis leur fiche joueur)
    - Factions : membres, business, dissoudre (Resp. staff et +)
    - Réglages : prix et délai des tablettes, plafonds (Resp. staff et +)
    - Journal : commandes, livraisons, ventes, offres, réglages
@@ -20,11 +21,11 @@ import { formatWhen } from './staffText'
 
 const usd = (dollars) => formatMoney(Number(dollars) * 100)
 
-export default function StaffIllegal({ can, onOpen, onToast }) {
+// view : 'groups' | 'settings' | 'log' | 'tablet'
+export default function StaffIllegal({ view, can, onOpen, onToast }) {
+  const { act } = useStaff()
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
-  const [values, setValues] = useState({})
-  const [prices, setPrices] = useState({})
   const [kit, setKit] = useState('weapons_light')
   const [busy, setBusy] = useState(false)
   const [dissolving, setDissolving] = useState(null)
@@ -32,40 +33,10 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
 
   const load = useCallback(() => {
     staffIllegal()
-      .then((d) => {
-        setData(d)
-        setValues(Object.fromEntries(d.settings.map((s) => [s.key, String(s.value)])))
-        setPrices(Object.fromEntries(d.prices.map((p) => [p.itemId, String(p.price)])))
-      })
+      .then(setData)
       .catch((e) => setError(e.message))
   }, [])
   useEffect(load, [load])
-
-  const save = async () => {
-    setBusy(true)
-    try {
-      const out = await staffIllegalSettings(Object.fromEntries(Object.entries(values).map(([k, v]) => [k, Number(v)])))
-      onToast(out.message)
-      load()
-    } catch (e) {
-      onToast(e.message)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const savePrices = async () => {
-    setBusy(true)
-    try {
-      const out = await staffIllegalPrices(Object.fromEntries(Object.entries(prices).map(([k, v]) => [k, Number(v)])))
-      onToast(out.message)
-      load()
-    } catch (e) {
-      onToast(e.message)
-    } finally {
-      setBusy(false)
-    }
-  }
 
   if (error) return <div className="pn-notice"><p>{error}</p></div>
   if (!data) return <p className="pn-loading">Chargement…</p>
@@ -93,7 +64,7 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
 
   return (
     <>
-      {can.company && (
+      {view === 'tablet' && can.company && (
         <section className="pn-staff-card">
           <header>
             <h3>
@@ -104,7 +75,7 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
           <p className="pn-muted">
             Mode test pour toi seul : commandes de tablettes gratuites et livrées tout de suite, tablette ouverte même hors session, matières de craft à volonté (en jeu, elles viendront de l’armurerie, d’une usine ou de fournisseurs).
             À l’arrêt, les tablettes créées en test sont retirées de ton inventaire. Tout est noté « [TEST] » au journal.
-            {!data.manager && ' Pour tester le côté gérant, nomme-toi gérant illégal depuis ta fiche (onglet Entreprise).'}
+            {!data.manager && ' Pour tester le côté gérant, nomme-toi d’abord gérant illégal (page « Groupes et gérants »).'}
           </p>
           <div className="pn-staff-card-actions pn-illegal-test">
             <button type="button" className={`pn-mini ${data.test ? 'is-danger' : ''}`} disabled={busy} onClick={() => test(() => staffIllegalTest(!data.test))}>
@@ -141,15 +112,19 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
         </section>
       )}
 
+      {view === 'groups' && (
+        <>
       <section className="pn-staff-card">
         <header>
           <h3>
             <Icon name="ban" size={20} /> Gérants illégaux
           </h3>
-          <span className="pn-badge is-dim">{data.managers.length}</span>
+          <StaffButton onClick={() => act('mgr')}>
+            <Icon name="plus" size={16} /> Nommer un gérant
+          </StaffButton>
         </header>
         {data.managers.length === 0 ? (
-          <p className="pn-muted pn-empty-line">Aucun gérant. Nomme-le depuis la fiche du joueur, onglet Entreprise.</p>
+          <p className="pn-muted pn-empty-line">Aucun gérant pour l’instant.</p>
         ) : (
           <ul className="pn-staff-items">
             {data.managers.map((m) => (
@@ -161,6 +136,9 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
                 <button type="button" className="pn-mini" onClick={() => onOpen(m.id)}>
                   Fiche
                 </button>
+                <StaffButton className="pn-mini is-danger" onClick={() => act('mgr', { player: m.id })}>
+                  Retirer
+                </StaffButton>
               </li>
             ))}
           </ul>
@@ -170,11 +148,11 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
       <section className="pn-staff-card">
         <header>
           <h3>
-            <Icon name="user" size={20} /> Factions
+            <Icon name="user" size={20} /> Groupes illégaux
           </h3>
           <span className="pn-badge is-dim">{data.factions.length}</span>
         </header>
-        {data.factions.length === 0 && <p className="pn-muted pn-empty-line">Aucune faction. Un joueur avec une tablette la crée depuis l’app Faction.</p>}
+        {data.factions.length === 0 && <p className="pn-muted pn-empty-line">Aucun groupe. Un joueur avec une tablette le crée depuis l’app Faction.</p>}
         <ul className="pn-staff-items">
           {data.factions.map((f) => (
             <li key={f.id}>
@@ -184,79 +162,26 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
                 </strong>
                 <small>{f.list.map((m) => `${m.name} (${m.roleLabel})`).join(' · ')}</small>
               </span>
-              {can.company && (
-                <button type="button" className="pn-mini is-danger" onClick={() => setDissolving(f)}>
-                  Dissoudre
-                </button>
-              )}
+              <StaffButton className="pn-mini is-danger" onClick={() => setDissolving(f)}>
+                Dissoudre
+              </StaffButton>
             </li>
           ))}
         </ul>
       </section>
+        </>
+      )}
 
-      <StaffHeists onOpen={onOpen} onToast={onToast} />
-      <StaffStreet onOpen={onOpen} onToast={onToast} />
+      {view === 'settings' && (
+        <>
+          <NumbersCard theme="illset" icon="wrench" title="Réglages" text="Ils s’appliquent à tout le monde dès que tu enregistres." list={data.settings.map((s) => ({ ...s, id: s.key }))}
+            can={can.company} send={staffIllegalSettings} onToast={onToast} onSaved={load} />
+          <NumbersCard icon="cash" title="Prix d’import (à l’étranger)" text="Ce que paie le gérant pour chaque pièce ou matière. Il revend ensuite aux groupes au prix qu’il veut." list={data.prices.map((p) => ({ id: p.itemId, label: `${p.name} ($)`, value: p.price, min: 0, default: p.default }))}
+            can={can.company} send={staffIllegalPrices} onToast={onToast} onSaved={load} searchable />
+        </>
+      )}
 
-      <section className="pn-staff-card">
-        <header>
-          <h3>
-            <Icon name="wrench" size={20} /> Réglages
-          </h3>
-        </header>
-        <div className="pn-illegal-settings">
-          {data.settings.map((s) => (
-            <label key={s.key}>
-              <span>{s.label}</span>
-              <input
-                type="number"
-                min={s.min}
-                max={s.max}
-                value={values[s.key] ?? ''}
-                disabled={!can.company}
-                onChange={(e) => setValues((v) => ({ ...v, [s.key]: e.target.value }))}
-              />
-              <small>Par défaut : {s.default}</small>
-            </label>
-          ))}
-        </div>
-        {can.company ? (
-          <button type="button" className="pn-mini" disabled={busy} onClick={save}>
-            Enregistrer
-          </button>
-        ) : (
-          <p className="pn-muted pn-staff-hint">Seul un Resp. staff ou un Admin peut changer ces réglages.</p>
-        )}
-      </section>
-
-      <section className="pn-staff-card">
-        <header>
-          <h3>
-            <Icon name="cash" size={20} /> Prix d’import (à l’étranger)
-          </h3>
-        </header>
-        <p className="pn-muted">Ce que paie le gérant pour importer chaque pièce ou matière (par unité). Il revend ensuite aux factions au prix qu’il veut.</p>
-        <div className="pn-illegal-settings">
-          {data.prices.map((p) => (
-            <label key={p.itemId}>
-              <span>{p.name}</span>
-              <input
-                type="number"
-                min={0}
-                value={prices[p.itemId] ?? ''}
-                disabled={!can.company}
-                onChange={(e) => setPrices((v) => ({ ...v, [p.itemId]: e.target.value }))}
-              />
-              <small>Par défaut : {p.default} $</small>
-            </label>
-          ))}
-        </div>
-        {can.company && (
-          <button type="button" className="pn-mini" disabled={busy} onClick={savePrices}>
-            Enregistrer les prix
-          </button>
-        )}
-      </section>
-
+      {view === 'log' && (
       <section className="pn-staff-card">
         <header>
           <h3>
@@ -289,6 +214,7 @@ export default function StaffIllegal({ can, onOpen, onToast }) {
           ))}
         </ul>
       </section>
+      )}
       {tablet && (
         <Tablet
           data={tablet.data}

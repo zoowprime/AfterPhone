@@ -5,6 +5,7 @@ import { Avatar, ConfirmDialog, Dialog } from '../common/Dialog'
 import { Icon } from '../icons'
 import { staffNpc, staffNpcAct, staffNpcs } from '../panelApi'
 import NumbersCard from './NumbersCard'
+import { useStaff } from './staffContext'
 import { formatWhen } from './staffText'
 import './StaffNpcs.css'
 
@@ -35,7 +36,8 @@ const Face = ({ p, size = 44 }) => <Avatar src={avatarDataUrl(p.avatar)} name={p
 export default function StaffNpcs({ can, onToast }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
-  const [view, setView] = useState('overview')
+  const { route } = useStaff()
+  const [view, setView] = useState(route.hit ? 'settings' : 'overview')
   const [open, setOpen] = useState(null) // fiche ouverte (id)
   const [asking, setAsking] = useState(null) // confirmation : { title, text, label, op, body }
 
@@ -72,7 +74,7 @@ export default function StaffNpcs({ can, onToast }) {
         {view === 'companies' && <Firms data={data} can={can} act={act} onAsk={setAsking} />}
         {view === 'register' && <Register list={data.register} />}
         {view === 'settings' && (
-          <NumbersCard icon="hourglass" title="Rythme et plafonds" text="S’applique tout de suite. Le plafond évite qu’un commerce vive seulement des PNJ." list={data.settings} can={can.company}
+          <NumbersCard theme="npcs" icon="hourglass" title="Rythme et plafonds" text="S’applique tout de suite. Le plafond évite qu’un commerce vive seulement des PNJ." list={data.settings} can={can.company}
             send={(values) => staffNpcAct('settings', { values })} onToast={onToast} onSaved={load} />
         )}
       </div>

@@ -105,7 +105,7 @@ export default function StaffEstate({ can, onToast }) {
         </ul>
         {list.length > shown && <button type="button" className="pn-mini" onClick={() => setShown(shown + STEP)}>Voir les {list.length - shown} autres</button>}
       </section>
-      <NumbersCard icon="home" title="Réglages de l’immobilier" text="Ils s’appliquent tout de suite. Un bail en cours garde son loyer." list={data.settings.map((s) => ({ ...s, id: s.key }))} can={can.company}
+      <NumbersCard theme="estate" icon="home" title="Réglages de l’immobilier" text="Ils s’appliquent tout de suite. Un bail en cours garde son loyer." list={data.settings.map((s) => ({ ...s, id: s.key }))} can={can.company}
         send={staffEstateSettings} onToast={onToast} onSaved={load} />
 
       {editing && <EditProperty p={editing} data={data} onClose={() => setEditing(null)} onSave={save} />}
