@@ -1,14 +1,17 @@
 /* =========================================
-   LE LIVRE D'HISTOIRE DE LEONIDA
-   Un fichier par chapitre dans wiki/lore/ (format : wiki/LISEZMOI.md).
+   LES LIVRES D'HISTOIRE DU WIKI
+   Un dossier par livre dans wiki/lore/, un fichier par chapitre (format : wiki/LISEZMOI.md).
    chapitre = { title, dates, style, spreads } ; double page = { pages: [blocs…], wide }
    bloc = { kind: 'texte', text } ou { kind, info, body } (lettre, journal, photo…)
    ========================================= */
 
-const FILES = import.meta.glob('/wiki/lore/[0-9]*.md', { query: '?raw', import: 'default', eager: true })
-const IMAGES = import.meta.glob('/wiki/lore/images/*.webp', { query: '?url', import: 'default', eager: true })
+const FILES = import.meta.glob('/wiki/lore/*/[0-9]*.md', { query: '?raw', import: 'default', eager: true })
+const IMAGES = import.meta.glob('/wiki/lore/*/images/*.webp', { query: '?url', import: 'default', eager: true })
 
-export const imageOf = (name) => IMAGES[`/wiki/lore/images/${name}`]
+// Un nom d'image ne sert qu'une fois, tous livres confondus
+const BY_NAME = Object.fromEntries(Object.entries(IMAGES).map(([path, url]) => [path.split('/').pop(), url]))
+
+export const imageOf = (name) => BY_NAME[name]
 
 function readInfo(source) {
   const info = {}
@@ -54,9 +57,26 @@ function readChapter(source) {
   return { title, dates, style, spreads }
 }
 
-export const chapters = Object.keys(FILES)
-  .sort((a, b) => parseInt(a.split('/').pop(), 10) - parseInt(b.split('/').pop(), 10))
-  .map((path) => readChapter(FILES[path]))
+const numberOf = (path) => parseInt(path.split('/').pop(), 10)
 
-// Toutes les doubles pages à la suite ; first : ouverture de chapitre
-export const spreads = chapters.flatMap((chapter, number) => chapter.spreads.map((spread, i) => ({ ...spread, chapter, number, first: i === 0 })))
+function readBook(id) {
+  const chapters = Object.keys(FILES)
+    .filter((path) => path.startsWith(`/wiki/lore/${id}/`))
+    .sort((a, b) => numberOf(a) - numberOf(b))
+    .map((path) => readChapter(FILES[path]))
+  // Toutes les doubles pages à la suite ; first : ouverture de chapitre
+  const spreads = chapters.flatMap((chapter, number) => chapter.spreads.map((spread, i) => ({ ...spread, chapter, number, first: i === 0 })))
+  return { chapters, spreads }
+}
+
+// place : nom du marque-page gardé sur l'appareil
+export const books = [
+  { id: 'leonida', name: 'Leonida', place: 'as-lore-page', ...readBook('leonida') },
+  {
+    id: 'belleshore',
+    name: 'Belleshore',
+    place: 'as-lore-page-belleshore',
+    note: 'Pas besoin de connaître cette histoire pour jouer. Ce livre est un clin d’œil aux anciens joueurs du serveur Red Dead Old Town Western.',
+    ...readBook('belleshore'),
+  },
+]

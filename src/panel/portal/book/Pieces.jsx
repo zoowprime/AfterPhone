@@ -147,7 +147,21 @@ function Article({ info, body }) {
   )
 }
 
-const KINDS = { lettre: Letter, memoire: Memoir, journal: Newspaper, registre: Ledger, affiche: Poster, telegramme: Telegram, rapport: Report, photo: Picture, carte: Picture, fil: Feed, article: Article }
+// Une ville, avant (vieille photo déchirée) et maintenant
+function Town({ info, body }) {
+  return (
+    <>
+      <h3>{info.nom}</h3>
+      <div className={`lb-town-pictures ${info.maintenant ? '' : 'is-old-only'}`}>
+        {info.maintenant && <img src={imageOf(info.maintenant)} alt={`${info.nom} en 2027`} />}
+        <img className="lb-torn" src={imageOf(info.avant)} alt={`${info.nom} à l’époque`} />
+      </div>
+      <RichText source={body} />
+    </>
+  )
+}
+
+const KINDS = { lettre: Letter, memoire: Memoir, journal: Newspaper, registre: Ledger, affiche: Poster, telegramme: Telegram, rapport: Report, photo: Picture, carte: Picture, fil: Feed, article: Article, ville: Town }
 
 export default function Piece({ block }) {
   if (block.kind === 'texte') {

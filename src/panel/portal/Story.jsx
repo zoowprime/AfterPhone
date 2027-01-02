@@ -6,8 +6,8 @@ import { legends } from './wikiContent'
 
 /* Pages Lore et Hall of Fame du wiki. Contenu : dossier wiki/. */
 
-// Le livre (textes, polices, images) ne se charge qu'à l'ouverture de la page
-const Book = lazy(() => import('./book/Book'))
+// Les livres (textes, polices, images) ne se chargent qu'à l'ouverture de la page
+const Library = lazy(() => import('./book/Book'))
 
 function Banner({ art, title, children }) {
   return (
@@ -35,10 +35,10 @@ export function Lore() {
   return (
     <>
       <Banner art="lore" title="Lore">
-        L’histoire de Leonida et de ceux qui y vivent.
+        L’histoire de Leonida, et celle de l’île de Belleshore.
       </Banner>
       <Suspense fallback={<p className="pn-loading">Chargement…</p>}>
-        <Book />
+        <Library />
       </Suspense>
     </>
   )
