@@ -8,7 +8,7 @@ import { Empty } from './ui'
    Ses données sont à part : la réponse du serveur ne remplace pas celles de la tablette hôte.
    ========================================= */
 
-export default function TradeCorner({ app, companyId, run, now }) {
+export default function TradeCorner({ app, companyId, run, now, preset, onBuy }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const load = useCallback(() => {
@@ -32,5 +32,5 @@ export default function TradeCorner({ app, companyId, run, now }) {
   )
   if (!data) return error ? <Empty title={error} /> : <p className="dt-note">Chargement…</p>
   const App = app === 'stock' ? StockApp : SuppliersApp
-  return <App data={data} companyId={companyId} run={runHere} now={now} />
+  return <App data={data} companyId={companyId} run={runHere} now={now} preset={preset} onBuy={onBuy} />
 }

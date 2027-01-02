@@ -70,7 +70,7 @@ export default function WorkshopPanel({ companyId, onToast }) {
   return (
     <>
       <p className="pn-page-sub pn-craft-sub">
-        {data.company.name}. Les matières sortent du stock de l’entreprise, et le produit y va. Elles se commandent sur la tablette, app Fournisseurs.
+        {data.company.name}. Les matières sortent du stock de l’entreprise, et le produit y va. Elles se commandent sur la tablette, dans Acheter.
       </p>
       {data.craft && !playing && (
         <div className="pn-notice pn-craft-current">

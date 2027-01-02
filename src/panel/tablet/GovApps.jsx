@@ -385,7 +385,7 @@ function TreasuryAccount({ t }) {
   const a = t.accounts
   return (
     <>
-      <div className="dt-balance gv-balance"><small>Dans les caisses de l’État</small><strong>{formatMoney(t.balance)}</strong></div>
+      <div className="dt-balance"><small>Dans les caisses de l’État</small><strong>{formatMoney(t.balance)}</strong></div>
       <Group title="30 derniers jours" note="Tous les joueurs voient ce bilan dans Actions, Gouvernement.">
         {!a.lines.length && <p className="dt-note">Aucune recette ni dépense.</p>}
         {a.lines.map((l) => <Money key={l.id} label={l.label} amount={l.amount} />)}

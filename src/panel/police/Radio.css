@@ -16,9 +16,9 @@
 .pr-dock.is-open { flex-direction: column; align-items: flex-end; }
 .pr-dock.is-open .pr-button { order: -1; }
 
-/* L'écran : sombre dans le panel, clair dans la tablette */
+/* L'écran : dans le panel et dans la tablette */
 .pr { --pr-fill: rgba(255, 255, 255, 0.09); --pr-line: rgba(255, 255, 255, 0.12); --pr-dim: #aab6d6; --pr-tone: #7fb0ff; --pr-on: #4b8bff; --pr-red: #ff8fa1; --pr-red-fill: rgba(255, 70, 100, 0.2); display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; font-size: 15px; line-height: 1.35; }
-.dt-screen .pr { --pr-fill: rgba(120, 120, 128, 0.12); --pr-line: rgba(60, 60, 67, 0.16); --pr-dim: #66666b; --pr-tone: #0058c4; --pr-on: #0067d8; --pr-red: #c0102f; --pr-red-fill: rgba(215, 0, 21, 0.1); max-width: 720px; }
+.dt-screen .pr { max-width: 720px; }
 .pr button, .dt-screen .pr button { border: 0; color: inherit; font: inherit; cursor: pointer; }
 .pr button:disabled { opacity: 0.45; cursor: default; }
 .pr button:focus-visible, .pr input:focus-visible { outline: 2.5px solid var(--pr-on); outline-offset: 2px; }

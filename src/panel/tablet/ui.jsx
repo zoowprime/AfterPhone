@@ -2,9 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { searchPlayers } from '../panelApi'
 
 /* =========================================
-   PIÈCES DES TABLETTES D'ENTREPRISE (style iPadOS)
+   PIÈCES DES TABLETTES (métiers et illégal)
    Listes groupées, feuille qui monte, champ de recherche, quantité, plaque,
-   choix d'un joueur. Servent au concessionnaire et à tous les autres secteurs.
+   choix d'un joueur, étapes d'une commande, confirmation. Servent à toutes les tablettes.
    ========================================= */
 
 export const usd = (dollars) => `${Number(dollars || 0).toLocaleString('fr-FR')} $`
@@ -35,6 +35,9 @@ export const Glyph = ({ name }) => (
   </svg>
 )
 
+// Icône d'une rubrique (dessins : layout.jsx et tradeApps.jsx)
+export const TabIcon = ({ children }) => <svg className="dt-icon" viewBox="0 0 24 24" aria-hidden="true">{children}</svg>
+
 export function SearchField({ value, onChange, placeholder }) {
   return (
     <label className="dt-search">
@@ -44,7 +47,6 @@ export function SearchField({ value, onChange, placeholder }) {
   )
 }
 
-// Barre d'onglets flottante, en haut au milieu comme sur iPad
 export function Segments({ options, value, onChange }) {
   return (
     <div className="dt-segments" role="tablist">
@@ -123,6 +125,31 @@ export function Sheet({ label, onClose, children, wide = false }) {
   )
 }
 
+// Où en est une commande : les étapes, et celle du moment
+export const Track = ({ steps, at }) => (
+  <ol className="dt-stages">
+    {steps.map((name, i) => (
+      <li key={name} className={i < at ? 'is-past' : i === at ? 'is-now' : ''} aria-current={i === at ? 'step' : undefined}>{name}</li>
+    ))}
+  </ol>
+)
+
+// Avant un geste qu'on regretterait : exclure, passer la main, quitter
+export function ConfirmSheet({ title, text, label = 'Oui, confirmer', onYes, onClose }) {
+  return (
+    <Sheet label={title} onClose={onClose}>
+      <div className="dt-sheet-body">
+        <div className="dt-title"><h2>{title}</h2></div>
+        <p className="dt-text">{text}</p>
+        <div className="dt-buttons">
+          <button type="button" className="dt-button is-red" onClick={() => { onClose(); onYes() }}>{label}</button>
+          <button type="button" className="dt-button is-soft" onClick={onClose}>Non</button>
+        </div>
+      </div>
+    </Sheet>
+  )
+}
+
 export const Plate = ({ children }) => (
   <span className="dt-plate">
     <small>LEONIDA</small>
@@ -162,17 +189,19 @@ export const Empty = ({ title, children }) => (
 )
 
 // Choix de l'acheteur : recherche par nom RP ou pseudo Discord
-export function BuyerField({ picked, onPick, placeholder = 'Nom de l’acheteur' }) {
+// find(nom) : une autre recherche que celle de tous les joueurs ; min : lettres à écrire avant de chercher
+export function BuyerField({ picked, onPick, placeholder = 'Nom de l’acheteur', find = searchPlayers, min = 0 }) {
   const [query, setQuery] = useState('')
   const [players, setPlayers] = useState([])
   const [error, setError] = useState('')
   const [searching, setSearching] = useState(false)
+  const tooShort = query.trim().length < min
   useEffect(() => {
-    if (picked) return undefined
+    if (picked || tooShort) return undefined
     let cancelled = false
     const timer = setTimeout(() => {
       setSearching(true)
-      searchPlayers(query.trim())
+      find(query.trim())
         .then((d) => {
           if (cancelled) return
           setPlayers(d.players)
@@ -185,7 +214,7 @@ export function BuyerField({ picked, onPick, placeholder = 'Nom de l’acheteur'
       cancelled = true
       clearTimeout(timer)
     }
-  }, [query, picked])
+  }, [query, picked, find, tooShort])
 
   const face = (p) => <span className="dt-face">{p.avatar ? <img src={p.avatar} alt="" /> : String(p.rpName || '?').slice(0, 1)}</span>
   if (picked) {
@@ -207,7 +236,7 @@ export function BuyerField({ picked, onPick, placeholder = 'Nom de l’acheteur'
       <SearchField value={query} onChange={setQuery} placeholder={placeholder} />
       {error && <p className="dt-error">{error}</p>}
       <div className="dt-buyers-list">
-        {players.map((p) => (
+        {!tooShort && players.map((p) => (
           <button key={p.id} type="button" className="dt-row is-button" onClick={() => onPick(p)}>
             {face(p)}
             <span className="dt-row-text">
@@ -217,7 +246,8 @@ export function BuyerField({ picked, onPick, placeholder = 'Nom de l’acheteur'
             <Glyph name="chevron" />
           </button>
         ))}
-        {!players.length && !error && <p className="dt-note">{searching ? 'Recherche…' : 'Aucun joueur trouvé.'}</p>}
+        {tooShort && <p className="dt-note">Écris au moins {min} lettres.</p>}
+        {!tooShort && !players.length && !error && <p className="dt-note">{searching ? 'Recherche…' : 'Aucun joueur trouvé.'}</p>}
       </div>
     </div>
   )

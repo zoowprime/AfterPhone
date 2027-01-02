@@ -56,7 +56,7 @@ export default function PoliceApps(props) {
 function Apps({ app, companyId, run, show, preset, onClose }) {
   const { home, error, act } = usePolice(run)
   if (!home) return error ? <Empty title={error} /> : <p className="dt-note">Chargement…</p>
-  const common = { companyId, home, act, run, me: home.me, openPerson: (id) => show('people', null, id) }
+  const common = { companyId, home, act, run, me: home.me, openPerson: (id) => show('people', id) }
   if (app === 'alerts') return <AlertsApp {...common} onClose={onClose} />
   if (app === 'people') return <PeopleApp {...common} preset={preset} onClose={onClose} />
   if (app === 'radio') return <RadioApp home={home} />

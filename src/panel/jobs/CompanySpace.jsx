@@ -274,6 +274,7 @@ export default function CompanySpace({ companyId, health, onBack, onToast }) {
           sector={c.sector}
           companyId={c.id}
           start={tablet.start}
+          hiring={boss && { list: c.applications, open: () => { setTablet(null); setTab('cv') } }}
           onClose={() => {
             setTablet(null)
             load()

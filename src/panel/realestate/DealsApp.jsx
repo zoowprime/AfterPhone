@@ -129,7 +129,7 @@ function PrepareSheet({ d, data, onClose, onSend }) {
         <p className="dt-text">{d.property.name}, pour {d.client}</p>
         <div className="dt-buttons" />
         <PriceGroup data={data} kind={d.kind} quantity={d.quantity} base={d.price} price={price} onPrice={setPrice} />
-        {missing && <p className="dt-note">Il en reste {data.parts[d.kind]} dans la réserve : commande {d.kind === 'keys' ? 'des clés vierges' : 'une serrure'} à la métallurgie, app Fournisseurs.</p>}
+        {missing && <p className="dt-note">Il en reste {data.parts[d.kind]} dans la réserve : commande {d.kind === 'keys' ? 'des clés vierges' : 'une serrure'} à la métallurgie, dans Acheter.</p>}
         <button type="button" className="dt-button is-full" disabled={missing || !Number(price ?? d.price)} onClick={send}>Remettre la facture</button>
       </div>
     </Sheet>
@@ -150,7 +150,7 @@ function NewDeal({ data, companyId, run, preset, onDone }) {
   return (
     <div className="dt-sale">
       <div>
-        <Group title="Opération" note="Pour une clé ou une serrure, passe par l’app Clés.">
+        <Group title="Opération" note="Pour une clé ou une serrure, va dans Clés.">
           <div className="dt-row">
             <Segments value={kind} onChange={(k) => { setKind(k); setPrice(null) }} options={[{ id: 'buy', label: 'Vente' }, { id: 'rent', label: 'Location' }]} />
           </div>

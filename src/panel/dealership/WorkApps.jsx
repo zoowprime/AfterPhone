@@ -30,7 +30,7 @@ export function StockApp({ data, now, onSell, onOrder }) {
         </div>
       </header>
       {!parked.length && !coming.length && (
-        <Empty title="Le parc est vide">{data.me.isLead ? 'Commande tes premiers véhicules depuis l’app Commandes.' : 'La direction doit commander des véhicules.'}</Empty>
+        <Empty title="Le parc est vide">{data.me.isLead ? 'Commande tes premiers véhicules dans Acheter.' : 'La direction doit commander des véhicules.'}</Empty>
       )}
       {parked.length > 0 && (
         <div className="dt-cars">
@@ -201,7 +201,7 @@ export function SaleApp({ data, companyId, run, preset }) {
           <h1>Vente</h1>
           <p>Plaque, facture, clés et carte grise</p>
         </div>
-        <Segments value={tab} onChange={setTab} options={[{ id: 'new', label: 'Nouvelle' }, { id: 'clients', label: 'Commandes', count: waitingClients(data) }, { id: 'list', label: 'Ventes', count: waiting }]} />
+        <Segments value={tab} onChange={setTab} options={[{ id: 'new', label: 'Nouvelle facture' }, { id: 'clients', label: 'Commandes reçues', count: waitingClients(data) }, { id: 'list', label: 'Déjà faites', count: waiting }]} />
       </header>
       {tab === 'clients' && (
         <ClientOrders orders={data.clientOrders} companyId={companyId} run={run} reload={() => dealerWork(companyId)} colorMax={data.colorMax}

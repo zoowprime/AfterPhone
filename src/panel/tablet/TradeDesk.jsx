@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
 import ItemImage from '../items/ItemImage'
 import { formatKg, loadPanelInventory, tradeOrder, tradeOrderCancel, tradeRequest, tradeSaleCancel, tradeSell, tradeStock, tradeWork } from '../panelApi'
+import { runningLow } from './tradeHome'
 import ClientOrders, { RefuseSheet, waitingClients } from './ClientOrders'
-import { Amount, BuyerField, Empty, Glyph, Group, SearchField, Segments, Sheet, count, day, left, plain, usd } from './ui'
+import { Amount, BuyerField, Empty, Glyph, Group, SearchField, Segments, Sheet, Track, count, day, left, plain, usd } from './ui'
 
 /* =========================================
    APPS DE TRAVAIL DE LA TABLETTE D'ENTREPRISE
-   Stock (ajouter, retirer), Fournisseurs (commander, suivre), Commandes reçues
-   (expédier, refuser) et Vente à un joueur.
+   Stock (ajouter, retirer, recommander), Fournisseurs (un panier pour tous, suivi), Commandes
+   reçues (expédier, refuser) et Vente à un joueur.
    Toutes les règles sont côté serveur (AfterBot src/trade/).
    ========================================= */
 
@@ -21,10 +22,15 @@ const sum = (lines) => lines.reduce((s, l) => s + l.quantity * l.price, 0)
 const matches = (words, item) => !words || plain(`${item.name} ${item.categoryName || ''}`).includes(words)
 
 /* ---------- Stock ---------- */
-export function StockApp({ data, companyId, run }) {
+// preset 'add' : ouvre tout de suite « Ranger un objet ». onBuy(id) : en recommander
+export function StockApp({ data, companyId, run, preset, onBuy }) {
   const { stock, me } = data
+  const low = new Map(runningLow(data).map((i) => [i.id, i]))
+  const gone = [...low.values()].filter((i) => !i.left)
+  const sold = new Set(data.suppliers.flatMap((s) => s.items.map((i) => i.id)))
+  const buy = onBuy && me.isLead ? onBuy : null
   const [query, setQuery] = useState('')
-  const [sheet, setSheet] = useState(null) // 'add' ou la ligne à retirer
+  const [sheet, setSheet] = useState(preset === 'add' ? 'add' : null) // 'add' ou la ligne touchée
   const words = plain(query.trim())
   const [category, setCategory] = useState('')
   const categories = [...new Map(stock.slots.map((s) => [s.category, s.categoryName])).entries()]
@@ -38,7 +44,7 @@ export function StockApp({ data, companyId, run }) {
           <p>{formatKg(stock.weight)} sur {formatKg(stock.maxWeight)}</p>
         </div>
         <button type="button" className="dt-button" onClick={() => setSheet('add')}>
-          Ajouter au stock
+          Ranger un objet
         </button>
       </header>
       <div className="dt-gauge" aria-hidden="true">
@@ -61,19 +67,31 @@ export function StockApp({ data, companyId, run }) {
       {shown.length > 0 && (
         <div className="dt-stock">
           {shown.map((s) => (
-            <button key={s.stockId} type="button" disabled={!me.canTake} aria-label={`Retirer du stock : ${s.name}`} onClick={() => setSheet(s)}>
+            <button key={s.stockId} type="button" disabled={!me.canTake && !(buy && sold.has(s.itemId))} onClick={() => setSheet(s)}>
               <ItemImage id={s.itemId} category={s.category} />
               <b className="dt-count">{s.cash ? formatMoney(s.quantity * 100) : count(s.quantity)}</b>
               <strong>{s.name}</strong>
-              {!s.cash && <small>{formatKg(s.weight)}</small>}
+              {low.has(s.itemId) ? <small className="is-low">Bientôt fini</small> : !s.cash && <small>{formatKg(s.weight)}</small>}
             </button>
           ))}
         </div>
       )}
-      {stock.slots.length > 0 && <p className="dt-note">{me.canTake ? 'Touche un produit pour le retirer du stock.' : 'Le patron a bloqué les retraits du stock.'}</p>}
+      {stock.slots.length > 0 && <p className="dt-note">{me.canTake ? 'Touche un produit pour en prendre.' : 'Le patron a bloqué les retraits du stock.'}</p>}
+      {gone.length > 0 && (
+        <Group title="Plus rien en stock">
+          {gone.map((i) => (
+            <div key={i.id} className="dt-row">
+              <Thumb item={i} />
+              <span className="dt-row-text"><strong>{i.name}</strong></span>
+              {buy && <button type="button" className="dt-link" onClick={() => buy(i.id)}>Recommander</button>}
+            </div>
+          ))}
+        </Group>
+      )}
       {sheet === 'add' && <AddSheet onClose={() => setSheet(null)} onAdd={(slotId, quantity) => run(() => tradeStock(companyId, 'deposit', { slotId, quantity }))} />}
       {sheet && sheet !== 'add' && (
-        <MoveSheet item={sheet} title="Retirer du stock" action="Mettre dans mon inventaire" onClose={() => setSheet(null)}
+        <MoveSheet item={sheet} title={me.canTake ? 'Prendre dans le stock' : sheet.name} action={me.canTake ? 'Mettre dans mon inventaire' : ''} onClose={() => setSheet(null)}
+          onBuy={buy && sold.has(sheet.itemId) ? () => buy(sheet.itemId) : null}
           onSend={(quantity) => run(() => tradeStock(companyId, 'withdraw', { stockId: sheet.stockId, quantity }))} />
       )}
     </>
@@ -81,7 +99,7 @@ export function StockApp({ data, companyId, run }) {
 }
 
 // Choix de la quantité à déplacer
-function MoveSheet({ item, title, action, onClose, onSend }) {
+function MoveSheet({ item, title, action, onClose, onSend, onBuy }) {
   const [quantity, setQuantity] = useState(1)
   const send = async () => {
     if (await onSend(quantity)) onClose()
@@ -101,7 +119,7 @@ function MoveSheet({ item, title, action, onClose, onSend }) {
               <small>{count(item.quantity)} disponibles</small>
             </span>
           </div>
-          {item.quantity > 1 && (
+          {action && item.quantity > 1 && (
             <div className="dt-row">
               <span className="dt-row-text">Quantité</span>
               <button type="button" className="dt-link" onClick={() => setQuantity(item.quantity)}>Tout</button>
@@ -109,7 +127,8 @@ function MoveSheet({ item, title, action, onClose, onSend }) {
             </div>
           )}
         </Group>
-        <button type="button" className="dt-button is-full" onClick={send}>{action}</button>
+        {action && <button type="button" className="dt-button is-full" onClick={send}>{action}</button>}
+        {onBuy && <div className="dt-buttons"><button type="button" className="dt-button is-soft is-full" onClick={onBuy}>En recommander</button></div>}
       </div>
     </Sheet>
   )
@@ -125,12 +144,12 @@ function AddSheet({ onClose, onAdd }) {
       .then((d) => setItems(d.items.filter((i) => !i.document)))
       .catch((e) => setError(e.message))
   }, [])
-  if (pick) return <MoveSheet item={{ ...pick, id: pick.itemId || pick.icon }} title="Ajouter au stock" action="Mettre dans le stock" onClose={onClose} onSend={(n) => onAdd(pick.id, n)} />
+  if (pick) return <MoveSheet item={{ ...pick, id: pick.itemId || pick.icon }} title="Ranger au stock" action="Mettre dans le stock" onClose={onClose} onSend={(n) => onAdd(pick.id, n)} />
   return (
-    <Sheet label="Ajouter au stock" onClose={onClose}>
+    <Sheet label="Ranger au stock" onClose={onClose}>
       <div className="dt-sheet-body">
         <div className="dt-title">
-          <h2>Ajouter au stock</h2>
+          <h2>Ranger au stock</h2>
         </div>
         <p className="dt-note">Ce que tu as sur toi</p>
         {error && <p className="dt-error">{error}</p>}
@@ -159,41 +178,28 @@ function AddSheet({ onClose, onAdd }) {
 const STATUS = { pending: 'En attente', shipped: 'En route', delivered: 'Reçue', refused: 'Refusée', cancelled: 'Annulée' }
 const live = (o) => o.status === 'pending' || o.status === 'shipped'
 
-export function SuppliersApp({ data, companyId, run, now }) {
-  const [tab, setTab] = useState('buy')
-  const [supplierId, setSupplierId] = useState(null)
-  const supplier = data.suppliers.find((s) => s.id === supplierId)
+// preset : 'mine' ouvre les livraisons, un produit le cherche tout de suite
+export function SuppliersApp({ data, companyId, run, now, preset }) {
+  const [tab, setTab] = useState(preset === 'mine' ? 'mine' : 'buy')
   const running = data.orders.filter(live)
   const past = data.orders.filter((o) => !live(o))
   return (
     <>
       <header className="dt-head">
         <div>
-          <h1>{tab === 'buy' && supplier ? supplier.name : 'Fournisseurs'}</h1>
-          <p>
-            {tab === 'buy' && supplier ? (
-              <button type="button" className="dt-link" onClick={() => setSupplierId(null)}>Tous les fournisseurs</button>
-            ) : `Livraison en ${data.deliveryMinutes} min dès l’expédition. Payé par la caisse de l’entreprise.`}
-          </p>
+          <h1>Acheter</h1>
+          <p>Livraison en {data.deliveryMinutes} min dès l’expédition. La caisse paie.</p>
         </div>
-        <Segments value={tab} onChange={setTab} options={[{ id: 'buy', label: 'Commander' }, { id: 'mine', label: 'Mes achats', count: running.length }]} />
+        <Segments value={tab} onChange={setTab} options={[{ id: 'buy', label: 'Commander' }, { id: 'mine', label: 'Mes livraisons', count: running.length }]} />
       </header>
-      {tab === 'buy' && !supplier && <SupplierList data={data} onPick={setSupplierId} />}
-      {tab === 'buy' && supplier && (
-        <Shop key={supplier.id} data={data} supplier={supplier}
-          onSend={(body) => run(() => tradeOrder(companyId, { ...body, supplierId: supplier.id }))}
-          onSent={() => {
-            setSupplierId(null)
-            setTab('mine')
-          }} />
-      )}
+      {tab === 'buy' && <Market data={data} wanted={preset === 'mine' ? null : preset} onSend={(body) => run(() => tradeOrder(companyId, body))} onSent={() => setTab('mine')} />}
       {tab === 'mine' && (
         <>
-          {!data.orders.length && <Empty title="Aucune commande">Choisis un fournisseur pour passer la première.</Empty>}
+          {!data.orders.length && <Empty title="Aucune livraison">Passe ta première commande : tu suivras chaque étape ici.</Empty>}
           {running.length > 0 && (
             <Group title="En cours">
               {running.map((o) => (
-                <OrderCard key={o.id} order={o} now={now}>
+                <OrderCard key={o.id} order={o} now={now} follow>
                   {o.status === 'pending' && data.me.isLead && (
                     <button type="button" className="dt-link is-red" onClick={() => run(() => tradeOrderCancel(companyId, o.id))}>Annuler</button>
                   )}
@@ -212,108 +218,112 @@ export function SuppliersApp({ data, companyId, run, now }) {
   )
 }
 
-function SupplierList({ data, onPick }) {
-  if (!data.suppliers.length) return <Empty title="Aucun fournisseur">Personne ne vend encore à ton secteur.</Empty>
-  return (
-    <div className="dt-suppliers">
-      {data.suppliers.map((s) => (
-        <button key={s.id} type="button" className="dt-supplier" onClick={() => onPick(s.id)}>
-          <strong>{s.name}</strong>
-          <small>{s.id === 0 ? 'Ce que la ville ne produit pas' : `${s.trade || 'Entreprise'}, ${s.open ? 'ouvert' : 'fermé en ce moment'}`}</small>
-          <em>{s.items.length} produit{s.items.length > 1 ? 's' : ''}{s.id === 0 ? '' : `, ${s.items.filter((i) => i.stock > 0).length} en stock`}</em>
-        </button>
-      ))}
-    </div>
-  )
-}
-
-// Les produits d'un fournisseur et le panier
-function Shop({ data, supplier, onSend, onSent }) {
-  const [cart, setCart] = useState({})
-  const [query, setQuery] = useState('')
-  const [note, setNote] = useState('')
-  const words = plain(query.trim())
+// Tous les fournisseurs à la fois. Un seul panier : il part en une commande par fournisseur.
+const CITY = 0 // l'import : ce que la ville ne produit pas
+const lineKey = (supplierId, itemId) => `${supplierId}:${itemId}`
+function Market({ data, wanted, onSend, onSent }) {
   const { isLead } = data.me
-  const imported = supplier.id === 0
+  const offers = data.suppliers.flatMap((s) => s.items.map((i) => ({ ...i, key: lineKey(s.id, i.id), supplier: s })))
+  const [cart, setCart] = useState({})
+  const [notes, setNotes] = useState({})
+  const [query, setQuery] = useState(() => offers.find((o) => o.id === wanted)?.name || '')
+  const [from, setFrom] = useState(null)
+  const words = plain(query.trim())
   const have = new Map(data.stock.slots.map((s) => [s.itemId, s.quantity]))
-  const lines = supplier.items.filter((i) => cart[i.id] > 0).map((i) => ({ itemId: i.id, name: i.name, price: i.price, quantity: cart[i.id], stock: i.stock }))
-  const total = sum(lines)
-  const short = !imported && lines.some((l) => l.quantity > l.stock)
+  const shown = offers.filter((o) => (from === null || o.supplier.id === from) && (matches(words, o) || plain(o.supplier.name).includes(words)))
+  const parts = data.suppliers.map((s) => ({ supplier: s, lines: offers.filter((o) => o.supplier.id === s.id && cart[o.key] > 0).map((o) => ({ itemId: o.id, name: o.name, price: o.price, quantity: cart[o.key], stock: o.stock })) })).filter((p) => p.lines.length)
+  const total = parts.reduce((t, p) => t + sum(p.lines), 0)
   const poor = data.balance !== null && total * 100 > data.balance
-  const full = lines.length >= data.maxLines
+  const short = parts.some((p) => p.supplier.id !== CITY && p.lines.some((l) => l.quantity > l.stock))
+  const full = (o) => !cart[o.key] && (parts.find((p) => p.supplier.id === o.supplier.id)?.lines.length || 0) >= data.maxLines
+
+  // L'une après l'autre : ce qui n'est pas parti reste dans le panier
   const send = async () => {
-    if (await onSend({ lines: lines.map(({ itemId, quantity }) => ({ itemId, quantity })), total, note })) onSent()
+    for (const { supplier, lines } of parts) {
+      const body = { supplierId: supplier.id, lines: lines.map(({ itemId, quantity }) => ({ itemId, quantity })), total: sum(lines), note: notes[supplier.id] || '' }
+      if (!(await onSend(body))) return
+      setCart((c) => ({ ...c, ...Object.fromEntries(lines.map((l) => [lineKey(supplier.id, l.itemId), 0])) }))
+    }
+    onSent()
   }
+  if (!data.suppliers.length) return <Empty title="Aucun fournisseur">Personne ne vend encore à ton secteur.</Empty>
   return (
     <div className="dt-shop">
       <div>
-        {supplier.items.length > 6 && (
-          <div className="dt-tools">
-            <SearchField value={query} onChange={setQuery} placeholder="Chercher un produit" />
+        <div className="dt-tools">
+          <SearchField value={query} onChange={setQuery} placeholder="De quoi as-tu besoin ?" />
+        </div>
+        {data.suppliers.length > 1 && (
+          <div className="dt-chips">
+            <button type="button" className={from === null ? 'is-on' : ''} aria-pressed={from === null} onClick={() => setFrom(null)}>Tous</button>
+            {data.suppliers.map((s) => <button key={s.id} type="button" className={from === s.id ? 'is-on' : ''} aria-pressed={from === s.id} onClick={() => setFrom(s.id)}>{s.name}</button>)}
           </div>
         )}
-        <Group note={imported ? `Livré en ${data.importMinutes} min. Un produit d’habitude vendu en ville coûte plus cher ici.` : 'Un produit épuisé peut être commandé : le fournisseur expédie quand il l’a.'}>
-          {supplier.items.filter((i) => matches(words, i)).map((i) => (
-            <div key={i.id} className="dt-row">
-              <Thumb item={i} />
-              <span className="dt-row-text">
-                <strong>{i.name}</strong>
-                <small>
-                  {usd(i.price)}{imported ? '' : i.stock ? `, ${count(i.stock)} en stock` : ', épuisé'}
-                  {have.get(i.id) ? ` (tu en as ${count(have.get(i.id))})` : ''}
-                </small>
-                {i.crisis && <small className="dt-error">Pénurie : {i.crisis} a fait faillite, le prix a monté.</small>}
-                {i.helps && <small>En commander aide {i.helps}, en difficulté.</small>}
-              </span>
-              {isLead && <Amount value={cart[i.id] || 0} min={0} max={full && !cart[i.id] ? 0 : 500} label={i.name} onChange={(n) => setCart((c) => ({ ...c, [i.id]: n }))} />}
-            </div>
-          ))}
+        <Group note={`Épuisé : tu peux commander quand même, le fournisseur expédie quand il en a. Import : livré en ${data.importMinutes} min, souvent plus cher.`}>
+          {!shown.length && <p className="dt-note">Personne ne vend ça. Essaie un autre mot.</p>}
+          {shown.map((o) => {
+            const city = o.supplier.id === CITY
+            return (
+              <div key={o.key} className="dt-row">
+                <Thumb item={o} />
+                <span className="dt-row-text">
+                  <strong>{o.name}</strong>
+                  <small>{usd(o.price)}, {o.supplier.name}{city || o.supplier.open ? '' : ' (fermé)'}</small>
+                  <small>{city ? '' : o.stock ? `${count(o.stock)} disponibles. ` : 'Épuisé. '}{have.get(o.id) ? `Tu en as ${count(have.get(o.id))}.` : 'Tu n’en as pas.'}</small>
+                  {o.crisis && <small className="is-low">Pénurie : {o.crisis} a fait faillite, le prix a monté.</small>}
+                  {o.helps && <small>En commander aide {o.helps}, en difficulté.</small>}
+                </span>
+                {isLead && <Amount value={cart[o.key] || 0} min={0} max={full(o) ? 0 : 500} label={o.name} onChange={(n) => setCart((c) => ({ ...c, [o.key]: n }))} />}
+              </div>
+            )
+          })}
         </Group>
       </div>
-      <div className="dt-cart">
-        <Group title="Ma commande">
-          {!isLead && <p className="dt-note">Seule la direction passe les commandes.</p>}
-          {isLead && !lines.length && <p className="dt-note">Choisis des quantités dans la liste.</p>}
-          {lines.map((l) => (
-            <div key={l.itemId} className="dt-row">
-              <span className="dt-row-text">{count(l.quantity)} × {l.name}</span>
-              <span className="dt-muted">{usd(l.quantity * l.price)}</span>
-            </div>
-          ))}
-          {lines.length > 0 && (
-            <>
-              {!imported && (
-                <label className="dt-row is-column">
-                  <span>Message au fournisseur</span>
-                  <textarea rows={2} maxLength={data.noteMax} value={note} placeholder="Facultatif" onChange={(e) => setNote(e.target.value)} />
-                </label>
-              )}
-              <div className="dt-row">
-                <span className="dt-row-text"><strong>Total</strong></span>
-                <strong>{usd(total)}</strong>
+      <div className="dt-cart dt-ticket">
+        <h2>Ma commande</h2>
+        {!isLead && <p className="dt-note">Seule la direction passe les commandes.</p>}
+        {isLead && !parts.length && <p className="dt-note">Choisis des quantités dans la liste.</p>}
+        {parts.map(({ supplier, lines }) => (
+          <div key={supplier.id}>
+            <h3>{supplier.name}</h3>
+            {lines.map((l) => (
+              <div key={l.itemId} className="dt-row">
+                <span className="dt-row-text">{count(l.quantity)} × {l.name}</span>
+                <span className="dt-muted">{usd(l.quantity * l.price)}</span>
               </div>
-            </>
-          )}
-          {isLead && data.balance !== null && (
-            <div className="dt-row">
-              <span className="dt-row-text">Dans la caisse</span>
-              <span className={poor ? 'dt-error' : 'dt-muted'}>{formatMoney(data.balance)}</span>
-            </div>
-          )}
-        </Group>
-        {isLead && (
-          <button type="button" className="dt-button is-full" disabled={!lines.length || poor} onClick={send}>
-            {poor ? 'La caisse est trop juste' : 'Commander'}
-          </button>
+            ))}
+            {supplier.id !== CITY && (
+              <label className="dt-row is-column">
+                <span className="dt-muted">Message (facultatif)</span>
+                <textarea rows={1} maxLength={data.noteMax} value={notes[supplier.id] || ''} onChange={(e) => setNotes((n) => ({ ...n, [supplier.id]: e.target.value }))} />
+              </label>
+            )}
+          </div>
+        ))}
+        {isLead && data.balance !== null && (
+          <div className="dt-row">
+            <span className="dt-row-text">Dans la caisse</span>
+            <span className={poor ? 'is-bad' : 'dt-muted'}>{formatMoney(data.balance)}</span>
+          </div>
         )}
-        {short && <p className="dt-note">Il n’a pas tout en stock : la commande partira quand il l’aura.</p>}
-        {isLead && <p className="dt-note">La somme quitte la caisse maintenant. Elle revient si la commande est refusée ou annulée.</p>}
+        {isLead && (
+          <>
+            <div className="dt-total"><span>Total</span><span>{usd(total)}</span></div>
+            <button type="button" className="dt-button is-full" disabled={!parts.length || poor} onClick={send}>
+              {poor ? 'La caisse est trop juste' : 'Commander'}
+            </button>
+            {parts.length > 1 && <p className="dt-note">{parts.length} fournisseurs, donc {parts.length} livraisons.</p>}
+            {short && <p className="dt-note">Il en manque chez le fournisseur : la commande partira quand il l’aura.</p>}
+            <p className="dt-note">Refusée ou annulée, elle est remboursée.</p>
+          </>
+        )}
       </div>
     </div>
   )
 }
 
-function OrderCard({ order: o, now, stock, children }) {
+const STEPS = ['Commandée', 'En route', 'Dans le stock']
+function OrderCard({ order: o, now, stock, follow = false, children }) {
   const travel = o.status === 'shipped'
   return (
     <article className="dt-order">
@@ -324,6 +334,7 @@ function OrderCard({ order: o, now, stock, children }) {
         </span>
         {travel ? <span className="dt-eta">{o.waiting ? 'Stock plein' : left(o.eta - now)}</span> : <span className={`dt-state is-${o.status === 'delivered' ? 'paid' : o.status}`}>{STATUS[o.status]}</span>}
       </header>
+      {follow && <Track steps={STEPS} at={travel ? 1 : 0} />}
       <ul className="dt-lines">
         {o.lines.map((l) => {
           const missing = stock && (stock.get(l.itemId) || 0) < l.quantity
@@ -357,7 +368,7 @@ export function RequestsApp({ data, companyId, run, now }) {
     <>
       <header className="dt-head">
         <div>
-          <h1>Commandes</h1>
+          <h1>Commandes reçues</h1>
           <p>{side === 'firms' ? 'Ce que les autres entreprises te demandent. Tu es payé à l’expédition.' : 'Ce que les joueurs commandent depuis leur téléphone.'}</p>
         </div>
         {firms && clients && (
@@ -424,7 +435,7 @@ export function SaleApp({ data, companyId, run, preset }) {
           <h1>Vente</h1>
           <p>Le client paie sa facture, les produits arrivent dans son inventaire</p>
         </div>
-        <Segments value={tab} onChange={setTab} options={[{ id: 'new', label: 'Nouvelle' }, { id: 'list', label: 'Ventes', count: data.sales.filter((s) => s.status === 'pending').length }]} />
+        <Segments value={tab} onChange={setTab} options={[{ id: 'new', label: 'Nouvelle facture' }, { id: 'list', label: 'Déjà faites', count: data.sales.filter((s) => s.status === 'pending').length }]} />
       </header>
       {tab === 'new' ? (
         <NewSale data={data} preset={preset} onSend={(body) => run(() => tradeSell(companyId, body))} onSold={() => setTab('list')} />
@@ -459,6 +470,7 @@ function NewSale({ data, preset, onSend, onSold }) {
   const words = plain(query.trim())
   const lines = items.filter((i) => cart[i.id] > 0).map((i) => ({ itemId: i.id, name: i.name, quantity: Math.min(cart[i.id], i.stock), price: Number(prices[i.id] ?? i.price) }))
   const full = lines.length >= data.maxSaleLines
+  const add = (i) => setCart((c) => ({ ...c, [i.id]: Math.min(500, i.stock, (c[i.id] || 0) + 1) }))
   const sell = async () => {
     const body = { buyerId: buyer.id, lines: lines.map(({ itemId, quantity, price }) => ({ itemId, quantity, price })) }
     if (await onSend(body)) onSold()
@@ -472,47 +484,46 @@ function NewSale({ data, preset, onSend, onSold }) {
             <SearchField value={query} onChange={setQuery} placeholder="Chercher un produit" />
           </div>
         )}
-        <Group title="Produits">
-          {items.filter((i) => matches(words, i)).map((i) => (
-            <div key={i.id} className="dt-row">
-              <Thumb item={i} />
-              <span className="dt-row-text">
-                <strong>{i.name}</strong>
-                <small>{usd(i.price)}, {count(i.stock)} en stock{i.only ? `. Réservé : ${i.onlyName}` : ''}</small>
-              </span>
-              <Amount value={cart[i.id] || 0} min={0} max={full && !cart[i.id] ? 0 : Math.min(500, i.stock)} label={i.name} onChange={(n) => setCart((c) => ({ ...c, [i.id]: n }))} />
-            </div>
-          ))}
-        </Group>
-      </div>
-      <div className="dt-cart">
-        <Group title="Client">
-          <BuyerField picked={buyer} onPick={setBuyer} />
-        </Group>
-        <Group title="Facture" note={data.me.isLead ? '' : 'Seule la direction peut changer un prix.'}>
-          {!lines.length && <p className="dt-note">Choisis au moins un produit.</p>}
-          {lines.map((l) => (
-            <label key={l.itemId} className="dt-row">
-              <span className="dt-row-text">{count(l.quantity)} × {l.name}</span>
-              {data.me.isLead ? (
-                <span className="dt-money">
-                  <input inputMode="numeric" value={prices[l.itemId] ?? l.price} aria-label={`Prix de ${l.name}`} onChange={(e) => setPrices((p) => ({ ...p, [l.itemId]: e.target.value.replace(/\D/g, '').slice(0, 6) }))} />$
+        <div className="dt-goods">
+          {items.filter((i) => matches(words, i)).map((i) => {
+            const n = cart[i.id] || 0
+            return (
+              <button key={i.id} type="button" className={`dt-good ${n ? 'is-on' : ''}`} disabled={full && !n} onClick={() => add(i)}>
+                <ItemImage id={i.id} category={i.category} />
+                {n > 0 && <b className="dt-count is-on">{count(n)}</b>}
+                <span>
+                  <strong>{i.name}</strong>
+                  <small>{usd(i.price)}, {count(i.stock)} en stock</small>
+                  {i.only && <small className="is-low">Réservé : {i.onlyName}</small>}
                 </span>
-              ) : (
-                <span className="dt-muted">{usd(l.quantity * l.price)}</span>
-              )}
-            </label>
-          ))}
-          {lines.length > 0 && (
-            <div className="dt-row">
-              <span className="dt-row-text"><strong>Total</strong></span>
-              <strong>{usd(sum(lines))}</strong>
-            </div>
-          )}
-        </Group>
+              </button>
+            )
+          })}
+        </div>
+      </div>
+      <div className="dt-cart dt-ticket">
+        <h2>Facture</h2>
+        {!lines.length && <p className="dt-note">Touche un produit pour l’ajouter.</p>}
+        {lines.map((l) => (
+          <div key={l.itemId} className="dt-row is-wrap">
+            <span className="dt-row-text">{l.name}</span>
+            <Amount value={cart[l.itemId]} min={0} max={Math.min(500, items.find((i) => i.id === l.itemId).stock)} label={l.name} onChange={(n) => setCart((c) => ({ ...c, [l.itemId]: n }))} />
+            {data.me.isLead ? (
+              <label className="dt-money">
+                <input inputMode="numeric" value={prices[l.itemId] ?? l.price} aria-label={`Prix d’un ${l.name}`} onChange={(e) => setPrices((p) => ({ ...p, [l.itemId]: e.target.value.replace(/\D/g, '').slice(0, 6) }))} />$
+              </label>
+            ) : (
+              <span className="dt-muted">{usd(l.quantity * l.price)}</span>
+            )}
+          </div>
+        ))}
+        <h3>Client</h3>
+        <BuyerField picked={buyer} onPick={setBuyer} />
+        <div className="dt-total"><span>Total</span><span>{usd(sum(lines))}</span></div>
         <button type="button" className="dt-button is-full" disabled={!buyer || !lines.length || lines.some((l) => !l.price)} onClick={sell}>
-          Remettre la facture
+          {!lines.length ? 'Choisis un produit' : !buyer ? 'Choisis le client' : 'Remettre la facture'}
         </button>
+        {!data.me.isLead && <p className="dt-note">Seule la direction peut changer un prix.</p>}
       </div>
     </div>
   )

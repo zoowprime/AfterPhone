@@ -46,6 +46,7 @@ import { CuffedBanner, JailScreen } from './police/Custody'
 import RadioDock from './police/RadioDock'
 import { ComaBanner } from './hospital/Coma'
 import { EmergencyContext, feedOf } from './hospital/emergencyFeed'
+import { PlayerNameContext } from './playerName'
 
 // Le moteur de la carte est lourd : chargé seulement quand on l'ouvre
 const MapPage = lazy(() => import('./map/MapPage'))
@@ -565,7 +566,7 @@ function Panel() {
           {jailed && <JailScreen jail={jail} onEnd={syncSession} />}
           {cuffed && inGame && !jail && page !== 'map' && <CuffedBanner />}
           {live.coma && !jail && page !== 'map' && <ComaBanner coma={live.coma} now={live.now} />}
-          {!jailed && (<EmergencyContext.Provider value={feed}>
+          {!jailed && (<PlayerNameContext.Provider value={me?.character?.fullName || ''}><EmergencyContext.Provider value={feed}>
           {page === 'home' && (
             <HomePage
               me={me}
@@ -609,7 +610,7 @@ function Panel() {
           )}
           {page === 'wiki' && <Portal onWaiting={onWaiting} />}
           {current && !['home', 'inventory', 'wiki', 'staff', 'jobs', 'actions', 'map'].includes(page) && <SoonPage page={current} />}
-          </EmergencyContext.Provider>)}
+          </EmergencyContext.Provider></PlayerNameContext.Provider>)}
         </PanelErrorBoundary>
       </main>
 
