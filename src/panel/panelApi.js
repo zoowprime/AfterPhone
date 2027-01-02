@@ -94,6 +94,8 @@ export const unequipItem = (slot, to) => panelFetch('/inventory/unequip', { meth
 // Changer un objet de case (to : numéro de la case ; si elle est occupée, les deux objets échangent)
 export const moveItem = (slotId, to) => panelFetch('/inventory/move', { method: 'POST', body: { slotId, to } })
 export const moveBagItem = (bagSlotId, to) => panelFetch('/inventory/bag/move', { method: 'POST', body: { bagSlotId, to } })
+// Renommer (from : inv, bag ou worn ; id : la case, ou l'emplacement porté ; nom vide : nom d'origine)
+export const renameItem = (from, id, name) => panelFetch('/inventory/rename', { method: 'POST', body: { from, id, name } })
 // Sac de sport porté : ranger, ressortir, tout déposer dans le stockage de son entreprise
 export const putInBag = (slotId, quantity, to) => panelFetch('/inventory/bag/put', { method: 'POST', body: { slotId, quantity, to } })
 export const takeFromBag = (bagSlotId, quantity, to) =>
