@@ -17,6 +17,7 @@ import {
   moveItem,
   putInBag,
   recoverDrop,
+  renameItem,
   searchPlayers,
   showDocument,
   takeFromBag,
@@ -204,6 +205,80 @@ function DropDialog({ item, onDone, onClose }) {
   )
 }
 
+/* ---------- Renommer : le vrai nom reste affiché dessous ---------- */
+const NAME_MAX = 24
+
+function RenameDialog({ item, onDone, onClose }) {
+  const [name, setName] = useState(item.label)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const save = async (value) => {
+    setBusy(true)
+    setError('')
+    try {
+      const [from, id] = item.worn ? ['worn', item.wearSlot] : [item.inBag ? 'bag' : 'inv', item.id]
+      onDone(await renameItem(from, id, value))
+    } catch (e) {
+      setError(e.message)
+      setBusy(false)
+    }
+  }
+  const typed = name.trim()
+  return (
+    <Dialog
+      title={`Renommer : ${item.realName}`}
+      icon="tag"
+      onClose={onClose}
+      busy={busy}
+      footer={
+        <>
+          {item.label && (
+            <button type="button" className="pn-ghost-button" onClick={() => save('')} disabled={busy}>
+              Nom d’origine
+            </button>
+          )}
+          <button type="submit" form="pn-rename" className="pn-button" disabled={busy || typed.length < 2 || typed === item.label}>
+            {busy ? 'Un instant…' : 'Renommer'}
+          </button>
+        </>
+      }
+    >
+      <form
+        id="pn-rename"
+        onSubmit={(e) => {
+          e.preventDefault()
+          save(typed)
+        }}
+      >
+        <label className="pn-input-wrap">
+          <span className="pn-input-label">Nouveau nom ({NAME_MAX} caractères maximum)</span>
+          <input className="pn-input" value={name} maxLength={NAME_MAX} placeholder={item.realName} onChange={(e) => setName(e.target.value)} autoComplete="off" autoFocus />
+        </label>
+      </form>
+      <p className="pn-muted">
+        {item.stackable && item.quantity > 1 && 'Toute la pile prend ce nom. '}
+        Le nom suit l’objet si tu le donnes ou si on te le prend, et son vrai nom reste visible. Il se perd dans le stockage d’une entreprise.
+      </p>
+      {error && (
+        <p className="pn-dialog-error" role="alert">
+          {error}
+        </p>
+      )}
+    </Dialog>
+  )
+}
+
+// Un bot pas encore à jour n'envoie pas « label » : pas de bouton
+function RenameButton({ item, onAction, acting }) {
+  if (item.label === undefined) return null
+  return (
+    <button type="button" className="pn-action" onClick={() => onAction('rename', item)} disabled={acting}>
+      <Icon name="tag" size={20} />
+      Renommer
+    </button>
+  )
+}
+
 // Objet en grand : l'icône (ou la carte dessinée par le bot pour les papiers)
 function ItemViewer({ item, onClose, onAction, acting, canBag }) {
   const visual = item.image ? (
@@ -214,7 +289,7 @@ function ItemViewer({ item, onClose, onAction, acting, canBag }) {
     <span className="pn-item-fallback pn-item-fallback-lg">{item.name.slice(0, 2).toUpperCase()}</span>
   )
   return (
-    <FloatingViewer visual={visual} wide={Boolean(item.image)} title={item.name} subtitle={item.category} onClose={onClose}>
+    <FloatingViewer visual={visual} wide={Boolean(item.image)} title={item.name} subtitle={item.label ? `${item.realName} · ${item.category}` : item.category} onClose={onClose}>
       <ul className="pn-viewer-facts">
         <li>
           <Icon name={item.cash ? 'cash' : 'grid'} size={16} />
@@ -262,6 +337,7 @@ function ItemViewer({ item, onClose, onAction, acting, canBag }) {
               <Icon name="undo" size={20} />
               Sortir du sac
             </button>
+            <RenameButton item={item} onAction={onAction} acting={acting} />
           </div>
           <p className="pn-viewer-note">Pour le donner, le jeter ou l’utiliser, sors-le d’abord du sac.</p>
         </>
@@ -272,6 +348,7 @@ function ItemViewer({ item, onClose, onAction, acting, canBag }) {
               <Icon name="undo" size={20} />
               Retirer
             </button>
+            <RenameButton item={item} onAction={onAction} acting={acting} />
           </div>
           <p className="pn-viewer-note">Porté : {item.wearSlotName.toLowerCase()}. Retire-le pour le donner ou le jeter.</p>
         </>
@@ -282,6 +359,7 @@ function ItemViewer({ item, onClose, onAction, acting, canBag }) {
               <Icon name="eye" size={20} />
               Montrer à un joueur
             </button>
+            <RenameButton item={item} onAction={onAction} acting={acting} />
           </div>
           <p className="pn-viewer-note">Tes papiers ne se donnent pas et ne se jettent pas.</p>
         </>
@@ -345,6 +423,7 @@ function ItemViewer({ item, onClose, onAction, acting, canBag }) {
             <Icon name="give" size={20} />
             Donner
           </button>
+          <RenameButton item={item} onAction={onAction} acting={acting} />
           <button type="button" className="pn-action is-danger" onClick={() => onAction('drop', item)} disabled={acting}>
             <Icon name="trash" size={20} />
             Jeter
@@ -775,7 +854,7 @@ function InventoryPage({ session, onNeeds, onChange, onOpenPhone, onOpenPad }) {
           )}
 
           <p className="pn-footnote">
-            Touche un objet pour le voir en grand. Glisse-le (au doigt, garde l’appui un instant) vers une autre case, vers le
+            Touche un objet pour le voir en grand ou le renommer. Glisse-le (au doigt, garde l’appui un instant) vers une autre case, vers le
             personnage pour l’équiper, vers le sac pour le ranger, ou vers le bas de l’écran pour l’utiliser, le donner ou le jeter.
           </p>
         </>
@@ -786,6 +865,7 @@ function InventoryPage({ session, onNeeds, onChange, onOpenPhone, onOpenPad }) {
         <BagMoveDialog item={dialog.item} put={dialog.kind === 'bagPut'} onDone={applyResult} onClose={() => setDialog(null)} />
       )}
       {dialog?.kind === 'give' && <GiveDialog item={dialog.item} onDone={applyResult} onClose={() => setDialog(null)} />}
+      {dialog?.kind === 'rename' && <RenameDialog item={dialog.item} onDone={applyResult} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'show' && <ShowDialog item={dialog.item} onDone={applyResult} onClose={() => setDialog(null)} />}
       {dialog?.kind === 'wear' && (
         <WearDialog
