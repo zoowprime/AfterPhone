@@ -297,7 +297,7 @@ function Till({ home, me, desk }) {
   return (
     <>
       <Head title="Caisse" text="Amendes, cautions et budget du gouvernement" />
-      <div className="dt-balance gv-balance"><small>Dans la caisse de la cour</small><strong>{formatMoney(m.balance)}</strong></div>
+      <div className="dt-balance"><small>Dans la caisse de la cour</small><strong>{formatMoney(m.balance)}</strong></div>
       {m.due.length > 0 && (
         <Group title="À verser" note="La cour verse toute seule. Ces sommes attendent : caisse trop basse, ou compte Buckme fermé.">
           {m.due.map((p) => <div key={p.id} className="dt-row is-wrap"><span className="dt-row-text"><strong>{p.name}</strong><small>{p.label}</small></span><span>{usd(p.dollars)}</span><button type="button" className="dt-link" onClick={() => desk('payout', { id: p.id })}>Verser</button></div>)}

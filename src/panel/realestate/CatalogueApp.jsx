@@ -32,7 +32,7 @@ export default function CatalogueApp({ data, companyId, client, run, onStart }) 
       </header>
       <PropertyGrid list={list} types={data.types} onOpen={setOpenId}
         foot={(x) => price(x).map((t, i) => <span key={t} className={i ? 'dt-muted' : ''}>{t}</span>)}
-        empty={<Empty title="Rien à proposer pour l’instant">{client ? 'L’agence n’a pas de bien libre. Reviens plus tard.' : 'Achète des biens dans l’app Gouvernement, puis mets-les en vente ou en location.'}</Empty>} />
+        empty={<Empty title="Rien à proposer pour l’instant">{client ? 'L’agence n’a pas de bien libre. Reviens plus tard.' : 'Achète des biens à l’État, puis mets-les en vente ou en location.'}</Empty>} />
       {p && (
         <Sheet label={p.name} onClose={() => setOpenId(null)} wide>
           <div className="dt-hero">

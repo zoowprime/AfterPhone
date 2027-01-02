@@ -1,0 +1,15 @@
+{
+  "titre": "Les tablettes deviennent simples",
+  "intro": "Ta tablette de métier te dit enfin quoi faire, et où.",
+  "ajouts": [
+    "**Accueil** : tu vois d'abord ce qui attend, avec le bouton pour le faire tout de suite, puis ce que tu veux faire : vendre, commander, ranger.",
+    "**Visite guidée** : elle se lance à la première ouverture. Le bouton Aide la relance, et chaque page a son explication.",
+    "**Commandes** : cherche un produit chez tous tes fournisseurs à la fois, puis suis ta livraison étape par étape."
+  ],
+  "ameliorations": [
+    "**Rubriques** : elles ont un nom clair et restent à la même place, comme Vendre, Stock, Acheter, Argent et Équipe. Chaque métier garde aussi les siennes.",
+    "**Vente** : touche les produits en photo, choisis le client, et la facture part.",
+    "**Téléphone** : les rubriques sont en bas de l'écran, à portée de pouce.",
+    "**Groupes** : leur tablette suit le même rangement, et demande une confirmation avant d'exclure quelqu'un ou de donner la place de chef."
+  ]
+}

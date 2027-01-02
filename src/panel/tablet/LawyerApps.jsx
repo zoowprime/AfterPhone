@@ -19,9 +19,9 @@ export default function LawyerApps({ app, run }) {
     const done = home.cases.filter((c) => !going.includes(c))
     return (
       <>
-        <Head title="Dossiers" text="Les affaires que tu défends. Facture tes clients dans l’app Factures." />
+        <Head title="Dossiers" text="Les affaires que tu défends. Facture tes clients dans Bureau." />
         <div className="jc">
-          {!home.cases.length && <Empty title="Aucun dossier">Accepte un client dans l’app Clients.</Empty>}
+          {!home.cases.length && <Empty title="Aucun dossier">Accepte un client dans Clients.</Empty>}
           {going.map((c) => <CaseRow key={c.id} c={c} onOpen={setOpen} />)}
           {done.length > 0 && <h3>Terminés</h3>}
           {done.map((c) => <CaseRow key={c.id} c={c} onOpen={setOpen} />)}

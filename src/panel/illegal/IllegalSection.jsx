@@ -94,8 +94,8 @@ export default function IllegalSection({ onToast }) {
                 <strong>Ouvrir la tablette</strong>
                 <small>
                   {data.manager
-                    ? `Import et vente des tablettes · ${data.tablets} sur toi`
-                    : 'Ta faction et le marché arrivent bientôt.'}
+                    ? 'Demandes des groupes, imports et ventes'
+                    : data.faction ? `${data.faction.name} : fabriquer, commander, membres` : 'Rejoins un groupe, ou crée le tien.'}
                 </small>
               </span>
               <Icon name="chevron" size={18} />

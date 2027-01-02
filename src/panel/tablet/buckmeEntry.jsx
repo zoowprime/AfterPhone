@@ -9,5 +9,5 @@ export const BUCKME_LOGOS = { pro: proLogo, corporate: imperialLogo }
 
 // À ajouter aux apps d'une tablette : [] ou [l'app]
 export const buckmeApps = (data) => (data.buckme
-  ? [{ id: 'buckme', group: 'Direction', label: data.buckme.plan === 'pro' ? 'Buckme Pro' : 'Imperial', tone: `is-buckme-${data.buckme.plan}`, icon: <image href={BUCKME_LOGOS[data.buckme.plan]} x="-0.5" y="-0.5" width="25" height="25" /> }]
+  ? [{ id: 'buckme', label: data.buckme.plan === 'pro' ? 'Buckme Pro' : 'Imperial', tone: `is-buckme-${data.buckme.plan}`, icon: <image href={BUCKME_LOGOS[data.buckme.plan]} x="-0.5" y="-0.5" width="25" height="25" /> }]
   : [])
