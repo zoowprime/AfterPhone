@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
 import { Icon } from '../icons'
 import { staffHeistOp, staffHeists } from '../panelApi'
+import { openMap } from '../panelNav'
+import StaffButton from './StaffButton'
 import { formatWhen } from './staffText'
 
 /* =========================================
@@ -10,6 +12,22 @@ import { formatWhen } from './staffText'
    Arrêter un braquage, rouvrir un lieu avant la fin du délai (droit « entreprises »).
    Les délais, les montants et le minimum de policiers sont dans les réglages.
    ========================================= */
+
+// Une scène en cours : la voir sur la carte, ou l'arrêter
+function Scene({ spot, busy, onStop }) {
+  return (
+    <span className="pn-staff-card-actions">
+      {spot && (
+        <button type="button" className="pn-mini" onClick={() => openMap({ spot })}>
+          Carte
+        </button>
+      )}
+      <StaffButton className="pn-mini is-danger" disabled={busy} onClick={onStop}>
+        Arrêter
+      </StaffButton>
+    </span>
+  )
+}
 
 export default function StaffHeists({ onOpen, onToast }) {
   const [data, setData] = useState(null)
@@ -72,11 +90,7 @@ export default function StaffHeists({ onOpen, onToast }) {
                 ))}
               </span>
             </span>
-            {h.live && (
-              <button type="button" className="pn-mini is-danger" disabled={busy} onClick={() => act({ stop: h.id })}>
-                Arrêter
-              </button>
-            )}
+            {h.live && <Scene spot={h.spot} busy={busy} onStop={() => act({ stop: h.id })} />}
           </li>
         ))}
       </ul>
@@ -100,11 +114,7 @@ export default function StaffHeists({ onOpen, onToast }) {
                     {c.by.name}
                   </button>
                 </span>
-                {c.live && (
-                  <button type="button" className="pn-mini is-danger" disabled={busy} onClick={() => act({ stopCar: c.id })}>
-                    Arrêter
-                  </button>
-                )}
+                {c.live && <Scene spot={c.spot} busy={busy} onStop={() => act({ stopCar: c.id })} />}
               </li>
             ))}
           </ul>
@@ -115,9 +125,9 @@ export default function StaffHeists({ onOpen, onToast }) {
           <p className="pn-muted">Lieux fermés après un braquage. Touche un lieu pour le rouvrir tout de suite.</p>
           <div className="pn-staff-buttons">
             {data.closed.map((p) => (
-              <button key={p.id} type="button" className="pn-chip" disabled={busy} onClick={() => act({ reopen: p.id })}>
+              <StaffButton key={p.id} className="pn-chip" disabled={busy} onClick={() => act({ reopen: p.id })}>
                 {p.name}
-              </button>
+              </StaffButton>
             ))}
           </div>
         </>

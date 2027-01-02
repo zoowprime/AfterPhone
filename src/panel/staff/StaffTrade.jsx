@@ -26,7 +26,7 @@ export default function StaffTrade({ can, onToast }) {
 
   return (
     <>
-      <NumbersCard {...common} icon="briefcase" title="Livraisons entre entreprises" text="S’applique tout de suite à toutes les commandes suivantes." list={data.settings.map((s) => ({ ...s, id: s.key }))} send={staffTradeSettings} />
+      <NumbersCard {...common} theme="trade" icon="briefcase" title="Livraisons entre entreprises" text="S’applique tout de suite à toutes les commandes suivantes." list={data.settings.map((s) => ({ ...s, id: s.key }))} send={staffTradeSettings} />
       {data.sectors.map((s) => (
         <NumbersCard
           key={s.id}

@@ -12,8 +12,17 @@ export const LINK_LOST = 'pn-link-lost'
 export const isDown = (error) => error.status === 0 || (error.status >= 502 && error.status <= 504)
 const linkLost = () => window.dispatchEvent(new CustomEvent(LINK_LOST))
 
+// Entraînement du staff (staff/staffTraining.js) : répond à la place du serveur.
+// Renvoie undefined pour laisser passer l'appel.
+let practice = null
+export const setPractice = (fn) => {
+  practice = fn
+}
+
 // Appel au serveur. En cas d'échec : Error avec .status (401, 403…) et .code
 export async function panelFetch(path, { method = 'GET', body, signal, base = '/api/panel' } = {}) {
+  const trained = practice?.(`${base}${path}`, method, body)
+  if (trained !== undefined) return trained
   let response
   try {
     response = await fetch(`${base}${path}`, {
@@ -140,6 +149,10 @@ export const staffBans = () => panelFetch('/staff/bans')
 export const staffCompany = (id) => panelFetch(`/staff/companies/${encodeURIComponent(id)}`)
 export const staffCompanyAction = (id, action, body = {}) =>
   panelFetch(`/staff/companies/${encodeURIComponent(id)}/${action}`, { method: 'POST', body })
+// Accueil du staff : ce qui attend l'équipe, liste des entreprises, tous les réglages (pour la recherche)
+export const staffHome = () => panelFetch('/staff/home')
+export const staffCompanies = () => panelFetch('/staff/companies')
+export const staffSettingsList = () => panelFetch('/staff/settings')
 export const staffSectors = () => panelFetch('/staff/sectors')
 export const staffAction = (id, action, body = {}) =>
   panelFetch(`/staff/players/${encodeURIComponent(id)}/${action}`, { method: 'POST', body })

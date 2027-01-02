@@ -117,7 +117,8 @@ function Sector({ sector, drugs, onSave, onEvent, busy }) {
   )
 }
 
-export default function StaffStreet({ onOpen, onToast }) {
+// view : 'sales' (tout le staff) ou 'sectors' (Resp. staff et +)
+export default function StaffStreet({ view, onOpen, onToast }) {
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [open, setOpen] = useState('')
@@ -157,7 +158,7 @@ export default function StaffStreet({ onOpen, onToast }) {
 
   return (
     <>
-      <section className="pn-staff-card">
+      {view === 'sales' && <section className="pn-staff-card">
         <header>
           <h3>
             <Icon name="pin" size={20} /> Ventes de drogue
@@ -184,13 +185,13 @@ export default function StaffStreet({ onOpen, onToast }) {
             </li>
           ))}
         </ul>
-      </section>
+      </section>}
 
-      {data.sectors && (
+      {view === 'sectors' && data.sectors && (
         <section className="pn-staff-card pn-street-economy">
           <header>
             <h3>
-              <Icon name="cash" size={20} /> Économie des secteurs
+              <Icon name="cash" size={20} /> Quartiers
             </h3>
           </header>
           <p className="pn-muted">Les joueurs ne voient jamais ces chiffres. Une opération de police rend les clients rares, un événement RP peut aussi changer les prix.</p>

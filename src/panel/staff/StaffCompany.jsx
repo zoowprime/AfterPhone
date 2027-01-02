@@ -1,15 +1,18 @@
 import { useCallback, useEffect, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
-import { ConfirmDialog, Dialog } from '../common/Dialog'
+import { Avatar, ConfirmDialog, Dialog } from '../common/Dialog'
 import PlayerPicker from '../common/PlayerPicker'
 import { Icon } from '../icons'
 import { formatCount, formatKg, itemIconUrl, staffCompany, staffCompanyAction, staffSearch } from '../panelApi'
 import SectorPicker from './SectorPicker'
-import { useSectors } from './sectors'
+import { ActionRow } from './StaffPlayer'
+import { sectorIcon, useSectors } from './sectors'
+import { useStaff } from './staffContext'
+import { COMPANY_ACTIONS, LOCKED, allowed } from './staffMap'
 import { COMPANY_LOG_LABELS, formatWhen } from './staffText'
 
 /* =========================================
-   ENTREPRISE RP EN DÉTAIL (fiche joueur, onglet Entreprise)
+   ENTREPRISE RP EN DÉTAIL (Staff → Toutes les entreprises)
    - Consultation (Modérateur et +) : patron, équipe, stockage, journal
    - Actions (Resp. staff et +, can.company) : embaucher, licencier, fermer
      (fermer = /entreprise fermer : stock supprimé, employés licenciés)
@@ -59,7 +62,9 @@ function logLine(log) {
   return parts.join(' · ')
 }
 
-function StaffCompany({ companyId, can, onToast, onChanged }) {
+// start : action demandée avant d'ouvrir la fiche ; onClosed : l'entreprise vient d'être fermée
+function StaffCompany({ companyId, can, start, onToast, onClosed }) {
+  const { staff, go, toast } = useStaff()
   const [company, setCompany] = useState(null)
   const [error, setError] = useState('')
   const [dialog, setDialog] = useState(null)
@@ -72,21 +77,24 @@ function StaffCompany({ companyId, can, onToast, onChanged }) {
       })
       .catch((e) => setError(e.message))
   }, [companyId])
-  useEffect(() => {
-    setCompany(null)
-    load()
-  }, [load])
+  useEffect(load, [load])
 
   const run = async (action, body) => {
     const result = await staffCompanyAction(companyId, action, body)
     setDialog(null)
     onToast(result.message)
-    if (action === 'close') return onChanged?.()
+    if (action === 'close') return onClosed()
     load()
-    onChanged?.()
   }
 
-  if (error) return <p className="pn-dialog-error">{error}</p>
+  // La fiche vient d'arriver : l'action demandée s'ouvre toute seule, une seule fois
+  const [started, setStarted] = useState(false)
+  if (company && start && !started) {
+    setStarted(true)
+    if (can.company) setDialog({ kind: start })
+  }
+
+  if (error) return <div className="pn-notice"><p>{error}</p></div>
   if (!company) return <p className="pn-loading">Chargement de l’entreprise…</p>
 
   const { stock } = company
@@ -94,22 +102,27 @@ function StaffCompany({ companyId, can, onToast, onChanged }) {
 
   return (
     <>
+      <header className="pn-staff-id">
+        <Icon name={sectorIcon(company.sector)} size={60} app />
+        <div className="pn-staff-id-text">
+          <h2>{company.name}</h2>
+          <p>{company.sectorLabel || 'Entreprise classique'}</p>
+        </div>
+      </header>
+
+      <section className="pn-staff-card">
+        <h3>Que veux-tu faire ?</h3>
+        <div className="sx-action-grid">
+          {COMPANY_ACTIONS.filter((a) => a.id !== 'fire' || company.employees.length > 0).map((a) => {
+            const ok = allowed(staff, a)
+            return <ActionRow key={a.id} action={a} ok={ok} onClick={() => (!ok ? toast(LOCKED) : a.id === 'hire' && full ? toast('L’équipe est complète.') : setDialog({ kind: a.id }))} />
+          })}
+        </div>
+      </section>
+
       <Block
         icon="user"
         title={`Équipe · ${company.employees.length}/${company.maxEmployees} employés`}
-        actions={
-          can.company && (
-            <button
-              type="button"
-              className="pn-mini"
-              disabled={full}
-              title={full ? 'Équipe complète' : undefined}
-              onClick={() => setDialog({ kind: 'hire' })}
-            >
-              <Icon name="plus" size={16} /> Embaucher
-            </button>
-          )
-        }
       >
         <ul className="pn-staff-items">
           <li>
@@ -120,6 +133,11 @@ function StaffCompany({ companyId, can, onToast, onChanged }) {
               <strong>{company.boss.name}</strong>
               <small>Patron · depuis le {formatWhen(company.createdAt)}</small>
             </span>
+            {company.boss.id && (
+              <button type="button" className="pn-mini" onClick={() => go('players', { player: company.boss.id })}>
+                Fiche
+              </button>
+            )}
           </li>
           {company.employees.map((e) => (
             <li key={e.id}>
@@ -197,40 +215,26 @@ function StaffCompany({ companyId, can, onToast, onChanged }) {
         )}
       </Block>
 
-      {can.company && (
-        <Block icon="briefcase" title="Gérer l’entreprise">
-          <p className="pn-muted">
-            Secteur : <strong>{company.sectorLabel || 'Entreprise classique'}</strong>. Renommer l’entreprise, changer son secteur ou
-            confier la direction à un autre joueur (prévenus en MP).
-          </p>
-          <div className="pn-staff-buttons">
-            <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'rename' })}>
-              <Icon name="idcard" size={16} /> Renommer
-            </button>
-            <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'sector' })}>
-              <Icon name="briefcase" size={16} /> Changer de secteur
-            </button>
-            <button type="button" className="pn-mini" onClick={() => setDialog({ kind: 'boss' })}>
-              <Icon name="user" size={16} /> Changer de patron
-            </button>
-          </div>
-        </Block>
-      )}
-
-      {can.company && (
-        <Block icon="trash" title="Fermer l’entreprise">
-          <p className="pn-muted">
-            Le stockage est supprimé, tous les employés sont licenciés (prévenus en MP avec le patron).
-            Irréversible.
-          </p>
-          <button type="button" className="pn-mini is-danger" onClick={() => setDialog({ kind: 'close' })}>
-            <Icon name="trash" size={16} /> Fermer « {company.name} »
-          </button>
-        </Block>
-      )}
-
       {dialog?.kind === 'hire' && <HireDialog company={company} onRun={run} onClose={() => setDialog(null)} />}
-      {dialog?.kind === 'fire' && (
+      {dialog?.kind === 'fire' && !dialog.employee && (
+        <Dialog title="Licencier un employé" icon="minus" onClose={() => setDialog(null)}>
+          {!company.employees.length && <p className="pn-muted">Cette entreprise n’a aucun employé.</p>}
+          <ul className="pn-player-list">
+            {company.employees.map((e) => (
+              <li key={e.id}>
+                <button type="button" className="pn-player-row" onClick={() => setDialog({ kind: 'fire', employee: e })}>
+                  <Avatar name={e.name} />
+                  <span className="pn-player-names">
+                    <strong>{e.name}</strong>
+                  </span>
+                  <Icon name="chevron" size={18} />
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Dialog>
+      )}
+      {dialog?.kind === 'fire' && dialog.employee && (
         <ConfirmDialog
           title="Licencier"
           icon="minus"

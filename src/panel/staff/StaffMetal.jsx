@@ -26,7 +26,7 @@ export default function StaffMetal({ can, onToast }) {
 
   return (
     <>
-      <NumbersCard icon="anvil" title="Réglages des métallurgies" text="Ils s’appliquent à toutes les métallurgies tout de suite." list={settings} can={can.company} send={staffMetalSettings} onToast={onToast} onSaved={load} />
+      <NumbersCard theme="metal" icon="anvil" title="Réglages des métallurgies" text="Ils s’appliquent à toutes les métallurgies tout de suite." list={settings} can={can.company} send={staffMetalSettings} onToast={onToast} onSaved={load} />
       <NumbersCard icon="cash" title="Prix conseillés" text="Repris dans les factures tant que la direction d’une entreprise n’a pas fixé son propre prix." list={prices} can={can.company} send={staffMetalPrices} onToast={onToast} onSaved={load} />
     </>
   )

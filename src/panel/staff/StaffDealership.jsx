@@ -31,7 +31,7 @@ export default function StaffDealership({ can, onToast }) {
   return (
     <>
       <Registry />
-      <NumbersCard icon="car" title="Réglages des concessionnaires" text="Ils s’appliquent à tous les concessionnaires tout de suite." list={settings} can={can.company} send={staffDealershipSettings} onToast={onToast} onSaved={load} />
+      <NumbersCard theme="dealership" icon="car" title="Réglages des concessionnaires" text="Ils s’appliquent à tous les concessionnaires tout de suite." list={settings} can={can.company} send={staffDealershipSettings} onToast={onToast} onSaved={load} />
       <NumbersCard icon="cash" title="Prix conseillés" text="Prix du catalogue tant que la direction n’a pas fixé le sien. Le prix d’achat du concessionnaire en dépend." list={prices} can={can.company} send={staffDealershipPrices} onToast={onToast} onSaved={load} searchable />
     </>
   )

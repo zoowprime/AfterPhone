@@ -29,7 +29,7 @@ import ActionsPage from './actions/ActionsPage'
 import LiveLayer from './live/LiveLayer'
 import ReceivedItems from './live/ReceivedItems'
 import { usePanelLive } from './live/usePanelLive'
-import { OPEN_ACTION, OPEN_EMERGENCIES, OPEN_MAP, SHARE_SPOT } from './panelNav'
+import { OPEN_ACTION, OPEN_EMERGENCIES, OPEN_MAP, OPEN_WIKI, SHARE_SPOT } from './panelNav'
 import { askShareSpot } from '../apps/Messages/messagesService'
 import ShownDocuments from './viewer/ShownDocuments'
 import Invoices from './viewer/Invoices'
@@ -259,12 +259,14 @@ function Panel() {
   const [action, setAction] = useState(null)
   const [mapTarget, setMapTarget] = useState(null) // entreprise à montrer sur la carte (openMap)
   const [jobsTarget, setJobsTarget] = useState(0) // Métiers ouvert sur mon hôpital (openEmergencies)
+  const [wikiPage, setWikiPage] = useState(null) // page du wiki demandée (openWiki)
+  const [staffHome, setStaffHome] = useState(0) // le menu Staff, recliqué, revient à son accueil
   const openedAt = useRef(0) // dernière page ouverte (voir la coupure du serveur)
   const [reload, setReload] = useState(0)
   // Menu d'où l'on vient : à l'accueil, le cadre se pose sur sa carte
   const [lastMenu, setLastMenu] = useState(null)
   const shown = useRef({ page, device: false }) // ce qui est à l'écran, pour les écouteurs posés une seule fois
-  // target : ce que la page doit montrer { action, map, jobs }
+  // target : ce que la page doit montrer { action, map, jobs, wiki }
   const goTo = (id, target = {}) => {
     const { page: from, device } = shown.current
     const update = () => {
@@ -272,6 +274,8 @@ function Panel() {
       setAction(target.action || null)
       setMapTarget(target.map || null)
       setJobsTarget(target.jobs || 0)
+      setWikiPage(target.wiki || null)
+      if (id === 'staff') setStaffHome(Date.now())
       if (from !== id) setLastMenu(from)
       setPage(id)
       setPhoneOpen(false)
@@ -289,11 +293,14 @@ function Panel() {
     const open = (event) => goTo('actions', { action: { ...event.detail, n: Date.now() } })
     const openOnMap = (event) => goTo('map', { map: { ...event.detail, n: Date.now() } })
     const openMyHospital = () => goTo('jobs', { jobs: Date.now() })
+    const openWikiAt = (event) => goTo('wiki', { wiki: event.detail })
     window.addEventListener(OPEN_ACTION, open)
+    window.addEventListener(OPEN_WIKI, openWikiAt)
     window.addEventListener(OPEN_EMERGENCIES, openMyHospital)
     window.addEventListener(OPEN_MAP, openOnMap)
     return () => {
       window.removeEventListener(OPEN_ACTION, open)
+      window.removeEventListener(OPEN_WIKI, openWikiAt)
       window.removeEventListener(OPEN_EMERGENCIES, openMyHospital)
       window.removeEventListener(OPEN_MAP, openOnMap)
     }
@@ -559,7 +566,7 @@ function Panel() {
         </button>
       </header>
 
-      <main className={`pn-main ${page === 'wiki' ? 'is-wide' : ''}`} key={`${page}-${reload}`}>
+      <main className={`pn-main ${['wiki', 'staff'].includes(page) ? 'is-wide' : ''}`} key={`${page}-${reload}`}>
         {/* Une page qui plante affiche un message (la navigation reste là) */}
         <PanelErrorBoundary onBack={() => goTo('home')}>
           {jailed && <JailScreen jail={jail} onEnd={syncSession} />}
@@ -599,7 +606,7 @@ function Panel() {
           {page === 'memoji' && (
             <MemojiPage onBack={() => goTo('home')} onChange={(url) => setMe((current) => ({ ...current, memoji: url }))} />
           )}
-          {page === 'staff' && me.staff && <StaffPage onWaiting={onWaiting} staff={me.staff} />}
+          {page === 'staff' && me.staff && <StaffPage home={staffHome} waiting={waiting} onWaiting={onWaiting} staff={me.staff} />}
           {page === 'jobs' && !rpLock && <JobsPage key={`${me.company?.id || 'none'}-${jobsTarget}`} companyId={jobsTarget ? me.company?.id : null} />}
           {page === 'actions' && !rpLock && <ActionsPage key={action?.n || 0} live={live} target={action} onCashChange={refresh} onToast={say} />}
           {page === 'map' && (
@@ -607,7 +614,7 @@ function Panel() {
               <MapPage key={mapTarget?.n || 0} target={mapTarget} alerts={mapAlerts} onToast={showToast} />
             </Suspense>
           )}
-          {page === 'wiki' && <Portal onWaiting={onWaiting} />}
+          {page === 'wiki' && <Portal key={wikiPage || 'wiki'} start={wikiPage || undefined} onWaiting={onWaiting} />}
           {current && !['home', 'inventory', 'wiki', 'staff', 'jobs', 'actions', 'map'].includes(page) && <SoonPage page={current} />}
           </EmergencyContext.Provider>)}
         </PanelErrorBoundary>

@@ -6,6 +6,8 @@ import { staffGov, staffGovPermit, staffGovSettings } from '../panelApi'
 import NumbersCard from './NumbersCard'
 import StaffElection from './StaffElection'
 import StaffLaws from './StaffLaws'
+import StaffButton from './StaffButton'
+import { useStaff } from './staffContext'
 import { formatWhen } from './staffText'
 import '../government/GovernmentPanel.css'
 
@@ -16,6 +18,7 @@ import '../government/GovernmentPanel.css'
    ========================================= */
 
 export default function StaffGovernment({ can, onToast }) {
+  const { act } = useStaff()
   const [data, setData] = useState(null)
   const [error, setError] = useState('')
   const [asking, setAsking] = useState(null) // { permit }
@@ -34,7 +37,7 @@ export default function StaffGovernment({ can, onToast }) {
   if (!data.name) {
     return (
       <>
-        <div className="pn-notice"><p>Le gouvernement n’existe pas encore. Pour le créer : fiche d’un joueur, Créer une entreprise, secteur Gouvernement. Une seule fois.</p></div>
+        <div className="pn-notice"><p>Le gouvernement n’existe pas encore. Crée une entreprise avec le secteur Gouvernement, une seule fois.</p><StaffButton onClick={() => act('cocreate', { preset: { name: '', sector: 'government' } })}>Créer le gouvernement</StaffButton></div>
         <StaffLaws data={data} can={can} save={save} />
       </>
     )
@@ -43,16 +46,18 @@ export default function StaffGovernment({ can, onToast }) {
     <>
       <section className="pn-staff-card">
         <header><h3><Icon name="briefcase" size={20} /> Entreprises à créer</h3></header>
-        <p className="pn-muted">Le gouvernement a accordé la licence. Crée l’entreprise depuis la fiche du joueur : la ligne disparaît ensuite.</p>
+        <p className="pn-muted">Le gouvernement a accordé la licence. Il ne reste qu’à créer l’entreprise : la ligne disparaît ensuite.</p>
         {!data.requests.length && <p className="pn-muted">Aucune en attente.</p>}
         <ul className="pn-staff-items pn-gov-list">
           {data.requests.map((r) => (
-            <li key={r.id}><span className="pn-player-names"><strong>{r.name}</strong><small>{r.sector}, pour {r.applicant}. Accordée par {r.decidedBy}, {formatWhen(r.decidedAt)}</small></span></li>
+            <li key={r.id}><span className="pn-player-names"><strong>{r.name}</strong><small>{r.sector}, pour {r.applicant}. Accordée par {r.decidedBy}, {formatWhen(r.decidedAt)}</small></span>
+              <StaffButton onClick={() => act('cocreate', { player: r.applicantId, preset: { name: r.name, sector: r.sectorId || '' } })}>Créer</StaffButton>
+            </li>
           ))}
         </ul>
       </section>
       <StaffElection e={data.election} can={can} save={save} onToast={onToast} />
-      <NumbersCard icon="cash" title="Argent public" text={`Trésor : ${formatMoney(data.accounts.balance)}. Taxe actuelle : ${data.accounts.tax} %. Baisser le maximum baisse tout de suite la taxe ; mets 0 pour l’annuler.`} list={data.settings} can={can.company}
+      <NumbersCard theme="gov" icon="cash" title="Argent public" text={`Trésor : ${formatMoney(data.accounts.balance)}. Taxe actuelle : ${data.accounts.tax} %. Baisser le maximum baisse tout de suite la taxe ; mets 0 pour l’annuler.`} list={data.settings} can={can.company}
         send={staffGovSettings} onToast={onToast} onSaved={load} />
       <StaffLaws data={data} can={can} save={save} />
       <section className="pn-staff-card">

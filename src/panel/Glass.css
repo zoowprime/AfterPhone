@@ -110,7 +110,7 @@
 .pn-fiche-panel,
 .pn-bank-overview { gap: 18px; }
 
-.pn-staff:not(.pn-jobs) .pn-staff-card + .pn-staff-card:not(.pn-staff-grid > *, .pn-fiche-panel > *, .pn-bank-overview > *) { margin-top: 18px; }
+.pn-staff:not(.pn-jobs) .pn-staff-card + .pn-staff-card:not(.pn-staff-grid > *, .sx-actions > *, .sx-infos > *, .pn-fiche-panel > *, .pn-bank-overview > *) { margin-top: 18px; }
 
 /* Couleur propre à une carte (formule bancaire, alerte…) : elle garde son contour */
 .pn-bank-total,
@@ -362,7 +362,6 @@
   .pn-fiche-tab em { position: absolute; top: 4px; right: 8px; }
   .pn-staff-tabs > .pn-glider,
   .pn-fiche-tabs > .pn-glider { border-radius: 22px; }
-  .pn-staff-recent { display: none; }
   /* Une fiche ouverte : seuls ses onglets restent, « Retour à la recherche » ramène au reste */
   .pn-staff:has(> .has-selection) > .pn-staff-tabs { display: none; }
 
