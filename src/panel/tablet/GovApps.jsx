@@ -257,7 +257,7 @@ function PermitsApp({ home, act, me }) {
         {view === 'permits' && <SearchField value={query} onChange={setQuery} placeholder="Entreprise, patron ou numéro" />}
       </div>
       {view === 'permits' ? (
-        <Group note="Licence suspendue : l’entreprise ne peut plus faire de facture. La police, l’hôpital et la banque n’en ont pas besoin.">
+        <Group note="Licence suspendue : l’entreprise ne peut plus faire de facture. La police, l’hôpital, la justice et la banque n’en ont pas besoin.">
           {!list.length && <p className="dt-note">Aucune entreprise.</p>}
           {list.map((p) => (
             <div key={p.companyId} className="dt-row is-wrap">
@@ -418,7 +418,7 @@ function TreasuryBudgets({ t, act, offset }) {
   const next = (b) => (!b.company ? 'Ce service n’existe pas encore' : !b.weekly ? 'Aucun budget' : b.nextAt ? `Prochain versement : ${when(b.nextAt - offset)}` : 'En attente : le trésor est trop bas')
   return (
     <>
-      <Group title="Taxe des entreprises" note="Prise sur chaque facture payée, dans la caisse de l’entreprise. Le client ne paie rien de plus. La police, l’hôpital et la banque ne la paient pas.">
+      <Group title="Taxe des entreprises" note="Prise sur chaque facture payée, dans la caisse de l’entreprise. Le client ne paie rien de plus. La police, l’hôpital, la justice et la banque ne la paient pas.">
         <WeeklyRow key={t.tax.rate} label="Taux de la taxe" value={t.tax.rate} unit="%" digits={2} disabled={Boolean(t.tax.changeAt)}
           text={t.tax.changeAt ? `Tu pourras le changer le ${when(t.tax.changeAt - offset)}` : `De 0 à ${t.tax.max} %, une fois par 24 heures. Les joueurs sont prévenus.`} onSave={(n) => act(() => govTax(n))} />
       </Group>

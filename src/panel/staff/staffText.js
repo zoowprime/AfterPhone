@@ -83,6 +83,7 @@ export const COMPANY_LOG_LABELS = {
   boss: 'Nouveau patron',
   sector: 'Secteur changé',
   law: 'Loi',
+  court: 'Jugement',
   permit: 'Licence',
   tax: 'Taxe',
   budget: 'Budget',

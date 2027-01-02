@@ -6,6 +6,7 @@ import Banner from '../nav/Banner'
 import { Icon } from '../icons'
 import { staffBans, staffHistory, staffSearch } from '../panelApi'
 import StaffGovernment from './StaffGovernment'
+import StaffJustice from './StaffJustice'
 import StaffHistory from './StaffHistory'
 import StaffIllegal from './StaffIllegal'
 import StaffFarm from './StaffFarm'
@@ -30,6 +31,7 @@ import './StaffPage.css'
    - Historique : toutes les actions staff faites depuis le panel
    - Illégal : gérants illégaux, réglages des tablettes, journal
    - Gouvernement : entreprises à créer, lois, licences
+   - Justice : jugements, affaires, cour et barreau
    - Banque : tous les outils de la banque, selon le grade (sans métier RP)
    - Animations : tester chaque mini-jeu sans métier ni objets
    - Bannis : bannis du serveur Discord (Resp. staff et Admin)
@@ -68,6 +70,7 @@ function StaffPage({ staff, onWaiting }) {
     { id: 'dealership', label: 'Concessionnaires', icon: 'car' },
     { id: 'realestate', label: 'Immobilier', icon: 'home' },
     { id: 'government', label: 'Gouvernement', icon: 'building' },
+    { id: 'justice', label: 'Justice', icon: 'gavel' },
     staff.bank && { id: 'bank', label: 'Banque', icon: 'bank' },
     { id: 'trade', label: 'Commerce', icon: 'briefcase' },
     { id: 'games', label: 'Animations', icon: 'gamepad' },
@@ -138,6 +141,7 @@ function StaffPage({ staff, onWaiting }) {
       {tab === 'metal' && <StaffMetal can={can} onToast={onToast} />}
       {tab === 'dealership' && <StaffDealership can={can} onToast={onToast} />}
       {tab === 'realestate' && <StaffEstate can={can} onToast={onToast} />}
+      {tab === 'justice' && <StaffJustice can={can} onToast={onToast} />}
       {tab === 'government' && <StaffGovernment can={can} onToast={onToast} />}
       {tab === 'bank' && staff.bank && <BankPage staff access={staff.bank} />}
       {tab === 'trade' && <StaffTrade can={can} onToast={onToast} />}

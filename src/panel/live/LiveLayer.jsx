@@ -286,8 +286,8 @@ export default function LiveLayer({ live, onToast }) {
               title={n.title}
               actions={
                 <>
-                  <button type="button" className="pn-button" onClick={() => { closeNews(n.id); openAction('government', { tab: n.kind === 'law' ? 'laws' : n.kind === 'tax' ? 'money' : n.kind === 'election' ? 'election' : 'news' }) }}>
-                    {n.kind === 'law' ? 'Lire les lois' : 'Voir'}
+                  <button type="button" className="pn-button" onClick={() => { closeNews(n.id); if (n.kind === 'court') openAction('justice'); else openAction('government', { tab: n.kind === 'law' ? 'laws' : n.kind === 'tax' ? 'money' : n.kind === 'election' ? 'election' : 'news' }) }}>
+                    {n.kind === 'law' ? 'Lire les lois' : n.kind === 'court' ? 'Suivre l’audience' : 'Voir'}
                   </button>
                   <button type="button" className="pn-link" onClick={() => closeNews(n.id)}>
                     Fermer

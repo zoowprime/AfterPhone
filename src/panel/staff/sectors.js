@@ -10,6 +10,8 @@ export const SECTOR_ICONS = {
   metallurgy: 'anvil',
   government: 'gavel',
   police: 'shield',
+  justice: 'gavel',
+  lawfirm: 'book',
   bank: 'bank',
   liquor: 'bottle',
   store247: 'bag',
