@@ -12,6 +12,7 @@ import { NAME_ZOOM, searchMap, spotName } from './mapSearch'
 import { mapMuted, playMap, setMapMuted } from './mapSounds'
 import MapForm from './MapForm'
 import MapSheet from './MapSheet'
+import Territories, { draftOf } from './Territories'
 import '../staff/StaffPage.css'
 import './MapPage.css'
 
@@ -25,6 +26,8 @@ import './MapPage.css'
    - Tout le monde aussi : envoyer un lieu ou un point libre dans Messages (shareSpot).
    - Patron : placer SON entreprise, changer sa photo et sa description, la déplacer.
    - Staff : placer et modifier tous les lieux, retirer un lieu du jeu (ou le remettre).
+   - Staff et membres d'un groupe illégal : les territoires en couleur. Le serveur n'envoie data.territories
+     qu'à eux. Le staff les dessine (Territories.jsx).
    - Agent du VDPD : un cercle bleu par alerte, qui clignote jusqu'à ce qu'un agent la valide (alerts).
    - Équipe de l'hôpital : un cercle vert par personne dans le coma (medical) ; prise en charge, elle quitte la carte.
    Placer = l'épingle reste au centre de l'écran, on déplace la carte dessous, puis on valide.
@@ -32,6 +35,7 @@ import './MapPage.css'
 
 const REFRESH_MS = 30000 // ouvert ou fermé, nouvelles icônes
 const MARKS_KEY = 'pn-map-marks'
+const ZONES_KEY = 'pn-map-territories' // « off » : le joueur les a cachés
 const MOST_MARKS = 20
 const KM = 0.018 // une unité de la carte = 18 mètres dans le jeu
 
@@ -41,6 +45,14 @@ const savedMarks = () => {
     return Array.isArray(list) ? list.filter((m) => Number.isFinite(m?.x) && Number.isFinite(m?.y)) : []
   } catch {
     return []
+  }
+}
+
+const savedZones = () => {
+  try {
+    return localStorage.getItem(ZONES_KEY) !== 'off'
+  } catch {
+    return true
   }
 }
 
@@ -67,11 +79,17 @@ export default function MapPage({ target, alerts, onToast }) {
   const [flat, setFlat] = useState(false) // vue de dessus
   const [marks, setMarks] = useState(savedMarks) // [{ id, x, y, goal }]
   const [muted, setMuted] = useState(mapMuted)
+  const [colored, setColored] = useState(savedZones) // territoires affichés
+  const [over, setOver] = useState(null) // le territoire sous le viseur
+  const [zonesOpen, setZonesOpen] = useState(false) // staff : la liste des territoires
+  const [draft, setDraft] = useState(null) // staff : le territoire en cours de dessin
   const distance = useRef(null)
   const goal = useRef(null)
   const [query, setQuery] = useState('')
   const [searching, setSearching] = useState(false)
   const [placing, setPlacing] = useState(null) // { link?, category } nouvelle icône, { point } à déplacer, ou { share } point GPS à envoyer
+  const drawing = Boolean(draft) && draft.step !== 'choose'
+  const busy = Boolean(placing) || drawing
   const [form, setForm] = useState(null) // { spot, link } ou { point }
   const [confirm, setConfirm] = useState(null) // { kind: 'delete' | 'hide', item }
   const [saving, setSaving] = useState(false)
@@ -98,6 +116,7 @@ export default function MapPage({ target, alerts, onToast }) {
               if (next) playMap('zone')
             },
             onFlat: setFlat,
+            onTerritory: setOver,
             onZoom: () => playMap('zoom'),
             onCenter: (spot) => {
               // À chaque image : on écrit directement, sans redessiner la page
@@ -107,6 +126,7 @@ export default function MapPage({ target, alerts, onToast }) {
             onSelect: (next) => {
               if (next) playMap('open')
               setAlertId(null)
+              if (next) setZonesOpen(false)
               setSelected(next)
               setSearching(false)
               // Téléphone : la fiche couvre le bas de l'écran, on remonte le lieu au-dessus
@@ -140,6 +160,26 @@ export default function MapPage({ target, alerts, onToast }) {
   useEffect(() => {
     if (ready && data) engine.current.setPoints(placing?.point ? data.points.filter((p) => p.id !== placing.point.id) : data.points, data.hidden)
   }, [ready, data, placing])
+  const territories = data?.territories
+  useEffect(() => {
+    if (ready) engine.current.setTerritories(territories || [], colored)
+  }, [ready, territories, colored])
+  // Dessiner se fait vu de dessus ; après, la carte reprend son inclinaison
+  useEffect(() => {
+    if (!drawing) return undefined
+    const map = engine.current
+    map.setFlat(true)
+    return () => engine.current && map.setFlat(false)
+  }, [drawing])
+  const flipZones = () => {
+    playMap(colored ? 'off' : 'on')
+    setColored(!colored)
+    try {
+      localStorage.setItem(ZONES_KEY, colored ? 'off' : 'on')
+    } catch {
+      // Navigation privée : le choix ne sera pas gardé
+    }
+  }
   useEffect(() => {
     if (ready) engine.current.setFilter({ cats: EVERY_CATEGORY.filter((cat) => shown.has(cat)), companies: shown.has('links'), calm: isAll(shown) })
   }, [ready, shown])
@@ -161,6 +201,7 @@ export default function MapPage({ target, alerts, onToast }) {
 
   // Alertes du VDPD : les cercles suivent le direct du panel
   const openAlert = useCallback((id) => {
+    setZonesOpen(false)
     playMap('open')
     setSelected(null)
     setSearching(false)
@@ -202,11 +243,13 @@ export default function MapPage({ target, alerts, onToast }) {
   }
 
   const close = () => {
-    if (!selected && !legend && !alertId) return
+    if (!selected && !legend && !alertId && !zonesOpen) return
     playMap('close')
     setSelected(null)
     setAlertId(null)
     setLegend(false)
+    setZonesOpen(false)
+    setDraft(null)
   }
 
   const run = {
@@ -233,18 +276,20 @@ export default function MapPage({ target, alerts, onToast }) {
   // En plaçant un lieu, seuls les déplacements servent
   const command = useRef(null)
   useEffect(() => {
-    command.current = (name) => ready && !placing && !form && !confirm && run[name]?.()
+    command.current = (name) => ready && !busy && !form && !confirm && run[name]?.()
   })
   useEffect(() => createControls({ steer: (move) => engine.current?.steer(move), rest: () => engine.current?.rest(), command: (name) => command.current?.(name) }), [])
 
   const show = useCallback((type, item) => {
     setAlertId(null)
+    setZonesOpen(false)
     setSelected({ type, id: item.id })
     engine.current?.flyTo(item, { offset: besideSheet() })
   }, [])
 
   const startPlacing = useCallback((next) => {
     setAlertId(null)
+    setZonesOpen(false)
     setSelected(null)
     setSearching(false)
     setPlacing(next)
@@ -338,7 +383,7 @@ export default function MapPage({ target, alerts, onToast }) {
   const minePoint = mine?.pointId ? data.points.find((p) => p.id === mine.pointId) : null
 
   return (
-    <section className={`pn-map ${night ? 'is-night' : ''} ${placing && !placing.share ? 'is-placing' : ''} ${point || place || alert ? 'has-sheet' : ''}`} aria-label="Carte de Leonida">
+    <section className={`pn-map ${night ? 'is-night' : ''} ${placing && !placing.share ? 'is-placing' : ''} ${point || place || alert || (zonesOpen && (!drawing || draft.step === 'edit')) ? 'has-sheet' : ''} ${drawing ? 'is-drawing' : ''}`} aria-label="Carte de Leonida">
       <div ref={box} className="pn-map-canvas" />
 
       {!ready && !error && <p className="pn-map-wait">Ouverture de la carte…</p>}
@@ -348,7 +393,7 @@ export default function MapPage({ target, alerts, onToast }) {
         </p>
       )}
 
-      {!placing && (
+      {!busy && (
         <div className="pn-map-top">
           <div className="pn-map-search">
             <label className="pn-map-field">
@@ -397,8 +442,9 @@ export default function MapPage({ target, alerts, onToast }) {
         </div>
       )}
 
-      {ready && !placing && (
+      {ready && !busy && (
         <MapRail
+          zones={territories && { on: colored, flip: flipZones }}
           shown={shown}
           open={legend}
           onOpen={run.legend}
@@ -408,7 +454,7 @@ export default function MapPage({ target, alerts, onToast }) {
           }}
         />
       )}
-      {ready && !placing && <MapReticle aimed={aimed} distance={distance} hideCard={Boolean(point || place || alert)} />}
+      {ready && !busy && <MapReticle aimed={aimed} distance={distance} hideCard={Boolean(point || place || alert)} />}
       {ready && zone && !placing && (
         <p key={zone.name} className="pn-hud-zone">
           {zone.name}
@@ -436,7 +482,7 @@ export default function MapPage({ target, alerts, onToast }) {
             <Icon name={muted ? 'mute' : 'sound'} size={18} />
           </button>
         </div>
-        {ready && !placing && (
+        {ready && !busy && (
           <MapActions
             actions={[
               { id: 'recenter', label: 'Recentrer', hint: 'R', icon: 'globe', run: run.recenter },
@@ -449,11 +495,27 @@ export default function MapPage({ target, alerts, onToast }) {
         )}
       </div>
 
-      {ready && waiting.length > 0 && !placing && !alert && !point && !place && (
+      {ready && waiting.length > 0 && !busy && !zonesOpen && !alert && !point && !place && (
         <button type="button" className={`pn-map-waiting ${waiting[0].medical ? 'is-medical' : ''}`} onClick={() => goToAlert(waiting[0])}>
           <i aria-hidden="true" />
           {waiting[0].medical ? `${waiting.length} urgence${waiting.length > 1 ? 's' : ''}` : waiting.length > 1 ? `${waiting.length} alertes à valider` : '1 alerte à valider'}
         </button>
+      )}
+
+      {ready && over && !busy && !zonesOpen && !alert && !point && !place && <OverTerritory zone={over} onEdit={data?.staff ? () => {
+        setZonesOpen(true)
+        setDraft(draftOf(over))
+      } : null} />}
+
+      {zonesOpen && data?.territories && (
+        <Territories
+          engine={engine.current}
+          data={data}
+          draft={draft}
+          setDraft={setDraft}
+          onDone={done}
+          onClose={close}
+        />
       )}
 
       {alert && !placing && (
@@ -488,7 +550,7 @@ export default function MapPage({ target, alerts, onToast }) {
         </aside>
       )}
 
-      {data && !placing && !point && !place && !alert && (mine || data.staff) && (
+      {data && !placing && !zonesOpen && !point && !place && !alert && (mine || data.staff) && (
         <div className="pn-map-actions">
           {mine && (
             <button type="button" className={data.staff ? 'pn-ghost-button' : 'pn-button'} disabled={!ready} onClick={() => (minePoint ? show('point', minePoint) : startPlacing(mine))}>
@@ -498,6 +560,16 @@ export default function MapPage({ target, alerts, onToast }) {
           {data.staff && (
             <button type="button" className="pn-button" disabled={!ready} onClick={() => startPlacing({ category: 'company' })}>
               <Icon name="plus" size={17} /> Ajouter un lieu
+            </button>
+          )}
+          {data.staff && data.territories && (
+            <button type="button" className="pn-ghost-button" disabled={!ready} onClick={() => {
+              playMap('open')
+              if (!colored) flipZones()
+              setLegend(false)
+              setZonesOpen(true)
+            }}>
+              <Icon name="zone" size={17} /> Territoires
             </button>
           )}
           {hiddenPlaces.length > 0 && (
@@ -602,6 +674,20 @@ export default function MapPage({ target, alerts, onToast }) {
       )}
       {confirm?.kind === 'hidden' && <HiddenPlaces places={hiddenPlaces} onClose={() => setConfirm(null)} onDone={done} />}
     </section>
+  )
+}
+
+// Le territoire visé. Le staff touche son nom pour le modifier
+function OverTerritory({ zone, onEdit }) {
+  const Tag = onEdit ? 'button' : 'p'
+  return (
+    <Tag key={zone.id} className="pn-hud-territory" style={{ '--zone': zone.color, margin: 0 }} {...(onEdit && { type: 'button', onClick: onEdit, title: 'Modifier ce territoire' })}>
+      <i />
+      <span>
+        {zone.name}
+        {zone.group && <small> {zone.group}</small>}
+      </span>
+    </Tag>
   )
 }
 

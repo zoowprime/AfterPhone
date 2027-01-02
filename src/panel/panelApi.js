@@ -94,6 +94,8 @@ export const unequipItem = (slot, to) => panelFetch('/inventory/unequip', { meth
 // Changer un objet de case (to : numéro de la case ; si elle est occupée, les deux objets échangent)
 export const moveItem = (slotId, to) => panelFetch('/inventory/move', { method: 'POST', body: { slotId, to } })
 export const moveBagItem = (bagSlotId, to) => panelFetch('/inventory/bag/move', { method: 'POST', body: { bagSlotId, to } })
+// Renommer (from : inv, bag ou worn ; id : la case, ou l'emplacement porté ; nom vide : nom d'origine)
+export const renameItem = (from, id, name) => panelFetch('/inventory/rename', { method: 'POST', body: { from, id, name } })
 // Sac de sport porté : ranger, ressortir, tout déposer dans le stockage de son entreprise
 export const putInBag = (slotId, quantity, to) => panelFetch('/inventory/bag/put', { method: 'POST', body: { slotId, quantity, to } })
 export const takeFromBag = (bagSlotId, quantity, to) =>
@@ -112,6 +114,9 @@ export const editMapPoint = (id, changes) => panelFetch(`/map/points/${id}`, { m
 export const deleteMapPoint = (id) => panelFetch(`/map/points/${id}/delete`, { method: 'POST', body: {} })
 export const removeMapPhoto = (id) => panelFetch(`/map/points/${id}/photo/remove`, { method: 'POST', body: {} })
 export const hideMapPlace = (place, on) => panelFetch('/map/hidden', { method: 'POST', body: { id: place.id, name: place.name, on } })
+// Territoires en couleur (staff) : zone = { name, color, factionId, ring } ; avec un id, on la modifie
+export const saveTerritory = (id, zone) => panelFetch(`/map/territories${id ? `/${id}` : ''}`, { method: 'POST', body: zone })
+export const deleteTerritory = (id) => panelFetch(`/map/territories/${id}/delete`, { method: 'POST', body: {} })
 export async function sendMapPhoto(id, file) {
   const small = await shrinkPhoto(file, 1920)
   return panelFetch(`/map/points/${id}/photo`, { method: 'POST', body: await (await fetch(small)).blob() })
@@ -580,6 +585,8 @@ export const govElection = (op, body) => govPost(`/election/${op}`, body)
 // op : open · cancel { motif } · remove { candidateId, motif } · auto { on }
 export const staffGovElection = (op, body = {}) => panelFetch(`/staff/government/election/${op}`, { method: 'POST', body })
 export const staffGov = () => panelFetch('/staff/government')
+// { lawId?, code, title, body, fine, jail, keep, tell }
+export const staffGovLaw = (body) => panelFetch('/staff/government/laws', { method: 'POST', body })
 export const staffGovRepeal = (id, motif) => panelFetch(`/staff/government/laws/${Number(id)}/repeal`, { method: 'POST', body: { motif } })
 export const staffGovPermit = (companyId, on, motif) => panelFetch(`/staff/government/permits/${Number(companyId)}`, { method: 'POST', body: { on, motif } })
 

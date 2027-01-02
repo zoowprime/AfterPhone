@@ -3,6 +3,7 @@ import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import { CATEGORIES, PIN, pinSvg } from './categories'
 import { GROUND, PLAN_LEVEL, SIZE, planTile, zoneAt } from './mapFiles'
+import { boxOf, createTerritories } from './mapDraw'
 import { LIGHT, ZONE_OPACITY, groundLayers, isNight, loadFonts, nameLayers, repaint, seaColor, solidLayers, zoneLayers } from './mapStyle'
 import './markers.css'
 
@@ -82,12 +83,13 @@ const zoneLevel = (zoom) => (zoom < 2.9 ? 'county' : zoom < 3.8 ? 'town' : 'dist
 // onSelect({ type: 'point' | 'place', id, spot: { x, y } }) ou null ; onReady() ; onFail(message)
 // onMove({ x, y }) : le centre de la carte, quand elle s'arrête (facultatif)
 // explore : la carte du panel. Elle tourne et s'incline, avec un viseur au centre :
-//   onAim({ type: 'point' | 'place' | 'mark', item } ou null), onZone(zone ou null), onCenter({ x, y }) à chaque mouvement, onFlat(vue de dessus ?), onZoom(palier)
+//   onAim({ type: 'point' | 'place' | 'mark', item } ou null), onZone(zone ou null), onCenter({ x, y }) à chaque mouvement, onFlat(vue de dessus ?), onZoom(palier),
+//   onTerritory(zone en couleur sous le viseur, ou null)
 // onNight(true ou false) : au début puis quand le jour se lève ou que la nuit tombe
 export function createLeonida(
   container,
   { names, places, zones },
-  { explore = false, onSelect, onReady, onFail, onMove, onAim = () => {}, onZone = () => {}, onCenter = () => {}, onFlat = () => {}, onZoom = () => {}, onNight = () => {} },
+  { explore = false, onSelect, onReady, onFail, onMove, onAim = () => {}, onZone = () => {}, onCenter = () => {}, onFlat = () => {}, onZoom = () => {}, onTerritory = () => {}, onNight = () => {} },
 ) {
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   const margins = { top: container.clientWidth > 820 ? 30 : 60, bottom: 24, left: 12, right: 12 }
@@ -110,6 +112,9 @@ export function createLeonida(
   let marks = [] // repères et destination du joueur
   let alerts = [] // cercles du VDPD : { id, element, marker }
   let ends = [] // départ et arrivée d'une course
+  let colored = null // territoires en couleur (mapDraw.js), une fois la carte prête
+  let territory = null // celui sous le viseur
+  let drawing = null // le staff dessine une zone : { step, onPick, onPoint, onChoose… }
   let seeTrip = null // cadre toute la course ; refait quand la place de la carte change
 
   // On ne se perd pas en mer : le centre reste autour de Leonida, et dézoomer s'arrête quand on voit tout
@@ -297,13 +302,16 @@ export function createLeonida(
 
   function lookAround() {
     if (!explore || !ready) return
-    const next = placing ? null : nearestIcon(AIM)
+    const next = placing || drawing ? null : nearestIcon(AIM)
     if (next?.item.id !== aimed?.item.id || next?.type !== aimed?.type) {
       aimed = next
       onAim(next)
     }
     const spot = toSpot(map.getCenter())
     onCenter(spot)
+    const over = drawing ? null : colored.at(spot)
+    if (over !== territory) onTerritory((territory = over))
+    if (drawing) return // la zone surlignée suit la souris (mousemove)
     const under = zoneAt(spot, zones, zoneLevel(map.getZoom()))
     if (under !== zone) showZone(under)
   }
@@ -333,7 +341,7 @@ export function createLeonida(
   function magnet() {
     if (!steered) return
     steered = false
-    const close = !placing && nearestIcon(MAGNET)
+    const close = !placing && !drawing && nearestIcon(MAGNET)
     if (close) map.easeTo({ center: toLngLat(close.item.x, close.item.y), duration: reduced ? 0 : 200 })
   }
 
@@ -349,6 +357,8 @@ export function createLeonida(
     }
     await loadFonts()
     if (!alive) return
+    colored = createTerritories(map, { toLngLat, toSpot, font: FONT })
+    colored.addGround()
     for (const layer of solidLayers(night)) map.addLayer(layer)
     for (const layer of zoneLayers(night)) map.addLayer(layer)
     for (const layer of nameLayers(night)) map.addLayer(layer)
@@ -375,6 +385,7 @@ export function createLeonida(
         paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(16,6,28,0.88)', 'text-halo-width': 1.6 },
       },
     )
+    colored.addNames()
     const round = { 'line-cap': 'round', 'line-join': 'round' }
     const wide = (...sizes) => ['interpolate', ['linear'], ['zoom'], 1.5, sizes[0], 7.5, sizes[1]]
     map.addLayer({ id: 'trip-edge', type: 'line', source: 'trip', layout: round, paint: { 'line-color': '#ffffff', 'line-width': wide(7, 14) } }, 'places')
@@ -388,7 +399,22 @@ export function createLeonida(
   map.on('resize', () => seeTrip?.({ duration: 0 }))
   map.on('zoom', zoomClass)
   zoomClass()
+  // La zone qu'on prendrait ici : le quartier, sinon la ville, sinon le comté ; de loin, les plus grandes d'abord
+  const LEVELS = ['district', 'town', 'county']
+  const zoneHere = (spot) => LEVELS.slice(LEVELS.indexOf(zoneLevel(map.getZoom()))).reduce((found, level) => found || zoneAt(spot, zones, level), null)
+
   map.on('click', (event) => {
+    if (drawing) {
+      const spot = toSpot(event.lngLat)
+      if (drawing.step === 'pick') {
+        const found = zoneHere(spot)
+        if (found) drawing.onPick(found)
+      } else if (drawing.step === 'trace') {
+        const point = colored.tap(spot)
+        if (point) drawing.onPoint(point)
+      } else drawing.onChoose(null)
+      return undefined
+    }
     if (placing && !(snapping && ready)) return aimAt(event.lngLat)
     if (!ready) return undefined
     // Un doigt est moins précis qu'une souris : on cherche un peu autour
@@ -401,6 +427,11 @@ export function createLeonida(
   })
   if (onMove) map.on('moveend', () => onMove(toSpot(map.getCenter())))
   map.on('mousemove', (event) => {
+    if (drawing?.step === 'pick') {
+      const under = zoneHere(toSpot(event.lngLat))
+      if (under !== zone) showZone(under)
+    }
+    if (drawing) return
     if (!ready || placing) return
     map.getCanvas().style.cursor = map.queryRenderedFeatures(event.point, { layers: ['places'] }).length ? 'pointer' : ''
   })
@@ -489,6 +520,29 @@ export function createLeonida(
       map.once('moveend', () => {
         auto = !flat && tiltFor(map.getZoom()) >= 24
       })
+    },
+    // Territoires en couleur : [{ id, name, color, group, ring }]
+    setTerritories(next, shown) {
+      colored.set(next)
+      colored.show(shown)
+      territory = undefined // son nom ou son groupe a pu changer
+      lookAround()
+    },
+    // Le staff dessine : draft = { id?, step, ring, color, chosen } ou null. Voir mapDraw.js
+    setDraft(draft, handlers) {
+      const before = drawing?.step
+      drawing = draft && { ...handlers, step: draft.step }
+      colored.setDraft(draft, handlers)
+      if (before === drawing?.step) return
+      map.doubleClickZoom[drawing ? 'disable' : 'enable']()
+      map.getCanvas().style.cursor = drawing && drawing.step !== 'edit' ? 'crosshair' : ''
+      if (drawing && zone) showZone(null)
+      lookAround()
+    },
+    // Montre toute une zone. padding : la place prise par ce qui est posé sur la carte
+    showRing(ring, padding) {
+      const [[left, top], [right, bottom]] = boxOf(ring)
+      map.fitBounds([toLngLat(left, bottom), toLngLat(right, top)], { padding, maxZoom: 7, bearing: map.getBearing(), ...flight })
     },
     setPlacing(on, { snap = false } = {}) {
       placing = on

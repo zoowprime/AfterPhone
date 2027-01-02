@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { formatMoney } from '../../apps/Buckme/buckmeService'
-import { ConfirmDialog } from '../common/Dialog'
+import { ConfirmDialog, Dialog } from '../common/Dialog'
 import { Icon } from '../icons'
 import { govAsk, govPublic, govWithdraw } from '../panelApi'
 import { formatWhen } from '../staff/staffText'
 import Election from './Election'
+import LawDocument from './LawDocument'
 import { lawPenalty, matchLaw } from './laws'
 import './GovernmentPanel.css'
 
@@ -62,6 +63,7 @@ function Laws({ data }) {
   const [query, setQuery] = useState('')
   const [code, setCode] = useState('')
   const [old, setOld] = useState(false)
+  const [reading, setReading] = useState(null)
   const source = old ? data.past : data.laws
   const list = source.filter((l) => (!code || l.code === code) && matchLaw(l, query))
   return (
@@ -79,18 +81,15 @@ function Laws({ data }) {
       <ul className="pn-gov-laws">
         {list.map((l) => (
           <li key={l.id}>
-            <details>
-              <summary>
-                <b>{l.number}</b>
-                <span><strong>{l.title}</strong><small>{l.codeLabel}{lawPenalty(l) ? `. ${lawPenalty(l)}` : ''}</small></span>
-                <Icon name="chevron" size={16} />
-              </summary>
-              <p>{l.body}</p>
-              <small>Signée par {l.signedBy}, le {formatWhen(l.signedAt)}.{l.endedAt ? ` Fin le ${formatWhen(l.endedAt)} : ${l.endedReason}.` : ''}</small>
-            </details>
+            <button type="button" onClick={() => setReading(l)}>
+              <b>{l.number}</b>
+              <span><strong>{l.title}</strong><small>{l.codeLabel}{lawPenalty(l) ? `. ${lawPenalty(l)}` : ''}</small></span>
+              <Icon name="chevron" size={16} />
+            </button>
           </li>
         ))}
       </ul>
+      {reading && <Dialog title={`Loi ${reading.number}`} icon="gavel" wide onClose={() => setReading(null)}><LawDocument l={reading} /></Dialog>}
     </section>
   )
 }

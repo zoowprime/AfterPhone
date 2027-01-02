@@ -1,8 +1,7 @@
-# Lore et Hall of Fame du wiki
+# Lore du wiki
 
-Les textes et les images de ces deux pages sont dans ce dossier. Le site les affiche dès sa mise en ligne.
-Tant qu'un dossier ne contient aucune fiche, sa page affiche « bientôt ».
-(Le règlement, lui, est dans `reglement/` d'AfterBot.)
+Les textes et les images de la page Lore sont dans ce dossier. Le site les affiche dès sa mise en ligne.
+(Le règlement, lui, est dans `reglement/` d'AfterBot. Le Hall of Fame se remplit depuis le panel, par le staff.)
 
 Le texte s'écrit comme sur Discord : `**gras**`, `*italique*`, `### titre`, `- liste`, `> citation`.
 
@@ -59,21 +58,3 @@ Les pièces accrochées aux pages, entre `:::nom` et `:::`. En haut les informat
 Les images vont dans le dossier `images/` du livre, en `.webp`. Deux livres ne peuvent pas avoir une image du même nom.
 Les photos `dechiree` ont déjà leurs bords déchirés (fond transparent). Celles de Belleshore viennent de Red Dead
 Redemption 2 (Rockstar Games, captures de gtabase.com et carte du jeu).
-
-## Hall of Fame : `hall-of-fame/`
-
-Deux fichiers du même nom par personnage, dans l'ordre des numéros :
-
-- `1-prenom-nom.md` : la fiche.
-- `1-prenom-nom.webp` (ou `.jpg`, `.png`) : son image, en hauteur de préférence (3:4). Facultative.
-
-```
----
-nom: Prénom Nom
-fin: Mort RP
----
-
-La description du personnage.
-```
-
-`fin` : `Mort RP` ou `Arrêt du personnage`.
